@@ -5,6 +5,11 @@
         Who tried the demo, what they looked at, and who asked for a walkthrough. Storvv team only.
       </template>
       <template v-if="allowed" #actions>
+        <!-- A link that opens the full demo tour straight away, to send to a prospect -->
+        <SButton size="sm" variant="secondary" @click="copyTourLink">
+          <template #leading><Link2 :size="14" aria-hidden="true" /></template>
+          Copy full-tour link
+        </SButton>
         <SButton size="sm" :loading="loading" @click="load">
           <template #leading><RefreshCw :size="14" aria-hidden="true" /></template>
           Refresh
@@ -220,6 +225,7 @@ import { computed, onMounted, ref } from 'vue'
 import {
   AlertCircle,
   CalendarDays,
+  Link2,
   Lock,
   Mail,
   MessageCircle,
@@ -236,9 +242,30 @@ import SSelect from '~/components/s/SSelect.vue'
 import SStat from '~/components/s/SStat.vue'
 import STabs from '~/components/s/STabs.vue'
 import { useAuthenticatedFetch } from '~/composables/useAuthenticatedFetch'
+import { useAppToast } from '~/composables/useAppToast'
 import type { DemoInterest } from '~/utils/demo-insights'
 
 useHead({ title: 'Demo insights' })
+
+/** A link that skips the chooser and opens the full demo tour, for the team to send on. */
+const runtimeConfig = useRuntimeConfig()
+const tourLink = computed(() => {
+  const origin = String(runtimeConfig.public.appOrigin || 'https://app.storvv.com').replace(
+    /\/$/,
+    ''
+  )
+  return `${origin}/demo?start=full`
+})
+
+async function copyTourLink() {
+  try {
+    await navigator.clipboard.writeText(tourLink.value)
+    toast.success('Full-tour link copied. Send it on WhatsApp or by email.')
+  } catch {
+    // Clipboard blocked (older browser, no permission): show the link to copy by hand
+    window.prompt('Copy the full-tour link', tourLink.value)
+  }
+}
 
 interface Activity {
   activeSeconds: number

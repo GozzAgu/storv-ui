@@ -76,7 +76,7 @@ html.dark .mk {
 
 /* ── Cards: gradient hairline, spotlight, lift ─────────────────────────── */
 
-:is(.mk-card, .mk-plan, .mk-contact-card, .mkf__card, .mkc__card, .mko__card) {
+:is(.mk-card, .mk-plan, .mk-contact-card, .mkc__card, .mko__card) {
   position: relative;
   background-image: radial-gradient(
     420px circle at var(--mx, 50%) var(--my, -20%),
@@ -88,7 +88,7 @@ html.dark .mk {
 }
 
 /* A 1px ring that brightens toward the cursor */
-:is(.mk-card, .mk-plan, .mk-contact-card, .mkf__card, .mkc__card, .mko__card)::after {
+:is(.mk-card, .mk-plan, .mk-contact-card, .mkc__card, .mko__card)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -109,7 +109,7 @@ html.dark .mk {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :is(.mk-card, .mk-plan, .mk-contact-card, .mkf__card, .mkc__card, .mko__card):hover {
+  :is(.mk-card, .mk-plan, .mk-contact-card, .mkc__card, .mko__card):hover {
     --mk-spot: var(--mk-spot-color);
     --mk-ring: color-mix(in srgb, var(--mk-logo-light) 90%, transparent);
   }
@@ -478,22 +478,6 @@ html.dark .mkl .mk-tint--lilac {
   stroke: color-mix(in srgb, var(--mk-logo-deep) 40%, transparent);
 }
 
-/* ── How it works: neutral step cards ──────────────────────────────────── */
-
-.mkf__card {
-  background-color: var(--mk-card);
-  box-shadow: inset 0 0 0 1px var(--s-line);
-}
-
-.mkf__body .mk-tag {
-  background: var(--s-surface);
-  box-shadow: inset 0 0 0 1px var(--s-line);
-}
-
-.mkf__shot {
-  box-shadow: 0 0 0 1px var(--s-line);
-}
-
 /* ── Journey: white pills with a coloured icon ─────────────────────────── */
 
 .mkl--journey .mkl__pill {
@@ -568,7 +552,6 @@ html.mk-topbar-off .mk-topbar {
 }
 
 /* Card grids */
-.mkf__grid,
 .mko__grid,
 .mkc__track {
   gap: clamp(20px, 2.2vw, 32px);
@@ -661,12 +644,6 @@ html.mk-topbar-off .mk-topbar {
 
   .mk-head--center :is(h1, h2, .mk-h1, .mk-h2) .mk-accent {
     margin-inline: 0;
-  }
-
-  /* How-it-works steps: left-aligned copy is easier to scan than centred paragraphs */
-  .mkf__body {
-    justify-items: start;
-    text-align: left;
   }
 
   /* Notebook vs Storvv: each row becomes a small card, nothing to scroll sideways */
@@ -3079,134 +3056,13 @@ html.dark .mkc__progress > span {
   }
 }
 
-/* ── How it works: a hairline stepper, then left-aligned steps with framed screens ── */
-
-.mk .mkf__rail {
-  justify-content: flex-start;
-  gap: 0;
-  margin: 0 0 clamp(24px, 3vw, 36px);
-  padding: 14px 0;
-  border-block: 1px solid var(--s-line);
-}
-
-.mk .mkf__rail-item:not(:last-child)::after {
-  width: clamp(16px, 2.4vw, 40px);
-  height: 1px;
-  margin-inline: 10px;
-  background: var(--s-line);
-}
-
-.mk .mkf__rail-link {
-  gap: 10px;
-  padding-inline: 0;
-  color: var(--s-text-2);
-  font: 500 0.875rem / 1 var(--s-font-sans);
-  transition: color 0.2s ease;
-}
-
-.mk .mkf__rail-num {
-  width: auto;
-  height: auto;
-  border-radius: 0;
-  background: none;
-  color: var(--mk-logo-deep);
-  font: 500 0.75rem / 1 ui-monospace, 'SF Mono', Menlo, monospace;
-  letter-spacing: 0.04em;
-}
-
-.mk .mkf__rail-link:hover {
-  color: var(--s-text);
-}
-
-.mk .mkf__rail-link:hover .mkf__rail-num {
-  background: none;
-  color: var(--mk-logo-deep);
-}
-
-.mk .mkf__card {
-  border-radius: 8px;
-  background-color: var(--s-surface);
-  box-shadow: inset 0 0 0 1px var(--s-line);
-}
-
-.mk .mkf__body {
-  justify-items: start;
-  gap: 10px;
-  padding: 26px 28px 24px;
-  text-align: left;
-}
-
-.mk .mkf__num {
-  color: var(--s-text-muted);
-  font: 500 0.75rem / 1 ui-monospace, 'SF Mono', Menlo, monospace;
-  letter-spacing: 0.06em;
-}
-
-.mkf__num b {
-  color: var(--mk-logo-deep);
-  font-weight: 500;
-}
-
-.mk .mkf__title {
-  margin-top: 6px;
-  font: 600 1.375rem / 1.25 var(--s-font-sans);
-  letter-spacing: -0.02em;
-}
-
-.mk .mkf__text {
-  max-width: 440px;
-  font-size: 0.9375rem;
-  line-height: 1.65;
-}
-
-.mk .mkf__body .mk-tag {
-  margin-top: 4px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: transparent;
-  box-shadow: inset 0 0 0 1px var(--s-line);
-  color: var(--s-text-2);
-  font: 500 0.6875rem / 1 ui-monospace, 'SF Mono', Menlo, monospace;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* The screen sits on the same dot grid as the feature cards */
-.mk .mkf__shot {
-  margin: auto 0 0;
-  padding: 24px 0 0 28px;
-  border-top: 1px solid var(--s-line);
-  border-radius: 0;
-  box-shadow: none;
-  background: radial-gradient(
-        circle at 1px 1px,
-        color-mix(in srgb, var(--s-text) 10%, transparent) 1px,
-        transparent 1.5px
-      )
-      0 0 / 16px 16px,
-    var(--s-surface-2);
-}
-
-.mk .mkf__shot img {
-  border-radius: 6px 0 0 0;
-  box-shadow: 0 0 0 1px var(--s-line), 0 16px 32px -18px rgb(10 12 20 / 0.3);
-}
-
-html.dark .mkf__num b,
-html.dark .mk .mkf__rail-num,
-html.dark .mk .mkf__rail-link:hover .mkf__rail-num {
-  color: var(--mk-logo-light);
-}
-
 /* Screens sit on a plain frosted wash of the card's own light colour: no pattern */
-.mk .mkc__visual,
-.mk .mkf__shot {
+.mk .mkc__visual {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0)),
     var(--tint, var(--s-surface-2));
 }
 
-html.dark .mk .mkc__visual,
-html.dark .mk .mkf__shot {
+html.dark .mk .mkc__visual {
   background: linear-gradient(180deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0)),
     var(--tint, var(--s-surface-2));
 }
@@ -3516,49 +3372,6 @@ html.dark .mk .mkp__plan.is-featured {
   }
 }
 
-/* How it works on phones: swipe through the five steps instead of a long stack */
-@media (max-width: 639px) {
-  .mk .mkf__grid {
-    grid-auto-columns: 86%;
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    gap: 12px;
-    margin-inline: calc(var(--mk-gutter) * -1);
-    padding: 2px var(--mk-gutter) 8px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-padding-inline: var(--mk-gutter);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-
-  .mk .mkf__grid::-webkit-scrollbar {
-    display: none;
-  }
-
-  .mk .mkf__card {
-    scroll-snap-align: start;
-  }
-
-  .mk .mkf__body {
-    padding: 22px 20px 20px;
-  }
-
-  .mk .mkf__title {
-    font-size: 1.25rem;
-  }
-
-  .mk .mkf__text {
-    font-size: 0.875rem;
-  }
-
-  .mk .mkf__shot,
-  .mk .mkf__card:not(.mkf__card--wide) .mkf__shot {
-    height: 200px;
-    padding: 18px 0 0 20px;
-  }
-}
-
 /* Setup rows on phones: compact panel, shorter copy blocks, the top three list entries */
 @media (max-width: 639px) {
   .mk .mkor__panel {
@@ -3698,5 +3511,203 @@ html.dark .mk .mkp__plan.is-featured {
 
   .mkh__demo {
     height: 56px;
+  }
+}
+
+/* ── How it works: a five-step timeline beside one screen ──────────────── */
+
+.mk .mkf {
+  padding-top: clamp(48px, 6vw, 88px);
+  padding-bottom: clamp(40px, 5vw, 72px);
+}
+
+.mkflow {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+  margin-top: clamp(28px, 3.5vw, 44px);
+}
+
+.mkflow__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mkflow__step {
+  position: relative;
+}
+
+/* The thread between numbers; it turns blue once a step is behind you */
+.mkflow__step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: 44px;
+  bottom: -6px;
+  left: 14px;
+  width: 1px;
+  background: var(--s-line);
+  transition: background-color 0.3s ease;
+}
+
+.mkflow__step.is-done::before {
+  background: var(--mk-logo-deep);
+}
+
+.mkflow__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mkflow__num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: var(--mk-page);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  color: var(--s-text-muted);
+  font: 500 0.6875rem / 1 ui-monospace, 'SF Mono', Menlo, monospace;
+  transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.mkflow__step.is-done .mkflow__num {
+  box-shadow: inset 0 0 0 1px var(--mk-logo-deep);
+  color: var(--mk-logo-deep);
+}
+
+.mkflow__step.is-open .mkflow__num {
+  background: var(--mk-logo-deep);
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.mkflow__title {
+  color: var(--s-text-2);
+  font: 600 1.0625rem / 1.35 var(--s-font-sans);
+  letter-spacing: -0.01em;
+  transition: color 0.2s ease;
+}
+
+.mkflow__head:hover .mkflow__title,
+.mkflow__step.is-open .mkflow__title {
+  color: var(--s-text);
+}
+
+.mkflow__head:focus-visible {
+  outline: 2px solid var(--mk-logo-deep);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.mkflow__detail {
+  padding: 0 0 18px 45px;
+}
+
+.mkflow__detail[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mkflow__detail:not([hidden]) {
+    animation: mkw-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+.mkflow__text {
+  max-width: 440px;
+  margin: 0;
+  color: var(--s-text-2);
+  font: 400 0.9375rem / 1.65 var(--s-font-sans);
+}
+
+.mkflow__plan {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  color: var(--s-text-2);
+  font: 500 0.6875rem / 1 ui-monospace, 'SF Mono', Menlo, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* One screen at a time, on a frosted wash of the step's colour */
+.mkflow__shot {
+  position: sticky;
+  top: 96px;
+  margin: 0;
+  overflow: hidden;
+  aspect-ratio: 16 / 11;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0)),
+    var(--tint, var(--s-surface-2));
+  box-shadow: 0 0 0 1px var(--s-line);
+}
+
+.mkflow__img {
+  position: absolute;
+  top: 28px;
+  left: 28px;
+  z-index: 1;
+  width: 165%;
+  max-width: none;
+  height: auto;
+  border-radius: 8px 0 0 0;
+  box-shadow: 0 0 0 1px var(--s-line), 0 18px 40px -20px rgb(10 12 20 / 0.35);
+}
+
+.mkflow__img.mkw-photo-leave-active {
+  z-index: 0;
+}
+
+html.dark .mkflow__step.is-done::before,
+html.dark .mkflow__step.is-open .mkflow__num {
+  background: var(--mk-logo-light);
+}
+
+html.dark .mkflow__step.is-open .mkflow__num {
+  color: #0b0c10;
+}
+
+html.dark .mkflow__step.is-done .mkflow__num {
+  box-shadow: inset 0 0 0 1px var(--mk-logo-light);
+  color: var(--mk-logo-light);
+}
+
+html.dark .mkflow__shot {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0)),
+    var(--tint, var(--s-surface-2));
+}
+
+/* Tablets and phones: the screen on top, the timeline under it */
+@media (max-width: 899px) {
+  .mkflow {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .mkflow__shot {
+    position: relative;
+    top: auto;
+    order: -1;
+    aspect-ratio: 4 / 3;
+  }
+
+  .mkflow__img {
+    top: 20px;
+    left: 20px;
+    width: 210%;
   }
 }

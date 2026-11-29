@@ -2,39 +2,49 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import MkFlow from '~/components/marketing/MkFlow.vue'
 
+const mountFlow = () =>
+  mount(MkFlow, { global: { stubs: { Transition: { template: '<slot />' } } } })
+
 describe('MkFlow', () => {
-  it('walks through the five steps in order, each linked from the rail', () => {
-    const wrapper = mount(MkFlow)
-    const cards = wrapper.findAll('.mkf__card')
-    expect(cards.map((card) => card.attributes('id'))).toEqual([
+  it('walks through the five steps in order, each one linkable', () => {
+    const wrapper = mountFlow()
+    expect(wrapper.findAll('.mkflow__step').map((step) => step.attributes('id'))).toEqual([
       'flow-stock',
       'flow-sell',
       'flow-update',
       'flow-move',
       'flow-report',
     ])
-    expect(wrapper.findAll('.mkf__rail-link').map((link) => link.attributes('href'))).toEqual(
-      cards.map((card) => `#${card.attributes('id')}`)
-    )
   })
 
-  it('makes the first two steps wide and gives every step a described screenshot', () => {
-    const wrapper = mount(MkFlow)
-    const cards = wrapper.findAll('.mkf__card')
-    expect(cards.map((card) => card.classes().includes('mkf__card--wide'))).toEqual([
-      true,
-      true,
-      false,
-      false,
-      false,
+  it('opens on the first step and shows its screen', () => {
+    const wrapper = mountFlow()
+    const heads = wrapper.findAll('.mkflow__head')
+    expect(heads.map((head) => head.attributes('aria-expanded'))).toEqual([
+      'true',
+      'false',
+      'false',
+      'false',
+      'false',
     ])
-    for (const card of cards) expect(card.find('img').attributes('alt')).toBeTruthy()
+    expect(wrapper.findAll('.mkflow__detail[hidden]')).toHaveLength(4)
+    expect(wrapper.find('.mkflow__img').attributes('src')).toBe('/marketing/app/inventory.webp')
   })
 
-  it('says which plan unlocks the steps that are not on every plan', () => {
-    const wrapper = mount(MkFlow)
-    expect(wrapper.find('#flow-update .mk-tag').text()).toBe('Balances on Medium')
-    expect(wrapper.find('#flow-move .mk-tag').text()).toBe('Transfers on Medium')
-    expect(wrapper.find('#flow-stock .mk-tag').exists()).toBe(false)
+  it('swaps the screen and marks earlier steps done when a step is opened', async () => {
+    const wrapper = mountFlow()
+    await wrapper.find('#flow-tab-move').trigger('click')
+    expect(wrapper.find('.mkflow__img').attributes('src')).toBe('/marketing/app/branches.webp')
+    expect(wrapper.findAll('.mkflow__step.is-done')).toHaveLength(3)
+    expect(wrapper.find('#flow-move').classes()).toContain('is-open')
+  })
+
+  it('tags the steps that need the Medium plan', async () => {
+    const wrapper = mountFlow()
+    await wrapper.find('#flow-tab-update').trigger('click')
+    expect(wrapper.find('#flow-update .mkflow__plan').text()).toBe('Balances on Medium')
+    await wrapper.find('#flow-tab-move').trigger('click')
+    expect(wrapper.find('#flow-move .mkflow__plan').text()).toBe('Transfers on Medium')
+    expect(wrapper.find('#flow-stock .mkflow__plan').exists()).toBe(false)
   })
 })

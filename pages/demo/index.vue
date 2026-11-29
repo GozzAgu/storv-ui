@@ -23,15 +23,11 @@
         Pick how you'd like to explore. Everything is sample data, saved only in this browser.
       </p>
 
-      <p v-if="lockedNote" class="dmc__note" role="status">
-        The full tour opens on a walkthrough call. Try the quick look now, or book a time with us.
-      </p>
-
       <ol class="dmc__doors">
         <li class="dmc__door">
           <p class="dmc__index">
             <span>01</span>
-            <span>Open to everyone</span>
+            <span>A few minutes</span>
           </p>
           <Store class="dmc__icon" :size="30" :stroke-width="1.6" aria-hidden="true" />
           <h2 class="dmc__name">Quick look</h2>
@@ -60,7 +56,7 @@
         <li class="dmc__door dmc__door--full">
           <p class="dmc__index">
             <span>02</span>
-            <span>{{ hasAccess ? 'Guided' : 'On a walkthrough call' }}</span>
+            <span>Guided</span>
           </p>
           <Building2 class="dmc__icon" :size="30" :stroke-width="1.6" aria-hidden="true" />
           <h2 class="dmc__name">Full tour</h2>
@@ -80,20 +76,15 @@
               <Check :size="16" :stroke-width="2" aria-hidden="true" />A guided tour of the app
             </li>
           </ul>
-          <button v-if="hasAccess" type="button" class="dmc__btn" @click="open('full')">
+          <button type="button" class="dmc__btn" @click="open('full')">
             Start the full tour
             <ArrowRight :size="18" :stroke-width="2" aria-hidden="true" />
           </button>
-          <template v-else>
-            <a :href="walkthroughHref" class="dmc__btn">
-              Book a walkthrough
-              <ArrowRight :size="18" :stroke-width="2" aria-hidden="true" />
-            </a>
-            <p class="dmc__hint">
-              <Lock :size="14" :stroke-width="2" aria-hidden="true" />
-              Have an access link from the Storvv team? Open it to unlock the tour.
-            </p>
-          </template>
+          <p class="dmc__hint">
+            <CalendarDays :size="14" :stroke-width="2" aria-hidden="true" />
+            Rather have a person show you?
+            <a :href="walkthroughHref">Book a walkthrough</a>
+          </p>
         </li>
       </ol>
     </main>
@@ -102,8 +93,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { ArrowRight, Building2, Check, Lock, Store } from '~/icons'
-import { canOpenDemo } from '~/utils/demo-access'
+import { ArrowRight, Building2, CalendarDays, Check, Store } from '~/icons'
 import { type DemoVariant } from '~/utils/demo-mode'
 import { SITE_URL } from '~/utils/marketing-seo'
 
@@ -120,17 +110,13 @@ useHead({
 })
 
 const route = useRoute()
-const demoAccessKey = String(useRuntimeConfig().public.demoAccessKey || '')
-
-/** Read in the browser, where the remembered access key lives. */
-const hasAccess = ref(false)
 const onAppHost = ref(false)
 onMounted(() => {
-  hasAccess.value = canOpenDemo(route.query, demoAccessKey, import.meta.dev)
   onAppHost.value = window.location.hostname.startsWith('app.')
+  // A shared link like /demo?start=full goes straight into that demo
+  const start = route.query.start
+  if (start === 'quick' || start === 'full') void open(start)
 })
-
-const lockedNote = computed(() => route.query.locked === '1' && !hasAccess.value)
 
 // On the app subdomain `/` opens the dashboard, so home and the walkthrough form live on www
 const homeHref = computed(() => (onAppHost.value ? `${SITE_URL}/` : '/'))
@@ -222,17 +208,6 @@ async function open(variant: DemoVariant) {
   margin: 16px auto 0;
   color: var(--s-text-2);
   font: 400 1.0625rem / 1.6 var(--s-font-sans);
-}
-
-.dmc__note {
-  max-width: 560px;
-  margin: 24px auto 0;
-  padding: 12px 16px;
-  border-radius: 10px;
-  background: color-mix(in srgb, #3d63f2 8%, var(--s-surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #3d63f2 24%, transparent);
-  color: var(--s-text);
-  font: 500 0.875rem / 1.5 var(--s-font-sans);
 }
 
 .dmc__doors {
@@ -398,6 +373,13 @@ async function open(variant: DemoVariant) {
 
 .dmc__hint svg {
   flex: none;
+}
+
+.dmc__hint a {
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 719px) {

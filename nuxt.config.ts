@@ -166,11 +166,6 @@ export default defineNuxtConfig({
       bookingUrl: process.env.NUXT_PUBLIC_BOOKING_URL || '',
       /** Sales WhatsApp number in international format (digits only). */
       salesWhatsapp: process.env.NUXT_PUBLIC_SALES_WHATSAPP || '2349163070964',
-      /**
-       * The quick-look demo is public. The full tour needs /demo?access=<this key>
-       * (remembered per browser). Unset: only local development can open the full tour.
-       */
-      demoAccessKey: process.env.NUXT_PUBLIC_DEMO_ACCESS_KEY || '',
       /** Initial hint only; client refreshes via /api/assistant/status */
       assistantConfigured: Boolean(process.env.GEMINI_API_KEY || process.env.NUXT_GEMINI_API_KEY),
       appVersion: '0.1',

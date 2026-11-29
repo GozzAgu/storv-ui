@@ -6,7 +6,7 @@ import {
   toDemoDashboardPath,
 } from '~/utils/demo-mode'
 import { enterDemoVariant, initDemoAuth, syncDemoToPinia } from '~/utils/demo-bridge'
-import { canOpenDemo, resolveDemoEntry } from '~/utils/demo-access'
+import { resolveDemoEntry } from '~/utils/demo-access'
 
 /**
  * Demo routes share the same theme system as the signed-in dashboard.
@@ -34,7 +34,6 @@ function applyDemoDocumentTheme(active: boolean) {
 
 export default defineNuxtPlugin(() => {
   const router = useRouter()
-  const demoAccessKey = String(useRuntimeConfig().public.demoAccessKey || '')
 
   if (import.meta.client) {
     applyDemoDocumentTheme(isDemoRoutePath(window.location.pathname))
@@ -42,18 +41,11 @@ export default defineNuxtPlugin(() => {
 
   router.beforeEach(async (to) => {
     if (isDemoRoutePath(to.path)) {
-      // Also remembers an access key passed as ?access=…
-      const hasAccess = canOpenDemo(to.query, demoAccessKey, import.meta.dev)
-
-      const entry = resolveDemoEntry(to.path, hasAccess, getStoredDemoVariant())
-      // The chooser is open to everyone and isn't part of a demo session itself
+      const entry = resolveDemoEntry(to.path, getStoredDemoVariant())
+      // The chooser isn't part of a demo session itself
       if (entry.kind === 'chooser') {
         applyDemoDocumentTheme(false)
         return
-      }
-      // The quick look is public; the full tour needs the access link
-      if (entry.kind === 'locked') {
-        return { path: '/demo', query: { locked: '1' }, replace: true }
       }
       if (getStoredDemoVariant() !== entry.variant) enterDemoVariant(entry.variant)
 
