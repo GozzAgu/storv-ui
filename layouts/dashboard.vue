@@ -826,11 +826,10 @@ const confirmSignOut = async () => {
   if (loggingOut.value) return
   loggingOut.value = true
   if (isDemoDashboard.value) {
-    const { clearDemoSession } = await import('~/utils/demo-mode')
-    clearDemoSession()
+    const { leaveDemo } = await import('~/utils/demo-bridge')
     showLogoutConfirm.value = false
     loggingOut.value = false
-    return navigateTo('/')
+    return leaveDemo()
   }
   const { signOut } = useFirebaseAuth()
   const uid = authStore.currentUser?.uid ?? null

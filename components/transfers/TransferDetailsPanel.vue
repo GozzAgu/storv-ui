@@ -59,7 +59,7 @@
           <span class="s-transfer-panel__step-meta">
             <template v-if="step.at">{{ step.at }}</template>
             <template v-else-if="step.state === 'current'">Waiting</template>
-            <template v-else>—</template>
+            <template v-else>-</template>
           </span>
           <span v-if="step.by" class="s-transfer-panel__step-by">by {{ step.by }}</span>
         </li>
@@ -95,7 +95,7 @@
                 </span>
               </template>
               <span v-else class="s-transfer-panel__muted">{{
-                row.loading ? 'Loading details…' : '—'
+                row.loading ? 'Loading details…' : '-'
               }}</span>
             </span>
             <span class="s-transfer-panel__qty">{{ row.quantity ?? 1 }}</span>

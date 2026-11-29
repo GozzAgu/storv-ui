@@ -412,7 +412,7 @@ const VALID_STATUSES = new Set<StorefrontInquiryStatus>([
 ])
 
 const PAGE_SIZE = 50
-const EMPTY_PAYMENT = '—'
+const EMPTY_PAYMENT = '-'
 
 const { authFetch } = useAuthenticatedFetch()
 const storesStore = useStoresStore()

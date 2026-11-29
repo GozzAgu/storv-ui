@@ -2114,11 +2114,9 @@ html.dark .mko-board__bar > span {
   color: #ffffff;
 }
 
-/* The header over the photo: white type, the reversed logo, a solid white Start free */
-.mk-header--overlay {
-  --s-text: #ffffff;
-  --s-text-2: rgb(255 255 255 / 0.8);
-  --s-text-muted: rgb(255 255 255 / 0.6);
+/* The header over the photo: white type, the reversed logo, a solid white Start free.
+   White goes on the bar's own controls only: the dropdown panels keep the page's colours. */
+.mk .mk-header--overlay .mk-burger {
   color: #ffffff;
 }
 

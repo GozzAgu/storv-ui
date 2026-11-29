@@ -431,7 +431,7 @@ useHead({
   title: `Departments - Storvv`,
 })
 
-const EMPTY_CELL = '—'
+const EMPTY_CELL = '-'
 
 const showDepartmentModal = ref(false)
 const editingDepartment = ref<Department | null>(null)

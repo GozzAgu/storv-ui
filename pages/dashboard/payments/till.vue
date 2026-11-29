@@ -73,7 +73,7 @@
                       : 's-record-totals__value--warning'
                   "
                 >
-                  {{ countedValid ? money(differenceKobo) : '—' }}
+                  {{ countedValid ? money(differenceKobo) : '-' }}
                 </dd>
               </div>
             </dl>

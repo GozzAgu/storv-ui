@@ -194,7 +194,7 @@ export async function runBulkPriceUpdate(
             const item = byId.get(plan.id)!
             const cost =
               plan.costChanged && plan.before.cost !== plan.after.cost
-                ? `Cost ${plan.before.cost ?? '—'} → ${plan.after.cost ?? '—'}`
+                ? `Cost ${plan.before.cost ?? 'none'} → ${plan.after.cost ?? 'none'}`
                 : ''
             return {
               name: (getInventoryItemDisplayName(item as InventoryItem) || 'Product').slice(0, 120),

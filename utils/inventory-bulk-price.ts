@@ -97,7 +97,8 @@ function parseAdjustment(raw: unknown, label: string, allowZero: boolean): Price
 export function parseBulkPriceChange(input: unknown): BulkPriceChange {
   const body = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
   const change: BulkPriceChange = {}
-  if (body.unitPrice != null) change.unitPrice = parseAdjustment(body.unitPrice, 'Unit price', false)
+  if (body.unitPrice != null)
+    change.unitPrice = parseAdjustment(body.unitPrice, 'Unit price', false)
   if (body.costPrice != null) change.costPrice = parseAdjustment(body.costPrice, 'Cost price', true)
   if (!change.unitPrice && !change.costPrice) {
     throw new Error('Choose a new unit price or cost price')
@@ -183,8 +184,7 @@ export function planItemPriceChange(
     if (num(item.originalPrice) !== null) patch.originalPrice = newPrice
     // An active discount keeps its percentage on the new price.
     if (discounted !== null) {
-      const pct =
-        discountPct ?? (price && price > 0 ? ((price - discounted) / price) * 100 : 0)
+      const pct = discountPct ?? (price && price > 0 ? ((price - discounted) / price) * 100 : 0)
       newDiscounted = round2(newPrice * (1 - pct / 100))
       patch.originalPrice = newPrice
       patch.discountedPrice = newDiscounted
@@ -251,7 +251,9 @@ function textField(item: Record<string, unknown>, name: string): string {
  */
 export function bulkPriceGroupKey(item: Record<string, unknown>): string {
   const norm = (s: string) => s.toLowerCase().replace(/\s+/g, ' ')
-  return `${norm(textField(item, 'name'))}|${norm(textField(item, 'brand') || textField(item, 'model'))}`
+  return `${norm(textField(item, 'name'))}|${norm(
+    textField(item, 'brand') || textField(item, 'model')
+  )}`
 }
 
 export function bulkPriceGroupLabel(item: Record<string, unknown>): string {

@@ -16,7 +16,7 @@
         type="password"
         inputmode="numeric"
         autocomplete="new-password"
-        placeholder="4–6 digits"
+        placeholder="4 to 6 digits"
         maxlength="6"
         :disabled="saving"
       />

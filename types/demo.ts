@@ -117,6 +117,8 @@ export interface DemoTransfer {
 
 export interface DemoState {
   version: 2 | 3 | 4 | 5 | 6 | 7 | 8
+  /** Quick look (one shop) or the full tour; older saved states are the full demo. */
+  variant?: 'quick' | 'full'
   currentStoreId: string
   currencyCode: string
   currencySymbol: string

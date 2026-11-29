@@ -8,7 +8,7 @@ import type {
   DemoState,
   DemoStoreRecord,
 } from '~/types/demo'
-import { DEMO_STORAGE_KEY } from '~/utils/demo-mode'
+import { DEMO_STORAGE_KEY, getStoredDemoVariant, type DemoVariant } from '~/utils/demo-mode'
 import { sanitizeDemoDisplayDashes } from '~/utils/demo-display-text'
 import { createDemoSeedState, demoId, nextDemoReceiptNumber } from '~/utils/demo-seed'
 import { normalizeEntityName } from '~/utils/capitalize-text'
@@ -52,14 +52,21 @@ function isValidDemoState(value: unknown): value is DemoState {
   )
 }
 
+/** The variant this browser chose; the full demo when none was chosen yet. */
+function wantedVariant(): DemoVariant {
+  return getStoredDemoVariant() ?? 'full'
+}
+
 function loadState(): DemoState {
-  if (!import.meta.client) return createDemoSeedState()
+  const variant = wantedVariant()
+  if (!import.meta.client) return createDemoSeedState(variant)
   try {
     const raw = localStorage.getItem(DEMO_STORAGE_KEY)
-    if (!raw) return createDemoSeedState()
+    if (!raw) return createDemoSeedState(variant)
     const parsed = JSON.parse(raw) as DemoState
-    if (!isValidDemoState(parsed) || parsed.version < 8) {
-      const fresh = createDemoSeedState()
+    // A saved demo from the other variant starts over; the same variant keeps the visitor's work
+    if (!isValidDemoState(parsed) || parsed.version < 8 || (parsed.variant ?? 'full') !== variant) {
+      const fresh = createDemoSeedState(variant)
       saveState(fresh)
       return fresh
     }
@@ -71,7 +78,7 @@ function loadState(): DemoState {
     }
     return state
   } catch {
-    return createDemoSeedState()
+    return createDemoSeedState(variant)
   }
 }
 
@@ -169,8 +176,14 @@ export const useDemoAppStore = defineStore('demoApp', {
     },
 
     reset() {
-      this.state = createDemoSeedState()
+      this.state = createDemoSeedState(wantedVariant())
       this.persist()
+    },
+
+    /** Load the saved demo again, e.g. after the variant changed. */
+    reload() {
+      this.state = loadState()
+      this.hydrated = import.meta.client
     },
 
     setCurrentStore(storeId: string) {

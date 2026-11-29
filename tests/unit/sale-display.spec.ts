@@ -21,8 +21,8 @@ describe('formatSaleWhen', () => {
 
   it('keeps the full timestamp for the tooltip and copes with missing dates', () => {
     expect(formatSaleWhen(new Date(2026, 10, 21, 10, 0), now).title).toContain('2026')
-    expect(formatSaleWhen(null, now)).toEqual({ label: '—', title: '' })
-    expect(formatSaleWhen('not a date', now)).toEqual({ label: '—', title: '' })
+    expect(formatSaleWhen(null, now)).toEqual({ label: '-', title: '' })
+    expect(formatSaleWhen('not a date', now)).toEqual({ label: '-', title: '' })
   })
 })
 

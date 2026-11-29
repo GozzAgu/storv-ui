@@ -511,7 +511,7 @@
                         </td>
                         <td>
                           <span class="s-table__primary s-transfer-table__clip">{{
-                            transferItemNames(transfer) || '—'
+                            transferItemNames(transfer) || '-'
                           }}</span>
                           <span class="s-table__secondary">{{ transferUnitLabel(transfer) }}</span>
                         </td>
@@ -2267,7 +2267,7 @@ function transferRouteEnds(transfer: TransferRecord) {
 
 /** "Cars › Sedan" under a branch name; older transfers saved no category path. */
 function transferFolderLabel(path: string[] | undefined): string {
-  return formatTransferEndpoint('', path) || '—'
+  return formatTransferEndpoint('', path) || '-'
 }
 
 function transferRoute(transfer: TransferRecord): string {
@@ -2294,7 +2294,7 @@ function toDate(value: unknown): Date | null {
 /** "15 Oct 2026, 14:32". */
 function formatTransferDate(value: unknown): string {
   const d = toDate(value)
-  if (!d) return '—'
+  if (!d) return '-'
   return d.toLocaleString(undefined, {
     day: 'numeric',
     month: 'short',

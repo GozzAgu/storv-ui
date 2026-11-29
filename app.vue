@@ -30,7 +30,28 @@ if (import.meta.client && hasNativeBootSplash()) {
   setTimeout(dismissNativeBootSplash, NATIVE_BOOT_SPLASH_MAX_MS)
 }
 
+/*
+ * Development only: here Nuxt delivers every stylesheet through JavaScript, so the server's HTML
+ * would paint unstyled for a moment on each refresh. Keep the page hidden until the app has
+ * mounted (styles are in by then), with a timer as a safety net. Production builds link the CSS
+ * in the page head instead, so none of this ships.
+ */
+if (import.meta.dev) {
+  useHead({
+    style: [{ key: 'dev-no-fouc', innerHTML: 'html:not(.dev-styled){visibility:hidden}' }],
+    script: [
+      {
+        key: 'dev-no-fouc-fallback',
+        tagPosition: 'head',
+        innerHTML:
+          "setTimeout(function(){document.documentElement.classList.add('dev-styled')},4000)",
+      },
+    ],
+  })
+}
+
 onMounted(() => {
+  if (import.meta.dev) document.documentElement.classList.add('dev-styled')
   if (!isCapacitorNative()) return
   markCapacitorDocument()
 })

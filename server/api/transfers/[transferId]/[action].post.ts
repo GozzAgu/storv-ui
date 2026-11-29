@@ -4,7 +4,7 @@ import { requireAuth } from '~/server/utils/store-auth'
 import { assertRateLimit } from '~/server/utils/rate-limit'
 import { runTransferAction } from '~/server/utils/transfers/service'
 
-/** POST /api/transfers/:transferId/:action — dispatch | receive | reject | cancel | track. */
+/** POST /api/transfers/:transferId/:action: dispatch | receive | reject | cancel | track. */
 export default defineEventHandler(async (event) => {
   const auth = await requireAuth(event)
   await assertRateLimit(event, {

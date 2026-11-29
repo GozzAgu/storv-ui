@@ -31,7 +31,11 @@ export function folderPathNames(
 export function normalizeFolderPath(raw: unknown): string[] {
   if (!Array.isArray(raw)) return []
   return raw
-    .map((n) => String(n ?? '').trim().slice(0, 120))
+    .map((n) =>
+      String(n ?? '')
+        .trim()
+        .slice(0, 120)
+    )
     .filter(Boolean)
     .slice(0, MAX_FOLDER_DEPTH)
 }

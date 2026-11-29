@@ -35,7 +35,9 @@
         <div v-for="end in routeEnds" :key="end.key" class="s-act-card__end">
           <span class="s-act-card__label">{{ end.label }}</span>
           <span class="s-act-card__branch">{{ end.branch || 'Unknown branch' }}</span>
-          <span class="s-act-card__crumbs">{{ end.path.length ? end.path.join(' › ') : '—' }}</span>
+          <span class="s-act-card__crumbs">{{
+            end.path.length ? end.path.join(' › ') : 'Top level'
+          }}</span>
         </div>
         <ArrowRight :size="14" :stroke-width="2" class="s-act-card__arrow" aria-hidden="true" />
       </div>
@@ -93,12 +95,12 @@
             <span v-if="line.meta" class="s-act-card__muted">{{ line.meta }}</span>
             <span v-if="line.note" class="s-act-card__note">{{ line.note }}</span>
           </span>
-          <span class="s-act-card__num">{{ line.qty ?? '—' }}</span>
+          <span class="s-act-card__num">{{ line.qty ?? '-' }}</span>
           <span class="s-act-card__num">
             <s v-if="line.was !== undefined && line.was !== line.amount" class="s-act-card__muted">
               {{ formatCurrency(line.was) }}
             </s>
-            {{ line.amount !== undefined ? formatCurrency(line.amount) : '—' }}
+            {{ line.amount !== undefined ? formatCurrency(line.amount) : '-' }}
           </span>
         </div>
       </div>
@@ -160,7 +162,7 @@ const exactTime = computed(() => {
       ? props.log.createdAt
       : new Date(String(props.log.createdAt))
   return Number.isNaN(d.getTime())
-    ? '—'
+    ? '-'
     : d.toLocaleString(undefined, {
         weekday: 'short',
         day: 'numeric',
@@ -183,9 +185,9 @@ const routeEnds = computed(() => {
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}T/
 
-/** Money in the viewer's currency, ISO dates as dates, yes/no for booleans, "—" for empty. */
+/** Money in the viewer's currency, ISO dates as dates, yes/no for booleans, "None" for empty. */
 function show(value: ActivityValue | undefined, money?: boolean): string {
-  if (value === null || value === undefined || value === '') return '—'
+  if (value === null || value === undefined || value === '') return 'None'
   if (money && typeof value === 'number') return formatCurrency(value)
   if (typeof value === 'boolean') return value ? 'Yes' : 'No'
   if (typeof value === 'number') return value.toLocaleString()

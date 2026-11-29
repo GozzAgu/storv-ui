@@ -240,7 +240,7 @@ async function handleGoogleSignUp(resumeRedirect = false) {
       return
     }
     if (!outcome.isNewAccount) {
-      toast.info('Welcome back — you already have a Storvv account.')
+      toast.info('Welcome back. You already have a Storvv account.')
     }
     if (userStore.userData) {
       await navigateTo(resolvePostSignInDestination(userStore.userData))

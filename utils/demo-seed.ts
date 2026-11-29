@@ -356,9 +356,10 @@ function seedReceipts(state: DemoState) {
   ]
 }
 
-export function createDemoSeedState(): DemoState {
+export function createDemoSeedState(variant: 'quick' | 'full' = 'full'): DemoState {
   const state: DemoState = {
     version: 8,
+    variant,
     currentStoreId: DEMO_STORE_LAGOS,
     currencyCode: 'NGN',
     currencySymbol: '₦',
@@ -395,6 +396,11 @@ export function createDemoSeedState(): DemoState {
     ],
   }
   seedReceipts(state)
+  // Quick look: just the Lagos shop, so nothing points at branches that aren't there
+  if (variant === 'quick') {
+    state.stores = state.stores.filter((store) => store.id === DEMO_STORE_LAGOS)
+    state.transfers = []
+  }
   return state
 }
 
