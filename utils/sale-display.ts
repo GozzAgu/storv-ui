@@ -40,9 +40,9 @@ export function formatSaleWhen(
   value: string | Date | null | undefined,
   now: Date = new Date()
 ): { label: string; title: string } {
-  if (!value) return { label: '—', title: '' }
+  if (!value) return { label: '-', title: '' }
   const date = value instanceof Date ? value : new Date(value)
-  if (Number.isNaN(date.getTime())) return { label: '—', title: '' }
+  if (Number.isNaN(date.getTime())) return { label: '-', title: '' }
 
   const title = date.toLocaleString('en-US', {
     weekday: 'short',

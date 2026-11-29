@@ -106,13 +106,13 @@
                 <span v-if="itemDate(item)" :title="formatSaleWhen(itemDate(item)).title">{{
                   formatSaleWhen(itemDate(item)).label
                 }}</span>
-                <template v-else>–</template>
+                <template v-else>-</template>
               </td>
               <td v-if="canViewProfitAndCost" class="s-table__num">
                 <template v-if="resolveItemUnitCost(item) !== undefined">
                   {{ formatCurrency(resolveItemUnitCost(item)!) }}
                 </template>
-                <span v-else class="s-table__muted">–</span>
+                <span v-else class="s-table__muted">-</span>
               </td>
               <td v-if="canViewFinancials" class="s-table__num">
                 <SBadge v-if="!hasSaleUnitPrice(item)" tone="warning">No price</SBadge>
@@ -325,7 +325,7 @@ async function savePrice() {
 const foldersById = computed(() => new Map(inventoryStore.folders.map((f) => [f.id, f])))
 
 function folderName(folderId: string): string {
-  return foldersById.value.get(folderId)?.name ?? '–'
+  return foldersById.value.get(folderId)?.name ?? '-'
 }
 
 function itemSerial(item: InventoryItem): string {

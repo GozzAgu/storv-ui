@@ -17,7 +17,16 @@ import { sanitizeDemoDisplayDashes } from '~/utils/demo-display-text'
 import { normalizeEntityName } from '~/utils/capitalize-text'
 import { demoId } from '~/utils/demo-seed'
 import { trackDemoAction } from '~/utils/demo-tracker'
-import { DEMO_USER_UID, isDemoModeActive, markDemoSessionActive } from '~/utils/demo-mode'
+import {
+  DEMO_USER_UID,
+  clearDemoSession,
+  getStoredDemoVariant,
+  isDemoModeActive,
+  markDemoSessionActive,
+  setStoredDemoVariant,
+  type DemoVariant,
+} from '~/utils/demo-mode'
+import { SITE_URL } from '~/utils/marketing-seo'
 import {
   getDemoExtrasActivityLogs,
   getDemoExtrasBuybacks,
@@ -328,7 +337,12 @@ function buildInventoryForStore(store: DemoStoreRecord) {
 }
 
 export function getDemoSampleNotifications(): Notification[] {
-  return getDemoExtrasNotifications()
+  // Skip notes about branches this demo doesn't have (the quick look is one shop)
+  const storeIds = new Set(useDemoAppStore().state.stores.map((store) => store.id))
+  return getDemoExtrasNotifications().filter((note) => {
+    const storeId = (note.metadata as { storeId?: string } | undefined)?.storeId
+    return !storeId || storeIds.has(storeId)
+  })
 }
 
 export function getDemoActivityLogs(storeId: string): ActivityLog[] {
@@ -842,4 +856,39 @@ export async function applyDemoDeleteStore(storeId: string) {
   demo.hydrate()
   demo.removeStoreRecord(storeId)
   await syncDemoToPinia()
+}
+
+/** Drops the stand-in demo login, so nothing outside `/demo` can run on it. */
+export function resetDemoAuth() {
+  if (!import.meta.client) return
+  const authStore = useAuthStore()
+  if (authStore.currentUser?.uid === DEMO_USER_UID) {
+    authStore.$patch({ currentUser: null })
+  }
+  demoAuthReady = false
+}
+
+/**
+ * Leave the demo for the marketing home page. On the app subdomain `/` opens the real dashboard,
+ * which would run on the leftover demo login and fall back to sign-in on refresh, so go to the
+ * marketing site instead.
+ */
+export function leaveDemo() {
+  clearDemoSession()
+  resetDemoAuth()
+  const onAppHost = import.meta.client && window.location.hostname.startsWith('app.')
+  return navigateTo(onAppHost ? `${SITE_URL}/` : '/', { external: onAppHost })
+}
+
+/**
+ * Enter the quick look or the full tour. Switching variant starts that demo fresh; choosing the
+ * same one again keeps the visitor's work. The quick look runs on the free plan, the tour on
+ * Enterprise so every feature shows.
+ */
+export function enterDemoVariant(variant: DemoVariant) {
+  const changed = getStoredDemoVariant() !== variant
+  setStoredDemoVariant(variant)
+  useDemoAppStore().reload()
+  if (changed) resetDemoExtras()
+  setDemoSubscriptionOverride(variant === 'quick' ? 'storvv_micro' : 'storvv_enterprise')
 }

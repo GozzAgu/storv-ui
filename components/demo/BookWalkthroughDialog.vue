@@ -158,7 +158,7 @@ import SInput from '~/components/s/SInput.vue'
 import SSelect from '~/components/s/SSelect.vue'
 import STextarea from '~/components/s/STextarea.vue'
 import { markRequested, useWalkthrough } from '~/composables/useWalkthrough'
-import { clearDemoSession } from '~/utils/demo-mode'
+import { leaveDemo } from '~/utils/demo-bridge'
 import { flushDemoActivity, getDemoInsightIds, trackDemoAction } from '~/utils/demo-tracker'
 import {
   DEMO_LEAD_LIMITS,
@@ -221,8 +221,8 @@ const points = [
 
 const branchOptions = [
   { label: '1 branch', value: '1' },
-  { label: '2–3 branches', value: '2-3' },
-  { label: '4–10 branches', value: '4-10' },
+  { label: '2 to 3 branches', value: '2-3' },
+  { label: '4 to 10 branches', value: '4-10' },
   { label: 'More than 10', value: '10+' },
 ]
 
@@ -303,8 +303,7 @@ async function submit() {
 function exitDemo() {
   trackDemoAction('exit')
   flushDemoActivity()
-  clearDemoSession()
-  void navigateTo('/')
+  void leaveDemo()
 }
 
 /** Cancel: on the exit prompt this still leaves the demo, as they asked. */

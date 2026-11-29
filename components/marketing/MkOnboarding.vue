@@ -124,7 +124,7 @@ interface BoardItem {
   name: string
   meta: string
   value: string
-  /** Bar length, 0–100. Left out for rows that aren't a measure. */
+  /** Bar length, 0 to 100. Left out for rows that aren't a measure. */
   share?: number
 }
 
@@ -223,7 +223,7 @@ const rows: Row[] = [
     text: 'Storvv runs in the browser on any phone, tablet or laptop. Staff sign in on their own device and pick up where the counter left off.',
     links: [
       { label: 'Start free', to: signupUrl.value, primary: true },
-      { label: 'Try the demo', to: '/demo/dashboard' },
+      { label: 'Try the demo', to: '/demo' },
     ],
     boardLabel: 'Sample week · share of sales by device',
     board: [

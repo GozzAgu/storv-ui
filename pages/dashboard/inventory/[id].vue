@@ -1730,7 +1730,7 @@ const inventoryBack = computed(() => {
     : { to: '/dashboard/inventory', label: 'Inventory' }
 })
 
-const EMPTY_CELL = '—'
+const EMPTY_CELL = '-'
 
 const childFolders = computed(() =>
   folder.value ? getChildFolders(inventoryStore.folders, folder.value.id) : []

@@ -1,5 +1,5 @@
 /**
- * Storvv's own icon set. One style everywhere: a 24px grid, a rounded 1.6 stroke, and two tones —
+ * Storvv's own icon set. One style everywhere: a 24px grid, a rounded 1.6 stroke, and two tones:
  * a stronger fill (`tone: 'fill'`) on the part that matters and a soft fill (`tone: 'soft'`) on the
  * rest. Colour comes from `currentColor`, so icons follow light and dark mode. Rendered by
  * components/brand/StorvvIcon.vue.

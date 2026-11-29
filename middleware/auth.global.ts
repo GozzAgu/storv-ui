@@ -5,6 +5,7 @@ import { isCapacitorNative } from '~/utils/capacitor-env'
 import { isCapacitorMarketingRoot } from '~/utils/capacitor-root-path'
 import { isTwoFactorSessionVerified } from '~/utils/two-factor-session'
 import { isOnboardingExemptDashboardPath } from '~/utils/onboarding-routes'
+import { DEMO_USER_UID, hasDemoSessionFlag, toDemoDashboardPath } from '~/utils/demo-mode'
 
 export default defineNuxtRouteMiddleware(async (to, from) => {
   // Only run on client side (Firebase Auth is client-only)
@@ -64,6 +65,20 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
 
     if (!authStore.loading && !authStore.currentUser) {
       return navigateTo('/signin')
+    }
+
+    // The stand-in demo login never runs the real dashboard: back into the demo while its session
+    // lasts, otherwise drop it and sign in properly (a refresh used to land here half-working).
+    if (authStore.currentUser?.uid === DEMO_USER_UID) {
+      if (hasDemoSessionFlag()) {
+        return navigateTo(
+          { path: toDemoDashboardPath(to.path), query: to.query, hash: to.hash },
+          { replace: true }
+        )
+      }
+      const { resetDemoAuth } = await import('~/utils/demo-bridge')
+      resetDemoAuth()
+      return navigateTo('/signin', { replace: true })
     }
 
     if (authStore.currentUser) {

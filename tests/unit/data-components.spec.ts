@@ -26,7 +26,7 @@ describe('SSearch', () => {
 describe('SPagination', () => {
   it('summarises the range and moves between pages', async () => {
     const wrapper = mount(SPagination, { props: { currentPage: 2, total: 250, pageSize: 100 } })
-    expect(wrapper.text()).toContain('101–200 of 250')
+    expect(wrapper.text()).toContain('101 to 200 of 250')
     expect(wrapper.text()).toContain('Page 2 of 3')
     await wrapper.get('button[aria-label="Next page"]').trigger('click')
     expect(wrapper.emitted('page-change')?.[0]).toEqual([3])

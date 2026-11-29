@@ -41,14 +41,14 @@ describe('MkHero', () => {
 
   it('lists every sector Storvv supports, as a labelled list', () => {
     const wrapper = mountHero()
-    const list = wrapper.find('.mkh__trades')
+    const list = wrapper.find('.mks__grid')
     expect(list.attributes('aria-labelledby')).toBe('mkh-proof-label')
-    const names = list.findAll('.mkh__trade-name').map((name) => name.text())
+    const names = list.findAll('.mks__name').map((name) => name.text())
     expect(names).toHaveLength(12)
     expect(names).toContain('Phones & gadgets')
     expect(names).toContain('Pharmacy & health')
     expect(names).toContain('Wholesale & procurement')
-    expect(list.findAll('.mkh__trade-line').every((line) => line.text().length > 0)).toBe(true)
+    expect(list.findAll('.mks__line').every((line) => line.text().length > 0)).toBe(true)
   })
 
   it('keeps the decorative hub away from screen readers but describes it in text', () => {

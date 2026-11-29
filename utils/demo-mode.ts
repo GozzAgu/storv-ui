@@ -15,6 +15,16 @@ export function isDemoRoutePath(path: string): boolean {
   return path === '/demo' || path.startsWith('/demo/')
 }
 
+/** The tab's demo session flag alone (not the current path). */
+export function hasDemoSessionFlag(): boolean {
+  if (import.meta.server) return false
+  try {
+    return sessionStorage.getItem(DEMO_SESSION_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 /** Active demo session (set while browsing demo dashboard). */
 export function isDemoModeActive(): boolean {
   if (import.meta.server) return false
@@ -23,7 +33,9 @@ export function isDemoModeActive(): boolean {
   } catch {
     /* ignore */
   }
-  if (typeof window !== 'undefined' && isDemoRoutePath(window.location.pathname)) {
+  // The /demo chooser itself isn't a demo session; only the pages behind it are
+  const path = typeof window !== 'undefined' ? window.location.pathname : ''
+  if (isDemoRoutePath(path) && path !== '/demo' && path !== '/demo/') {
     return true
   }
   return false
@@ -51,4 +63,33 @@ export function clearDemoSession() {
 export function toDemoDashboardPath(path: string): string {
   if (!path.startsWith('/dashboard')) return path
   return path.replace(/^\/dashboard/, '/demo/dashboard')
+}
+
+/**
+ * Two ways into the demo:
+ * - `quick`: one shop (Lagos) on the free plan, open to everyone, no tour.
+ * - `full`: every branch and feature with the guided tour, for the private access link.
+ */
+export type DemoVariant = 'quick' | 'full'
+
+export const DEMO_VARIANT_KEY = 'storvv-demo-variant'
+
+/** The variant this browser last chose, if any. */
+export function getStoredDemoVariant(): DemoVariant | null {
+  if (import.meta.server) return null
+  try {
+    const value = localStorage.getItem(DEMO_VARIANT_KEY)
+    return value === 'quick' || value === 'full' ? value : null
+  } catch {
+    return null
+  }
+}
+
+export function setStoredDemoVariant(variant: DemoVariant) {
+  if (import.meta.server) return
+  try {
+    localStorage.setItem(DEMO_VARIANT_KEY, variant)
+  } catch {
+    /* private mode: the choice lasts for this visit */
+  }
 }

@@ -26,7 +26,7 @@
         type="password"
         inputmode="numeric"
         autocomplete="off"
-        placeholder="4–6 digits"
+        placeholder="4 to 6 digits"
         :error="error ?? undefined"
         :disabled="busy"
         required

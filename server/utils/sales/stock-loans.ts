@@ -195,7 +195,7 @@ function stockLoanActivityDetails(loan: Record<string, unknown>, status: string)
   const lines = (Array.isArray(loan.lines) ? loan.lines : []) as Array<Record<string, unknown>>
   return {
     facts: [
-      { label: 'Borrower', value: String(loan.partyName || '—') },
+      { label: 'Borrower', value: String(loan.partyName || 'Not given') },
       ...(loan.partyPhone ? [{ label: 'Phone', value: String(loan.partyPhone) }] : []),
       { label: 'Status', value: status },
       { label: 'Items', value: lines.length },

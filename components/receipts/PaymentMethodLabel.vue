@@ -30,7 +30,7 @@ const ICONS = {
 
 const label = computed(() => {
   const m = String(props.method ?? '').trim()
-  return m ? m.charAt(0).toUpperCase() + m.slice(1) : '—'
+  return m ? m.charAt(0).toUpperCase() + m.slice(1) : 'Not recorded'
 })
 
 const icon = computed(() => ICONS[paymentKind(props.method)])

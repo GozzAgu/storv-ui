@@ -248,7 +248,7 @@ export async function refundSale(
           facts: [
             ...receiptActivityFacts(receipt, receiptId),
             { label: 'Refunded', value: Number(receipt.total) || 0, money: true, tone: 'bad' },
-            { label: 'Paid by', value: String(receipt.paymentMethod || '—') },
+            { label: 'Paid by', value: String(receipt.paymentMethod || 'Not recorded') },
             { label: 'Back in stock', value: `${plan.count} item(s)` },
             ...(holds.count ? [{ label: 'Held for inspection', value: `${holds.count} item(s)` }] : []),
             ...(reason ? [{ label: 'Reason', value: reason }] : []),

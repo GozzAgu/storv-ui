@@ -8,6 +8,7 @@
  * Skipped on localhost and Vercel preview (*.vercel.app) so dev/preview behave normally.
  */
 import { isMarketingPath } from '~/utils/marketing-paths'
+import { hasDemoSessionFlag } from '~/utils/demo-mode'
 
 export default defineNuxtRouteMiddleware((to) => {
   const host = getHostname()
@@ -35,9 +36,9 @@ export default defineNuxtRouteMiddleware((to) => {
     return navigateTo(target, { external: true })
   }
 
-  // App host: root should open the product, not the marketing page
+  // App host: root should open the product, not the marketing page (the demo, mid-demo)
   if (isApp && to.path === '/') {
-    return navigateTo('/dashboard')
+    return navigateTo(hasDemoSessionFlag() ? '/demo/dashboard' : '/dashboard')
   }
 })
 

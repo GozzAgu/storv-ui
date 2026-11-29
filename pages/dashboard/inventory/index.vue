@@ -379,7 +379,7 @@
                   <span v-if="folder.trackProfit" :class="folderProfitToneClass(folder.id)">
                     {{ formatFolderProfit(folder.id) }}
                   </span>
-                  <span v-else class="s-table__muted">–</span>
+                  <span v-else class="s-table__muted">-</span>
                 </td>
                 <td class="s-hide-md">
                   <span class="s-dept-table__type">{{

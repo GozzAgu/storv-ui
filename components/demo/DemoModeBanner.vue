@@ -3,7 +3,7 @@
     <div class="s-banner__lead">
       <FlaskConical class="s-banner__icon" :size="16" :stroke-width="2" aria-hidden="true" />
       <p class="s-banner__text">
-        <strong>You're exploring a demo.</strong>
+        <strong>{{ variantLabel }}</strong>
         <span class="s-demo-banner__more">
           Sample data, saved only in this browser. Want help setting up your store?
         </span>
@@ -12,6 +12,9 @@
     <div class="s-banner__actions">
       <SButton size="sm" variant="ghost" class="s-demo-banner__reset" @click="onReset">
         Reset
+      </SButton>
+      <SButton size="sm" variant="ghost" to="/demo">
+        Switch<span class="s-demo-banner__long">&nbsp;demo</span>
       </SButton>
       <SButton size="sm" variant="ghost" @click="requestExit">
         Exit<span class="s-demo-banner__long">&nbsp;demo</span>
@@ -30,8 +33,17 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { CalendarDays, FlaskConical } from '~/icons'
 import SButton from '~/components/s/SButton.vue'
+import { useDemoAppStore } from '~/stores/demoApp'
+
+/** Which demo this is: the one-shop quick look or the full tour. */
+const variantLabel = computed(() =>
+  useDemoAppStore().state.variant === 'quick'
+    ? "You're in the quick look."
+    : "You're exploring the full demo."
+)
 import { useWalkthrough } from '~/composables/useWalkthrough'
 import { useDemoConversionNudge } from '~/composables/useDemoConversionNudge'
 import { resetDemoExtrasData, syncDemoToPinia } from '~/utils/demo-bridge'

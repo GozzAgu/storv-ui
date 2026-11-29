@@ -435,7 +435,7 @@ definePageMeta({
 })
 
 const PAGE_SIZE = 50
-const EMPTY_CELL = '—'
+const EMPTY_CELL = '-'
 
 const route = useRoute()
 const router = useRouter()

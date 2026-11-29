@@ -194,10 +194,10 @@
                     s.topPages
                       .slice(0, 3)
                       .map((p) => p.label)
-                      .join(', ') || '—'
+                      .join(', ') || 'None'
                   }}
                 </td>
-                <td>{{ actionSummary(s.actions) || '—' }}</td>
+                <td>{{ actionSummary(s.actions) || 'None' }}</td>
                 <td>
                   {{ s.utmSource || s.referrerHost || 'Direct' }}
                   <span class="s-demo-insights__muted">
@@ -419,7 +419,7 @@ function formatDuration(seconds: number): string {
 }
 
 function formatWhen(iso: string | null): string {
-  if (!iso) return '—'
+  if (!iso) return '-'
   return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }
 

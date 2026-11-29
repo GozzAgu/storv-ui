@@ -4,7 +4,7 @@
     class="s-c s-pagination"
     :aria-label="label"
   >
-    <p class="s-pagination__summary">{{ rangeStart }}–{{ rangeEnd }} of {{ total }}</p>
+    <p class="s-pagination__summary">{{ rangeStart }} to {{ rangeEnd }} of {{ total }}</p>
     <div class="s-pagination__controls">
       <SIconButton
         label="Previous page"

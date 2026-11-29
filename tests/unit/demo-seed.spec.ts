@@ -62,4 +62,18 @@ describe('demo-seed', () => {
     const furnitureChildren = ph.folders.filter((f) => f.parentId === furniture.id)
     expect(furnitureChildren.map((f) => f.name).sort()).toEqual(['Chairs', 'Office Chairs'])
   })
+
+  it('seeds the quick look as one Lagos shop with no transfers', () => {
+    const state = createDemoSeedState('quick')
+    expect(state.variant).toBe('quick')
+    expect(state.stores.map((s) => s.name)).toEqual(['Lagos, Lekki'])
+    expect(state.transfers).toEqual([])
+    expect(state.stores[0]!.receipts.length).toBeGreaterThan(0)
+  })
+
+  it('seeds the full demo with every branch', () => {
+    const state = createDemoSeedState('full')
+    expect(state.variant).toBe('full')
+    expect(state.stores).toHaveLength(3)
+  })
 })

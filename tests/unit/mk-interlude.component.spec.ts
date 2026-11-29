@@ -5,7 +5,7 @@ import { useMarketingMotion } from '~/composables/useMarketingMotion'
 
 describe('MkInterlude', () => {
   it('describes each drawing once for screen readers and hides the moving parts', () => {
-    for (const variant of ['journey', 'notes', 'branches'] as const) {
+    for (const variant of ['journey', 'branches'] as const) {
       const wrapper = mount(MkInterlude, { props: { variant } })
       const root = wrapper.find('.mkl')
       expect(root.attributes('role')).toBe('img')
@@ -15,6 +15,17 @@ describe('MkInterlude', () => {
       }
       wrapper.unmount()
     }
+  })
+
+  it('gives the live feed a real heading and hides its moving lanes', () => {
+    const wrapper = mount(MkInterlude, {
+      props: { variant: 'notes' },
+      global: { stubs: { MkSectionHead: { template: '<h2 id="home-feed-title">Live feed</h2>' } } },
+    })
+    expect(wrapper.find('.mkl').attributes('role')).toBeUndefined()
+    expect(wrapper.find('section').attributes('aria-labelledby')).toBe('home-feed-title')
+    expect(wrapper.find('.mkl__notes').attributes('aria-hidden')).toBe('true')
+    wrapper.unmount()
   })
 
   it('walks a sale from stock to the report', () => {

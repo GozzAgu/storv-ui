@@ -215,8 +215,8 @@ function formatDuration(seconds: number): string {
 
 const BRANCH_LABELS: Record<string, string> = {
   '1': '1 branch',
-  '2-3': '2–3 branches',
-  '4-10': '4–10 branches',
+  '2-3': '2 to 3 branches',
+  '4-10': '4 to 10 branches',
   '10+': 'More than 10 branches',
 }
 
@@ -237,13 +237,13 @@ export async function notifyDemoLead(
 
   const rows: Array<[string, string]> = [
     ['Name', lead.name],
-    ['Business', lead.business || '—'],
-    ['WhatsApp / phone', lead.phone || '—'],
-    ['Email', lead.email || '—'],
+    ['Business', lead.business || 'Not given'],
+    ['WhatsApp / phone', lead.phone || 'Not given'],
+    ['Email', lead.email || 'Not given'],
     ['Prefers', lead.preferredContact],
-    ['Branches', BRANCH_LABELS[lead.branches] ?? '—'],
-    ['Sells', lead.sells || '—'],
-    ['Message', lead.message || '—'],
+    ['Branches', BRANCH_LABELS[lead.branches] ?? 'Not given'],
+    ['Sells', lead.sells || 'Not given'],
+    ['Message', lead.message || 'Not given'],
     ['From', lead.source.replace(/_/g, ' ')],
   ]
   if (activity) {
@@ -255,13 +255,13 @@ export async function notifyDemoLead(
         activity.topPages
           .map((p) => p.label)
           .slice(0, 4)
-          .join(', ') || '—',
+          .join(', ') || 'None',
       ],
       [
         'Did in demo',
         Object.entries(activity.actions)
           .map(([name, n]) => `${name.replace(/_/g, ' ')} ×${n}`)
-          .join(', ') || '—',
+          .join(', ') || 'None',
       ]
     )
   }
