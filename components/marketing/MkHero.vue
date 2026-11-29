@@ -52,9 +52,14 @@
             <NuxtLink :to="signupUrl" class="mk-cta-btn" data-mk-primary>
               Create your free store
             </NuxtLink>
+            <!-- No sign-up: the demo runs in the visitor's own browser -->
+            <NuxtLink to="/demo" class="mkh__demo">
+              Try the demo
+              <ArrowRight :size="16" :stroke-width="2" aria-hidden="true" />
+            </NuxtLink>
           </div>
           <p class="mkh__walk mkh-in" style="--i: 3">
-            Want a guided tour?
+            Prefer a guided tour?
             <button type="button" @click="walkthrough.open('landing_hero')">
               Book a walkthrough
               <ArrowRight :size="14" :stroke-width="2" aria-hidden="true" />

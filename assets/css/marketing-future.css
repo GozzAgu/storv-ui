@@ -3643,3 +3643,62 @@ html.dark .mk .mkp__plan.is-featured {
     letter-spacing: 0.05em;
   }
 }
+
+/* ── Hero: Try the demo, a frosted partner to the main button ──────────── */
+
+.mkh__actions {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mkh__demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 64px;
+  padding: 0 28px;
+  border-radius: 8px 8px 24px;
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.32);
+  color: #ffffff;
+  font: 700 1rem / 1.25 var(--s-font-sans);
+  text-decoration: none;
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mkh__demo svg {
+  transition: transform 0.2s ease;
+}
+
+.mkh__demo:hover {
+  background: rgb(255 255 255 / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
+}
+
+.mkh__demo:hover svg {
+  transform: translateX(3px);
+}
+
+.mkh__demo:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Phones: the two buttons stack, full width */
+@media (max-width: 639px) {
+  .mkh__actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .mkh__actions > a {
+    justify-content: center;
+  }
+
+  .mkh__demo {
+    height: 56px;
+  }
+}
