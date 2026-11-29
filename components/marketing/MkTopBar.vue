@@ -6,10 +6,10 @@
       </p>
 
       <div class="mk-topbar__links">
-        <button type="button" class="mk-topbar__link" @click="walkthrough.open('landing_topbar')">
-          <CalendarDays :size="15" :stroke-width="1.75" aria-hidden="true" />
-          Book a walkthrough
-        </button>
+        <NuxtLink to="/demo" class="mk-topbar__link">
+          <MousePointerClick :size="15" :stroke-width="1.75" aria-hidden="true" />
+          Try the demo
+        </NuxtLink>
         <a :href="whatsappUrl" target="_blank" rel="noopener" class="mk-topbar__link">
           <MessageCircle :size="15" :stroke-width="1.75" aria-hidden="true" />
           Chat on WhatsApp
@@ -30,14 +30,12 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { ArrowRight, CalendarDays, Gift, MessageCircle, X } from '~/icons'
-import { useWalkthrough } from '~/composables/useWalkthrough'
+import { ArrowRight, Gift, MessageCircle, MousePointerClick, X } from '~/icons'
 import { useMarketingSignupUrl } from '~/composables/useMarketingSite'
 import { getTrialOffer } from '~/utils/trial-offer'
 import { storvvWhatsappLink } from '~/utils/storvv-whatsapp'
 import { TOP_BAR_DISMISS_KEY as DISMISS_KEY } from '~/utils/marketing-top-bar'
 
-const walkthrough = useWalkthrough()
 const signupUrl = useMarketingSignupUrl()
 const offer = getTrialOffer()
 const whatsappUrl = storvvWhatsappLink('Hi Storvv, I have a question about Storvv.')
