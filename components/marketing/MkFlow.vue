@@ -10,55 +10,61 @@
         align="start"
       />
 
-      <ol class="mkf__rail" aria-label="Steps">
-        <li
-          v-for="(step, i) in steps"
-          :key="step.id"
-          class="mkf__rail-item"
-          :class="`mk-tint--${step.tint}`"
-        >
-          <a :href="`#flow-${step.id}`" class="mkf__rail-link">
-            <span class="mkf__rail-num">{{ String(i + 1).padStart(2, '0') }}</span>
-            {{ step.short }}
-          </a>
-        </li>
-      </ol>
-
-      <ol class="mkf__grid">
-        <li
-          v-for="(step, i) in steps"
-          :id="`flow-${step.id}`"
-          :key="step.id"
-          class="mkf__card mk-reveal"
-          :class="[`mk-tint--${step.tint}`, { 'mkf__card--wide': i < 2 }]"
-          :style="{ '--i': i }"
-        >
-          <div class="mkf__body">
-            <span class="mkf__num"
-              ><b>Step {{ String(i + 1).padStart(2, '0') }}</b> /
-              {{ String(steps.length).padStart(2, '0') }}</span
+      <div class="mkflow">
+        <!-- The five steps as a timeline; the open one shows its screen on the right -->
+        <ol class="mkflow__steps">
+          <li
+            v-for="(step, i) in steps"
+            :id="`flow-${step.id}`"
+            :key="step.id"
+            class="mkflow__step"
+            :class="{ 'is-open': active === i, 'is-done': i < active }"
+          >
+            <button
+              :id="`flow-tab-${step.id}`"
+              type="button"
+              class="mkflow__head"
+              :aria-expanded="active === i"
+              :aria-controls="`flow-detail-${step.id}`"
+              @click="active = i"
             >
-            <h3 class="mkf__title">{{ step.title }}</h3>
-            <p class="mkf__text">{{ step.text }}</p>
-            <span v-if="step.plan" class="mk-tag">{{ step.plan }}</span>
-          </div>
-          <div class="mkf__shot">
+              <span class="mkflow__num">{{ String(i + 1).padStart(2, '0') }}</span>
+              <span class="mkflow__title">{{ step.title }}</span>
+            </button>
+            <div
+              :id="`flow-detail-${step.id}`"
+              class="mkflow__detail"
+              role="region"
+              :aria-labelledby="`flow-tab-${step.id}`"
+              :hidden="active !== i"
+            >
+              <p class="mkflow__text">{{ step.text }}</p>
+              <span v-if="step.plan" class="mkflow__plan">{{ step.plan }}</span>
+            </div>
+          </li>
+        </ol>
+
+        <figure class="mkflow__shot" :class="`mk-tint--${current.tint}`">
+          <Transition name="mkw-photo">
             <img
-              :src="step.src"
-              :alt="step.alt"
+              :key="current.id"
+              class="mkflow__img"
+              :src="current.src"
+              :alt="current.alt"
               width="1440"
               height="900"
               loading="lazy"
               decoding="async"
             />
-          </div>
-        </li>
-      </ol>
+          </Transition>
+        </figure>
+      </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import MkSectionHead from '~/components/marketing/MkSectionHead.vue'
 
 const steps = [
@@ -110,4 +116,24 @@ const steps = [
     alt: "Storvv overview with today's revenue, recent sales and items that need attention",
   },
 ]
+
+const active = ref(0)
+const current = computed(() => steps[active.value]!)
+
+// Fetch every step's screen once the section is near, so switching shows it at once
+let observer: IntersectionObserver | null = null
+onMounted(() => {
+  const section = document.getElementById('how-it-works')
+  if (!section || !('IntersectionObserver' in window)) return
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return
+      for (const step of steps) new Image().src = step.src
+      observer?.disconnect()
+    },
+    { rootMargin: '400px 0px' }
+  )
+  observer.observe(section)
+})
+onUnmounted(() => observer?.disconnect())
 </script>

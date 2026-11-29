@@ -82,6 +82,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue'
+import { useAuthStore } from '~/stores/auth'
+import { DEMO_USER_UID } from '~/utils/demo-mode'
 import { useRoute, useRouter } from 'vue-router'
 import { X } from '~/icons'
 import SButton from '~/components/s/SButton.vue'
@@ -115,6 +117,9 @@ const CARD_GAP = 16
 const VIEWPORT_MARGIN = 16
 
 const { currentUser } = useFirebaseAuth()
+const authStore = useAuthStore()
+/** Firebase's user, or the demo's stand-in login (which only lives in the auth store). */
+const tutorialUser = computed(() => currentUser.value ?? authStore.currentUser ?? null)
 const { completeTutorial, getUserDocument } = useUser()
 const { canUse, plan } = useSubscriptionFeatures()
 const route = useRoute()
@@ -348,10 +353,12 @@ function computeCardPlacement(
 }
 
 async function checkTutorialStatus() {
-  if (!currentUser.value) return
+  const user = tutorialUser.value
+  if (!user) return
 
   const forceReplay = route.query.tutorial === 'replay'
-  const userData = await getUserDocument(currentUser.value.uid)
+  // The demo has no saved profile: it only shows the tour when asked (?tutorial=replay)
+  const userData = user.uid === DEMO_USER_UID ? null : await getUserDocument(user.uid)
   const shouldShow =
     forceReplay ||
     Boolean(userData && !userData.hasCompletedTutorial && userData.hasCompletedOnboarding)
@@ -402,10 +409,18 @@ async function skipTutorial() {
 }
 
 async function finishTutorial() {
-  if (!currentUser.value) return
+  const user = tutorialUser.value
+  if (!user) return
+
+  // Nothing to save for the demo: just close the tour
+  if (user.uid === DEMO_USER_UID) {
+    showTutorial.value = false
+    emit('complete')
+    return
+  }
 
   try {
-    await completeTutorial(currentUser.value.uid)
+    await completeTutorial(user.uid)
     showTutorial.value = false
     emit('complete')
   } catch (error) {
