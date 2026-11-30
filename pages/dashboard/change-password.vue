@@ -114,7 +114,6 @@ const errorMessage = ref('')
 
 const userStore = useUserStore()
 const authStore = useAuthStore()
-const route = useRoute()
 
 // Redirect non-staff or staff who already changed password
 onMounted(() => {
