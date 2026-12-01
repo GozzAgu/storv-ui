@@ -13,8 +13,8 @@ export default {
     extend: {
       fontFamily: {
         sans: [
-          'Plus Jakarta Sans Variable',
-          'Plus Jakarta Sans',
+          'Albert Sans Variable',
+          'Albert Sans',
           '-apple-system',
           'BlinkMacSystemFont',
           'Segoe UI',
@@ -24,8 +24,8 @@ export default {
           'sans-serif',
         ],
         display: [
-          'Plus Jakarta Sans Variable',
-          'Plus Jakarta Sans',
+          'Albert Sans Variable',
+          'Albert Sans',
           '-apple-system',
           'BlinkMacSystemFont',
           'Segoe UI',

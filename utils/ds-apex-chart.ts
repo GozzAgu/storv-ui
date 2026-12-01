@@ -24,7 +24,7 @@ export const DS_CHART_PALETTE_FALLBACK: DsChartPalette = {
   muted: '#667085',
   grid: '#e4e7ec',
   surface: '#f2f4f7',
-  font: "'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', sans-serif",
+  font: "'Albert Sans Variable', 'Albert Sans', sans-serif",
 }
 
 export function readDsChartPalette(
