@@ -142,6 +142,7 @@
 </template>
 
 <script setup lang="ts">
+import { appShot } from '~/utils/marketing-shots'
 import { breadcrumbJsonLd } from '~/utils/marketing-seo'
 import { useMarketingSeo } from '~/composables/useMarketingSeo'
 import type { Component } from 'vue'
@@ -216,7 +217,7 @@ const areas: Area[] = [
     icon: Boxes,
     title: "Know what's on every shelf",
     path: 'inventory',
-    shot: '/marketing/app/inventory.webp',
+    shot: appShot('inventory'),
     shotAlt: 'Storvv inventory screen listing categories with item counts and stock value',
     items: [
       { icon: FolderTree, title: 'Categories', plan: 'all' },
@@ -234,7 +235,7 @@ const areas: Area[] = [
     icon: ShoppingCart,
     title: 'Ring up sales in seconds',
     path: 'receipts',
-    shot: '/marketing/app/sales.webp',
+    shot: appShot('sales'),
     shotAlt: 'Storvv sales screen showing recent receipts with totals, profit and payment status',
     items: [
       { icon: Zap, title: 'Quick Sale', plan: 'all' },
@@ -251,7 +252,7 @@ const areas: Area[] = [
     icon: BarChart3,
     title: 'See how the shop is doing',
     path: 'dashboard',
-    shot: '/marketing/app/overview.webp',
+    shot: appShot('overview'),
     shotAlt:
       'Storvv overview with revenue, sales today, outstanding balances, low stock and a revenue chart',
     items: [
@@ -268,7 +269,7 @@ const areas: Area[] = [
     icon: Users,
     title: 'The right access for everyone',
     path: 'team',
-    shot: '/marketing/app/team.webp',
+    shot: appShot('team'),
     shotAlt: 'Storvv team screen showing departments, staff counts and managers',
     items: [
       { icon: UserCog, title: 'Roles', plan: 'all' },
@@ -283,8 +284,8 @@ const areas: Area[] = [
     icon: Building2,
     title: 'One business. Every branch.',
     path: 'multi-store-sync',
-    shot: '/marketing/app/branches.webp',
-    shotAlt: 'Storvv transfers screen with stock moving between branches and approval status',
+    shot: appShot('branches'),
+    shotAlt: 'Storvv branch transfers screen with stock moving between branches and its status',
     items: [
       { icon: Building2, title: 'A second store', plan: 'medium' },
       { icon: ArrowLeftRight, title: 'Stock transfers', plan: 'medium' },

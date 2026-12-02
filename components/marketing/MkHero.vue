@@ -44,8 +44,7 @@
 
           <p class="mkh__lede mkh-in" style="--i: 1">
             Point of sale and inventory for gadget stores, supermarkets and dealers. Every sale
-            updates your <mark>stock</mark>, <mark>receipts</mark> and <mark>balances</mark> at
-            once.
+            updates your stock, receipts and balances at once.
           </p>
 
           <div class="mkh__actions mkh-in" style="--i: 2">
@@ -58,19 +57,13 @@
               <ArrowRight :size="16" :stroke-width="2" aria-hidden="true" />
             </NuxtLink>
           </div>
-          <p class="mkh__walk mkh-in" style="--i: 3">
-            Prefer a guided tour?
-            <button type="button" @click="walkthrough.open('landing_hero')">
-              Book a walkthrough
-              <ArrowRight :size="14" :stroke-width="2" aria-hidden="true" />
-            </button>
-          </p>
-          <MkTrustStrip class="mkh__trust mkh-in" style="--i: 3" />
         </div>
       </div>
+      <!-- Optional: something shown at the foot of the photo, e.g. a product screen -->
+      <slot name="showcase" />
     </div>
 
-    <div class="mk-container">
+    <div v-if="!compact" class="mk-container">
       <!-- Everything a shop runs, wired into one place -->
       <div class="mkh__hub mkh-in" style="--i: 4">
         <p class="ds-sr-only">
@@ -161,6 +154,9 @@
 </template>
 
 <script setup lang="ts">
+/** `compact`: just the photo stage (headline, buttons, trust line), without the hub and trades. */
+defineProps<{ compact?: boolean }>()
+
 /**
  * Hero photo: a finger tapping a tablet point of sale (Unsplash, free licence), kept in
  * public/marketing. It sits under frosted glass, so 1600px covers even large screens.
@@ -186,11 +182,8 @@ import StorvvIcon from '~/components/brand/StorvvIcon.vue'
 import type { StorvvIconName } from '~/utils/storvv-icons'
 import { useMarketingMotion } from '~/composables/useMarketingMotion'
 import { useMarketingSignupUrl } from '~/composables/useMarketingSite'
-import { useWalkthrough } from '~/composables/useWalkthrough'
-import MkTrustStrip from '~/components/marketing/MkTrustStrip.vue'
 
 const signupUrl = useMarketingSignupUrl()
-const walkthrough = useWalkthrough()
 const { paused, toggle } = useMarketingMotion()
 
 /* Every sector Storvv's category kinds cover (utils/category-kinds.ts), with real examples */

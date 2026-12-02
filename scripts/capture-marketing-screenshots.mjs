@@ -1,170 +1,82 @@
 /**
- * Capture marketing screenshots from the interactive demo (no auth).
- * Captures the visible app shell (sidebar, top nav, and main pane) without full-page scroll.
+ * Captures the app screens the marketing site shows, from the full interactive demo (no sign-in).
+ * Each one is the whole 1440 × 900 screen at 2x, saved as WebP in public/marketing/app.
+ * After capturing, change APP_SHOT_VERSION in utils/marketing-shots.ts so browsers fetch the new ones.
  *
  * Usage:
  *   npm run build && npm run marketing:screenshots
- * Or with a running server:
- *   MARKETING_SCREENSHOT_BASE_URL=http://localhost:3001 node scripts/capture-marketing-screenshots.mjs
+ * Or against a server that is already running:
+ *   MARKETING_SCREENSHOT_BASE_URL=http://localhost:3002 npm run marketing:screenshots
  */
 import { spawn } from 'node:child_process'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.join(__dirname, '..')
-const outDir = path.join(root, 'public/marketing/screenshots')
+const outDir = path.join(root, 'public/marketing/app')
 
-const MAIN_SELECTOR = 'main[data-dashboard-main]'
-const DEMO_STORE_ID = 'demo_store_lagos'
+const VIEWPORT = { width: 1440, height: 900 }
+const SCALE = 2
+const WEBP_QUALITY = 0.82
+const STAFF_PATH = '/demo/dashboard/stores/demo_store_lagos/departments'
 
-/** @type {import('playwright').Page} */
-async function waitForPageTitle(main, title) {
-  await main.locator('h1').filter({ hasText: title }).first().waitFor({ timeout: 60_000 })
-}
-
-/** @type {import('playwright').Page} */
-async function waitForCaptureReady(page, slug) {
-  const main = page.locator(MAIN_SELECTOR).first()
-  await main.waitFor({ timeout: 60_000 })
-
-  switch (slug) {
-    case 'dashboard':
-      await main
-        .locator('h1')
-        .filter({ hasText: /Good (morning|afternoon|evening)|Overview/i })
-        .first()
-        .waitFor({ timeout: 60_000 })
-      await main
-        .getByText(/Total sales|Inventory health|Recent activity/i)
-        .first()
-        .waitFor({
-          timeout: 60_000,
-        })
-      return
-    case 'inventory':
-      await waitForPageTitle(main, 'Categories')
-      return
-    case 'buybacks':
-      await waitForPageTitle(main, 'Customer buybacks')
-      return
-    case 'seller-loans':
-      await waitForPageTitle(main, 'Stock loans')
-      return
-    case 'receipts':
-      await waitForPageTitle(main, 'Sales')
-      await main.getByRole('tab', { name: 'Sales', exact: true }).waitFor({ timeout: 60_000 })
-      return
-    case 'receipts-outstanding':
-      await main.getByRole('tab', { name: /Outstanding/i }).click({ timeout: 60_000 })
-      await main
-        .getByText(/Outstanding|No outstanding payments/i)
-        .first()
-        .waitFor({ timeout: 60_000 })
-      return
-    case 'receipts-customers':
-      await main.getByRole('tab', { name: 'Customers', exact: true }).click({ timeout: 60_000 })
-      await main
-        .getByText(/Customers|No customers/i)
-        .first()
-        .waitFor({ timeout: 60_000 })
-      return
-    case 'payment-links':
-      await waitForPageTitle(main, 'Payment links')
-      await main
-        .locator('text=Coming soon')
-        .first()
-        .waitFor({ state: 'hidden', timeout: 15_000 })
-        .catch(() => {})
-      return
-    case 'sales-leads':
-      await waitForPageTitle(main, 'Sales leads')
-      return
-    case 'departments':
-      await main
-        .locator('h1')
-        .filter({ hasText: /^Departments$/i })
-        .first()
-        .waitFor({ timeout: 60_000 })
-      return
-    case 'analytics':
-      await main
-        .locator('h1')
-        .filter({ hasText: /Analytics/i })
-        .first()
-        .waitFor({ timeout: 60_000 })
-      return
-    case 'activity':
-      await waitForPageTitle(main, 'Activity Logs')
-      return
-    case 'multi-store-sync':
-      await waitForPageTitle(main, 'Multi-Store Sync')
-      return
-    case 'help':
-      await waitForPageTitle(main, 'Help center')
-      return
-    case 'settings':
-      await waitForPageTitle(main, 'Settings')
-      return
-    case 'profile':
-      await waitForPageTitle(main, 'Profile')
-      return
-    default:
-      throw new Error(`Unknown marketing screenshot slug: ${slug}`)
-  }
-}
-
-async function injectCaptureStyles(page) {
-  await page.addStyleTag({
-    content: `
-      main[data-dashboard-main] [role="status"] { display: none !important; }
-    `,
-  })
-}
-
-async function captureVisibleAppShell(page, outPath) {
-  await page.evaluate(() => window.scrollTo(0, 0))
-  await page.waitForTimeout(400)
-
-  const clip = await page.evaluate(() => ({
-    x: 0,
-    y: 0,
-    width: Math.round(window.innerWidth),
-    height: Math.round(window.innerHeight),
-  }))
-
-  await page.screenshot({
-    path: outPath,
-    type: 'png',
-    clip,
-  })
-
-  return clip
-}
-
+/** The screens, each with what must be on screen before it is captured */
 const CAPTURES = [
-  { slug: 'dashboard', path: '/demo/dashboard' },
-  { slug: 'inventory', path: '/demo/dashboard/inventory' },
-  { slug: 'buybacks', path: '/demo/dashboard/buybacks' },
-  { slug: 'seller-loans', path: '/demo/dashboard/seller-loans' },
-  { slug: 'receipts', path: '/demo/dashboard/receipts' },
-  { slug: 'receipts-outstanding', path: '/demo/dashboard/receipts?tab=outstanding' },
-  { slug: 'receipts-customers', path: '/demo/dashboard/receipts?tab=customers' },
-  { slug: 'sales-leads', path: '/demo/dashboard/leads' },
-  { slug: 'payment-links', path: '/demo/dashboard/payment-links' },
-  {
-    slug: 'departments',
-    path: `/demo/dashboard/stores/${DEMO_STORE_ID}/departments`,
-  },
-  { slug: 'analytics', path: '/demo/dashboard/analytics' },
-  { slug: 'activity', path: '/demo/dashboard/activity' },
-  { slug: 'multi-store-sync', path: '/demo/dashboard/multi-store-sync' },
-  { slug: 'help', path: '/demo/dashboard/help' },
-  { slug: 'settings', path: '/demo/dashboard/settings' },
-  { slug: 'profile', path: '/demo/dashboard/profile' },
+  { file: 'overview', path: '/demo/dashboard', ready: /Good (morning|afternoon|evening)/ },
+  { file: 'inventory', path: '/demo/dashboard/inventory', ready: /Categories/ },
+  { file: 'sales', path: '/demo/dashboard/receipts', ready: /Sales/ },
+  { file: 'customers', path: '/demo/dashboard/customers', ready: /Customers/ },
+  { file: 'branches', path: '/demo/dashboard/multi-store-sync', ready: /Branch transfers/, tab: /History/ },
+  { file: 'team', path: STAFF_PATH, ready: /Departments|Staff/ },
 ]
+
+/* Demo chrome that does not belong in a product shot */
+const HIDE_CSS = `
+  .s-demo-banner, .s-tour, [role="status"], .s-toast, .s-toaster { display: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; caret-color: transparent !important; }
+`
+
+async function skipTour(page) {
+  const skip = page.locator('.s-tour button', { hasText: /^Skip$/ }).first()
+  if (await skip.isVisible().catch(() => false)) await skip.click()
+}
+
+async function captureScreen(page, capture) {
+  await page.goto(capture.path, { waitUntil: 'load', timeout: 90_000 })
+  await skipTour(page)
+  const main = page.locator('#main-content').first()
+  await main.getByText(capture.ready).first().waitFor({ timeout: 60_000 })
+  if (capture.tab) {
+    await main.getByRole('tab', { name: capture.tab }).first().click()
+  }
+  await page.addStyleTag({ content: HIDE_CSS })
+  await page.evaluate(() => window.scrollTo(0, 0))
+  // Park the pointer in an empty corner so no row shows a hover state
+  await page.mouse.move(VIEWPORT.width - 4, VIEWPORT.height - 4)
+  await page.waitForTimeout(1200)
+  return page.screenshot({ type: 'png' })
+}
+
+/** Chromium encodes WebP from a canvas, so no image tools are needed */
+async function toWebp(page, png) {
+  const dataUrl = await page.evaluate(
+    async ({ src, quality }) => {
+      const img = new Image()
+      img.src = src
+      await img.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = img.naturalWidth
+      canvas.height = img.naturalHeight
+      canvas.getContext('2d').drawImage(img, 0, 0)
+      return canvas.toDataURL('image/webp', quality)
+    },
+    { src: `data:image/png;base64,${png.toString('base64')}`, quality: WEBP_QUALITY }
+  )
+  return Buffer.from(dataUrl.split(',')[1], 'base64')
+}
 
 async function waitForServer(baseUrl, maxMs = 120_000) {
   const started = Date.now()
@@ -180,14 +92,6 @@ async function waitForServer(baseUrl, maxMs = 120_000) {
   throw new Error(`Server not ready at ${baseUrl}`)
 }
 
-function startPreview(port) {
-  return spawn('npx', ['nuxt', 'preview', '--port', String(port)], {
-    cwd: root,
-    stdio: ['ignore', 'pipe', 'pipe'],
-    env: process.env,
-  })
-}
-
 async function main() {
   const port = Number(process.env.MARKETING_SCREENSHOT_PORT || 3002)
   const baseUrl = (process.env.MARKETING_SCREENSHOT_BASE_URL || `http://127.0.0.1:${port}`).replace(
@@ -196,50 +100,47 @@ async function main() {
   )
 
   let previewProc = null
-  const ownsServer = !process.env.MARKETING_SCREENSHOT_BASE_URL
-
-  if (ownsServer) {
+  if (!process.env.MARKETING_SCREENSHOT_BASE_URL) {
     console.log(`Starting preview on ${baseUrl}…`)
-    previewProc = startPreview(port)
-    previewProc.stdout?.on('data', (chunk) => process.stdout.write(chunk))
-    previewProc.stderr?.on('data', (chunk) => process.stderr.write(chunk))
+    previewProc = spawn('npx', ['nuxt', 'preview', '--port', String(port)], {
+      cwd: root,
+      stdio: ['ignore', 'inherit', 'inherit'],
+      env: process.env,
+    })
+  }
+
+  try {
     await waitForServer(baseUrl)
+    await mkdir(outDir, { recursive: true })
+
+    const browser = await chromium.launch()
+    const context = await browser.newContext({
+      baseURL: baseUrl,
+      viewport: VIEWPORT,
+      deviceScaleFactor: SCALE,
+      colorScheme: 'light',
+    })
+    await context.addInitScript(() => {
+      localStorage.setItem('sidebarCollapsed', 'false')
+    })
+    const page = await context.newPage()
+
+    // Enter the full demo once; the session lives in this browser context after that
+    await page.goto('/demo?start=full', { waitUntil: 'load', timeout: 90_000 })
+    await page.waitForURL(/\/demo\/dashboard/, { timeout: 60_000 })
+
+    for (const capture of CAPTURES) {
+      const png = await captureScreen(page, capture)
+      const webp = await toWebp(page, png)
+      const out = path.join(outDir, `${capture.file}.webp`)
+      await writeFile(out, webp)
+      console.log(`  ✓ public/marketing/app/${capture.file}.webp (${Math.round(webp.length / 1024)} KB)`)
+    }
+
+    await browser.close()
+  } finally {
+    previewProc?.kill('SIGTERM')
   }
-
-  await mkdir(outDir, { recursive: true })
-
-  const browser = await chromium.launch()
-  const context = await browser.newContext({
-    viewport: { width: 1440, height: 900 },
-    deviceScaleFactor: 2,
-    colorScheme: 'dark',
-  })
-
-  await context.addInitScript(() => {
-    localStorage.setItem('sidebarCollapsed', 'false')
-  })
-
-  const page = await context.newPage()
-
-  for (const capture of CAPTURES) {
-    const url = `${baseUrl}${capture.path}`
-    console.log(`Capturing ${capture.slug} → ${url}`)
-    await page.goto(url, { waitUntil: 'networkidle', timeout: 90_000 })
-    await waitForCaptureReady(page, capture.slug)
-    await injectCaptureStyles(page)
-    await page.waitForTimeout(800)
-
-    const clip = await captureVisibleAppShell(page, path.join(outDir, `${capture.slug}.png`))
-    console.log(
-      `  ✓ public/marketing/screenshots/${capture.slug}.png (${clip.width}×${clip.height} visible shell)`
-    )
-  }
-
-  await browser.close()
-  if (previewProc) {
-    previewProc.kill('SIGTERM')
-  }
-
   console.log('Done.')
 }
 

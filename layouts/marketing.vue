@@ -1,5 +1,5 @@
 <template>
-  <div class="ds-root s-c mk" :class="{ 'mk--pill': pillShown && !menuOpen }">
+  <div class="ds-root s-c mk mv" :class="{ 'mk--pill': pillShown && !menuOpen }">
     <!-- Hidden while the menu is open: the menu sheet is padded for the header alone -->
     <MkTopBar v-show="!menuOpen" />
     <header
@@ -252,6 +252,8 @@
 import '~/assets/css/marketing.css'
 import '~/assets/css/marketing-home.css'
 import '~/assets/css/marketing-future.css'
+// The current design system (tokens and shared parts), scoped under .mv on the root below
+import '~/assets/css/marketing-v2.css'
 import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue'
 import { ArrowRight, ArrowUp, CalendarDays, ChevronRight, Monitor, Moon, Sun } from '~/icons'
 import SButton from '~/components/s/SButton.vue'
@@ -305,7 +307,20 @@ const logoSrc = useMarketingLogo()
 /** Over the home hero photo the header uses the white logo, in either theme. */
 // Stays on while the header is over the photo, so scrolling never flips its colours mid-photo
 const headerOverPhoto = ref(true)
-const headerOverlay = computed(() => route.path === '/' && headerOverPhoto.value && !menuOpen.value)
+/** Pages that open on a dark hero (the home photo, or a navy page hero): the header goes white. */
+const PHOTO_HERO_PATHS = [
+  '/',
+  '/features',
+  '/pricing',
+  '/security',
+  '/about',
+  '/help',
+  '/privacy',
+  '/terms',
+]
+const headerOverlay = computed(
+  () => PHOTO_HERO_PATHS.includes(route.path) && headerOverPhoto.value && !menuOpen.value
+)
 const headerLogo = computed(() =>
   headerOverlay.value ? '/brand/storvv-logo-reversed.png' : logoSrc.value
 )
@@ -413,7 +428,7 @@ function chooseCookies(choice: CookieChoice) {
 
 function onScroll() {
   headerScrolled.value = window.scrollY > 8
-  const stage = document.querySelector('.mkh__stage')
+  const stage = document.querySelector('.mkh__stage, .mk-hero--page')
   headerOverPhoto.value = !!stage && stage.getBoundingClientRect().bottom > 80
   pillShown.value = window.scrollY > 240
   showBackToTop.value = window.scrollY > 800

@@ -27,7 +27,7 @@
         </div>
         <div class="mk-cta__shot" aria-hidden="true">
           <img
-            src="/marketing/app/sales.webp"
+            :src="appShot('sales')"
             alt=""
             width="1440"
             height="900"
@@ -41,6 +41,7 @@
 </template>
 
 <script setup lang="ts">
+import { appShot } from '~/utils/marketing-shots'
 import { useId } from 'vue'
 import { CalendarDays } from '~/icons'
 import { useWalkthrough } from '~/composables/useWalkthrough'

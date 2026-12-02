@@ -1,7 +1,7 @@
 <template>
   <MkNavMenu
     label="Product"
-    :heading="{ label: 'How Storvv works', to: '/#how-it-works' }"
+    :heading="{ label: 'How Storvv works', to: '/#product' }"
     lede="One system for the stock room, the till and the daily report, shaped for the way your business sells."
     :items="businesses"
     :side="{
@@ -71,10 +71,10 @@ const businesses: MkNavMenuItem[] = [
   },
   {
     icon: Workflow,
-    title: 'See it step by step',
+    title: 'See what it does',
     tint: 'rose',
-    text: 'Follow a sale from delivery to the daily report.',
-    to: '/#how-it-works',
+    text: 'Inventory, selling, low stock and staff, with real screens.',
+    to: '/#product',
   },
 ]
 

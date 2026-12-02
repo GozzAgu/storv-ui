@@ -7,11 +7,6 @@ vi.mock('~/composables/useMarketingSite', () => ({
   useMarketingSignupUrl: () => computed(() => 'https://app.storvv.com/signup'),
 }))
 
-const openWalkthrough = vi.hoisted(() => vi.fn())
-vi.mock('~/composables/useWalkthrough', () => ({
-  useWalkthrough: () => ({ open: openWalkthrough }),
-}))
-
 function mountHero() {
   return mount(MkHero, {
     global: {
@@ -23,12 +18,12 @@ function mountHero() {
 }
 
 describe('MkHero', () => {
-  it('offers a walkthrough as a quiet secondary option', async () => {
+  it('keeps the hero to a headline, one line and two actions', () => {
     const wrapper = mountHero()
-    const button = wrapper.find('.mkh__walk button')
-    expect(button.text()).toBe('Book a walkthrough')
-    await button.trigger('click')
-    expect(openWalkthrough).toHaveBeenCalledWith('landing_hero')
+    const actions = wrapper.findAll('.mkh__actions a').map((link) => link.text())
+    expect(actions).toEqual(['Create your free store', 'Try the demo'])
+    expect(wrapper.find('.mkh__lede mark').exists()).toBe(false)
+    expect(wrapper.find('.mk-trust').exists()).toBe(false)
   })
 
   it('has one filled call to action, marked for the header to step down', () => {

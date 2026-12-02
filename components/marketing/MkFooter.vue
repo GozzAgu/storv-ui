@@ -154,7 +154,7 @@ const columns: { groups: { title: string; links: FooterLink[] }[] }[] = [
       {
         title: 'Product',
         links: [
-          { label: 'How it works', section: 'how-it-works' },
+          { label: 'How it works', section: 'product' },
           { label: 'All features', to: '/features' },
           { label: 'Pricing', to: '/pricing' },
           { label: 'Book a walkthrough', to: '?walkthrough=1' },

@@ -75,4 +75,32 @@ describe('MkIntro', () => {
     route.query = {}
     wrapper.unmount()
   })
+
+  it('plays the trades on its own, a timer on the open row moving to the next', async () => {
+    route.query = {}
+    const wrapper = mountIntro()
+    const timer = wrapper.find('.mkw__item.is-open .mkw__progress')
+    expect(timer.exists()).toBe(true)
+    await timer.trigger('animationend')
+    expect(expanded(wrapper)).toEqual(only(1))
+    expect(wrapper.find('.mkw__item.is-open .mkw__progress').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('stops playing once a trade is picked', async () => {
+    route.query = {}
+    const wrapper = mountIntro()
+    await wrapper.find('#mku-tab-dealers').trigger('click')
+    expect(expanded(wrapper)).toEqual(only(3))
+    expect(wrapper.find('.mkw__progress').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('does not play when the page is opened on a chosen trade', () => {
+    route.query = { trade: 'electronics' }
+    const wrapper = mountIntro()
+    expect(wrapper.find('.mkw__progress').exists()).toBe(false)
+    route.query = {}
+    wrapper.unmount()
+  })
 })

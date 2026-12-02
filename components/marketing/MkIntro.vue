@@ -1,5 +1,15 @@
 <template>
-  <section id="use-cases" class="mk-section mku" aria-labelledby="mku-title">
+  <section
+    id="use-cases"
+    ref="sectionEl"
+    class="mk-section mku"
+    :class="{ 'is-held': held || !inView }"
+    aria-labelledby="mku-title"
+    @pointerenter="hovering = true"
+    @pointerleave="hovering = false"
+    @focusin="focused = true"
+    @focusout="onFocusOut"
+  >
     <div class="mk-container">
       <MkSectionHead
         title-id="mku-title"
@@ -18,13 +28,21 @@
             class="mkw__item"
             :class="{ 'is-open': active === i }"
           >
+            <!-- While the trades play on their own, the open row's rule fills as a timer -->
+            <span
+              v-if="active === i && cycling"
+              :key="`progress-${active}`"
+              class="mkw__progress"
+              aria-hidden="true"
+              @animationend="next"
+            />
             <button
               :id="`mku-tab-${trade.id}`"
               type="button"
               class="mkw__head"
               :aria-expanded="active === i"
               :aria-controls="`mku-detail-${trade.id}`"
-              @click="active = i"
+              @click="choose(i)"
             >
               <span class="mkw__num">{{ String(i + 1).padStart(2, '0') }}</span>
               <span class="mkw__name">{{ trade.label }}</span>
@@ -41,14 +59,25 @@
               <p class="mkw__text">{{ trade.text }}</p>
               <dl class="mkw__specs">
                 <div v-for="point in trade.points" :key="point.label" class="mkw__spec">
-                  <dt>{{ point.label }}</dt>
+                  <dt>
+                    <component
+                      :is="point.icon"
+                      :size="16"
+                      :stroke-width="1.75"
+                      aria-hidden="true"
+                    />
+                    {{ point.label }}
+                  </dt>
                   <dd>{{ point.detail }}</dd>
                 </div>
               </dl>
-              <NuxtLink :to="signupUrl" class="mkw__link">
-                Start free
-                <ArrowRight :size="16" :stroke-width="2" aria-hidden="true" />
-              </NuxtLink>
+              <div class="mkw__actions">
+                <NuxtLink :to="signupUrl" class="mkw__btn">
+                  Start free
+                  <ArrowRight :size="16" :stroke-width="2" aria-hidden="true" />
+                </NuxtLink>
+                <NuxtLink to="/demo" class="mkw__link">Try the demo</NuxtLink>
+              </div>
             </div>
           </li>
         </ol>
@@ -68,12 +97,12 @@
                 decoding="async"
               />
             </Transition>
-            <span class="mkw__corner mkw__corner--tl" aria-hidden="true" />
-            <span class="mkw__corner mkw__corner--tr" aria-hidden="true" />
-            <span class="mkw__corner mkw__corner--bl" aria-hidden="true" />
-            <span class="mkw__corner mkw__corner--br" aria-hidden="true" />
-            <ul class="mkw__readout" aria-hidden="true">
-              <li v-for="note in current.notes" :key="note.title">
+            <span :key="`tag-${current.id}`" class="mkw__tag" aria-hidden="true">
+              <component :is="current.icon" :size="16" :stroke-width="2" />
+              {{ current.label }}
+            </span>
+            <ul :key="`notes-${current.id}`" class="mkw__readout" aria-hidden="true">
+              <li v-for="(note, n) in current.notes" :key="note.title" :style="{ '--n': n }">
                 <span class="mkw__readout-dot" />
                 <b>{{ note.title }}</b>
                 <span>{{ note.text }}</span>
@@ -115,6 +144,7 @@ import {
   Wallet,
 } from '~/icons'
 import MkSectionHead from '~/components/marketing/MkSectionHead.vue'
+import { useMarketingMotion } from '~/composables/useMarketingMotion'
 import { useMarketingSignupUrl } from '~/composables/useMarketingSite'
 
 const signupUrl = useMarketingSignupUrl()
@@ -248,16 +278,50 @@ watch(
   () => route.query.trade,
   () => {
     const index = tradeFromQuery()
-    if (index >= 0) active.value = index
+    if (index >= 0) choose(index)
   }
 )
 const current = computed(() => trades[active.value]!)
 
+/*
+ * The trades play on their own: the open row's rule fills over a few seconds, then the next
+ * trade opens. It holds while the visitor points at or tabs into the section, or it is off
+ * screen; it stops for good once they pick a trade; and it never runs for reduced motion or
+ * after the site-wide pause.
+ */
+const { still } = useMarketingMotion()
+const picked = ref(tradeFromQuery() >= 0)
+const cycling = computed(() => !picked.value && !still.value)
+const hovering = ref(false)
+const focused = ref(false)
+const inView = ref(false)
+const held = computed(() => hovering.value || focused.value)
+const sectionEl = ref<HTMLElement | null>(null)
+
+function next() {
+  active.value = (active.value + 1) % trades.length
+}
+
+function choose(index: number) {
+  picked.value = true
+  active.value = index
+}
+
+function onFocusOut(event: FocusEvent) {
+  if (!sectionEl.value?.contains(event.relatedTarget as Node | null)) focused.value = false
+}
+
 // Fetch every trade's photo once the section is near, so switching shows the new one at once
 let observer: IntersectionObserver | null = null
+let viewObserver: IntersectionObserver | null = null
 onMounted(() => {
   const section = document.getElementById('use-cases')
   if (!section || !('IntersectionObserver' in window)) return
+  viewObserver = new IntersectionObserver(
+    (entries) => (inView.value = entries.some((entry) => entry.isIntersecting)),
+    { threshold: 0.25 }
+  )
+  viewObserver.observe(section)
   observer = new IntersectionObserver(
     (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return
@@ -268,5 +332,8 @@ onMounted(() => {
   )
   observer.observe(section)
 })
-onUnmounted(() => observer?.disconnect())
+onUnmounted(() => {
+  observer?.disconnect()
+  viewObserver?.disconnect()
+})
 </script>
