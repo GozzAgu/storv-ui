@@ -1,6 +1,6 @@
 <template>
   <div>
-    <!-- Hero + plans -->
+    <!-- Hero -->
     <section class="mk-hero mk-hero--page" aria-labelledby="pricing-title">
       <div class="mk-hero__backdrop" aria-hidden="true" />
       <div class="mk-container">
@@ -9,6 +9,14 @@
           <h1 id="pricing-title" class="mk-h1">
             Start free. <span class="mk-accent">Grow when you're ready.</span>
           </h1>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plans: the billing switch sits right above the prices it changes -->
+    <section class="mk-section mvpl" aria-label="Plans and prices">
+      <div class="mk-container">
+        <div class="mvpl__bar">
           <MkTrialOffer />
           <STabs v-model="cycle" :tabs="cycleTabs" label="Billing cycle">
             <template #tab="{ tab }">
@@ -21,7 +29,7 @@
               </span>
             </template>
           </STabs>
-          <p class="mk-hero__note">
+          <p class="mk-hero__note mvpl__note">
             <span class="mk-hero__note-soon"><Globe :size="16" aria-hidden="true" /></span>
             Prices in naira (NGN)
           </p>

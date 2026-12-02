@@ -79,6 +79,13 @@
   </div>
 </template>
 
+<script lang="ts">
+import { ref as sharedRef } from 'vue'
+
+/** The id of the one dropdown that is open, shared by every menu in the header */
+const openMenuId = sharedRef<string | null>(null)
+</script>
+
 <script setup lang="ts">
 import { onBeforeUnmount, ref, useId, watch, type Component } from 'vue'
 import { ArrowRight, ChevronDown } from '~/icons'
@@ -161,7 +168,17 @@ function onDocumentPointerdown(event: PointerEvent) {
   if (!rootEl.value?.contains(event.target as Node)) close()
 }
 
+/* Opening this menu closes any other one straight away, so two never show at once */
+watch(openMenuId, (id) => {
+  if (id !== panelId && open.value) {
+    clearTimeout(leaveTimer)
+    open.value = false
+  }
+})
+
 watch(open, (isOpen) => {
+  if (isOpen) openMenuId.value = panelId
+  else if (openMenuId.value === panelId) openMenuId.value = null
   if (isOpen) {
     document.addEventListener('keydown', onDocumentKeydown)
     document.addEventListener('pointerdown', onDocumentPointerdown)

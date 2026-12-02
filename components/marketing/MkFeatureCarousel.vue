@@ -69,6 +69,7 @@
 </template>
 
 <script setup lang="ts">
+import { appShot } from '~/utils/marketing-shots'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowRight, ChevronLeft, ChevronRight } from '~/icons'
 import MkSectionHead from '~/components/marketing/MkSectionHead.vue'
@@ -82,7 +83,7 @@ const cards = [
     tint: 'sand',
     text: "See what's on every shelf, by category, serial or IMEI, with low-stock alerts.",
     to: '/features?area=inventory#explore',
-    src: '/marketing/app/inventory.webp',
+    src: appShot('inventory'),
     alt: 'Storvv inventory with categories, stock value and a low-stock flag',
   },
   {
@@ -91,7 +92,7 @@ const cards = [
     tint: 'peach',
     text: 'Ring up a sale in seconds, split the payment and send the receipt on WhatsApp.',
     to: '/features?area=sales#explore',
-    src: '/marketing/app/sales.webp',
+    src: appShot('sales'),
     alt: 'Storvv sales with receipts, totals, payment method and status',
   },
   {
@@ -100,7 +101,7 @@ const cards = [
     tint: 'rose',
     text: 'Take deposits and part payments, and always know who still owes you.',
     to: '/features?area=sales#explore',
-    src: '/marketing/app/customers.webp',
+    src: appShot('customers'),
     alt: 'Storvv customers with orders, total spent and the balance owed',
   },
   {
@@ -109,7 +110,7 @@ const cards = [
     tint: 'sky',
     text: "Today's revenue, best sellers and stock value at a glance.",
     to: '/features?area=insights#explore',
-    src: '/marketing/app/overview.webp',
+    src: appShot('overview'),
     alt: 'Storvv overview with revenue, a 12-month chart and best-selling products',
   },
   {
@@ -118,7 +119,7 @@ const cards = [
     tint: 'lilac',
     text: 'Group staff into departments and decide what each person can see and do.',
     to: '/features?area=team#explore',
-    src: '/marketing/app/team.webp',
+    src: appShot('team'),
     alt: 'Storvv team screen with departments, staff counts and managers',
   },
   {
@@ -127,8 +128,8 @@ const cards = [
     tint: 'sage',
     text: 'Run every branch from one login and move stock between them with approvals.',
     to: '/features?area=branches#explore',
-    src: '/marketing/app/branches.webp',
-    alt: 'Storvv transfers with routes between branches and their approval status',
+    src: appShot('branches'),
+    alt: 'Storvv branch transfers with routes between branches and their status',
   },
 ]
 

@@ -1,0 +1,638 @@
+/*
+ * The home page's design system (pages/index.vue). Loaded only by that page; every rule is scoped
+ * under .mv so other marketing pages are untouched.
+ *
+ * Tokens: Storvv Navy for the dark bands, the logo blues as the accent, neutral light surfaces.
+ * Text and background pairs meet WCAG AA (4.5:1 for body text, 3:1 for large text and icons).
+ */
+
+/* ── Tokens ─────────────────────────────────────────────────────────────── */
+
+.mv {
+  /* Brand */
+  --mv-navy: #143f8d;
+  --mv-band: #0b1a3a;
+  --mv-band-2: #10244d;
+  --mv-accent: #3d63f2;
+  --mv-accent-soft: #8ea2ff;
+
+  /* Light surfaces */
+  --mv-page: #f7f8fb;
+  --mv-surface: #ffffff;
+  --mv-ink: #0b1220;
+  --mv-ink-2: #475069;
+  --mv-ink-3: #636c82;
+  --mv-line: #e3e7ef;
+
+  /* Status */
+  --mv-success: #15803d;
+  --mv-warning: #b45309;
+  --mv-danger: #c2272d;
+
+  /* On navy bands */
+  --mv-band-ink: #f3f6fc;
+  --mv-band-ink-2: rgb(243 246 252 / 0.74);
+  --mv-band-line: rgb(255 255 255 / 0.12);
+
+  /* Shape and rhythm */
+  --mv-radius-s: 8px;
+  --mv-radius-m: 12px;
+  --mv-radius-l: 16px;
+  --mv-section-y: clamp(64px, 8vw, 112px);
+
+  background: var(--mv-page);
+  color: var(--mv-ink);
+}
+
+html.dark .mv {
+  --mv-page: #0b0c10;
+  --mv-surface: #15171d;
+  --mv-ink: #f3f5f9;
+  --mv-ink-2: rgb(243 245 249 / 0.74);
+  --mv-ink-3: rgb(243 245 249 / 0.6);
+  --mv-line: rgb(255 255 255 / 0.1);
+  --mv-band: #0d1733;
+  --mv-band-2: #13214a;
+  --mv-accent: #7f97ff;
+  --mv-success: #4ade80;
+  --mv-warning: #fbbf24;
+  --mv-danger: #f87171;
+}
+
+/* A navy band: the same tokens, re-pointed, so components work on light or dark */
+.mv .mv-band {
+  --mv-ink: var(--mv-band-ink);
+  --mv-ink-2: var(--mv-band-ink-2);
+  --mv-ink-3: var(--mv-band-ink-2);
+  --mv-line: var(--mv-band-line);
+  --mv-surface: rgb(255 255 255 / 0.05);
+  --mv-accent: var(--mv-accent-soft);
+  background: var(--mv-band);
+  color: var(--mv-ink);
+}
+
+/* ── Shared building blocks ─────────────────────────────────────────────── */
+
+.mv .mv-section {
+  padding-block: var(--mv-section-y);
+}
+
+.mv .mv-eyebrow {
+  margin: 0 0 14px;
+  color: var(--mv-accent);
+  font: 500 0.75rem / 1 var(--s-font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mv .mv-h2 {
+  max-width: 720px;
+  margin: 0;
+  color: var(--mv-ink);
+  font: 700 clamp(2rem, 4vw, 3rem) / 1.08 var(--s-font-sans);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.mv .mv-lede {
+  max-width: 560px;
+  margin: 16px 0 0;
+  color: var(--mv-ink-2);
+  font: 400 1.0625rem / 1.6 var(--s-font-sans);
+}
+
+.mv .mv-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.mv .mv-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mv-accent);
+  font: 600 0.9375rem / 1 var(--s-font-sans);
+  text-decoration: none;
+}
+
+.mv .mv-link svg {
+  transition: transform 0.2s ease;
+}
+
+.mv .mv-link:hover svg {
+  transform: translateX(3px);
+}
+
+.mv :is(a, button):focus-visible {
+  outline: 2px solid var(--mv-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 639px) {
+  .mv {
+    --mv-section-y: 56px;
+  }
+}
+
+/* ══ Site-wide: every marketing page's shared parts in the same style ══════
+   Page heroes become navy bands, headings use the new type, cards and tags go flat and
+   hairlined, alternate sections take a soft tint. Page-specific polish follows below. */
+
+/* ── Type ───────────────────────────────────────────────────────────────── */
+
+/* Eyebrows: a small uppercase label in the accent colour, no pill */
+.mv .mk-eyebrow {
+  display: block;
+  width: fit-content;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--mv-accent);
+  font: 500 0.75rem / 1 var(--s-font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mv .mk-eyebrow::before {
+  display: none;
+}
+
+.mv .mk-h1 {
+  color: var(--mv-ink);
+  font: 700 clamp(2.5rem, 5.5vw, 4rem) / 1.05 var(--s-font-sans);
+  letter-spacing: -0.035em;
+}
+
+.mv .mk-h2 {
+  color: var(--mv-ink);
+  font: 700 clamp(2rem, 4vw, 3rem) / 1.08 var(--s-font-sans);
+  letter-spacing: -0.03em;
+}
+
+/* The accent phrase: solid logo blue on its own line, no gradient fill */
+.mv :is(h1, h2, .mk-h1, .mk-h2) .mk-accent {
+  display: block;
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: var(--mv-accent);
+}
+
+.mv .mk-lede {
+  color: var(--mv-ink-2);
+}
+
+/* ── Page heroes: a navy band, lit softly from the top ─────────────────── */
+
+.mv .mk-hero--page {
+  --mv-ink: var(--mv-band-ink);
+  --mv-ink-2: var(--mv-band-ink-2);
+  --mv-ink-3: var(--mv-band-ink-2);
+  --mv-line: var(--mv-band-line);
+  --mv-accent: var(--mv-accent-soft);
+  /* Older parts inside the hero (tabs, chips) read the app's tokens: point them at the band too */
+  --s-text: #f3f6fc;
+  --s-text-2: rgb(243 246 252 / 0.78);
+  --s-text-muted: rgb(243 246 252 / 0.6);
+  --s-surface: rgb(255 255 255 / 0.06);
+  --s-surface-2: rgb(255 255 255 / 0.08);
+  --s-line: rgb(255 255 255 / 0.14);
+  --s-divider: rgb(255 255 255 / 0.14);
+  --mk-hairline: rgb(255 255 255 / 0.16);
+  margin-bottom: clamp(32px, 5vw, 64px);
+  padding-top: calc(var(--mk-header-h) + clamp(72px, 9vw, 128px));
+  padding-bottom: clamp(56px, 7vw, 96px);
+  border-radius: 0 0 36px 36px;
+  background: radial-gradient(70% 70% at 50% 0%, rgb(61 99 242 / 0.18), transparent 70%),
+    linear-gradient(180deg, var(--mv-band-2), var(--mv-band));
+  color: var(--mv-band-ink);
+}
+
+.mv .mk-hero--page .mk-h1 {
+  color: #ffffff;
+  font-size: clamp(2.5rem, 5vw, 3.75rem);
+}
+
+.mv .mk-hero--page .mk-lede,
+.mv .mk-hero--page .mk-hero__copy > p:not(.mk-eyebrow) {
+  color: var(--mv-band-ink-2);
+}
+
+.mv .mk-hero--page .mk-hero__note {
+  color: var(--mv-band-ink-2);
+}
+
+.mv .mk-hero--page .mk-hero__note svg {
+  color: #6ee7a0;
+}
+
+@media (max-width: 639px) {
+  .mv .mk-hero--page {
+    padding-top: calc(var(--mk-header-h) + 48px);
+    padding-bottom: 48px;
+    border-radius: 0 0 24px 24px;
+  }
+}
+
+/* ── Sections and surfaces ──────────────────────────────────────────────── */
+
+/* Alternate sections: a faint navy tint, for pacing without heavy colour */
+.mv .mk-section--alt {
+  background: color-mix(in srgb, var(--mv-navy) 4%, var(--mv-page));
+}
+
+html.dark .mv .mk-section--alt {
+  background: color-mix(in srgb, var(--mv-accent-soft) 4%, var(--mv-page));
+}
+
+/* A tinted section right under the navy hero tucks up behind its curve, so no white strip shows */
+.mv .mk-hero--page:has(+ .mk-section--alt) {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 0;
+}
+
+.mv .mk-hero--page + .mk-section--alt {
+  margin-top: -36px;
+  padding-top: calc(var(--mk-section-y, 96px) + 36px);
+}
+
+/* Cards: flat, hairlined, no cursor spotlight */
+.mv :is(.mk-card, .mk-contact-card) {
+  border-radius: var(--mv-radius-l);
+  background-color: var(--mv-surface);
+  background-image: none;
+  box-shadow: 0 0 0 1px var(--mv-line);
+}
+
+.mv :is(.mk-card, .mk-plan, .mk-contact-card)::after {
+  display: none;
+}
+
+.mv .mk-card__title {
+  color: var(--mv-ink);
+}
+
+.mv .mk-card__text {
+  color: var(--mv-ink-2);
+}
+
+/* Tags: small uppercase labels */
+.mv .mk-tag {
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--mv-line);
+  color: var(--mv-ink-2);
+  font: 500 0.6875rem / 1 var(--s-font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mv .mk-tag--accent {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mv-accent) 45%, transparent);
+  color: var(--mv-accent);
+}
+
+.mv .mk-link {
+  color: var(--mv-accent);
+}
+
+/* The closing band is navy too: same light-on-navy tokens as the other bands */
+.mv .mk-cta {
+  --mv-ink: #ffffff;
+  --mv-ink-2: var(--mv-band-ink-2);
+  --mv-ink-3: var(--mv-band-ink-2);
+  --mv-line: var(--mv-band-line);
+  --mv-accent: var(--mv-accent-soft);
+}
+
+/* ── Pricing page: the plans section under the navy hero ────────────────── */
+
+.mv .mvpl {
+  padding-top: 0;
+}
+
+.mv .mvpl__bar {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  margin-bottom: clamp(32px, 4vw, 48px);
+  text-align: center;
+}
+
+.mv .mvpl .mk-trial-offer {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--mv-radius-s);
+  background: var(--mv-surface);
+  box-shadow: inset 0 0 0 1px var(--mv-line);
+}
+
+.mv .mvpl__note {
+  gap: 8px;
+  color: var(--mv-ink-3);
+}
+
+/* Plan cards: flat light cards, the featured one a raised navy panel like the home page */
+.mv .mk-plan {
+  border-radius: 20px;
+  background-color: var(--mv-surface);
+  background-image: none;
+  box-shadow: 0 0 0 1px var(--mv-line);
+}
+
+.mv .mk-plan__amount,
+.mv .mk-plan__list,
+.mv .mk-addon__amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.mv .mk-plan--featured {
+  --mv-ink: #ffffff;
+  --mv-ink-2: rgb(255 255 255 / 0.74);
+  --mv-line: rgb(255 255 255 / 0.12);
+  --s-text: #ffffff;
+  --s-text-2: rgb(255 255 255 / 0.74);
+  --s-text-muted: rgb(255 255 255 / 0.55);
+  --s-divider: rgb(255 255 255 / 0.12);
+  --s-line: rgb(255 255 255 / 0.12);
+  background: radial-gradient(120% 60% at 50% 0%, rgb(61 99 242 / 0.28), transparent 60%),
+    linear-gradient(180deg, #16181f, #0c0d12);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 10px 24px -18px rgb(11 18 32 / 0.3);
+  color: #ffffff;
+}
+
+.mv .mk-plan--featured .mk-checks svg {
+  color: #8ea2ff;
+}
+
+.mv .mk-plan__badge {
+  background: #3d63f2;
+  box-shadow: none;
+  font: 600 0.6875rem / 1 var(--s-font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+html.dark .mv .mk-plan--featured {
+  background: radial-gradient(120% 60% at 50% 0%, rgb(111 140 255 / 0.3), transparent 60%),
+    linear-gradient(180deg, #1d2030, #111320);
+  box-shadow: 0 0 0 1px rgb(142 162 255 / 0.22);
+}
+
+/* Secondary buttons on a navy hero: frosted glass with white text */
+.mv .mk-hero--page .s-btn--secondary {
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  color: #ffffff;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.mv .mk-hero--page .s-btn--secondary:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+/* Help search on the navy hero: a frosted field with readable white text */
+.mv .mk-hero--page .mk-help-search__input {
+  border-color: rgb(255 255 255 / 0.24);
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: none;
+  color: #ffffff;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.mv .mk-hero--page .mk-help-search__input::placeholder,
+.mv .mk-hero--page .mk-help-search__icon {
+  color: rgb(243 246 252 / 0.62);
+}
+
+.mv .mk-hero--page .mk-help-search__input:focus-visible {
+  border-color: var(--mv-accent-soft);
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: 0 0 0 3px rgb(142 162 255 / 0.35);
+}
+
+/* Pricing page billing switch on phones: three equal options, the saving stacked under each name */
+@media (max-width: 479px) {
+  .mv .mvpl__bar {
+    justify-items: stretch;
+  }
+
+  .mv .mvpl__note {
+    justify-self: center;
+  }
+
+  .mv .mvpl .s-tabs {
+    display: flex;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .mv .mvpl .s-tabs__tab {
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    height: auto;
+    min-height: 44px;
+    padding: 6px 4px;
+  }
+}
+
+/* Pricing: a quieter lift on the featured plan, home page and pricing page alike */
+.mv .mkp__plan.is-featured,
+.mv .mkp__plan.is-featured:hover {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 10px 24px -18px rgb(11 18 32 / 0.3);
+}
+
+html.dark .mv .mkp__plan.is-featured,
+html.dark .mv .mkp__plan.is-featured:hover {
+  box-shadow: 0 0 0 1px rgb(142 162 255 / 0.22);
+}
+
+/* ── Nav dropdowns (Product, Features) ─────────────────────────────────────
+   A crisp solid panel: small uppercase heading on top, a two-column grid of colour icons,
+   and the menu's link in a quiet footer. Solid, not frosted, so the hero photo
+   never smudges through. */
+@media (min-width: 1024px) {
+  .mv .mkm__panel {
+    --mkm-line: var(--mv-line);
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 600px;
+    padding: 0;
+    border-radius: 16px;
+    background: var(--mv-surface);
+    box-shadow: 0 0 0 1px var(--mkm-line), 0 18px 40px -24px rgb(11 18 32 / 0.35);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    color: var(--mv-ink);
+  }
+
+  /* A thin light along the top edge */
+  .mv .mkm__panel::after {
+    position: absolute;
+    top: 0;
+    right: 16px;
+    left: 16px;
+    height: 1px;
+    border-radius: 16px 16px 0 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--mv-accent) 30%,
+      var(--mv-accent-soft) 70%,
+      transparent
+    );
+    opacity: 0.8;
+    content: '';
+    pointer-events: none;
+  }
+
+  html.dark .mv .mkm__panel {
+    --mkm-line: rgb(255 255 255 / 0.09);
+    background: #12151f;
+    box-shadow: 0 0 0 1px var(--mkm-line), 0 24px 48px -20px rgb(0 0 0 / 0.7);
+  }
+
+  .mv .mkm__main {
+    padding: 8px;
+    border: 0;
+  }
+
+  /* Heading: a small uppercase label that links to the overview */
+  .mv .mkm__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 4px;
+    padding: 12px 14px 14px;
+    border-bottom: 1px solid var(--mkm-line);
+    border-radius: 0;
+    color: var(--mv-ink-3);
+    font: 600 0.6875rem / 1 var(--s-font-sans);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.15s ease;
+  }
+
+  .mv .mkm__heading svg {
+    width: 14px;
+    height: 14px;
+    color: var(--mv-accent);
+  }
+
+  .mv .mkm__heading:hover {
+    color: var(--mv-ink);
+  }
+
+  .mv .mkm__lede,
+  .mv .mkm__side-heading,
+  .mv .mkm__list {
+    display: none;
+  }
+
+  .mv .mkm__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .mv .mkm__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 4px 12px;
+    align-content: start;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: none;
+    transition: background-color 0.15s ease;
+  }
+
+  .mv .mkm__item:hover {
+    background: color-mix(in srgb, var(--mv-accent) 6%, transparent);
+  }
+
+  .mv .mkm__item:focus-visible {
+    outline: 2px solid var(--mv-accent);
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+
+  /* Colour icons, no tile behind them */
+  .mv .mkm__icon {
+    display: block;
+    grid-row: span 2;
+    margin: 1px 0 0;
+    color: var(--tint-ink, var(--mv-accent));
+  }
+
+  .mv .mkm__title {
+    color: var(--mv-ink);
+    font: 600 0.9375rem / 1.3 var(--s-font-sans);
+    letter-spacing: -0.01em;
+  }
+
+  .mv .mkm__text {
+    color: var(--mv-ink-3);
+    font: 400 0.8125rem / 1.45 var(--s-font-sans);
+  }
+
+  /* Footer: the menu's one link, on a faint tint */
+  .mv .mkm__side {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    border-top: 1px solid var(--mkm-line);
+    background: color-mix(in srgb, var(--mv-navy) 3%, var(--mv-surface));
+    border-radius: 0 0 16px 16px;
+  }
+
+  html.dark .mv .mkm__side {
+    background: rgb(255 255 255 / 0.02);
+  }
+
+  .mv .mkm__demo {
+    margin: 0;
+    min-height: 48px;
+    color: var(--mv-accent);
+    font: 600 0.875rem / 1 var(--s-font-sans);
+    text-decoration: none;
+  }
+
+  .mv .mkm__demo svg {
+    transition: transform 0.15s ease;
+  }
+
+  .mv .mkm__demo:hover svg {
+    transform: translateX(3px);
+  }
+
+  /* Open and close: a short rise with a touch of scale */
+  .mv .mkm-enter-active,
+  .mv .mkm-leave-active {
+    transition: opacity 160ms ease, translate 200ms ease, scale 200ms ease;
+    transform-origin: top left;
+  }
+
+  .mv .mkm-enter-from,
+  .mv .mkm-leave-to {
+    opacity: 0;
+    scale: 0.98;
+  }
+}
+
+/* Closing is quicker than opening, so switching menus never shows two at once */
+@media (min-width: 1024px) {
+  .mv .mkm-leave-active {
+    transition-duration: 90ms;
+  }
+}

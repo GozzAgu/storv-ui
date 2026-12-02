@@ -141,19 +141,6 @@ html.dark .mkh__word {
   }
 }
 
-/* Three words in the lede get a soft highlighter stroke */
-.mkh__lede mark {
-  padding-inline: 1px;
-  border-radius: 3px;
-  background: linear-gradient(transparent 58%, color-mix(in srgb, #8ea2ff 38%, transparent) 58%);
-  color: var(--s-text);
-  font-weight: 600;
-}
-
-html.dark .mkh__lede mark {
-  background: linear-gradient(transparent 58%, color-mix(in srgb, #8ea2ff 28%, transparent) 58%);
-}
-
 /* Phones: the cycling word gets a line of its own, so the headline never reflows as it changes */
 @media (max-width: 639px) {
   .mkh__title {
@@ -177,39 +164,6 @@ html.dark .mkh__lede mark {
   display: flex;
   justify-content: center;
   margin-top: var(--s-space-1);
-}
-
-.mkh__walk {
-  margin-top: calc(var(--s-space-2) * -1);
-  font: 400 0.875rem / 1.25rem var(--s-font-sans);
-  color: var(--s-text-muted);
-}
-
-.mkh__walk button {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: var(--s-touch);
-  padding-inline: 4px;
-  border: 0;
-  border-radius: var(--s-radius);
-  background: none;
-  font: 600 0.875rem / 1.25rem var(--s-font-sans);
-  color: var(--s-text);
-  cursor: pointer;
-}
-
-.mkh__walk button svg {
-  transition: translate var(--s-duration) var(--s-ease-out);
-}
-
-.mkh__walk button:hover svg {
-  translate: 2px 0;
-}
-
-.mkh__walk button:focus-visible {
-  outline: none;
-  box-shadow: var(--s-focus-ring);
 }
 
 /* The hub: Storvv in the middle, lines fanning out to the tools a shop uses */
@@ -427,78 +381,6 @@ html.dark .mkh__lede mark {
   }
 }
 
-/* ── Comparison ─────────────────────────────────────────────────────────── */
-
-.mkx__wrap {
-  overflow-x: auto;
-  border-radius: var(--s-radius-xl);
-  background: var(--s-surface);
-  box-shadow: inset 0 0 0 1px var(--s-line);
-}
-
-.mkx__table {
-  width: 100%;
-  min-width: 720px;
-  border-collapse: collapse;
-  font: var(--mk-body);
-}
-
-.mkx__table :is(th, td) {
-  padding: 20px var(--s-space-3);
-  border-bottom: 1px solid var(--s-line);
-  text-align: center;
-  vertical-align: middle;
-}
-
-.mkx__table :is(th, td):first-child {
-  text-align: left;
-}
-
-.mkx__table tbody tr:last-child > * {
-  border-bottom: 0;
-}
-
-.mkx__table thead th {
-  font: 700 0.9375rem / 1.25rem var(--s-font-sans);
-  color: var(--s-text-2);
-}
-
-.mkx__table tbody th {
-  font-weight: 600;
-  color: var(--s-text);
-}
-
-.mkx__table td {
-  color: var(--s-text-2);
-}
-
-.mkx__us {
-  background: var(--mk-card);
-}
-
-.mkx__table td.mkx__us {
-  font-weight: 600;
-  color: var(--s-text);
-}
-
-.mkx__cell {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.mkx__yes {
-  flex: none;
-  color: var(--mk-accent-text);
-}
-
-.mkx__logo {
-  display: block;
-  width: auto;
-  height: 20px;
-  margin-inline: auto;
-}
-
 /* ── Smoother reveals across the marketing site ─────────────────────────── */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -513,12 +395,6 @@ html.dark .mkh__lede mark {
     opacity: 1;
     transform: none;
   }
-}
-
-/* ── Getting started ────────────────────────────────────────────────────── */
-
-.mko {
-  background: var(--mk-alt);
 }
 
 /* ── Feature cards carousel ─────────────────────────────────────────────── */
@@ -559,18 +435,16 @@ html.dark .mkh__lede mark {
 
 /* A close crop of the real screen on a light grey well */
 .mkc__visual {
-  height: 240px;
-  padding: var(--s-space-5) 0 0 var(--s-space-5);
-  overflow: hidden;
+  padding: var(--s-space-4);
   background: var(--tint, var(--mk-card));
 }
 
+/* The whole screen, framed on the card's tint */
 .mkc__visual img {
   display: block;
-  width: 190%;
-  max-width: none;
+  width: 100%;
   height: auto;
-  border-radius: 10px 0 0 0;
+  border-radius: 8px;
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 10px 30px -12px rgb(0 0 0 / 0.25);
 }
 
@@ -634,214 +508,3 @@ html.dark .mkh__lede mark {
   box-shadow: var(--s-focus-ring);
 }
 
-html.dark .mko {
-  background: #151514;
-}
-
-html.dark .mko__visual:not([class*='mk-tint--']) {
-  background: var(--s-surface-2);
-}
-
-/* ── Interludes: moving illustrations in the gaps between sections ─────── */
-
-/* Sits in the space two sections leave between them, so it fills it rather than adding to it */
-.mkl {
-  position: relative;
-  max-width: calc(var(--mk-max) + var(--mk-gutter) * 2);
-  margin: calc(var(--mk-section-y) * -0.55) auto;
-  padding-inline: var(--mk-gutter);
-  pointer-events: none;
-  user-select: none;
-}
-
-.mkl--journey {
-  max-width: none;
-  padding-inline: 0;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-
-.mkl--journey .mkl__svg {
-  max-width: 1600px;
-  margin-inline: auto;
-}
-
-.mkl__svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.mkl__track {
-  fill: none;
-  stroke: var(--s-border-strong);
-  stroke-width: 1.5;
-  stroke-dasharray: 2 8;
-  stroke-linecap: round;
-  opacity: 0.8;
-}
-
-.mkl__pill {
-  fill: var(--tint);
-  stroke: color-mix(in srgb, var(--tint-ink) 18%, transparent);
-  stroke-width: 1;
-}
-
-.mkl__ink {
-  color: var(--tint-ink);
-}
-
-.mkl__label {
-  font: 700 17px / 1 var(--s-font-sans);
-  fill: var(--s-text);
-}
-
-/* A slow, gentle bob on top of the glide, so the tokens feel carried rather than dragged */
-@media (prefers-reduced-motion: no-preference) {
-  .mkl__bob {
-    animation: mkl-bob 3.2s ease-in-out infinite alternate;
-    animation-delay: var(--bob-delay, 0s);
-    will-change: transform;
-  }
-}
-
-@keyframes mkl-bob {
-  from {
-    transform: translateY(-5px);
-  }
-
-  to {
-    transform: translateY(5px);
-  }
-}
-
-/* Branches */
-.mkl__branch {
-  fill: var(--s-surface);
-  stroke: var(--s-line);
-  stroke-width: 1;
-  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.08));
-}
-
-html.dark .mkl__branch {
-  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.5));
-}
-
-.mkl__branch-icon {
-  color: var(--s-text);
-}
-
-.mkl__branch-name {
-  font: 700 17px / 1 var(--s-font-sans);
-  fill: var(--s-text);
-}
-
-.mkl__branch-meta {
-  font: 500 13px / 1 var(--s-font-sans);
-  fill: var(--s-text-2);
-}
-
-.mkl__ping {
-  fill: none;
-  stroke: var(--mk-ink-sage);
-  stroke-width: 1.5;
-}
-
-/* Notes: two lanes of small app cards drifting past each other */
-.mkl__notes {
-  display: grid;
-  gap: var(--s-space-2);
-  padding-block: var(--s-space-2);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-}
-
-.mkl__lane {
-  display: flex;
-  overflow: hidden;
-}
-
-.mkl__row {
-  display: flex;
-  flex: none;
-  justify-content: space-around;
-  gap: var(--s-space-2);
-  /* Each copy is at least as wide as the lane, so the loop never shows an empty stretch */
-  min-width: 100%;
-  margin: 0;
-  padding: 6px var(--s-space-2) 10px 0;
-  list-style: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .mkl__row {
-    animation: mkh-drift 70s linear infinite;
-    will-change: transform;
-  }
-
-  .mkl__lane--back .mkl__row {
-    animation-direction: reverse;
-    animation-duration: 84s;
-  }
-}
-
-.mkl.is-still .mkl__row,
-.mkl.is-still .mkl__bob {
-  animation-play-state: paused;
-}
-
-.mkl__note {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 18px 12px 12px;
-  border-radius: 16px;
-  background: var(--s-surface);
-  box-shadow: 0 0 0 1px var(--s-line), 0 12px 28px -18px rgb(0 0 0 / 0.25);
-  font-size: 0.875rem;
-  white-space: nowrap;
-}
-
-.mkl__note-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: var(--tint);
-  color: var(--tint-ink);
-}
-
-.mkl__note-body {
-  display: grid;
-}
-
-.mkl__note-title {
-  font-weight: 700;
-  color: var(--s-text);
-}
-
-.mkl__note-text {
-  color: var(--s-text-2);
-}
-
-/* Phones: keep the drifting notes, drop the wide drawings that would shrink too small to read */
-@media (max-width: 639px) {
-  .mkl--journey,
-  .mkl--branches {
-    display: none;
-  }
-
-  .mkl {
-    margin-block: calc(var(--mk-section-y) * -0.4);
-    padding-inline: 0;
-  }
-}
-
-/* What keeps a store safe, under the hero buttons */
-.mkh__trust {
-  margin-top: var(--s-space-3);
-}

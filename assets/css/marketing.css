@@ -2242,12 +2242,12 @@ html.dark .mk-frame {
 
 /* ── CTA band ──────────────────────────────────────────────────────────── */
 
-/* Brand-blue panel: centred copy, the product rising from the bottom edge */
+/* Brand-blue panel: centred copy, then the whole product screen inside the panel */
 .mk-cta {
   overflow: hidden;
   display: grid;
   justify-items: center;
-  padding: clamp(var(--s-space-6), 7vw, 96px) var(--s-space-3) 0;
+  padding: clamp(var(--s-space-6), 7vw, 96px) var(--s-space-3) clamp(var(--s-space-3), 4vw, 48px);
   border-radius: 24px;
   background: var(--mk-card);
   color: var(--s-text);
@@ -2274,18 +2274,14 @@ html.dark .mk-frame {
   width: min(960px, 100%);
   margin-top: clamp(var(--s-space-5), 5vw, var(--s-space-8));
   overflow: hidden;
-  border-radius: var(--s-radius-xl) var(--s-radius-xl) 0 0;
+  border-radius: var(--s-radius-xl);
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 -12px 40px -20px rgb(0 0 0 / 0.18);
 }
 
 .mk-cta__shot img {
   display: block;
   width: 100%;
-  min-width: 560px;
   height: auto;
-  aspect-ratio: 16 / 6;
-  object-fit: cover;
-  object-position: top left;
 }
 
 .mk-cta__link {
@@ -2704,7 +2700,7 @@ html.dark .mk-frame {
 
 .mk-footer__col-title {
   margin-bottom: var(--s-space-1-5);
-  font: 500 0.6875rem / 1.25rem 'JetBrains Mono', ui-monospace, monospace;
+  font: 500 0.6875rem / 1.25rem 'JetBrains Mono', var(--s-font-sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--s-text-muted);

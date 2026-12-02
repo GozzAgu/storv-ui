@@ -6,7 +6,8 @@
       </p>
 
       <div class="mk-topbar__links">
-        <NuxtLink to="/demo" class="mk-topbar__link">
+        <!-- The home hero has its own Try the demo button, so the bar skips it there -->
+        <NuxtLink v-if="route.path !== '/'" to="/demo" class="mk-topbar__link">
           <MousePointerClick :size="15" :stroke-width="1.75" aria-hidden="true" />
           Try the demo
         </NuxtLink>
@@ -36,6 +37,7 @@ import { getTrialOffer } from '~/utils/trial-offer'
 import { storvvWhatsappLink } from '~/utils/storvv-whatsapp'
 import { TOP_BAR_DISMISS_KEY as DISMISS_KEY } from '~/utils/marketing-top-bar'
 
+const route = useRoute()
 const signupUrl = useMarketingSignupUrl()
 const offer = getTrialOffer()
 const whatsappUrl = storvvWhatsappLink('Hi Storvv, I have a question about Storvv.')
