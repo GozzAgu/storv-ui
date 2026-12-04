@@ -33,7 +33,7 @@ This document is the source of truth for **marketing**, **Help center**, and **`
 | Notifications                     |     ✓      |     ✓      |     ✓      |
 | Settings & profile                |     ✓      |     ✓      |     ✓      |
 | Departments (nav & management)    |     ✓      |     ✓      |     ✓      |
-| Help center & Storvv Assistant    |     ✓      |     ✓      |     ✓      |
+| Help center                       |     ✓      |     ✓      |     ✓      |
 | Web dashboard & iOS app           |     ✓      |     ✓      |     ✓      |
 | **Payment links** (Paystack)      |     ✓      |     ✓      |     ✓      |
 | WhatsApp receipts                 | 10 / month | 50 / month | Unlimited  |
@@ -68,7 +68,7 @@ This document is the source of truth for **marketing**, **Help center**, and **`
 - **Payment links** - Paystack checkout links (all plans)
 - **Notifications** - in-app alerts
 - **Settings & profile** - account, theme, security, 2FA
-- **Help center & Storvv Assistant**
+- **Help center**
 - **Web + iOS** - same account on browser and native app
 - **WhatsApp** - share receipts (**10 sends per calendar month**)
 
@@ -140,7 +140,7 @@ These build trust and word-of-mouth; keep them on every tier:
 - Email receipt delivery (where configured)
 - Dark mode, web + mobile (Capacitor) apps
 - Security: sign-in, password change, 2FA (profile)
-- Help center, onboarding tour, and Storvv Assistant
+- Help center and onboarding tour
 
 ---
 

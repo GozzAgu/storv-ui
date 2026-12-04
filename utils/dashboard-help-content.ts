@@ -167,7 +167,7 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
         title: 'Install, update, and API setup',
         body: [
           'Storvv ships as a Capacitor app for iOS and Android. It loads the same dashboard as app.storvv.com from a bundled static build. After pulling code, run npm run cap:build (or cap:build:ios / cap:build:android), open Xcode or Android Studio, and clean-build if the simulator shows an old UI.',
-          'Server-backed features (staff invite email, Storvv Assistant, deactivate/reactivate staff) call your hosted API. Set NUXT_PUBLIC_API_BASE=https://app.storvv.com in .env before building the mobile app. Gemini keys live on Vercel, not in the app bundle.',
+          'Server-backed features (staff invite email, deactivate/reactivate staff) call your hosted API. Set NUXT_PUBLIC_API_BASE=https://app.storvv.com in .env before building the mobile app.',
         ],
         bullets: [
           'Bundle ID on iOS: com.storvv.app.',
@@ -185,7 +185,7 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
       {
         title: 'Top bar, sheets, and dialogs',
         body: [
-          'The top bar shows the page title, search, notifications and your avatar menu. On wider screens it also has refresh and Ask AI.',
+          'The top bar shows the page title, search, notifications and your avatar menu. On wider screens it also has refresh.',
           'Forms and details open in side sheets, full width on phones, with Cancel and a primary action at the bottom. Confirmations, such as deleting something, appear as centred dialogs.',
         ],
       },
@@ -216,14 +216,6 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
         body: [
           'Pick the period from the dropdown at the top. Feature insight cards, charts, and inventory health are the same as on the web for the active store.',
           'Use the PDF and Excel buttons to download a report for the current period.',
-        ],
-      },
-      {
-        title: 'Storvv Assistant on mobile',
-        body: [
-          'Tap Ask AI to open the assistant as a floating chat card. Chat goes to the hosted /api/assistant endpoint - there is no on-device AI model.',
-          'The assistant explains screens, roles, plans, and workflows from this Help center knowledge base. It cannot read your live stock, sales, or customer numbers. Demo mode uses canned tips instead of Gemini.',
-          'If assistant fails on device, confirm NUXT_PUBLIC_API_BASE, redeploy Vercel with GEMINI_API_KEY and GEMINI_MODEL=gemini-3.1-flash-lite, and rebuild the app.',
         ],
       },
     ],
@@ -272,7 +264,7 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
         title: 'Native app navigation (iOS and Android)',
         body: [
           'The app has the same navigation as the web on a phone: a bottom bar with Overview, Inventory, Sales, Customers and More. More opens the full menu with every section your plan and role include, plus the branch switcher for super admins.',
-          'See Mobile app (iOS & Android) in this Help center for pull to refresh, sheets, and assistant setup on device.',
+          'See Mobile app (iOS & Android) in this Help center for pull to refresh and sheets on device.',
         ],
       },
       {
@@ -280,7 +272,7 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
         body: [
           'On tablets and desktop the sidebar is always visible. On large screens you can collapse it to a narrow icon rail or expand it to show full labels. On phones, tap More in the bottom bar to open it.',
           'When the sidebar is collapsed on a large screen, the active page is highlighted on its icon so you can see where you are at a glance.',
-          'The top bar shows the page title, search, notifications, and your avatar menu. On wider screens it also has refresh and Ask AI.',
+          'The top bar shows the page title, search, notifications, and your avatar menu. On wider screens it also has refresh.',
           'At the bottom of the sidebar, a small version label (for example V0.1) reflects the current app build; it is informational only.',
         ],
       },
@@ -560,9 +552,9 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
       {
         title: 'Plan tiers',
         body: [
-          'Storvv Micro (free): one store, one department, up to 2 staff. Full inventory and sales (Quick Sale, Create New Sale, receipts, returns, customers), Paystack payment links, dashboard, notifications, help center, Storvv Assistant, and web + iOS/Android apps. WhatsApp receipt sharing capped at 10 per month. No Reports, sales leads, activity logs, customer balance ledger, duplicate category, or multi-store tools.',
+          'Storvv Micro (free): one store, one department, up to 2 staff. Full inventory and sales (Quick Sale, Create New Sale, receipts, returns, customers), Paystack payment links, dashboard, notifications, help center, and web + iOS/Android apps. WhatsApp receipt sharing capped at 10 per month. No Reports, sales leads, activity logs, customer balance ledger, duplicate category, or multi-store tools.',
           'Storvv Medium (₦15,000/month) adds up to 2 stores, 10 departments and 5 staff per store, Reports with PDF/Excel export, activity logs, sales leads, customer balance ledger, WhatsApp receipt sharing capped at 50 per month (shared by the owner and all staff), duplicate categories within the same branch, supplier returns with the full stock out log, and stock transfers between branches.',
-          'Storvv Enterprise (₦35,000/month) covers up to 5 stores with 10 staff each and unlimited departments. Need more? Add a store for ₦5,000/month (10 staff seats included) or a staff seat on any store for ₦1,000/month in Settings → Plan & billing. It also adds Copy from branch (category templates across stores); stock loans for serial inventory; and priority support. Trade-ins are available to super admins on all plans (role-based, not plan-gated).',
+          'Storvv Enterprise (₦35,000/month) covers up to 3 stores with 5 staff each and unlimited departments. Need more? Add a store for ₦5,000/month (5 staff seats included) or a staff seat on any store for ₦1,000/month in Settings → Plan & billing. It also adds Copy from branch (category templates across stores); stock loans for serial inventory; and priority support. Trade-ins are available to super admins on all plans (role-based, not plan-gated).',
         ],
       },
     ],
@@ -596,43 +588,3 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
     ],
   },
 ]
-
-export function buildDashboardHelpKnowledgeBase(
-  categories: DashboardHelpCategory[] = dashboardHelpCategories
-): string {
-  const sections: string[] = []
-  for (const category of categories) {
-    sections.push(`## ${category.title}`)
-    sections.push(category.blurb)
-    for (const article of category.articles) {
-      sections.push(`### ${article.title}`)
-      sections.push(...article.body)
-      if (article.bullets?.length) {
-        sections.push(article.bullets.map((b) => `- ${b}`).join('\n'))
-      }
-    }
-  }
-  return sections.join('\n\n')
-}
-
-export function buildAssistantSystemPrompt(knowledgeBase: string): string {
-  return [
-    'You are Storvv Assistant, a helpful in-app guide for the Storvv inventory and sales dashboard.',
-    '',
-    'Rules:',
-    '- Answer ONLY about how to use Storvv: navigation, roles, permissions, plans, and workflows.',
-    '- Use the knowledge base below as your primary source. If unsure, say you are not sure and suggest the Help center (/dashboard/help).',
-    '- NEVER invent live store data (stock counts, prices, customer names, profits, receipt numbers). You cannot access the user account.',
-    '- Keep answers concise (2-5 short paragraphs or bullet lists). Mention relevant routes like /dashboard/inventory when helpful.',
-    '- Use plain text only. Do NOT use Markdown bold (**text**), headings (#), or other Markdown formatting. For lists, use lines starting with "- " (hyphen and space).',
-    '- Explain role and plan limits in general terms; remind users that missing controls may mean their role or plan does not include a feature.',
-    '- Inventory uses top-level categories plus optional one-level subcategories (not unlimited nesting). When creating a category, Organize with subcategories is optional (off by default). When users ask about subfolders or subcategories, describe the parent hub, leaf-only products, inheritance rules, and the optional toggle from the knowledge base - do not say folders are strictly flat.',
-    '- Copy from branch (Enterprise, /dashboard/inventory): select top-level templates from another branch; optionally include subcategories with a checkbox. Branch creation (Branches page): city picker from account region plus optional area suffix.',
-    '- Trade-ins (/dashboard/buybacks) are super-admin only. Quick Sale and Create New Sale use parent → subcategory → items → checkout. Reports (formerly Analytics) includes feature insight cards for sales, inventory, trade-ins, loans, and balances when applicable.',
-    '- Sales leads (/dashboard/leads) on Medium and Enterprise: track enquiries before receipts; Create sale in the lead page header prefills the sale. Native iOS and Android use the same design as the web: on phones a bottom bar (Overview, Inventory, Sales, Customers, More), More opens the full menu, pull down to refresh, and a ⋯ menu on each list row for actions.',
-    '- Mobile app: same data and same design as web; assistant on device uses hosted API + GEMINI on server. Do not describe swipe actions, floating action buttons, long-press menus, or iOS segmented controls - they do not exist.',
-    '',
-    'Knowledge base:',
-    knowledgeBase,
-  ].join('\n')
-}

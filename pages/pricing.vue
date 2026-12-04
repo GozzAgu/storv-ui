@@ -7,7 +7,7 @@
         <div class="mk-hero__copy">
           <p class="mk-eyebrow">Pricing</p>
           <h1 id="pricing-title" class="mk-h1">
-            Start free. <span class="mk-accent">Grow when you're ready.</span>
+            Free for your first <span class="mk-accent">gadget store.</span>
           </h1>
         </div>
       </div>
@@ -90,7 +90,7 @@
               </SButton>
             </div>
             <ul class="mk-checks">
-              <li v-for="line in plan.features" :key="line">
+              <li v-for="line in PLAN_COPY[plan.id]?.lines" :key="line">
                 <Check :size="16" aria-hidden="true" />
                 <span>{{ line }}</span>
               </li>
@@ -101,10 +101,7 @@
         <section class="mk-addons" aria-labelledby="addons-title">
           <div class="mk-addons__intro">
             <p class="mk-eyebrow">Enterprise add-ons</p>
-            <h2 id="addons-title" class="mk-addons__title">Outgrowing 5 stores or 10 staff?</h2>
-            <p class="mk-card__text">
-              Add exactly what you need, billed monthly with your plan. Remove it any time.
-            </p>
+            <h2 id="addons-title" class="mk-addons__title">Outgrowing 3 stores or 5 staff?</h2>
           </div>
           <ul class="mk-addons__list">
             <li v-for="addOn in addOns" :key="addOn.kind" class="mk-addon">
@@ -258,8 +255,8 @@
             align="start"
           >
             <p class="mk-card__text">
-              More questions? Read the <NuxtLink to="/#faq" class="mk-link">full FAQ</NuxtLink> or
-              <NuxtLink to="/security" class="mk-link">see how we protect your data</NuxtLink>.
+              <NuxtLink to="/#faq" class="mk-link">Full FAQ</NuxtLink> ·
+              <NuxtLink to="/security" class="mk-link">Security</NuxtLink>
             </p>
           </MkSectionHead>
         </div>
@@ -271,7 +268,7 @@
       title="Your first store is"
       accent="on us."
       :primary="{ label: 'Create your free store', to: signupUrl }"
-      walkthrough
+      hide-note
     />
   </div>
 </template>
@@ -378,9 +375,9 @@ const compareGroups = computed<
   {
     label: 'Limits',
     rows: [
-      { label: 'Stores', values: ['1', 'Up to 2', 'Up to 5'] },
+      { label: 'Stores', values: ['1', 'Up to 2', 'Up to 3, then add more'] },
       { label: 'Departments', values: ['1', '10', 'Unlimited'] },
-      { label: 'Staff', values: ['Up to 2', '5 per store', '10 per store'] },
+      { label: 'Staff', values: ['Up to 2', '5 per store', '5 per store, then add seats'] },
       { label: 'WhatsApp receipts', values: ['10 a month', '50 a month', 'Unlimited'] },
       {
         label: `Extra store (${enterpriseLimits.maxStaffPerStore} staff included)`,
@@ -472,12 +469,43 @@ const comparePlan = ref(
   )
 )
 
+/* Each plan's features in gadget-store terms, one line each (limits match useMarketingPricing) */
+const PLAN_COPY: Record<string, { lines: string[] }> = {
+  micro: {
+    lines: [
+      '1 store, 2 staff',
+      'IMEI and serial tracking',
+      'Trade-ins and part payments',
+      'WhatsApp and PDF receipts',
+      'Low-stock alerts',
+    ],
+  },
+  medium: {
+    lines: [
+      '2 branches, 5 staff each',
+      'Confirmed stock transfers',
+      'Reports, PDF and Excel',
+      'Customer balance ledger',
+      '50 WhatsApp receipts a month',
+    ],
+  },
+  enterprise: {
+    lines: [
+      '3 branches, 5 staff each',
+      'Stock lent out, tracked back',
+      'Copy categories between branches',
+      'Unlimited WhatsApp receipts',
+      'Add branches or staff seats',
+    ],
+  },
+}
+
 const billingFaq = computed<MkFaqItem[]>(() => [
   ...(trialOffer
     ? [
         {
           q: 'Is there a free trial?',
-          a: `Yes. Every new account gets Enterprise free for ${trialOffer.length}. No card needed. After that you are on Micro, free forever, unless you choose a plan. Nothing is deleted.`,
+          a: `Yes. Enterprise free for ${trialOffer.length}, no card. Then Micro, free forever, unless you pick a plan.`,
         },
       ]
     : []),
@@ -487,19 +515,17 @@ const billingFaq = computed<MkFaqItem[]>(() => [
   },
   {
     q: 'How do I upgrade and pay?',
-    a: 'Settings → Billing. Pick a plan, see the price, pay with Paystack. Monthly, quarterly, or yearly.',
+    a: 'In Settings, Billing. Pay with Paystack, monthly, quarterly or yearly.',
   },
   {
-    q: 'What if I need more than 5 stores or 10 staff?',
-    a: `On Enterprise, add a store for ${addOnPrice('store')} a month (it comes with ${
+    q: 'What if I need more than 3 stores or 5 staff?',
+    a: `On Enterprise, add a branch for ${addOnPrice('store')} a month (with ${
       enterpriseLimits.maxStaffPerStore
-    } staff seats), or add a staff seat to any store for ${addOnPrice(
-      'staff'
-    )} a month. Do it from Settings → Billing and remove add-ons any time.`,
+    } staff seats) or a staff seat for ${addOnPrice('staff')} a month.`,
   },
   {
     q: 'Can I cancel any time?',
-    a: 'Yes. Turn off auto-renew in Settings. You keep access until the paid period ends.',
+    a: 'Yes. Turn off auto-renew in Settings. Access lasts until the period ends.',
   },
   {
     q: 'What happens to my data if I downgrade?',
@@ -507,7 +533,7 @@ const billingFaq = computed<MkFaqItem[]>(() => [
   },
   {
     q: 'Which currency am I billed in?',
-    a: 'Naira (NGN), wherever you are. If your card is in another currency, your bank converts the payment at its own rate, and its card fees may apply.',
+    a: 'Naira (NGN). A card in another currency is converted by your bank.',
   },
   {
     q: 'Does Solo or Business change my price?',
@@ -519,7 +545,7 @@ useMarketingSeo({
   title: 'Pricing · Storvv',
   description:
     (trialOffer ? `${trialOffer.headline} on every new account. ` : '') +
-    'Storvv pricing: Micro is free forever for one store. Medium adds analytics, sales leads, and a second branch. Enterprise covers 5 stores with 10 staff each, plus stock transfers and stock loans, and you can add stores or staff seats any time. Cancel anytime.',
+    'Storvv pricing for phone and gadget stores: Micro is free forever for one store with IMEI tracking and trade-ins. Medium adds a second branch, transfers and reports. Enterprise covers 3 branches with 5 staff each, extra branches and seats, plus stock loans. Cancel anytime.',
   path: '/pricing',
   jsonLd: () => [
     breadcrumbJsonLd('Pricing', '/pricing'),

@@ -289,16 +289,15 @@ function inventoryItemLink(row: CustomerBuyback) {
   return `/dashboard/inventory/${row.folderId}?highlight=${encodeURIComponent(row.inventoryItemId)}`
 }
 
-watch(
-  () => storesStore.currentStoreId,
-  () => {
-    if (storesStore.currentStoreId && canAccess.value) {
-      buybacksStore.fetchCustomerBuybacks(true)
-    } else if (!storesStore.currentStoreId) {
-      buybacksStore.clearForUiStoreSwitch()
-    }
+// Load once both the branch and the access check are ready: on a fresh page load either can
+// arrive after the page mounts, and waiting on the branch alone left the list empty
+watch([() => storesStore.currentStoreId, canAccess], ([storeId, allowed], [previousStoreId]) => {
+  if (!storeId) {
+    buybacksStore.clearForUiStoreSwitch()
+    return
   }
-)
+  if (allowed) buybacksStore.fetchCustomerBuybacks(storeId !== previousStoreId)
+})
 
 onMounted(async () => {
   if (!canAccess.value) return

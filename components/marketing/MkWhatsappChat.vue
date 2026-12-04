@@ -10,7 +10,13 @@
       >
         <header class="mkw__head">
           <span class="mkw__avatar" aria-hidden="true">
-            <img src="/brand/storvv-symbol.png" alt="" width="22" height="22" @error="hideMark" />
+            <img
+              src="/brand/storvv-symbol-small.svg"
+              alt=""
+              width="22"
+              height="22"
+              @error="hideMark"
+            />
           </span>
           <div class="mkw__who">
             <p class="mkw__name">Storvv team</p>

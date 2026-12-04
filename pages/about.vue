@@ -6,13 +6,9 @@
         <div class="mk-hero__copy">
           <p class="mk-eyebrow">About Storvv</p>
           <h1 id="about-title" class="mk-h1">
-            Built for shops that sell, <span class="mk-accent">in every branch.</span>
+            Built for Nigeria's <span class="mk-accent">gadget stores.</span>
           </h1>
-          <p class="mk-lede">
-            Storvv is point of sale and inventory software for gadget stores, supermarkets,
-            pharmacies, dealers and wholesalers. Prices are in naira, it records the ways Nigerian
-            customers pay, and a real person answers when you get in touch.
-          </p>
+          <p class="mk-lede">Priced in naira, with real people on WhatsApp.</p>
           <div class="mk-actions mk-actions--center">
             <SButton variant="primary" size="lg" class="mk-btn" to="#contact"> Contact us </SButton>
             <SButton variant="secondary" size="lg" class="mk-btn" :to="signupUrl">
@@ -56,7 +52,6 @@
           eyebrow="Contact"
           title="Talk to a person,"
           accent="not a ticket queue."
-          lede="Questions before you sign up, help with your account, or a written answer for procurement: pick whichever is easiest."
         />
         <ul class="mk-grid mk-grid--4">
           <li v-for="channel in channels" :key="channel.title" class="mk-card mk-reveal">
@@ -99,9 +94,8 @@
     <MkCta
       title="Your first store"
       accent="is on us."
-      lede="Set up Micro in about ten minutes, in the browser on the phone or laptop you already have."
       :primary="{ label: 'Create your free store', to: signupUrl }"
-      walkthrough
+      hide-note
     />
   </div>
 </template>
@@ -136,19 +130,19 @@ const promises = [
   {
     icon: Gift,
     title: 'Free to start',
-    text: 'Micro is free forever for one store and two staff. No card needed, and you only pay when you need more branches or people.',
+    text: 'Micro is free for one store and two staff.',
     link: { label: 'See pricing', to: '/pricing' },
   },
   {
     icon: ShieldCheck,
     title: 'Your data stays yours',
-    text: 'Every person gets their own login and permissions, and you can download your data any time. Downgrading never deletes it.',
+    text: 'Own logins, export any time, nothing deleted.',
     link: { label: 'How we protect it', to: '/security' },
   },
   {
     icon: Headset,
     title: 'Help from real people',
-    text: 'Ask on WhatsApp, by phone or by email and someone from Storvv replies, usually the same day.',
+    text: 'WhatsApp, phone or email, same-day replies.',
     link: { label: 'Browse the help centre', to: '/help' },
   },
 ]
@@ -157,7 +151,7 @@ const channels = computed(() => [
   {
     icon: MessageCircle,
     title: 'WhatsApp',
-    text: `Chat with us on ${STORVV_CONTACT.phoneDisplay}. The quickest way to reach us.`,
+    text: STORVV_CONTACT.phoneDisplay,
     action: 'Chat on WhatsApp',
     href: storvvWhatsappLink('Hi Storvv, I have a question.'),
     external: true,
@@ -165,28 +159,28 @@ const channels = computed(() => [
   {
     icon: Phone,
     title: 'Phone',
-    text: `Prefer to talk? Call ${STORVV_CONTACT.phoneDisplay}.`,
+    text: STORVV_CONTACT.phoneDisplay,
     action: 'Call us',
     href: `tel:${STORVV_CONTACT.phone}`,
   },
   {
     icon: Mail,
     title: 'Email',
-    text: `Write to ${STORVV_CONTACT.email} for anything that needs a written answer.`,
+    text: STORVV_CONTACT.email,
     action: 'Send an email',
     href: `mailto:${STORVV_CONTACT.email}`,
   },
   {
     icon: CalendarDays,
     title: 'Walkthrough',
-    text: 'A free, 20-minute tour of Storvv with our team, set up around your shop.',
+    text: 'A free 20-minute tour.',
     action: 'Book a walkthrough',
   },
 ])
 
 useMarketingSeo({
   title: 'About and contact · Storvv',
-  description: `Storvv is point of sale and inventory software for shops in Nigeria. Contact us on WhatsApp or by phone on ${STORVV_CONTACT.phoneDisplay}, or email ${STORVV_CONTACT.email}.`,
+  description: `Storvv is point of sale and inventory software for phone and gadget stores in Nigeria. Contact us on WhatsApp or by phone on ${STORVV_CONTACT.phoneDisplay}, or email ${STORVV_CONTACT.email}.`,
   path: '/about',
   jsonLd: [organizationJsonLd(), breadcrumbJsonLd('About', '/about')],
 })

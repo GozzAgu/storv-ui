@@ -2,13 +2,13 @@
   <MkNavMenu
     label="Product"
     :heading="{ label: 'How Storvv works', to: '/#product' }"
-    lede="One system for the stock room, the till and the daily report, shaped for the way your business sells."
+    lede="One system for the stock room, the counter and the daily report, built for gadget stores."
     :items="businesses"
     :side="{
       heading: 'Problems it solves',
       lede: 'The everyday headaches Storvv takes off your plate.',
       items: problems,
-      link: { label: 'Compare with a notebook', to: '/#compare' },
+      link: { label: 'Watch a sample sale', to: '/#try' },
     }"
   />
 </template>
@@ -17,12 +17,11 @@
 import {
   BarChart3,
   Building2,
-  Car,
   HandCoins,
-  PackageCheck,
+  Headphones,
+  Laptop,
   PackageSearch,
   ShieldCheck,
-  ShoppingBasket,
   Smartphone,
   Tv,
   WifiOff,
@@ -36,44 +35,44 @@ import MkNavMenu, {
 const businesses: MkNavMenuItem[] = [
   {
     icon: Smartphone,
-    title: 'Gadget stores',
+    title: 'Phone shops',
     tint: 'sky',
-    text: 'IMEI tracking, trade-ins and part payments.',
+    text: 'Every phone by its IMEI, plus trade-ins.',
     to: '/?trade=gadgets#use-cases',
+  },
+  {
+    icon: Laptop,
+    title: 'Laptops & computers',
+    tint: 'lilac',
+    text: 'Serials and spec fields on every unit.',
+    to: '/?trade=laptops#use-cases',
   },
   {
     icon: Tv,
     title: 'Electronics',
-    tint: 'lilac',
-    text: 'Serial numbers and pay-over-time for big tickets.',
+    tint: 'sage',
+    text: 'Big tickets sold on part payment.',
     to: '/?trade=electronics#use-cases',
   },
   {
-    icon: ShoppingBasket,
-    title: 'Supermarkets',
-    tint: 'sage',
-    text: 'Fast barcode checkout and low-stock alerts.',
-    to: '/?trade=supermarkets#use-cases',
-  },
-  {
-    icon: Car,
-    title: 'Car dealers',
+    icon: Headphones,
+    title: 'Accessories',
     tint: 'peach',
-    text: 'Deposits, balances and interested buyers.',
-    to: '/?trade=dealers#use-cases',
+    text: 'Fast scanning and low-stock alerts.',
+    to: '/?trade=accessories#use-cases',
   },
   {
-    icon: PackageCheck,
-    title: 'Procurement',
+    icon: Building2,
+    title: 'Many branches',
     tint: 'sand',
-    text: 'Transfers, stock loans and one count across sites.',
-    to: '/?trade=procurement#use-cases',
+    text: 'One stock count, with confirmed transfers.',
+    to: '/#product',
   },
   {
     icon: Workflow,
     title: 'See what it does',
     tint: 'rose',
-    text: 'Inventory, selling, low stock and staff, with real screens.',
+    text: 'IMEI, selling, trade-ins and branches, with real screens.',
     to: '/#product',
   },
 ]

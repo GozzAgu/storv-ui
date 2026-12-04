@@ -5,9 +5,8 @@
         <MkSectionHead
           title-id="mkc-title"
           :level="level"
-          title="Powerful tools,"
-          accent="simple to use."
-          lede="Built for busy counters: every screen does one job well, so new staff pick it up on their first shift."
+          title="Simple screens,"
+          accent="built for the counter."
           align="start"
         />
         <div class="mkc__controls">
@@ -81,7 +80,7 @@ const cards = [
     title: 'Inventory',
     area: 'Stock',
     tint: 'sand',
-    text: "See what's on every shelf, by category, serial or IMEI, with low-stock alerts.",
+    text: 'Every unit by IMEI or serial.',
     to: '/features?area=inventory#explore',
     src: appShot('inventory'),
     alt: 'Storvv inventory with categories, stock value and a low-stock flag',
@@ -90,7 +89,7 @@ const cards = [
     title: 'Sales and receipts',
     area: 'Selling',
     tint: 'peach',
-    text: 'Ring up a sale in seconds, split the payment and send the receipt on WhatsApp.',
+    text: 'Split, part-pay, WhatsApp receipt.',
     to: '/features?area=sales#explore',
     src: appShot('sales'),
     alt: 'Storvv sales with receipts, totals, payment method and status',
@@ -99,7 +98,7 @@ const cards = [
     title: 'Customers and balances',
     area: 'Customers',
     tint: 'rose',
-    text: 'Take deposits and part payments, and always know who still owes you.',
+    text: 'Deposits, and who still owes.',
     to: '/features?area=sales#explore',
     src: appShot('customers'),
     alt: 'Storvv customers with orders, total spent and the balance owed',
@@ -108,7 +107,7 @@ const cards = [
     title: 'Reports',
     area: 'Insight',
     tint: 'sky',
-    text: "Today's revenue, best sellers and stock value at a glance.",
+    text: 'Revenue and best sellers, live.',
     to: '/features?area=insights#explore',
     src: appShot('overview'),
     alt: 'Storvv overview with revenue, a 12-month chart and best-selling products',
@@ -117,7 +116,7 @@ const cards = [
     title: 'Team and roles',
     area: 'Team',
     tint: 'lilac',
-    text: 'Group staff into departments and decide what each person can see and do.',
+    text: 'Each person sees their own job.',
     to: '/features?area=team#explore',
     src: appShot('team'),
     alt: 'Storvv team screen with departments, staff counts and managers',
@@ -126,7 +125,7 @@ const cards = [
     title: 'Branches and transfers',
     area: 'Branches',
     tint: 'sage',
-    text: 'Run every branch from one login and move stock between them with approvals.',
+    text: 'Move stock, confirm arrival.',
     to: '/features?area=branches#explore',
     src: appShot('branches'),
     alt: 'Storvv branch transfers with routes between branches and their status',

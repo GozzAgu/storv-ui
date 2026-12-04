@@ -23,7 +23,9 @@
               Book a walkthrough
             </button>
           </p>
-          <p class="mk-cta__note">Free forever for one store · No card needed · Cancel any time</p>
+          <p v-if="!hideNote" class="mk-cta__note">
+            Free forever for one store · No card needed · Cancel any time
+          </p>
         </div>
         <div class="mk-cta__shot" aria-hidden="true">
           <img
@@ -51,6 +53,8 @@ defineProps<{
   /** Last words of the title, shown on a second, softer line. */
   accent?: string
   lede?: string
+  /** Drop the small print under the buttons (the home page keeps its copy short). */
+  hideNote?: boolean
   primary: { label: string; to: string }
   secondary?: { label: string; to: string }
   /** Adds "Prefer a guided tour? Book a walkthrough" under the actions. */

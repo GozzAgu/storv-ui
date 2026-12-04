@@ -218,7 +218,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       {
         id: 'branches',
         q: 'Can I manage more than one branch?',
-        a: 'Yes. Medium covers 2 stores and Enterprise covers 5, all in one account.',
+        a: 'Yes. Medium covers 2 stores and Enterprise covers 3, with more available to add, all in one account.',
       },
       {
         id: 'transfers',

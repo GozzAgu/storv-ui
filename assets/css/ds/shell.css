@@ -21,10 +21,6 @@
   gap: var(--s-space-2);
 }
 
-.s-boot__spinner {
-  color: var(--s-accent);
-}
-
 .s-shell {
   min-height: 100dvh;
   background: var(--s-bg);
@@ -813,27 +809,8 @@ html:has(.s-shell.ds-root) body {
   flex-shrink: 0;
 }
 
-.s-topbar__ai-label {
-  display: none;
-}
-
-@media (min-width: 1280px) {
-  .s-topbar__ai-label {
-    display: inline;
-  }
-}
-
-@media (max-width: 1279px) {
-  .s-topbar__ai {
-    width: var(--s-btn-h);
-    padding: 0;
-    justify-content: center;
-  }
-}
-
 @media (max-width: 639px) {
-  .s-topbar__refresh,
-  .s-topbar__ai {
+  .s-topbar__refresh {
     display: none;
   }
 }

@@ -411,7 +411,7 @@
 
         <SCard
           title="Help & onboarding"
-          description="Replay the tour, open help, or ask the assistant."
+          description="Replay the tour or open help."
           flush
           class="s-profile__list-card"
         >
@@ -449,24 +449,6 @@
                 </span>
                 <span class="s-list__action">Open</span>
               </NuxtLink>
-            </li>
-            <li v-if="assistantEnabled">
-              <button
-                type="button"
-                class="s-list__item s-list__item--interactive s-profile__row"
-                @click="openAssistant()"
-              >
-                <span class="s-list__lead"
-                  ><MessageCircle :size="20" :stroke-width="1.75" aria-hidden="true"
-                /></span>
-                <span class="s-list__main">
-                  <span class="s-list__primary">Ask assistant</span>
-                  <span class="s-list__secondary"
-                    >Get answers about Storvv features in plain language.</span
-                  >
-                </span>
-                <span class="s-list__action">Ask</span>
-              </button>
             </li>
           </ul>
         </SCard>
@@ -1063,7 +1045,6 @@ import {
   Info,
   KeyRound,
   Languages,
-  MessageCircle,
   Package,
   Pencil,
   Receipt,
@@ -1075,7 +1056,6 @@ import {
   SunMoon,
   Users,
 } from '~/icons'
-import { useDashboardAssistant } from '~/composables/useDashboardAssistant'
 import { useAccountAvatar } from '~/composables/useAccountAvatar'
 import { useFirebaseAuth } from '~/composables/useFirebaseAuth'
 import { useUser, type StoreDetails } from '~/composables/useUser'
@@ -1219,7 +1199,6 @@ const isLoadingStats = ref(true)
 const { currentUser, loading: authLoading } = useFirebaseAuth()
 const { getUserDocument, updateUserDocument, resetTutorial } = useUser()
 const authStore = useAuthStore()
-const { openAssistant, enabled: assistantEnabled } = useDashboardAssistant()
 const isReplayingTour = ref(false)
 const receiptsStore = useReceiptsStore()
 const inventoryStore = useInventoryStore()

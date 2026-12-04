@@ -10,7 +10,7 @@
   >
     <div class="s-sidebar__head">
       <NuxtLink :to="homeTo" class="s-sidebar__brand" aria-label="Storvv home">
-        <img v-if="collapsed" src="/brand/storvv-symbol.png" alt="" class="s-sidebar__mark" />
+        <img v-if="collapsed" src="/brand/storvv-symbol-small.svg" alt="" class="s-sidebar__mark" />
         <img v-else :src="logoSrc" alt="" class="s-sidebar__logo" />
       </NuxtLink>
     </div>

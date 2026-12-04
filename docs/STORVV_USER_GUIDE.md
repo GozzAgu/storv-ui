@@ -244,15 +244,11 @@ The branch you are working in is shown at the top of the sidebar.
 
 You can save a search you use often: open **Manage** under Recent, then **Save current search**.
 
-### 5.5 Storvv Assistant
-
-Select **Ask AI** in the top bar to open the Storvv Assistant. Ask it how to do something in Storvv, for example "How do I copy categories from another branch?". It explains screens, permissions and workflows. It cannot see your actual stock, sales or customers, and its answers are guidance only.
-
-### 5.6 Refresh
+### 5.5 Refresh
 
 Select the refresh button in the top bar to reload the current screen's data. On the phone app you can also pull down to refresh.
 
-### 5.7 Notifications
+### 5.6 Notifications
 
 The bell in the top bar shows a count of unread notifications about sales, inventory and team activity.
 
@@ -260,7 +256,7 @@ The bell in the top bar shows a count of unread notifications about sales, inven
 2. Select a notification to open the related sale, lead, category or department.
 3. Select **Mark all read** to clear the count, or **View all** for the full page.
 
-### 5.8 Your account menu
+### 5.7 Your account menu
 
 Select your initials or photo in the top right to:
 
@@ -1044,7 +1040,6 @@ Select **View permissions** to see exactly what your account can do.
 Open **Help** from the menu for articles on every part of Storvv: what's new, the mobile app, getting started, navigation, inventory, sales, reports, activity, departments and staff, transfers, settings and your profile.
 
 - Use **Search help** to find a topic.
-- Select **Ask assistant** to ask the Storvv Assistant.
 - Select **Replay tour** to see the guided tour again.
 
 ### 20.2 Notifications page

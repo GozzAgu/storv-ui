@@ -25,7 +25,7 @@ function mountIntro() {
 const expanded = (wrapper: ReturnType<typeof mountIntro>) =>
   wrapper.findAll('.mkw__head').map((head) => head.attributes('aria-expanded'))
 
-const only = (index: number) => [0, 1, 2, 3, 4].map((i) => String(i === index))
+const only = (index: number) => [0, 1, 2, 3].map((i) => String(i === index))
 
 /** The title of the one trade whose details are showing. */
 const openTitle = (wrapper: ReturnType<typeof mountIntro>) =>
@@ -35,8 +35,8 @@ describe('MkIntro', () => {
   it('opens on gadget stores, with every other trade folded away', () => {
     const wrapper = mountIntro()
     expect(expanded(wrapper)).toEqual(only(0))
-    expect(openTitle(wrapper)).toBe('Track every phone by its IMEI')
-    expect(wrapper.findAll('.mkw__detail[hidden]')).toHaveLength(4)
+    expect(openTitle(wrapper)).toBe('Every phone by its IMEI')
+    expect(wrapper.findAll('.mkw__detail[hidden]')).toHaveLength(3)
     wrapper.unmount()
   })
 
@@ -50,28 +50,29 @@ describe('MkIntro', () => {
     wrapper.unmount()
   })
 
-  it('swaps the details, photo and caption when a trade is opened', async () => {
+  it('swaps the details, photo and tag when a trade is opened', async () => {
     const wrapper = mountIntro()
-    await wrapper.find('#mku-tab-supermarkets').trigger('click')
+    await wrapper.find('#mku-tab-electronics').trigger('click')
     expect(expanded(wrapper)).toEqual(only(2))
-    expect(openTitle(wrapper)).toBe('Fast checkout and full shelves')
-    expect(wrapper.find('.mkw__photo').attributes('src')).toBe('/marketing/people/supermarket.webp')
-    expect(wrapper.find('.mkw__caption').text()).toContain('Supermarkets')
+    expect(openTitle(wrapper)).toBe('Big tickets, paid in parts')
+    expect(wrapper.find('.mkw__photo').attributes('src')).toBe('/marketing/people/electronics.webp')
+    expect(wrapper.find('.mkw__tag').text()).toContain('Electronics')
     wrapper.unmount()
   })
 
   it('opens the trade named in ?trade= and follows later changes', async () => {
-    route.query = { trade: 'dealers' }
+    route.query = { trade: 'electronics' }
     const wrapper = mountIntro()
-    expect(expanded(wrapper)).toEqual(only(3))
-
-    route.query = { trade: 'procurement' }
     await nextTick()
-    expect(expanded(wrapper)).toEqual(only(4))
+    expect(expanded(wrapper)).toEqual(only(2))
+
+    route.query = { trade: 'accessories' }
+    await nextTick()
+    expect(expanded(wrapper)).toEqual(only(3))
 
     route.query = { trade: 'unknown' }
     await nextTick()
-    expect(expanded(wrapper)).toEqual(only(4))
+    expect(expanded(wrapper)).toEqual(only(3))
     route.query = {}
     wrapper.unmount()
   })
@@ -90,17 +91,26 @@ describe('MkIntro', () => {
   it('stops playing once a trade is picked', async () => {
     route.query = {}
     const wrapper = mountIntro()
-    await wrapper.find('#mku-tab-dealers').trigger('click')
-    expect(expanded(wrapper)).toEqual(only(3))
+    await wrapper.find('#mku-tab-laptops').trigger('click')
+    expect(expanded(wrapper)).toEqual(only(1))
     expect(wrapper.find('.mkw__progress').exists()).toBe(false)
     wrapper.unmount()
   })
 
-  it('does not play when the page is opened on a chosen trade', () => {
+  it('does not play when the page is opened on a chosen trade', async () => {
     route.query = { trade: 'electronics' }
     const wrapper = mountIntro()
+    await nextTick()
     expect(wrapper.find('.mkw__progress').exists()).toBe(false)
     route.query = {}
+    wrapper.unmount()
+  })
+
+  it('keeps the tabs to gadget trades', () => {
+    route.query = {}
+    const wrapper = mountIntro()
+    const tabs = wrapper.findAll('.mkw__head').map((head) => head.text())
+    expect(tabs.join(' ')).not.toMatch(/Supermarket|Pharmac|Fashion|Auto|Wholesale/)
     wrapper.unmount()
   })
 })

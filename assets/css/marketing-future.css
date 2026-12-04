@@ -350,7 +350,7 @@ html.mk-topbar-off .mk-topbar {
    moment instead of the page reading as one packed column. */
 
 .mk {
-  --mk-section-y: clamp(88px, 11vw, 168px);
+  --mk-section-y: clamp(64px, 7vw, 104px);
 }
 
 @media (max-width: 639px) {
@@ -1075,21 +1075,38 @@ html.dark .mk .mk-footer {
   }
 }
 
-/* The reveal: the page is a sheet resting on the footer, and slides up to uncover it. Only when
-   the whole footer fits on screen, so nothing in it is ever hidden under the pill or the edge. */
-@media (min-width: 1024px) and (min-height: 760px) {
-  .mk > main {
-    position: relative;
-    z-index: 1;
-    border-radius: 0 0 36px 36px;
-    background: var(--mk-page);
-    box-shadow: 0 40px 80px -36px rgb(10 12 20 / 0.45), 0 1px 0 rgb(10 12 20 / 0.04);
-  }
+/* The page always ends in a curve, a sheet resting on the dark footer. The footer tucks up under
+   the rounded corners by the same radius, so its dark shows there instead of a straight seam. */
+.mk {
+  --mk-sheet-r: 36px;
+}
 
+.mk > main {
+  position: relative;
+  z-index: 1;
+  border-radius: 0 0 var(--mk-sheet-r) var(--mk-sheet-r);
+  background: var(--mk-page);
+  box-shadow: 0 40px 80px -36px rgb(10 12 20 / 0.45), 0 1px 0 rgb(10 12 20 / 0.04);
+}
+
+.mk .mk-footer {
+  position: relative;
+  z-index: 0;
+  margin-top: calc(-1 * var(--mk-sheet-r));
+}
+
+@media (max-width: 639px) {
+  .mk {
+    --mk-sheet-r: 24px;
+  }
+}
+
+/* The reveal: the sheet slides up to uncover the footer. Only when the whole footer fits on
+   screen, so nothing in it is ever hidden under the pill or the edge. */
+@media (min-width: 1024px) and (min-height: 760px) {
   .mk .mk-footer {
     position: sticky;
     bottom: 0;
-    z-index: 0;
   }
 }
 
@@ -1098,7 +1115,8 @@ html.dark .mk .mk-footer {
    one laptop screen, with room at the top for the floating pill. */
 
 .mk .mk-footer {
-  padding-top: clamp(64px, 6vw, 96px);
+  /* Plus the strip that sits under the page's rounded corners */
+  padding-top: calc(clamp(64px, 6vw, 96px) + var(--mk-sheet-r, 0px));
 }
 
 @media (min-width: 900px) {
@@ -1238,13 +1256,31 @@ html.dark .mk-mini__thumb {
   font-size: clamp(5rem, min(15vw, 18vh), 17rem);
 }
 
+/* The kit wordmark (white Stor, lavender vv and dot) in place of typed text. It keeps the old
+   size, set in em from the font-size rules above, and the same fade from top to bottom. */
 .mk .mk-footer__word {
-  background-image: linear-gradient(
+  display: flex;
+  justify-content: center;
+  background: none;
+  color: inherit;
+  line-height: 0;
+}
+
+.mk .mk-footer__word img {
+  display: block;
+  width: 2.75em;
+  max-width: 100%;
+  height: auto;
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(
     180deg,
-    rgb(255 255 255 / 0.2) 0%,
-    rgb(255 255 255 / 0.09) 70%,
-    rgb(255 255 255 / 0.06) 100%
+    #000 0%,
+    rgb(0 0 0 / 0.45) 70%,
+    rgb(0 0 0 / 0.3) 100%
   );
+  mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.45) 70%, rgb(0 0 0 / 0.3) 100%);
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
 
 /* ── Nav buttons: flat, no border, no shadow ───────────────────────────── */
@@ -1495,7 +1531,7 @@ html.dark .mk-mini__thumb {
 }
 
 .mkw__name {
-  font: 500 clamp(1.375rem, 2.3vw, 2rem) / 1.15 var(--s-font-sans);
+  font: 500 clamp(1.375rem, 2.3vw, 2rem) / 1.15 var(--mv-font-display, var(--s-font-sans));
   letter-spacing: -0.025em;
   transition: color 0.2s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -1576,87 +1612,30 @@ html.dark .mk-mini__thumb {
   font: 400 0.9375rem / 1.7 var(--s-font-sans);
 }
 
+/* What the trade gets: two icon chips */
 .mkw__specs {
-  margin: 22px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .mkw__spec {
-  display: grid;
-  grid-template-columns: minmax(0, 210px) minmax(0, 1fr);
-  gap: 16px;
-  padding: 11px 0;
-  border-top: 1px dashed var(--s-line);
-}
-
-.mkw__spec dt {
-  display: flex;
-  align-items: flex-start;
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--mk-logo-deep) 8%, transparent);
   color: var(--s-text);
-  font: 500 0.75rem / 1.5 var(--s-font-sans);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font: 600 0.8125rem / 1 var(--s-font-sans);
 }
 
-.mkw__spec dt svg {
+.mkw__spec svg {
   flex: none;
-  margin-top: 1px;
   color: var(--mk-logo-deep);
-}
-
-.mkw__spec dd {
-  margin: 0;
-  color: var(--s-text-2);
-  font: 400 0.875rem / 1.5 var(--s-font-sans);
-}
-
-.mkw__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-  margin-top: 24px;
-}
-
-.mkw__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 10px;
-  background: var(--s-text);
-  color: var(--s-surface);
-  font: 600 0.9375rem / 1 var(--s-font-sans);
-  text-decoration: none;
-}
-
-.mkw__btn svg {
-  transition: transform 0.2s ease;
-}
-
-.mkw__btn:hover svg {
-  transform: translateX(3px);
-}
-
-.mkw__btn:focus-visible,
-.mkw__link:focus-visible {
-  outline: 2px solid var(--mk-logo-deep);
-  outline-offset: 3px;
-}
-
-.mkw__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--mk-logo-deep);
-  font: 600 0.9375rem / 1 var(--s-font-sans);
-  text-decoration: none;
-}
-
-.mkw__link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 /* The figure: sharp, framed, stays in view while the index is read */
@@ -1704,13 +1683,28 @@ html.dark .mk-mini__thumb {
   transition: opacity 0.5s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+.mkw-photo-enter-active {
+  transition: clip-path 0.9s cubic-bezier(0.7, 0, 0.2, 1),
+    transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The new photo wipes up over the old one, like a shutter */
 .mkw-photo-enter-from {
-  opacity: 0;
-  transform: scale(1.04);
+  clip-path: inset(100% 0 0 0);
+  transform: scale(1.08);
+}
+
+.mkw-photo-enter-to {
+  clip-path: inset(0 0 0 0);
+}
+
+.mkw-photo-leave-active {
+  transition: opacity 0.9s ease, transform 0.9s ease;
 }
 
 .mkw-photo-leave-to {
-  opacity: 0;
+  opacity: 0.4;
+  transform: scale(0.98);
 }
 
 /* The trade, on a frosted tag in the top corner of the photo */
@@ -1808,25 +1802,13 @@ html.dark .mk-mini__thumb {
   box-shadow: 0 0 0 3px rgb(74 222 128 / 0.2);
 }
 
-.mkw__caption {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 12px;
-  color: var(--s-text-muted);
-  font: 500 0.6875rem / 1 var(--s-font-sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
 html.dark .mkw__item::before {
   background: var(--mk-logo-light);
 }
 
-html.dark .mkw__spec dt svg,
+html.dark .mkw__spec svg,
 html.dark .mkw__item.is-open .mkw__num,
-html.dark .mkw__item.is-open .mkw__arrow,
-html.dark .mkw__link {
+html.dark .mkw__item.is-open .mkw__arrow {
   color: var(--mk-logo-light);
 }
 
@@ -1837,7 +1819,8 @@ html.dark .mkw__link {
   }
 
   .mkw__figure {
-    position: static;
+    position: relative;
+    top: auto;
     order: -1;
   }
 
@@ -1854,11 +1837,6 @@ html.dark .mkw__link {
 
   .mkw__detail {
     padding-left: 36px;
-  }
-
-  .mkw__spec {
-    grid-template-columns: 1fr;
-    gap: 4px;
   }
 
   .mkw__readout {
@@ -1884,6 +1862,286 @@ html.dark .mkw__link {
 .mkw__tag,
 .mkw__readout {
   z-index: 2;
+}
+
+/* ── Who it's for: plain and editorial, not "designed" ─────────────────────
+   No numbers, arrows, chips, glass or glows. Plain type on hairlines; a photo with a
+   natural grade and grain; what the app recorded written underneath like a caption. */
+
+.mkw__head {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 20px 0;
+}
+
+.mkw__name {
+  font-weight: 500;
+}
+
+.mkw__item.is-open .mkw__name {
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .mkw__head:hover .mkw__name {
+    transform: none;
+  }
+}
+
+/* The open row and the timer: one thin ink line, no brand gradient */
+.mkw__item::before {
+  background: var(--s-text);
+}
+
+.mkw__progress {
+  height: 1px;
+  border-radius: 0;
+  background: var(--s-text);
+}
+
+.mkw__detail {
+  padding: 0 0 26px;
+}
+
+.mkw__title {
+  font-size: 1rem;
+}
+
+.mkw__specs {
+  display: block;
+  margin-top: 10px;
+  color: var(--s-text-muted);
+  font: 500 0.8125rem / 1.5 var(--s-font-sans);
+}
+
+/* The photo: a soft radius and a natural grade, so it reads as taken rather than rendered */
+.mkw__frame {
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+  background: #e9e6e1;
+  box-shadow: 0 0 0 1px rgb(11 18 32 / 0.06), 0 32px 64px -40px rgb(11 18 32 / 0.45);
+}
+
+.mkw__photo {
+  filter: saturate(0.9) contrast(1.03) brightness(0.99);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mkw__photo {
+    animation: none;
+  }
+}
+
+.mkw-photo-enter-active,
+.mkw-photo-leave-active {
+  transition: opacity 0.6s ease;
+}
+
+.mkw-photo-enter-from,
+.mkw-photo-leave-to {
+  clip-path: none;
+  opacity: 0;
+  transform: none;
+}
+
+.mkw__grain {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+/* The split head already spaces the list from the heading */
+.mv-head + .mkw {
+  margin-top: 0;
+}
+
+/* The record: a white card lifted over the photo's lower corner, like a receipt held up to it */
+.mkw__figure {
+  padding-bottom: 28px;
+}
+
+.mkw__caption {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  left: clamp(16px, 3vw, 32px);
+  width: min(360px, calc(100% - 32px));
+  /* The slip inside is masked, so its shadow is drawn here, around the torn edge too */
+  filter: drop-shadow(0 0 1px rgb(11 18 32 / 0.18)) drop-shadow(0 18px 22px rgb(11 18 32 / 0.28));
+}
+
+/* Always white paper, in dark mode too, with its own ink colours */
+.mkw__slip {
+  --s-text: #0b1220;
+  --s-text-2: #475069;
+  --s-text-muted: #636c82;
+  --s-line: #e6e9f0;
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px 24px;
+  border-radius: 14px 14px 0 0;
+  background: #ffffff;
+  /* The torn edge: a row of small half-circles cut along the bottom */
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat,
+    radial-gradient(circle at 50% 0, #000 5px, transparent 5.5px) bottom / 12px 6px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat,
+    radial-gradient(circle at 50% 0, #000 5px, transparent 5.5px) bottom / 12px 6px repeat-x;
+}
+
+/* Wide screens: the photo runs full height to the right edge of the window, and the copy
+   and trade list take the left half on the plain page */
+@media (min-width: 900px) {
+  .mku {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mku .mv-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mku .mv-head,
+  .mku .mkw {
+    max-width: calc(50% - clamp(32px, 4vw, 72px));
+  }
+
+  .mku .mkw {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mku .mkw__figure {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 50%;
+    padding: 0;
+  }
+
+  .mku .mkw__frame {
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* The slip sits across the seam between page and photo */
+  .mku .mkw__caption {
+    bottom: clamp(32px, 5vw, 72px);
+    left: calc(-1 * clamp(24px, 3vw, 48px));
+  }
+}
+
+.mkw__caption .mkw__tag {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--s-text-muted);
+  font: 600 0.6875rem / 1.2 var(--s-font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
+}
+
+.mkw__tag-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgb(34 197 94 / 0.18);
+}
+
+.mkw__caption .mkw__readout {
+  position: static;
+  display: grid;
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--s-text-2);
+  font: 400 0.8125rem / 1.4 var(--s-font-sans);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.mkw__caption .mkw__readout li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--s-line);
+}
+
+.mkw__caption .mkw__readout b {
+  color: var(--s-text);
+  font-weight: 600;
+}
+
+.mkw__caption .mkw__readout li > span:last-child {
+  color: var(--s-text-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mkw__caption .mkw__readout li {
+    animation: mkw-note 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(0.2s + var(--n, 0) * 0.25s);
+  }
+}
+
+/* The open trade's name in full ink, the others quieter, all on hairlines */
+.mkw__item.is-open .mkw__name {
+  color: var(--s-text);
+}
+
+.mkw__specs {
+  color: var(--mk-logo-deep, #3d63f2);
+  font-weight: 600;
+}
+
+html.dark .mkw__specs {
+  color: var(--mk-logo-light, #8ea2ff);
+}
+
+html.dark .mkw__frame {
+  background: #1a1c22;
+}
+
+html.dark .mkw__item::before,
+html.dark .mkw__progress {
+  background: var(--s-text);
+}
+
+@media (max-width: 899px) {
+  .mkw__frame {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 639px) {
+  .mkw__head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mkw__detail {
+    padding-left: 0;
+  }
+
+  .mkw__caption .mkw__readout li:nth-child(n + 2) {
+    display: flex;
+  }
 }
 
 /* ── Home pricing: heading beside the offer, then one strip of three plans ── */
@@ -1993,12 +2251,6 @@ html.dark .mkw__link {
   color: var(--s-text);
   font: 600 1.375rem / 1.2 var(--s-font-sans);
   letter-spacing: -0.02em;
-}
-
-.mkp__for {
-  margin: 6px 0 0;
-  color: var(--s-text-2);
-  font: 400 0.9375rem / 1.5 var(--s-font-sans);
 }
 
 .mkp__price {
@@ -2466,7 +2718,6 @@ html.dark .mk .mkc__visual {
   color: #ffffff;
 }
 
-.mkp__plan.is-featured .mkp__for,
 .mkp__plan.is-featured .mkp__list li {
   color: rgb(255 255 255 / 0.74);
 }
@@ -2753,6 +3004,35 @@ html.dark .mk .mkp__plan.is-featured {
 }
 
 .mkh__demo:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* The quiet WhatsApp line under the two buttons */
+.mkh__assist {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  color: rgb(255 255 255 / 0.82);
+  font: 600 0.9375rem / 1.3 var(--s-font-sans);
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.35);
+  text-underline-offset: 4px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.mkh__assist svg {
+  flex: none;
+  color: #4ade80;
+}
+
+.mkh__assist:hover {
+  color: #ffffff;
+  text-decoration-color: #ffffff;
+}
+
+.mkh__assist:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 3px;
 }

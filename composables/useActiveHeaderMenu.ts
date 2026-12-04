@@ -1,6 +1,6 @@
 /**
  * Coordinates the topnav's mutually-exclusive popovers (store switcher, notifications,
- * profile menu, assistant, ...) so opening one closes whichever other one was open.
+ * profile menu, ...) so opening one closes whichever other one was open.
  * Each popover keeps its own local open-state/outside-click logic - this just tracks which
  * id is "active" and lets each one watch for someone else taking over.
  */

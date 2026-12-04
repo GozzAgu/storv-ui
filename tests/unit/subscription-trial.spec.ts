@@ -175,16 +175,16 @@ describe('getTrialSummary', () => {
 
 describe('limit messages on a trial', () => {
   it('do not point to add-ons, which a trial cannot buy', () => {
-    expect(storeLimitReachedMessage('storvv_enterprise', 5, true)).toBe(
-      'Your free trial includes up to 5 stores.'
+    expect(storeLimitReachedMessage('storvv_enterprise', 3, true)).toBe(
+      'Your free trial includes up to 3 stores.'
     )
-    expect(staffLimitReachedMessage('storvv_enterprise', 10, true)).toBe(
-      'Your free trial includes up to 10 staff per store.'
+    expect(staffLimitReachedMessage('storvv_enterprise', 5, true)).toBe(
+      'Your free trial includes up to 5 staff per store.'
     )
   })
 
   it('stay the same for paid accounts', () => {
-    expect(storeLimitReachedMessage('storvv_enterprise', 5)).toContain('/month')
-    expect(staffLimitReachedMessage('storvv_enterprise', 10)).toContain('/month')
+    expect(storeLimitReachedMessage('storvv_enterprise', 3)).toContain('/month')
+    expect(staffLimitReachedMessage('storvv_enterprise', 5)).toContain('/month')
   })
 })

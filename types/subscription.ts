@@ -212,9 +212,9 @@ const LIMITS_BY_PLAN: Record<SubscriptionPlan, SubscriptionLimits> = {
     maxWhatsAppMessagesPerMonth: 50,
   },
   storvv_enterprise: {
-    maxStores: 5,
+    maxStores: 3,
     maxDepartmentsPerStore: -1,
-    maxStaffPerStore: 10,
+    maxStaffPerStore: 5,
     maxWhatsAppMessagesPerMonth: -1,
   },
 }
@@ -335,7 +335,9 @@ export function storeLimitReachedMessage(
     return 'Storvv Micro allows 1 store. Upgrade to Medium or Enterprise to add more.'
   }
   if (plan === 'storvv_medium') {
-    return `Storvv Medium allows up to ${maxStores} stores. Upgrade to Enterprise for up to ${LIMITS_BY_PLAN.storvv_enterprise.maxStores}.`
+    return `Storvv Medium allows up to ${maxStores} stores. Upgrade to Enterprise for up to ${
+      LIMITS_BY_PLAN.storvv_enterprise.maxStores
+    }, and add more for ${formatNaira(SUBSCRIPTION_ADD_ON_PRICES_NGN.store)}/month each.`
   }
   return `You're using all ${maxStores} stores on your plan. Add another store for ${formatNaira(
     SUBSCRIPTION_ADD_ON_PRICES_NGN.store
@@ -352,7 +354,9 @@ export function staffLimitReachedMessage(
     return `Storvv Micro allows up to ${maxStaff} staff per store. Upgrade to Medium or Enterprise for more.`
   }
   if (plan === 'storvv_medium') {
-    return `Storvv Medium allows up to ${maxStaff} staff per store. Upgrade to Enterprise for ${LIMITS_BY_PLAN.storvv_enterprise.maxStaffPerStore} per store.`
+    return `Storvv Medium allows up to ${maxStaff} staff per store. On Enterprise you can add staff seats for ${formatNaira(
+      SUBSCRIPTION_ADD_ON_PRICES_NGN.staff
+    )}/month each.`
   }
   return `This store is using all ${maxStaff} staff seats. Add a seat for ${formatNaira(
     SUBSCRIPTION_ADD_ON_PRICES_NGN.staff
@@ -423,7 +427,7 @@ const PLAN_FEATURE_LINES: Record<SubscriptionPlan, string[]> = {
     'Inventory (categories, subcategories, serial/bulk) & sales',
     'Receipts, returns, customers, Quick Sale & Create New Sale',
     'Hold customer returns for inspection, write off losses, 30-day stock out log',
-    'Dashboard, notifications, help center & Storvv Assistant',
+    'Dashboard, notifications & help center',
     'Paystack payment links',
     'WhatsApp receipt sharing (10/month)',
     'Web dashboard & iOS app',
@@ -445,7 +449,7 @@ const PLAN_FEATURE_LINES: Record<SubscriptionPlan, string[]> = {
   ],
   storvv_enterprise: [
     'Everything in Medium',
-    'Up to 5 stores · 10 staff per store · unlimited departments',
+    'Up to 3 stores · 5 staff per store · unlimited departments',
     ADD_ON_LINE_TOKEN,
     'Unlimited WhatsApp receipt sharing',
     'Copy from branch (category templates across stores)',

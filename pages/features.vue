@@ -5,9 +5,9 @@
       <div class="mk-hero__backdrop" aria-hidden="true" />
       <div class="mk-container">
         <div class="mk-hero__copy">
-          <p class="mk-eyebrow">Product features</p>
+          <p class="mk-eyebrow">Features</p>
           <h1 id="features-title" class="mk-h1">
-            Everything your shop runs on. <span class="mk-accent">In one place.</span>
+            Every tool a gadget store <span class="mk-accent">runs on.</span>
           </h1>
           <div class="mk-actions mk-actions--center">
             <NuxtLink :to="signupUrl" class="mk-cta-btn" data-mk-primary>
@@ -15,9 +15,6 @@
             </NuxtLink>
             <NuxtLink to="?walkthrough=1" class="mk-pill-link">or book a walkthrough</NuxtLink>
           </div>
-          <p class="mk-hero__note">
-            Web dashboard live today · Free forever on Micro · iOS and Android coming soon
-          </p>
         </div>
       </div>
     </section>
@@ -78,9 +75,8 @@
       <div class="mk-container">
         <MkSectionHead
           title-id="ladder-title"
-          eyebrow="Grows with you"
-          title="Start small."
-          accent="Unlock more as you grow."
+          title="Start free."
+          accent="Add branches as you grow."
         />
         <ol class="mk-grid mk-grid--3 mk-grid--center">
           <li
@@ -102,7 +98,7 @@
         </ol>
         <p class="mk-hero__note mk-pricing-more">
           <NuxtLink to="/pricing" class="mk-link">
-            Compare plans and prices
+            All prices
             <ArrowRight :size="16" aria-hidden="true" />
           </NuxtLink>
         </p>
@@ -112,11 +108,7 @@
     <!-- Coming soon -->
     <section id="soon" class="mk-section" aria-labelledby="soon-title">
       <div class="mk-container">
-        <MkSectionHead
-          title-id="soon-title"
-          eyebrow="On the roadmap"
-          title="Coming soon to Storvv"
-        />
+        <MkSectionHead title-id="soon-title" title="Coming soon to Storvv" />
         <ul class="mk-grid mk-grid--4 mk-grid--center">
           <li v-for="item in comingSoon" :key="item.title" class="mk-card mk-reveal">
             <span class="mk-card__icon"
@@ -132,11 +124,11 @@
     </section>
 
     <MkCta
-      title="Ready to run the shop"
-      accent="from one place?"
+      title="Run your gadget store"
+      accent="from one place."
       :primary="{ label: 'Create your free store', to: signupUrl }"
       :secondary="{ label: 'See pricing', to: '/pricing' }"
-      walkthrough
+      hide-note
     />
   </div>
 </template>
@@ -152,7 +144,6 @@ import {
   ArrowRight,
   BarChart3,
   BellRing,
-  Boxes,
   Building2,
   Check,
   Copy,
@@ -161,13 +152,11 @@ import {
   FolderTree,
   Handshake,
   History,
-  PackageX,
   LayoutGrid,
   ListChecks,
   ClipboardList,
   Repeat,
   Search,
-  SearchCheck,
   Send,
   ShieldCheck,
   ShoppingCart,
@@ -213,54 +202,65 @@ interface Area {
 const areas: Area[] = [
   {
     id: 'inventory',
-    label: 'Inventory',
-    icon: Boxes,
-    title: "Know what's on every shelf",
+    label: 'IMEI & stock',
+    icon: Smartphone,
+    title: 'Every unit, by IMEI or serial',
     path: 'inventory',
     shot: appShot('inventory'),
     shotAlt: 'Storvv inventory screen listing categories with item counts and stock value',
     items: [
-      { icon: FolderTree, title: 'Categories', plan: 'all' },
-      { icon: ListChecks, title: 'Serial or quantity', plan: 'all' },
+      { icon: ListChecks, title: 'IMEI and serial per unit', plan: 'all' },
+      { icon: ShieldCheck, title: 'Duplicate numbers refused', plan: 'all' },
+      { icon: FolderTree, title: 'Spec fields per category', plan: 'all' },
       { icon: BellRing, title: 'Low-stock alerts', plan: 'all' },
-      { icon: PackageX, title: 'Write-offs', plan: 'all' },
-      { icon: History, title: 'Stock out log', plan: 'all' },
       { icon: Truck, title: 'Supplier returns', plan: 'medium' },
-      { icon: Copy, title: 'Duplicate categories', plan: 'medium' },
     ],
   },
   {
     id: 'sales',
     label: 'Sales',
     icon: ShoppingCart,
-    title: 'Ring up sales in seconds',
+    title: 'Sell in seconds',
     path: 'receipts',
     shot: appShot('sales'),
     shotAlt: 'Storvv sales screen showing recent receipts with totals, profit and payment status',
     items: [
       { icon: Zap, title: 'Quick Sale', plan: 'all' },
-      { icon: Send, title: 'Receipts anywhere', plan: 'all' },
-      { icon: Repeat, title: 'Returns & refunds', plan: 'all' },
-      { icon: SearchCheck, title: 'Hold returns for inspection', plan: 'all' },
+      { icon: Send, title: 'WhatsApp and PDF receipts', plan: 'all' },
+      { icon: FileSpreadsheet, title: 'Warranty terms on receipts', plan: 'all' },
+      { icon: Repeat, title: 'Returns and refunds', plan: 'all' },
       { icon: ClipboardList, title: 'Sales leads', plan: 'medium' },
-      { icon: Wallet, title: 'Customer balances', plan: 'medium' },
     ],
   },
   {
-    id: 'insights',
-    label: 'Insights',
-    icon: BarChart3,
-    title: 'See how the shop is doing',
-    path: 'dashboard',
-    shot: appShot('overview'),
+    id: 'tradeins',
+    label: 'Trade-ins',
+    icon: Repeat,
+    title: 'Swaps and part payments',
+    path: 'buybacks',
+    shot: appShot('tradeins'),
     shotAlt:
-      'Storvv overview with revenue, sales today, outstanding balances, low stock and a revenue chart',
+      'Storvv customer trade-ins: an iPhone and accessories taken in from customers, with what was paid and how',
     items: [
-      { icon: LayoutGrid, title: 'Overview', plan: 'all' },
-      { icon: Search, title: 'Global search', plan: 'all' },
-      { icon: BarChart3, title: 'Reports', plan: 'medium' },
-      { icon: FileSpreadsheet, title: 'PDF & Excel', plan: 'medium' },
-      { icon: History, title: 'Activity log', plan: 'medium' },
+      { icon: Repeat, title: 'Customer trade-ins', plan: 'all' },
+      { icon: CreditCard, title: 'Trade-in credit on the sale', plan: 'all' },
+      { icon: Wallet, title: 'Deposits and part payments', plan: 'all' },
+      { icon: Wallet, title: 'Customer balance ledger', plan: 'medium' },
+    ],
+  },
+  {
+    id: 'branches',
+    label: 'Branches',
+    icon: Building2,
+    title: 'One stock count, every branch',
+    path: 'multi-store-sync',
+    shot: appShot('branches'),
+    shotAlt: 'Storvv branch transfers screen with stock moving between branches and its status',
+    items: [
+      { icon: Building2, title: 'A second store', plan: 'medium' },
+      { icon: ArrowLeftRight, title: 'Confirmed transfers', plan: 'medium' },
+      { icon: Copy, title: 'Copy from branch', plan: 'enterprise' },
+      { icon: Handshake, title: 'Stock loans', plan: 'enterprise' },
     ],
   },
   {
@@ -274,23 +274,24 @@ const areas: Area[] = [
     items: [
       { icon: UserCog, title: 'Roles', plan: 'all' },
       { icon: FolderTree, title: 'Departments', plan: 'all' },
-      { icon: ShieldCheck, title: 'Two-factor', plan: 'all' },
-      { icon: Users, title: 'Bigger teams', plan: 'medium' },
+      { icon: ShieldCheck, title: 'Two-factor sign-in', plan: 'all' },
+      { icon: History, title: 'Activity log', plan: 'medium' },
     ],
   },
   {
-    id: 'branches',
-    label: 'Branches',
-    icon: Building2,
-    title: 'One business. Every branch.',
-    path: 'multi-store-sync',
-    shot: appShot('branches'),
-    shotAlt: 'Storvv branch transfers screen with stock moving between branches and its status',
+    id: 'insights',
+    label: 'Reports',
+    icon: BarChart3,
+    title: 'How the shop is doing',
+    path: 'dashboard',
+    shot: appShot('overview'),
+    shotAlt:
+      'Storvv overview with revenue, sales today, outstanding balances, low stock and a revenue chart',
     items: [
-      { icon: Building2, title: 'A second store', plan: 'medium' },
-      { icon: ArrowLeftRight, title: 'Stock transfers', plan: 'medium' },
-      { icon: Copy, title: 'Copy from branch', plan: 'enterprise' },
-      { icon: Handshake, title: 'Stock loans', plan: 'enterprise' },
+      { icon: LayoutGrid, title: 'Overview', plan: 'all' },
+      { icon: Search, title: 'Global search', plan: 'all' },
+      { icon: BarChart3, title: 'Reports', plan: 'medium' },
+      { icon: FileSpreadsheet, title: 'PDF and Excel exports', plan: 'medium' },
     ],
   },
 ]
@@ -312,28 +313,20 @@ const currentArea = computed(() => areas.find((area) => area.id === activeArea.v
 const ladder = [
   {
     name: 'Micro',
-    scope: 'Free forever · 1 store',
-    unlocks: ['Inventory, sales, and receipts', 'Up to 2 staff', 'Low-stock alerts'],
+    scope: 'Free · 1 store · 2 staff',
+    unlocks: ['IMEI, sales and receipts', 'Trade-ins and part payments'],
     featured: false,
   },
   {
     name: 'Medium',
-    scope: 'Up to 2 stores · 5 staff each',
-    unlocks: [
-      'Stock transfers between your branches',
-      'Analytics, sales leads and customer balances',
-      'Supplier returns and the full stock out log',
-    ],
+    scope: '2 branches · 5 staff each',
+    unlocks: ['Confirmed transfers', 'Reports and balances'],
     featured: true,
   },
   {
     name: 'Enterprise',
-    scope: '5 stores · 10 staff each · add more',
-    unlocks: [
-      'Add stores or staff seats any time',
-      'Copy from branch and stock loans',
-      'Unlimited WhatsApp receipts',
-    ],
+    scope: '3 branches · 5 staff each',
+    unlocks: ['Stock loans', 'Unlimited WhatsApp receipts'],
     featured: false,
   },
 ]

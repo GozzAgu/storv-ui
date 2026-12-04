@@ -2,11 +2,11 @@
   <div class="ds-root s-c dmc">
     <header class="dmc__top">
       <a :href="homeHref" class="dmc__brand" aria-label="Storvv home">
-        <img src="/brand/storvv-logo.png" alt="" width="96" height="26" class="dmc__logo" />
+        <img src="/brand/storvv-logo.svg" alt="" width="95" height="26" class="dmc__logo" />
         <img
-          src="/brand/storvv-logo-reversed.png"
+          src="/brand/storvv-logo-reversed.svg"
           alt=""
-          width="96"
+          width="95"
           height="26"
           class="dmc__logo dmc__logo--dark"
         />
