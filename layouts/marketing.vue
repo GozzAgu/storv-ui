@@ -19,7 +19,7 @@
             aria-label="Storvv home"
             @click="menuOpen = false"
           >
-            <img :src="headerLogo" alt="" class="mk-header__logo" width="82" height="22" />
+            <img :src="headerLogo" alt="" class="mk-header__logo" width="80" height="22" />
           </NuxtLink>
 
           <nav class="mk-header__nav" aria-label="Primary">
@@ -98,7 +98,7 @@
     >
       <nav class="mk-pillnav__bar" aria-label="Primary">
         <NuxtLink to="/" class="mk-pillnav__mark" aria-label="Storvv home">
-          <img src="/brand/storvv-symbol.png" alt="" width="22" height="22" />
+          <img src="/brand/storvv-symbol-small.svg" alt="" width="22" height="22" />
         </NuxtLink>
         <MkProductMenu />
         <MkFeatureMenu />
@@ -322,7 +322,7 @@ const headerOverlay = computed(
   () => PHOTO_HERO_PATHS.includes(route.path) && headerOverPhoto.value && !menuOpen.value
 )
 const headerLogo = computed(() =>
-  headerOverlay.value ? '/brand/storvv-logo-reversed.png' : logoSrc.value
+  headerOverlay.value ? '/brand/storvv-logo-reversed.svg' : logoSrc.value
 )
 const { scrollToSection, scrollToTop, goToSection } = useSectionScroll()
 const { theme, actualTheme, setTheme, initTheme, applyTheme } = useTheme()
@@ -333,6 +333,14 @@ useMarketingReveal()
  * pages never flash light-then-dark or show a bar the visitor already closed.
  */
 useHead({
+  // Bricolage Grotesque for headings; the body stays in Albert Sans
+  link: [
+    {
+      key: 'mk-display-font',
+      rel: 'stylesheet',
+      href: 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap',
+    },
+  ],
   script: [
     {
       key: 'mk-prepaint',

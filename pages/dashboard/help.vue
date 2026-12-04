@@ -8,10 +8,6 @@
         <SButton variant="secondary" :loading="isReplayingTour" @click="replayDashboardTour">
           Replay tour
         </SButton>
-        <SButton v-if="assistantEnabled" @click="openAssistant()">
-          <template #leading><Sparkles :size="16" :stroke-width="2" aria-hidden="true" /></template>
-          Ask assistant
-        </SButton>
       </template>
     </SPageHeader>
 
@@ -34,21 +30,11 @@
     <SCard v-if="filteredCategories.length === 0">
       <SEmptyState
         title="No help topics found"
-        :description="
-          assistantEnabled
-            ? `Nothing matches “${trimmedSearch}”. Try another word, or ask the assistant.`
-            : `Nothing matches “${trimmedSearch}”. Try another word.`
-        "
+        :description="`Nothing matches “${trimmedSearch}”. Try another word.`"
       >
         <template #icon><SearchX :size="24" :stroke-width="1.75" aria-hidden="true" /></template>
         <template #actions>
           <SButton variant="secondary" @click="searchQuery = ''">Clear search</SButton>
-          <SButton
-            v-if="assistantEnabled"
-            @click="openAssistant(buildAssistantTopicPrompt(trimmedSearch))"
-          >
-            Ask assistant
-          </SButton>
         </template>
       </SEmptyState>
     </SCard>
@@ -100,14 +86,6 @@
                 v-html="highlightText(cat.blurb, trimmedSearch, WEB_MARK_CLASS)"
               />
             </div>
-            <SButton
-              v-if="assistantEnabled"
-              variant="ghost"
-              size="sm"
-              @click="askAboutCategory(cat.title)"
-            >
-              Ask assistant
-            </SButton>
           </header>
 
           <div class="s-help__articles">
@@ -192,10 +170,6 @@ import SCard from '~/components/s/SCard.vue'
 import SEmptyState from '~/components/s/SEmptyState.vue'
 import SPageHeader from '~/components/s/SPageHeader.vue'
 import SSearch from '~/components/s/SSearch.vue'
-import {
-  buildAssistantTopicPrompt,
-  useDashboardAssistant,
-} from '~/composables/useDashboardAssistant'
 import { useUser } from '~/composables/useUser'
 import { useAuthStore } from '~/stores/auth'
 import { useUserStore } from '~/stores/user'
@@ -213,7 +187,6 @@ useHead({
   title: 'Help center - Storvv',
 })
 
-const { openAssistant, enabled: assistantEnabled } = useDashboardAssistant()
 const { resetTutorial } = useUser()
 const authStore = useAuthStore()
 const userStore = useUserStore()
@@ -281,10 +254,6 @@ const popularTopics = [
 ] as const
 
 const trimmedSearch = computed(() => searchQuery.value.trim())
-
-function askAboutCategory(title: string) {
-  openAssistant(buildAssistantTopicPrompt(title))
-}
 
 function escapeHtml(text: string): string {
   return text

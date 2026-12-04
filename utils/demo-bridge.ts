@@ -154,6 +154,8 @@ export function getDemoUserData(state: DemoState): UserData {
     subscriptionStatus: overrides.subscriptionStatus || 'active',
     subscriptionCurrentPeriodEnd: overrides.subscriptionCurrentPeriodEnd,
     subscriptionBillingCycle: overrides.subscriptionBillingCycle || 'monthly',
+    // One bought branch on top of Enterprise's 3, so the demo has room to add a 4th
+    subscriptionAddOns: [{ id: 'demo-extra-store', kind: 'store', status: 'active' }],
     photoURL: overrides.photoURL || '',
     storeLogoUrl: overrides.storeLogoUrl || '',
     hasCompletedOnboarding: true,

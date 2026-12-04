@@ -15,9 +15,9 @@
         <div class="mkh__copy">
           <!-- One real word in the heading for search engines and screen readers; it changes for the eye -->
           <h1 id="home-title" class="mkh__title mkh-in" style="--i: 0">
-            <span class="mkh__title-line">Sell and track stock</span>
+            <span class="mkh__title-line">Never lose track</span>
             <span class="mkh__title-line">
-              in every
+              of a
               <span
                 class="mkh__word"
                 :style="{ width: wordWidths[word] ? `${wordWidths[word]}px` : undefined }"
@@ -43,8 +43,8 @@
           </div>
 
           <p class="mkh__lede mkh-in" style="--i: 1">
-            Point of sale and inventory for gadget stores, supermarkets and dealers. Every sale
-            updates your stock, receipts and balances at once.
+            Stock control for gadget dealers. Every device by IMEI, every trade-in, and every
+            customer who still owes you.
           </p>
 
           <div class="mkh__actions mkh-in" style="--i: 2">
@@ -57,6 +57,18 @@
               <ArrowRight :size="16" :stroke-width="2" aria-hidden="true" />
             </NuxtLink>
           </div>
+
+          <!-- Dealers buy from a person: a real one is a message away -->
+          <a
+            :href="setupWhatsapp"
+            class="mkh__assist mkh-in"
+            style="--i: 3"
+            target="_blank"
+            rel="noopener"
+          >
+            <MessageCircle :size="16" :stroke-width="2" aria-hidden="true" />
+            Or set it up with us on WhatsApp
+          </a>
         </div>
       </div>
       <!-- Optional: something shown at the foot of the photo, e.g. a product screen -->
@@ -98,7 +110,7 @@
           </svg>
 
           <span class="mkh__core" :style="{ left: '50%', top: `${(CY / H) * 100}%` }">
-            <img src="/brand/storvv-symbol.png" alt="" width="44" height="44" />
+            <img src="/brand/storvv-symbol.svg" alt="" width="44" height="44" />
           </span>
 
           <span
@@ -182,8 +194,10 @@ import StorvvIcon from '~/components/brand/StorvvIcon.vue'
 import type { StorvvIconName } from '~/utils/storvv-icons'
 import { useMarketingMotion } from '~/composables/useMarketingMotion'
 import { useMarketingSignupUrl } from '~/composables/useMarketingSite'
+import { storvvWhatsappLink } from '~/utils/storvv-whatsapp'
 
 const signupUrl = useMarketingSignupUrl()
+const setupWhatsapp = storvvWhatsappLink('Hi Storvv, please help me set up my gadget store.')
 const { paused, toggle } = useMarketingMotion()
 
 /* Every sector Storvv's category kinds cover (utils/category-kinds.ts), with real examples */
@@ -401,8 +415,8 @@ const tiles = [
   delay: -index * 0.8,
 }))
 
-/* The last word of the headline cycles through the places a shop keeps stock */
-const words = ['branch', 'shop', 'warehouse', 'showroom']
+/* The last word of the headline cycles through what a gadget store sells */
+const words = ['phone', 'laptop', 'tablet', 'gadget']
 const wordIndex = ref(0)
 const word = computed(() => words[wordIndex.value % words.length]!)
 const measureEl = ref<HTMLElement | null>(null)

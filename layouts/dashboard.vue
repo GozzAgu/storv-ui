@@ -1,6 +1,6 @@
 <template>
   <div v-if="checkingAuth" class="ds-root s-boot" role="status">
-    <Loader2 class="s-spin s-boot__spinner" :size="24" :stroke-width="2" aria-hidden="true" />
+    <SSpinner :size="48" />
     <p class="ds-small ds-text-muted">Verifying authentication…</p>
   </div>
 
@@ -35,19 +35,6 @@
           />
         </template>
         <template #actions>
-          <SButton
-            v-if="assistantEnabled"
-            class="s-topbar__ai"
-            aria-label="Open Storvv Assistant"
-            :aria-expanded="assistantStore.isOpen"
-            aria-controls="dashboard-assistant-panel"
-            @click.stop="openAssistant()"
-          >
-            <template #leading>
-              <Sparkles :size="16" :stroke-width="1.75" aria-hidden="true" />
-            </template>
-            <span class="s-topbar__ai-label">Ask AI</span>
-          </SButton>
           <SIconButton
             class="s-topbar__refresh"
             label="Refresh page"
@@ -119,17 +106,16 @@
 
     <!-- Global Search (deferred; especially on native to keep first paint lean) -->
     <GlobalSearch v-if="searchShellReady" />
-
-    <DashboardAssistant v-if="assistantEnabled && assistantShellReady" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed, watch, nextTick, defineAsyncComponent } from 'vue'
-import { Loader2, RefreshCw, Sparkles } from '~/icons'
+import { RefreshCw } from '~/icons'
 import SButton from '~/components/s/SButton.vue'
 import SIconButton from '~/components/s/SIconButton.vue'
 import SDialog from '~/components/s/SDialog.vue'
+import SSpinner from '~/components/s/SSpinner.vue'
 import ShellSidebar from '~/components/shell/ShellSidebar.vue'
 import ShellTopBar from '~/components/shell/ShellTopBar.vue'
 import ShellBranchSwitcher from '~/components/shell/ShellBranchSwitcher.vue'
@@ -166,9 +152,6 @@ import { isStorefrontDashboardHidden } from '~/utils/storefront-launch'
 import { resolveStoreDepartmentsPath } from '~/utils/department-routes'
 import { isStaffCreationInProgress } from '~/utils/staff-creation-session'
 const GlobalSearch = defineAsyncComponent(() => import('~/components/search/GlobalSearch.vue'))
-const DashboardAssistant = defineAsyncComponent(
-  () => import('~/components/dashboard/DashboardAssistant.vue')
-)
 import { useFirebaseAuth } from '~/composables/useFirebaseAuth'
 import { useTheme } from '~/composables/useTheme'
 import { useAuthStore } from '~/stores/auth'
@@ -194,29 +177,9 @@ const storesStore = useStoresStore()
 const searchStore = useSearchStore()
 const { busy: refreshBusy, refresh: refreshPage } = usePageRefreshAction()
 const searchShellReady = ref(false)
-const assistantShellReady = ref(false)
 
 function mountSearchShell() {
   if (!searchShellReady.value) searchShellReady.value = true
-}
-
-function mountAssistantShell() {
-  if (!assistantShellReady.value) assistantShellReady.value = true
-}
-
-function mountShellWidgets() {
-  mountSearchShell()
-  mountAssistantShell()
-}
-
-const { openAssistant: openAssistantPanel, enabled: assistantEnabled } = useDashboardAssistant()
-
-function openAssistant(draft?: string) {
-  mountAssistantShell()
-  nextTick(() => {
-    if (assistantStore.isOpen && !draft) assistantStore.close()
-    else openAssistantPanel(draft)
-  })
 }
 
 function openGlobalSearch() {
@@ -262,27 +225,7 @@ watch(
 )
 
 const { isNativeApp } = useCapacitorNativeApp()
-const assistantStore = useAssistantStore()
-const { activeMenu, openHeaderMenu, closeHeaderMenu } = useActiveHeaderMenu()
 const dashboardMainRef = ref<HTMLElement | null>(null)
-
-watch(
-  () => assistantStore.isOpen,
-  (isOpen) => {
-    if (isOpen) {
-      openHeaderMenu('assistant')
-    } else {
-      closeHeaderMenu('assistant')
-    }
-  }
-)
-
-// Another topnav popover (stores, notifications, profile) took over - close the assistant.
-watch(activeMenu, (id) => {
-  if (id !== 'assistant' && assistantStore.isOpen) {
-    assistantStore.close()
-  }
-})
 
 /** Never block the whole shell on auth - show UI with a short gate only (Capacitor-safe). */
 const checkingAuth = ref(false)
@@ -318,7 +261,7 @@ const isLgUp = useMinWidthQuery(1024)
 const effectiveSidebarCollapsed = computed(() => sidebarCollapsed.value && isLgUp.value)
 
 const sidebarLogoSrc = computed(() =>
-  actualTheme.value === 'dark' ? '/brand/storvv-logo-reversed.png' : '/brand/storvv-logo.png'
+  actualTheme.value === 'dark' ? '/brand/storvv-logo-reversed.svg' : '/brand/storvv-logo.svg'
 )
 
 if (import.meta.client) {
@@ -872,30 +815,6 @@ const confirmSignOut = async () => {
   }
 }
 
-// Close dropdowns on outside click
-const handleClickOutside = (event: MouseEvent) => {
-  const target = event.target as Node
-  const eventPath = typeof event.composedPath === 'function' ? event.composedPath() : []
-  // Web assistant is a floating (non-modal) widget, teleported to <body> - no backdrop to
-  // catch outside clicks, so check directly against its panel + trigger buttons.
-  if (assistantStore.isOpen) {
-    const panelEl = document.getElementById('dashboard-assistant-panel')
-    const targetEl = target as Element
-    const inPanel = panelEl?.contains(target) || eventPath.includes(panelEl as EventTarget)
-    const onTrigger = !!targetEl.closest?.('[aria-label="Open Storvv Assistant"]')
-    if (!inPanel && !onTrigger) {
-      assistantStore.close()
-    }
-  }
-}
-
-watch(
-  () => route.path,
-  () => {
-    useAssistantStore().close()
-  }
-)
-
 // Authentication guard - redirect if no user
 const checkAuth = async () => {
   if (!import.meta.client) {
@@ -949,17 +868,12 @@ const checkAuth = async () => {
 }
 
 onMounted(async () => {
-  document.addEventListener('click', handleClickOutside)
   if (import.meta.client) {
     if (!isCapacitorNative()) {
       window.addEventListener('keydown', handleGlobalSearchShortcut)
     }
-    if (isCapacitorNative()) {
-      assistantShellReady.value = true
-      scheduleNativeIdleWork(() => mountSearchShell(), 3500)
-    } else {
-      scheduleNativeIdleWork(() => mountShellWidgets(), 2500)
-    }
+    // Search mounts once the shell is idle, later on native to keep first paint lean
+    scheduleNativeIdleWork(() => mountSearchShell(), isCapacitorNative() ? 3500 : 2500)
     await checkAuth()
 
     if (authStore.currentUser?.uid && !authStore.loading) {
@@ -1064,7 +978,6 @@ watch(
 )
 
 onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside)
   if (import.meta.client) {
     if (!isCapacitorNative()) {
       window.removeEventListener('keydown', handleGlobalSearchShortcut)

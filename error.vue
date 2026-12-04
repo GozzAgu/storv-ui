@@ -2,7 +2,7 @@
   <main class="ds-root s-c err">
     <div class="err__card">
       <NuxtLink to="/" class="err__brand" aria-label="Storvv home">
-        <img src="/brand/storvv-symbol.png" alt="" width="40" height="40" />
+        <img src="/brand/storvv-symbol.svg" alt="" width="40" height="40" />
       </NuxtLink>
 
       <p class="err__code">{{ isNotFound ? '404' : 'Error' }}</p>

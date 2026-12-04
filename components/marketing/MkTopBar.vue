@@ -1,13 +1,11 @@
 <template>
   <div v-if="visible" class="mk-topbar" role="region" aria-label="Storvv announcements">
     <div class="mk-container mk-topbar__inner">
-      <p class="mk-topbar__tagline">
-        Point of sale and inventory for gadget stores, supermarkets and dealers
-      </p>
+      <p class="mk-topbar__tagline">Point of sale and inventory for phone and gadget stores</p>
 
       <div class="mk-topbar__links">
-        <!-- The home hero has its own Try the demo button, so the bar skips it there -->
-        <NuxtLink v-if="route.path !== '/'" to="/demo" class="mk-topbar__link">
+        <!-- Hidden by CSS on the home page, whose hero has its own Try the demo button -->
+        <NuxtLink to="/demo" class="mk-topbar__link mk-topbar__link--demo">
           <MousePointerClick :size="15" :stroke-width="1.75" aria-hidden="true" />
           Try the demo
         </NuxtLink>
@@ -37,7 +35,6 @@ import { getTrialOffer } from '~/utils/trial-offer'
 import { storvvWhatsappLink } from '~/utils/storvv-whatsapp'
 import { TOP_BAR_DISMISS_KEY as DISMISS_KEY } from '~/utils/marketing-top-bar'
 
-const route = useRoute()
 const signupUrl = useMarketingSignupUrl()
 const offer = getTrialOffer()
 const whatsappUrl = storvvWhatsappLink('Hi Storvv, I have a question about Storvv.')

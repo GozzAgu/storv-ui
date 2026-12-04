@@ -6,7 +6,7 @@
         <div class="mk-hero__copy">
           <p class="mk-eyebrow">Help centre</p>
           <h1 id="help-title" class="mk-h1">How can we help?</h1>
-          <p class="mk-lede">Short answers about running your shop on Storvv.</p>
+          <p class="mk-lede">Short answers about running your gadget store on Storvv.</p>
           <div class="mk-help-search">
             <Search :size="20" class="mk-help-search__icon" aria-hidden="true" />
             <label for="help-search" class="ds-sr-only">Search help</label>
@@ -167,7 +167,7 @@ const whatsappUrl = storvvWhatsappLink('Hi Storvv, I need help with something.')
 useMarketingSeo({
   title: 'Help centre · Storvv',
   description:
-    'Answers about Storvv inventory, sales, customers, reports, staff, branches and plans.',
+    'Answers for phone and gadget stores about Storvv inventory, IMEI, sales, trade-ins, staff, branches and plans.',
   path: '/help',
   jsonLd: [
     breadcrumbJsonLd('Help centre', '/help'),

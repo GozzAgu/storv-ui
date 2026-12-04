@@ -6,7 +6,6 @@ If a secret may have been exposed (chat, screenshot, committed file, shared `.en
 
 | Secret                            | Where to rotate                                        | Update in                                               |
 | --------------------------------- | ------------------------------------------------------ | ------------------------------------------------------- |
-| `GEMINI_API_KEY`                  | [Google AI Studio](https://aistudio.google.com/apikey) | Vercel env, local `.env`                                |
 | `PAYSTACK_SECRET_KEY`             | [Paystack Dashboard](https://dashboard.paystack.com)   | Vercel env, local `.env`                                |
 | `NUXT_PUBLIC_PAYSTACK_PUBLIC_KEY` | Paystack Dashboard                                     | Vercel env, local `.env`, rebuild iOS if bundled        |
 | `RESEND_API_KEY`                  | [Resend](https://resend.com/api-keys)                  | Vercel env, local `.env`                                |
@@ -24,7 +23,6 @@ If a secret may have been exposed (chat, screenshot, committed file, shared `.en
 
 ## Verify
 
-- Assistant: `https://app.storvv.com/api/assistant/status` → `{ "configured": true }`
 - Sign in, billing, staff actions, and 2FA still work on web and iOS.
 
 ## Prevention

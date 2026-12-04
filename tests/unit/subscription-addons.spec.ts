@@ -15,8 +15,8 @@ describe('plan limits', () => {
     expect(getPlanLimits('storvv_medium')).toMatchObject({ maxStores: 2, maxStaffPerStore: 5 })
   })
 
-  it('enterprise allows 5 stores and 10 staff per store', () => {
-    expect(getPlanLimits('storvv_enterprise')).toMatchObject({ maxStores: 5, maxStaffPerStore: 10 })
+  it('enterprise allows 3 stores and 5 staff per store', () => {
+    expect(getPlanLimits('storvv_enterprise')).toMatchObject({ maxStores: 3, maxStaffPerStore: 5 })
   })
 })
 
@@ -56,19 +56,19 @@ describe('subscription add-ons', () => {
 
   it('raises enterprise limits only', () => {
     const totals = summarizeSubscriptionAddOns(raw, NOW)
-    expect(getPlanLimits('storvv_enterprise', totals).maxStores).toBe(7)
-    expect(getStaffLimitForStore('storvv_enterprise', 'lekki', totals)).toBe(12)
-    expect(getStaffLimitForStore('storvv_enterprise', 'ikeja', totals)).toBe(10)
+    expect(getPlanLimits('storvv_enterprise', totals).maxStores).toBe(5)
+    expect(getStaffLimitForStore('storvv_enterprise', 'lekki', totals)).toBe(7)
+    expect(getStaffLimitForStore('storvv_enterprise', 'ikeja', totals)).toBe(5)
     expect(getPlanLimits('storvv_medium', totals).maxStores).toBe(2)
     expect(getStaffLimitForStore('storvv_medium', 'lekki', totals)).toBe(5)
   })
 
   it('points each plan at the right next step', () => {
     expect(staffLimitReachedMessage('storvv_medium', 5)).toContain(
-      'Upgrade to Enterprise for 10 per store'
+      'On Enterprise you can add staff seats for ₦1,000/month'
     )
-    expect(staffLimitReachedMessage('storvv_enterprise', 10)).toContain('₦1,000/month')
-    expect(storeLimitReachedMessage('storvv_medium', 2)).toContain('up to 5')
-    expect(storeLimitReachedMessage('storvv_enterprise', 5)).toContain('₦5,000/month')
+    expect(staffLimitReachedMessage('storvv_enterprise', 5)).toContain('₦1,000/month')
+    expect(storeLimitReachedMessage('storvv_medium', 2)).toContain('up to 3')
+    expect(storeLimitReachedMessage('storvv_enterprise', 3)).toContain('₦5,000/month')
   })
 })

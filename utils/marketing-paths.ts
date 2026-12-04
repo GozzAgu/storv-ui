@@ -12,12 +12,15 @@ export const MARKETING_PAGE_PATHS = [
   '/privacy',
   '/terms',
   '/about',
+  '/guides',
   '/subscribe',
 ] as const
 
 export function isMarketingPath(path: string): boolean {
   const normalized = path.length > 1 ? path.replace(/\/+$/, '') : path
   if ((MARKETING_PAGE_PATHS as readonly string[]).includes(normalized)) return true
+  // Guide articles (pages/guides/[slug].vue)
+  if (normalized.startsWith('/guides/')) return true
   if (normalized === '/store' || normalized.startsWith('/store/')) return true
   // Guest Paystack checkout (storefront Phase 4 may land here from www).
   if (normalized === '/pay' || normalized.startsWith('/pay/')) return true

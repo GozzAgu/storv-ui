@@ -8,6 +8,7 @@ import {
 import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { CLIENT_ONLY_ROUTE_PATTERNS, MARKETING_PAGE_PATHS } from './utils/marketing-paths'
+import { GUIDE_PATHS } from './utils/guides'
 import { buildSitemapXml } from './utils/sitemap'
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -33,7 +34,8 @@ export default defineNuxtConfig({
     // On Vercel, force the serverless output so `/api/*` is a real function (not SPA fallback).
     ...(process.env.VERCEL ? { preset: 'vercel' as const } : {}),
     prerender: {
-      routes: ['/'],
+      // Guides are listed too, so each article is built even if no page links to it yet
+      routes: ['/', ...GUIDE_PATHS],
       crawlLinks: true,
     },
     // Payments V2 live gate reads docs/payments/paystack-decisions.md at runtime.
@@ -57,6 +59,7 @@ export default defineNuxtConfig({
         (path) => !(CLIENT_ONLY_ROUTE_PATTERNS as readonly string[]).includes(path)
       ).map((path) => [path, { prerender: true }])
     ),
+    '/guides/**': { prerender: true },
     // The app stays a client-only SPA: Firebase auth, IndexedDB and the dashboard need the browser.
     ...Object.fromEntries(CLIENT_ONLY_ROUTE_PATTERNS.map((path) => [path, { ssr: false }])),
     // Payer pages carry a bearer token in the path: never cached, framed or sent as a referrer.
@@ -158,16 +161,12 @@ export default defineNuxtConfig({
     whatsappCloudAccessToken: process.env.WHATSAPP_CLOUD_ACCESS_TOKEN || '',
     whatsappCloudPhoneNumberId: process.env.WHATSAPP_CLOUD_PHONE_NUMBER_ID || '',
     whatsappCloudApiVersion: process.env.WHATSAPP_CLOUD_API_VERSION || 'v21.0',
-    geminiApiKey: process.env.GEMINI_API_KEY || process.env.NUXT_GEMINI_API_KEY || '',
-    geminiModel: process.env.GEMINI_MODEL || 'gemini-3.1-flash-lite',
     // Public keys (exposed to client-side)
     public: {
       /** Optional calendar link (Cal.com, Calendly…) offered after a walkthrough request. */
       bookingUrl: process.env.NUXT_PUBLIC_BOOKING_URL || '',
       /** Sales WhatsApp number in international format (digits only). */
       salesWhatsapp: process.env.NUXT_PUBLIC_SALES_WHATSAPP || '2349163070964',
-      /** Initial hint only; client refreshes via /api/assistant/status */
-      assistantConfigured: Boolean(process.env.GEMINI_API_KEY || process.env.NUXT_GEMINI_API_KEY),
       appVersion: '0.1',
       /** Comma-separated extra hostnames treated like www (marketing-only), e.g. preview domains */
       marketingHosts: (process.env.NUXT_PUBLIC_MARKETING_HOSTS || '')
@@ -188,8 +187,6 @@ export default defineNuxtConfig({
       paystackPublicKey: process.env.NUXT_PUBLIC_PAYSTACK_PUBLIC_KEY || '',
       /** Payments V2 screens. The server gate (PAYMENTS_V2_ENABLED) still decides; routes 404 when off. */
       paymentsV2: process.env.NUXT_PUBLIC_PAYMENTS_V2 === '1',
-      /** Storvv Assistant ("Ask AI"). Off unless set; the chat route 404s when off. */
-      assistant: process.env.NUXT_PUBLIC_ASSISTANT === '1',
       /** Trade partners between businesses. Off unless NUXT_PUBLIC_TRADE=1; /api/trade routes 404 when off. */
       trade: process.env.NUXT_PUBLIC_TRADE === '1',
       /** Customer rewards screens. The server gate (LOYALTY_ENABLED) still decides; /api/loyalty routes 404 when off. */
@@ -245,19 +242,20 @@ export default defineNuxtConfig({
         },
       ],
       link: [
-        {
-          rel: 'icon',
-          type: 'image/png',
-          href: '/brand/storvv-favicon.png',
-        },
+        // Sketch two mark: the .ico for older browsers, the SVG (small-size symbol) for the rest
         {
           rel: 'icon',
           href: '/favicon.ico',
-          sizes: 'any',
+          sizes: '48x48',
+        },
+        {
+          rel: 'icon',
+          type: 'image/svg+xml',
+          href: '/favicon.svg',
         },
         {
           rel: 'apple-touch-icon',
-          href: '/brand/storvv-app-icon.png',
+          href: '/apple-touch-icon.png',
         },
         {
           rel: 'preconnect',

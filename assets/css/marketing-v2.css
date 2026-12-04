@@ -38,7 +38,23 @@
   --mv-radius-s: 8px;
   --mv-radius-m: 12px;
   --mv-radius-l: 16px;
-  --mv-section-y: clamp(64px, 8vw, 112px);
+  --mv-radius-xl: 24px;
+
+  /* Type: Bricolage Grotesque for headings, Albert Sans for reading, JetBrains Mono for the
+     small scanned-label details (the IMEI and receipt motif) */
+  --mv-font-display: 'Bricolage Grotesque', var(--s-font-sans);
+  --mv-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --mv-section-y: clamp(56px, 6vw, 88px);
+
+  /* Depth: a hairline plus soft, layered shadows, lightest first */
+  --mv-hair: rgb(11 18 32 / 0.07);
+  --mv-shadow-1: 0 0 0 1px var(--mv-hair), 0 1px 2px rgb(11 18 32 / 0.04);
+  --mv-shadow-2: 0 0 0 1px var(--mv-hair), 0 1px 2px rgb(11 18 32 / 0.04),
+    0 12px 32px -18px rgb(11 18 32 / 0.2);
+  --mv-shadow-3: 0 0 0 1px var(--mv-hair), 0 2px 4px rgb(11 18 32 / 0.04),
+    0 24px 48px -24px rgb(11 18 32 / 0.22), 0 48px 96px -48px rgb(20 63 141 / 0.22);
+  /* A recessed panel inside a card, for readouts */
+  --mv-inset: #f6f8fc;
 
   background: var(--mv-page);
   color: var(--mv-ink);
@@ -57,6 +73,12 @@ html.dark .mv {
   --mv-success: #4ade80;
   --mv-warning: #fbbf24;
   --mv-danger: #f87171;
+  --mv-hair: rgb(255 255 255 / 0.08);
+  --mv-shadow-1: 0 0 0 1px var(--mv-hair);
+  --mv-shadow-2: 0 0 0 1px var(--mv-hair), 0 12px 32px -18px rgb(0 0 0 / 0.6);
+  --mv-shadow-3: 0 0 0 1px var(--mv-hair), 0 24px 48px -24px rgb(0 0 0 / 0.6),
+    0 48px 96px -48px rgb(61 99 242 / 0.25);
+  --mv-inset: rgb(255 255 255 / 0.03);
 }
 
 /* A navy band: the same tokens, re-pointed, so components work on light or dark */
@@ -77,19 +99,82 @@ html.dark .mv {
   padding-block: var(--mv-section-y);
 }
 
+/* A small label over a heading, led by a dot of the accent with a soft halo */
 .mv .mv-eyebrow {
-  margin: 0 0 14px;
-  color: var(--mv-accent);
-  font: 500 0.75rem / 1 var(--s-font-sans);
-  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  color: var(--mv-ink-2);
+  font: 500 0.75rem / 1 var(--mv-font-mono);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/* The signature: a short IMEI-style barcode, the thing every phone in the shop carries */
+.mv .mv-eyebrow::before,
+.mv .mv-barcode {
+  flex: none;
+  width: 26px;
+  height: 12px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--mv-accent) 0 2px,
+    transparent 2px 3px,
+    var(--mv-accent) 3px 4px,
+    transparent 4px 6px,
+    var(--mv-accent) 6px 9px,
+    transparent 9px 10px
+  );
+  content: '';
+}
+
+/* In a centred head the label centres with it */
+.mv .mvw__head .mv-eyebrow,
+.mv .mk-head--center .mv-eyebrow {
+  justify-content: center;
+}
+
+/* A section head in two columns: the heading on the left, the supporting line and any
+   action on the right, sitting on the heading's baseline so no space is left over */
+.mv .mv-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: end;
+  gap: 20px clamp(32px, 6vw, 96px);
+  margin-bottom: clamp(32px, 4vw, 56px);
+}
+
+.mv .mv-head .mv-h2 {
+  max-width: none;
+}
+
+.mv .mv-head__aside {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  padding-bottom: 6px;
+}
+
+.mv .mv-head__aside .mv-lede {
+  margin: 0;
+}
+
+@media (max-width: 899px) {
+  .mv .mv-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mv .mv-head__aside {
+    padding-bottom: 0;
+  }
 }
 
 .mv .mv-h2 {
   max-width: 720px;
   margin: 0;
   color: var(--mv-ink);
-  font: 700 clamp(2rem, 4vw, 3rem) / 1.08 var(--s-font-sans);
+  font: 700 clamp(2rem, 4vw, 3.25rem) / 1.04 var(--mv-font-display);
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
@@ -161,13 +246,13 @@ html.dark .mv {
 
 .mv .mk-h1 {
   color: var(--mv-ink);
-  font: 700 clamp(2.5rem, 5.5vw, 4rem) / 1.05 var(--s-font-sans);
+  font: 700 clamp(2.5rem, 5.5vw, 4rem) / 1.05 var(--mv-font-display);
   letter-spacing: -0.035em;
 }
 
 .mv .mk-h2 {
   color: var(--mv-ink);
-  font: 700 clamp(2rem, 4vw, 3rem) / 1.08 var(--s-font-sans);
+  font: 700 clamp(2rem, 4vw, 3rem) / 1.08 var(--mv-font-display);
   letter-spacing: -0.03em;
 }
 
@@ -205,8 +290,8 @@ html.dark .mv {
   padding-top: calc(var(--mk-header-h) + clamp(72px, 9vw, 128px));
   padding-bottom: clamp(56px, 7vw, 96px);
   border-radius: 0 0 36px 36px;
-  background: radial-gradient(70% 70% at 50% 0%, rgb(61 99 242 / 0.18), transparent 70%),
-    linear-gradient(180deg, var(--mv-band-2), var(--mv-band));
+  /* Brand background: navy with the Storvv mark, solid navy underneath while it loads */
+  background: var(--mv-band) url('/marketing/bg/mark-navy.svg') 70% center / cover no-repeat;
   color: var(--mv-band-ink);
 }
 
@@ -240,11 +325,12 @@ html.dark .mv {
 
 /* Alternate sections: a faint navy tint, for pacing without heavy colour */
 .mv .mk-section--alt {
-  background: color-mix(in srgb, var(--mv-navy) 4%, var(--mv-page));
+  background: color-mix(in srgb, var(--mv-navy) 4%, var(--mv-page))
+    url('/marketing/bg/mark-light.svg') center top / cover no-repeat;
 }
 
 html.dark .mv .mk-section--alt {
-  background: color-mix(in srgb, var(--mv-accent-soft) 4%, var(--mv-page));
+  background: var(--mv-band) url('/marketing/bg/mark-navy.svg') center top / cover no-repeat;
 }
 
 /* A tinted section right under the navy hero tucks up behind its curve, so no white strip shows */
@@ -302,6 +388,8 @@ html.dark .mv .mk-section--alt {
 
 /* The closing band is navy too: same light-on-navy tokens as the other bands */
 .mv .mk-cta {
+  /* Brand background: bright blue with the Storvv mark in white */
+  background: #2345c9 url('/marketing/bg/mark-white.svg') center / cover no-repeat;
   --mv-ink: #ffffff;
   --mv-ink-2: var(--mv-band-ink-2);
   --mv-ink-3: var(--mv-band-ink-2);
@@ -635,4 +723,10 @@ html.dark .mv .mkp__plan.is-featured:hover {
   .mv .mkm-leave-active {
     transition-duration: 90ms;
   }
+}
+
+/* The home hero has its own Try the demo button, so the top bar drops its copy there.
+   Done in CSS, not a route check, so the server and the browser always render the same bar. */
+.mv:has(.mkh) .mk-topbar__link--demo {
+  display: none;
 }

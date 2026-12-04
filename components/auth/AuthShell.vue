@@ -12,7 +12,7 @@
           fetchpriority="high"
         />
         <a href="https://www.storvv.com" class="s-auth__brand-logo" aria-label="Storvv home">
-          <img src="/brand/storvv-logo-reversed.png" alt="" width="105" height="24" />
+          <img src="/brand/storvv-logo-reversed.svg" alt="" width="88" height="24" />
         </a>
 
         <div class="s-auth__brand-body">
@@ -40,16 +40,16 @@
           <a href="https://www.storvv.com" class="s-auth__mobile-logo" aria-label="Storvv home">
             <img
               class="s-auth__mobile-logo-light"
-              src="/brand/storvv-logo.png"
+              src="/brand/storvv-logo.svg"
               alt=""
-              width="96"
+              width="80"
               height="22"
             />
             <img
               class="s-auth__mobile-logo-dark"
-              src="/brand/storvv-logo-reversed.png"
+              src="/brand/storvv-logo-reversed.svg"
               alt=""
-              width="96"
+              width="80"
               height="22"
             />
           </a>

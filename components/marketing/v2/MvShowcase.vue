@@ -27,6 +27,12 @@ import { appShot } from '~/utils/marketing-shots'
 /* The real overview screen, shown whole, rising from the foot of the hero photo */
 .mv .mkh__stage {
   min-height: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* No white band under the hero photo: the proof strip floats straight up into it */
+.mv .mkh {
   padding-bottom: 0;
 }
 
@@ -37,7 +43,8 @@ import { appShot } from '~/utils/marketing-shots'
 
 .mv .mvs__frame {
   max-width: 1040px;
-  margin: 0 auto clamp(32px, 5vw, 64px);
+  /* Room below the screen for the proof strip to float up into */
+  margin: 0 auto clamp(64px, 9vw, 120px);
   overflow: hidden;
   border-radius: 14px;
   background: #ffffff;

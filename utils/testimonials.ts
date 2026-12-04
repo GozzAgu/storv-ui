@@ -12,11 +12,23 @@
  */
 export interface Testimonial {
   quote: string
-  name: string
-  role: string
+  /** Left out to keep the customer anonymous; the credit then shows only the business. */
+  name?: string
+  /** Left out when we don't know it; the line then reads "Name, Business". */
+  role?: string
   business: string
+  /** The business's public page (e.g. Instagram); the business name links to it. */
+  url?: string
   /** Optional square photo or logo in /public, e.g. '/marketing/people/ada.webp'. */
   photo?: string
 }
 
-export const TESTIMONIALS: Testimonial[] = []
+export const TESTIMONIALS: Testimonial[] = [
+  {
+    // Sent to the Storvv team on WhatsApp; their own words, brand name capitalised.
+    // Credited to the business only, so the customer stays anonymous.
+    quote: 'The stress that has been removed from me with the help of Storvv is enormous.',
+    business: 'Smartphonehub',
+    url: 'https://www.instagram.com/smart_phone_hub/',
+  },
+]

@@ -1664,7 +1664,7 @@ html.dark .mk-frame {
   color: var(--mk-accent-text);
 }
 
-/* ── Assistant chat mock ───────────────────────────────────────────────── */
+/* ── Chat mock (security page) ───────────────────────────────────────────────── */
 
 .mk-chat {
   display: grid;

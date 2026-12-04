@@ -26,7 +26,7 @@ npm run test:rules
 ## Capacitor (iOS / Android)
 
 ```bash
-# Set hosted API for server features (assistant, email, 2FA, Paystack)
+# Set hosted API for server features (email, 2FA, Paystack)
 export NUXT_PUBLIC_API_BASE=https://app.storvv.com
 
 npm run cap:build:ios    # or cap:build:android

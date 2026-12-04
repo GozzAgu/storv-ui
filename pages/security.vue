@@ -7,7 +7,7 @@
         <div class="mk-hero__copy">
           <p class="mk-eyebrow">Security &amp; trust</p>
           <h1 id="security-title" class="mk-h1">
-            Every account, every sale, every branch. <span class="mk-accent">Accounted for.</span>
+            Every phone, sale and branch, <span class="mk-accent">accounted for.</span>
           </h1>
           <div class="mk-actions mk-actions--center">
             <SButton variant="primary" size="lg" class="mk-btn" to="#layers">
@@ -18,11 +18,6 @@
               Ask a security question
             </SButton>
           </div>
-          <ul class="mk-hero__note" aria-label="Highlights">
-            <li v-for="chip in heroChips" :key="chip">
-              <Check :size="16" aria-hidden="true" />{{ chip }}
-            </li>
-          </ul>
         </div>
       </div>
     </section>
@@ -139,18 +134,12 @@
             accent="due&#8209;diligence checklists."
             align="start"
           >
-            <p class="mk-card__text">
-              Full detail lives in our
-              <NuxtLink to="/privacy" class="mk-link">Privacy Policy</NuxtLink> and
-              <NuxtLink to="/terms" class="mk-link">Terms of Service</NuxtLink>.
-            </p>
             <p id="report" class="mk-card__text">
-              Found a security issue? Email
               <a href="mailto:hello@storvv.com?subject=Security%20report" class="mk-link"
-                >hello@storvv.com</a
+                >Report a security issue</a
               >
-              with &ldquo;Security&rdquo; in the subject. Please give us time to fix it before
-              sharing details publicly.
+              ·
+              <NuxtLink to="/privacy" class="mk-link">Privacy Policy</NuxtLink>
             </p>
           </MkSectionHead>
         </div>
@@ -197,13 +186,6 @@ import MkFaq, { type MkFaqItem } from '~/components/marketing/MkFaq.vue'
 import MkSectionHead from '~/components/marketing/MkSectionHead.vue'
 
 definePageMeta({ layout: 'marketing' })
-
-const heroChips = [
-  'Encrypted connection',
-  'Two-factor for owners',
-  'Per-person permissions',
-  'Nothing deleted on downgrade',
-]
 
 interface PreviewRow {
   strong: string
@@ -350,14 +332,6 @@ const detailItems: MkFaqItem[] = [
   {
     q: 'Who owns my data?',
     a: 'You do. We use it only to run Storvv for you, never to sell or share.',
-  },
-  {
-    q: 'What happens if I cancel?',
-    a: 'Your plan runs to the end of the paid period, then moves to Micro. Nothing is deleted.',
-  },
-  {
-    q: 'Do you support procurement reviews?',
-    a: 'Yes. Enterprise includes priority help with security questionnaires and rollout planning.',
   },
 ]
 

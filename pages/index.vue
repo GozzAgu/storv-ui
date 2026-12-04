@@ -6,37 +6,37 @@
       </template>
     </MkHero>
 
-    <MvConnect />
+    <MvProof />
 
-    <MvCompare />
+    <MvConnect />
 
     <MvCapabilities />
 
-    <MvSetup />
+    <MvTryIt />
 
     <MkIntro />
 
-    <MvBranches />
+    <MvSetup />
 
     <MvTrust />
 
-    <!-- Hidden until real customer quotes are added (utils/testimonials.ts) -->
+    <!-- Real customer quotes from utils/testimonials.ts; hidden when the list is empty -->
     <MkTestimonials />
+
+    <!-- The brand film, full screen on a loop: a pause that sums up the page before the price -->
+    <MkAboutFilm />
 
     <MvPricing />
 
     <section id="faq" class="mv-section mvq" aria-labelledby="mvq-title">
       <div class="mk-container mvq__grid">
         <div>
-          <p class="mv-eyebrow">FAQ</p>
           <h2 id="mvq-title" class="mv-h2">Questions, answered.</h2>
           <p id="contact" class="mv-lede">
-            Still stuck? We reply the same day.
+            Still stuck?
             <button type="button" class="mvq__contact" @click="contactOpen = true">
               Contact us
             </button>
-            or email
-            <a href="mailto:hello@storvv.com" class="mvq__contact">hello@storvv.com</a>.
           </p>
         </div>
         <MkFaq :items="HOME_FAQ" />
@@ -46,9 +46,9 @@
     <MkCta
       title="Your first store is"
       accent="on us."
-      lede="Set up Micro in about ten minutes, in the browser on the phone or laptop you already have."
       :primary="{ label: 'Create your free store', to: signupUrl }"
       :secondary="{ label: 'Try the demo', to: '/demo' }"
+      hide-note
     />
 
     <SDialog v-model:open="contactOpen" title="Contact us" size="lg">
@@ -68,15 +68,16 @@ import SDialog from '~/components/s/SDialog.vue'
 import MkHero from '~/components/marketing/MkHero.vue'
 import MkIntro from '~/components/marketing/MkIntro.vue'
 import MkFaq from '~/components/marketing/MkFaq.vue'
+import MkAboutFilm from '~/components/marketing/MkAboutFilm.vue'
 import MkCta from '~/components/marketing/MkCta.vue'
 import MkTestimonials from '~/components/marketing/MkTestimonials.vue'
 import MvShowcase from '~/components/marketing/v2/MvShowcase.vue'
-import MvCompare from '~/components/marketing/v2/MvCompare.vue'
 import MvCapabilities from '~/components/marketing/v2/MvCapabilities.vue'
 import MvTrust from '~/components/marketing/v2/MvTrust.vue'
+import MvProof from '~/components/marketing/v2/MvProof.vue'
 import MvConnect from '~/components/marketing/v2/MvConnect.vue'
 import MvSetup from '~/components/marketing/v2/MvSetup.vue'
-import MvBranches from '~/components/marketing/v2/MvBranches.vue'
+import MvTryIt from '~/components/marketing/v2/MvTryIt.vue'
 import MvPricing from '~/components/marketing/v2/MvPricing.vue'
 import { HOME_FAQ } from '~/utils/home-faq'
 import { faqJsonLd, organizationJsonLd, softwareJsonLd, websiteJsonLd } from '~/utils/marketing-seo'
@@ -90,9 +91,9 @@ const signupUrl = useMarketingSignupUrl()
 const contactOpen = ref(false)
 
 useMarketingSeo({
-  title: 'Storvv · Point of sale and inventory for shops in every branch',
+  title: 'Storvv · Point of sale and inventory for phone and gadget stores',
   description:
-    'Point of sale and inventory software for gadget stores, supermarkets, pharmacies and dealers in Nigeria. Sell, track stock across branches and send receipts on WhatsApp. Free for one store.',
+    'Point of sale and inventory software for phone, laptop and gadget stores in Nigeria. Track every device by IMEI or serial, take trade-ins and part payments, run every branch and send receipts on WhatsApp. Free for one store.',
   path: '/',
   jsonLd: [
     organizationJsonLd(),

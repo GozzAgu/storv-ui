@@ -4,7 +4,7 @@ The native apps load the same Nuxt dashboard from `dist/` (via `nuxt generate`).
 
 ## Ship dashboard updates to mobile
 
-1. Ensure `.env` has Firebase public keys. For server-backed features (staff email, deactivate/reactivate, assistant), set:
+1. Ensure `.env` has Firebase public keys. For server-backed features (staff email, deactivate/reactivate), set:
 
    ```bash
    NUXT_PUBLIC_API_BASE=https://app.storvv.com
@@ -66,11 +66,10 @@ npm run cap:build
 - **Customer buybacks** and **Stock loans** in the **More** menu (same role rules as web: all staff can record buybacks; stock loans require manager or super admin on Enterprise)
 - Round profile avatars in top nav and sidebar
 - Modals and side panels render as **right-edge drawers** in `#dashboard-native-overlay-host`
-- **Storvv Assistant** - calls hosted `/api/assistant/*` via `NUXT_PUBLIC_API_BASE` or `NUXT_PUBLIC_APP_ORIGIN` fallback
 
-## Storvv Assistant on mobile
+## Server features on mobile
 
-The app does **not** bundle Gemini. Assistant chat goes to your hosted API (same as staff email and deactivate/reactivate).
+Staff email and deactivate/reactivate go to your hosted API.
 
 1. **Build-time** (`.env` before `npm run cap:build`):
 
@@ -78,19 +77,10 @@ The app does **not** bundle Gemini. Assistant chat goes to your hosted API (same
    NUXT_PUBLIC_API_BASE=https://app.storvv.com
    ```
 
-2. **Server** (Vercel env for `app.storvv.com`):
+2. Rebuild and run on device.
 
-   ```bash
-   GEMINI_API_KEY=your_key_from_aistudio.google.com
-   GEMINI_MODEL=gemini-3.1-flash-lite
-   ```
+   The hosted API must allow Capacitor WebView origins (CORS). That ships with the app server code - **redeploy Vercel** after pulling updates if staff email fails on device but works in Safari on `app.storvv.com`.
 
-   Redeploy Vercel after adding vars.
+3. **Keyboard:** The app uses `@capacitor/keyboard` with `resize: none`. Rebuild after keyboard/drawer updates.
 
-3. Rebuild and run on device.
-
-   The hosted API must allow Capacitor WebView origins (CORS). That ships with the app server code - **redeploy Vercel** after pulling updates if assistant or staff email fails on device but works in Safari on `app.storvv.com`.
-
-4. **Keyboard:** The app uses `@capacitor/keyboard` with `resize: none`. Rebuild after keyboard/drawer updates.
-
-No separate mobile-only assistant or staff UI branch is required.
+No separate mobile-only staff UI branch is required.

@@ -7,6 +7,8 @@
  *   npm run build && npm run marketing:screenshots
  * Or against a server that is already running:
  *   MARKETING_SCREENSHOT_BASE_URL=http://localhost:3002 npm run marketing:screenshots
+ * Just some screens:
+ *   npm run marketing:screenshots -- tradeins
  */
 import { spawn } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -29,8 +31,14 @@ const CAPTURES = [
   { file: 'inventory', path: '/demo/dashboard/inventory', ready: /Categories/ },
   { file: 'sales', path: '/demo/dashboard/receipts', ready: /Sales/ },
   { file: 'customers', path: '/demo/dashboard/customers', ready: /Customers/ },
-  { file: 'branches', path: '/demo/dashboard/multi-store-sync', ready: /Branch transfers/, tab: /History/ },
+  {
+    file: 'branches',
+    path: '/demo/dashboard/multi-store-sync',
+    ready: /Branch transfers/,
+    tab: /History/,
+  },
   { file: 'team', path: STAFF_PATH, ready: /Departments|Staff/ },
+  { file: 'tradeins', path: '/demo/dashboard/buybacks', ready: /Total paid/ },
 ]
 
 /* Demo chrome that does not belong in a product shot */
@@ -129,12 +137,18 @@ async function main() {
     await page.goto('/demo?start=full', { waitUntil: 'load', timeout: 90_000 })
     await page.waitForURL(/\/demo\/dashboard/, { timeout: 60_000 })
 
-    for (const capture of CAPTURES) {
+    // `npm run marketing:screenshots -- tradeins sales` captures just those screens
+    const only = process.argv.slice(2)
+    const wanted = only.length ? CAPTURES.filter((c) => only.includes(c.file)) : CAPTURES
+
+    for (const capture of wanted) {
       const png = await captureScreen(page, capture)
       const webp = await toWebp(page, png)
       const out = path.join(outDir, `${capture.file}.webp`)
       await writeFile(out, webp)
-      console.log(`  ✓ public/marketing/app/${capture.file}.webp (${Math.round(webp.length / 1024)} KB)`)
+      console.log(
+        `  ✓ public/marketing/app/${capture.file}.webp (${Math.round(webp.length / 1024)} KB)`
+      )
     }
 
     await browser.close()

@@ -12,9 +12,9 @@
 
 **Storvv** is a multi-branch retail operations platform for inventory, sales (receipts), customers, staff, and reporting. It targets Nigerian and international retailers (NGN-first pricing, region-based branch naming).
 
-**Maturity:** Production-capable web app with Firebase backend, Paystack billing, iOS Capacitor shell, demo mode, in-app help center, and Gemini-powered assistant (demo uses rule-based replies). Core retail loops (inventory → sale → receipt → analytics) are implemented end-to-end. Enterprise features (multi-store sync, stock loans, copy-from-branch) are built. Payment links are live on web and native (see `utils/payment-links-launch.ts`).
+**Maturity:** Production-capable web app with Firebase backend, Paystack billing, iOS Capacitor shell, demo mode, and in-app help center. Core retail loops (inventory → sale → receipt → analytics) are implemented end-to-end. Enterprise features (multi-store sync, stock loans, copy-from-branch) are built. Payment links are live on web and native (see `utils/payment-links-launch.ts`).
 
-**What “done” means here:** Feature has UI, store/API wiring, plan/role gates, and help/assistant coverage unless marked partial.
+**What “done” means here:** Feature has UI, store/API wiring, plan/role gates, and help coverage unless marked partial.
 
 ---
 
@@ -31,7 +31,6 @@
 | Storage         | Firebase Storage + Cloudinary (logos/images)                                 |
 | Payments        | Paystack (subscriptions + payment links infrastructure)                      |
 | Messaging       | WhatsApp Cloud API, Resend (email receipts)                                  |
-| AI assistant    | Google Gemini (`/api/assistant/chat`)                                        |
 | Charts / export | ApexCharts, jsPDF, xlsx, JSZip                                               |
 | Testing         | Playwright (E2E), Vitest (unit), Firebase rules tests                        |
 
@@ -105,7 +104,7 @@ Firestore rules enforce stricter server-side limits (e.g. folder CRUD often owne
 | `/dashboard/departments/[id]`        | Department detail + staff                             |
 | `/dashboard/settings`                | Account, branches, subscription, data export          |
 | `/dashboard/profile`                 | Profile, 2FA, receipt terms                           |
-| `/dashboard/help`                    | Searchable help center + assistant entry              |
+| `/dashboard/help`                    | Searchable help center                                |
 | `/dashboard/onboarding`              | Currency, country, head store setup                   |
 | `/dashboard/notifications`           | Notification center                                   |
 
@@ -221,15 +220,12 @@ Firestore rules enforce stricter server-side limits (e.g. folder CRUD often owne
 - Step 1: Currency + country (sets region for branch cities).
 - Step 2: Head store branch (city dropdown), address, phone, email, description.
 
-### 6.12 Help center & assistant
+### 6.12 Help center
 
 **Status: Built**
 
 - **Help center** (`/dashboard/help`): 10 categories, searchable articles, popular topics, quick screen links.
-- **Assistant:** Gemini-powered in production; opens from header and help page.
-- **Demo assistant:** Keyword-based canned replies (no API).
 - Knowledge base: `utils/dashboard-help-content.ts` - includes recent updates (subcategories, copy-from-branch, branch cities, buybacks, analytics insights, stock loans, Quick Sale drawer).
-- Replies sanitized to plain text (no Markdown bold).
 
 ### 6.13 Notifications & activity
 
@@ -256,7 +252,7 @@ Firestore rules enforce stricter server-side limits (e.g. folder CRUD often owne
 - Entry: `/demo` → `/demo/dashboard`.
 - LocalStorage seed v7: 3 branches (Lagos, Abuja, Port Harcourt) with realistic inventory hierarchy (e.g. Phones → Smartphones, Toyota → Corolla/Camry/Highlander).
 - Runs as Enterprise super admin.
-- Full UI: inventory, sales, buybacks, stock loans, analytics insights, multi-store, assistant (canned), copy-from-branch (local), theme toggle.
+- Full UI: inventory, sales, buybacks, stock loans, analytics insights, multi-store, copy-from-branch (local), theme toggle.
 - No Firebase; `syncDemoToPinia()` hydrates Pinia stores.
 
 **iOS:** `npm run cap:build:ios` generates static app with demo routes.
@@ -271,7 +267,7 @@ Firestore rules enforce stricter server-side limits (e.g. folder CRUD often owne
 - Native bottom nav, sheets, keyboard inset handling.
 - Biometric login with secure credential storage.
 - Marketing `/` redirects to signin on native shell.
-- Server features (assistant, webhooks) need `NUXT_PUBLIC_API_BASE` pointing to hosted API.
+- Server features (webhooks) need `NUXT_PUBLIC_API_BASE` pointing to hosted API.
 
 ---
 
@@ -284,7 +280,6 @@ Firestore rules enforce stricter server-side limits (e.g. folder CRUD often owne
 | Cloudinary         | Account/store logos (unsigned upload preset)           |
 | WhatsApp Cloud API | Receipt delivery, balance nudges                       |
 | Resend             | Email receipts (partial - some UI still “coming soon”) |
-| Google Gemini      | Dashboard assistant                                    |
 | Vercel             | Hosting preset, KV rate limits                         |
 
 ---
@@ -320,7 +315,7 @@ All operational data is **scoped to active branch** (`storeId`) except Enterpris
 | Permissions              | `composables/usePermissions.ts`                                   |
 | Region cities (branches) | `utils/region-cities.ts`, `utils/branch-name.ts`                  |
 | Category tree            | `utils/inventory-folder-tree.ts`                                  |
-| Help & assistant KB      | `utils/dashboard-help-content.ts`                                 |
+| Help center content      | `utils/dashboard-help-content.ts`                                 |
 | Demo seed                | `utils/demo-seed.ts`, `stores/demoApp.ts`, `utils/demo-bridge.ts` |
 | Server APIs              | `server/api/`                                                     |
 | Firestore rules          | `firestore.rules`                                                 |
@@ -331,12 +326,12 @@ All operational data is **scoped to active branch** (`storeId`) except Enterpris
 
 ## 12. Testing & quality
 
-| Type            | Command                 | Coverage                                                             |
-| --------------- | ----------------------- | -------------------------------------------------------------------- |
-| E2E             | `npm test` (Playwright) | Dashboard, inventory, receipts, analytics, landing                   |
-| Unit            | `npx vitest run`        | Assistant, demo seed, folder tree, branch names, region cities, etc. |
-| Firestore rules | `npm run test:rules`    | Security rules (needs Java/emulator)                                 |
-| Format          | `npm run format:check`  | Prettier                                                             |
+| Type            | Command                 | Coverage                                                  |
+| --------------- | ----------------------- | --------------------------------------------------------- |
+| E2E             | `npm test` (Playwright) | Dashboard, inventory, receipts, analytics, landing        |
+| Unit            | `npx vitest run`        | Demo seed, folder tree, branch names, region cities, etc. |
+| Firestore rules | `npm run test:rules`    | Security rules (needs Java/emulator)                      |
+| Format          | `npm run format:check`  | Prettier                                                  |
 
 ---
 
@@ -347,7 +342,6 @@ All operational data is **scoped to active branch** (`storeId`) except Enterpris
 3. **Firestore vs UI permissions** - managers with inventory flag may hit rule mismatches on folder CRUD (owner-only in rules).
 4. **Payment links on native** - separate coming-soon flag.
 5. **Subcategory nesting** - intentionally one level only (parent → child, no deeper trees).
-6. **Assistant** - cannot access live store data; guidance only.
 
 ---
 
@@ -362,10 +356,9 @@ Use this section to gauge “how far we’ve gone” in the latest iteration:
 | Settings  | **Create branch:** city dropdown from account region + optional area/neighborhood                    |
 | Buybacks  | Empty state aligned with stock loans layout                                                          |
 | Analytics | Feature insights grid (sales, returns, inventory, buybacks, loans, balances, etc.)                   |
-| Assistant | Expanded KB; no `**` bold in replies; demo canned answers                                            |
 | Demo      | Seed v7 with subcategory hierarchies; copy-from-branch works locally; iOS build path                 |
 | UX        | Category drawer scrollable; checkboxes styled consistently; faster theme toggle                      |
-| Content   | Help center + assistant updated for subcategories, copy-from-branch, branch cities                   |
+| Content   | Help center updated for subcategories, copy-from-branch, branch cities                               |
 | Polish    | Em dash (`-`) removed app-wide (regex fix on profile page)                                           |
 
 ---
@@ -383,7 +376,7 @@ Use this section to gauge “how far we’ve gone” in the latest iteration:
 
 ## 16. One-paragraph pitch (for context)
 
-Storvv is a Firebase-backed, Paystack-billed retail OS for multi-location shops: track inventory in customizable categories (with optional one-level subcategories), ring up sales via wizard or Quick Sale, manage customers and balance ledgers, record buybacks and Enterprise stock loans, sync stock across branches, and report through Analytics with feature-level insights. It ships as a Nuxt SPA with an iOS app, in-app help, Gemini assistant, and a full demo mode - aimed at emerging markets (Nigeria-first) with region-aware branch naming and NGN pricing.
+Storvv is a Firebase-backed, Paystack-billed retail OS for multi-location shops: track inventory in customizable categories (with optional one-level subcategories), ring up sales via wizard or Quick Sale, manage customers and balance ledgers, record buybacks and Enterprise stock loans, sync stock across branches, and report through Analytics with feature-level insights. It ships as a Nuxt SPA with an iOS app, in-app help, and a full demo mode - aimed at emerging markets (Nigeria-first) with region-aware branch naming and NGN pricing.
 
 ---
 

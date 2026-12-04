@@ -29,7 +29,7 @@ export const MARKETING_PLANS: MarketingPlan[] = [
   {
     id: 'micro',
     name: 'Micro',
-    for: 'Solo shops getting organised',
+    for: 'One phone or gadget shop',
     icon: Store,
     featured: false,
     cta: 'Start free',
@@ -47,7 +47,7 @@ export const MARKETING_PLANS: MarketingPlan[] = [
   {
     id: 'medium',
     name: 'Medium',
-    for: 'Growing shops opening a second branch',
+    for: 'Opening a second branch',
     icon: Rocket,
     featured: true,
     cta: 'Get Medium',
@@ -70,18 +70,18 @@ export const MARKETING_PLANS: MarketingPlan[] = [
   {
     id: 'enterprise',
     name: 'Enterprise',
-    for: 'Multi-branch retail teams',
+    for: 'Gadget chains growing past two shops',
     icon: Building2,
     featured: false,
     cta: 'Get Enterprise',
     highlights: [
-      'Up to 5 stores, 10 staff each',
+      'Up to 3 stores, 5 staff each',
       'Add stores or staff seats anytime',
       'Stock loans and copy from branch',
     ],
     features: [
       'Everything in Medium',
-      'Up to 5 stores · 10 staff per store',
+      'Up to 3 stores · 5 staff per store',
       'Unlimited departments',
       'Copy categories from another branch',
       'Stock loans for serial-tracked items',

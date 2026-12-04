@@ -6,7 +6,7 @@ export default {
   id: '12-add-a-branch',
   title: 'Add a branch',
 
-  /** Not recorded: a fresh demo (3 branches, Enterprise allows 5), on the Overview page. */
+  /** Not recorded: a fresh demo (3 branches; Enterprise allows 3 plus the demo's extra branch), on the Overview page. */
   async setup({ page }, base) {
     await page.goto(`${base}/demo`, { waitUntil: 'networkidle' })
     await page.goto(`${base}/demo/dashboard`, { waitUntil: 'networkidle' })

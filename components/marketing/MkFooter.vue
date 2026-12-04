@@ -5,7 +5,7 @@
       <div class="mk-footer__top">
         <div class="mk-footer__brand">
           <NuxtLink to="/" class="mk-footer__logo" aria-label="Storvv home">
-            <img src="/brand/storvv-logo-reversed.png" alt="" width="122" height="28" />
+            <img src="/brand/storvv-logo-reversed.svg" alt="" width="102" height="28" />
           </NuxtLink>
           <div class="mk-footer__social">
             <a
@@ -119,7 +119,16 @@
       </div>
     </div>
 
-    <p class="mk-footer__word" aria-hidden="true">Storvv</p>
+    <!-- The Storvv wordmark from the brand kit, oversized and faded into the footer -->
+    <div class="mk-footer__word" aria-hidden="true">
+      <img
+        src="/brand/storvv-wordmark-reversed.svg"
+        alt=""
+        width="914"
+        height="204"
+        loading="lazy"
+      />
+    </div>
   </footer>
 </template>
 
@@ -177,6 +186,7 @@ const columns: { groups: { title: string; links: FooterLink[] }[] }[] = [
           { label: 'About', to: '/about' },
           { label: 'Security', to: '/security' },
           { label: 'Help centre', to: '/help' },
+          { label: 'Guides', to: '/guides' },
           { label: 'FAQ', section: 'faq' },
         ],
       },

@@ -40,8 +40,8 @@ export function useMarketingLogo() {
   const hydrated = useHydrated()
   return computed(() =>
     hydrated.value && themeStore.actualTheme === 'dark'
-      ? '/brand/storvv-logo-reversed.png'
-      : '/brand/storvv-logo.png'
+      ? '/brand/storvv-logo-reversed.svg'
+      : '/brand/storvv-logo.svg'
   )
 }
 
