@@ -6,7 +6,9 @@
 
     <div class="s-plan">
       <div class="s-plan__current">
-        <p class="s-plan__name">{{ currentSubscriptionLabel }}</p>
+        <p class="s-plan__name">
+          {{ trialSummary ? getPlanDisplayName(trialSummary.plan) : currentSubscriptionLabel }}
+        </p>
         <p v-if="billingSummary" class="s-plan__meta">{{ billingSummary }}</p>
         <p v-if="subscriptionRenewalLabel" class="s-plan__meta">{{ subscriptionRenewalLabel }}</p>
         <template v-if="trialSummary">
@@ -181,9 +183,8 @@
           >
             <div class="s-plan__card-head">
               <span class="s-plan__card-name">{{ plan.name.replace('Storvv ', '') }}</span>
-              <SBadge v-if="plan.current" size="sm" :tone="trialSummary ? 'info' : 'success'">
-                {{ trialSummary ? 'Free trial' : 'Your plan' }}
-              </SBadge>
+              <SBadge v-if="plan.current" size="sm" tone="success">Your plan</SBadge>
+              <SBadge v-else-if="plan.onTrial" size="sm" tone="info">Free trial</SBadge>
             </div>
             <p class="s-plan__card-price">{{ plan.price }}</p>
 
@@ -276,6 +277,7 @@ import SSelect from '~/components/s/SSelect.vue'
 import GrowthSupportLink from '~/components/growth/GrowthSupportLink.vue'
 import {
   formatNaira,
+  getPlanDisplayName,
   getPlanLimits,
   SUBSCRIPTION_ADD_ON_PRICES_NGN,
   SUBSCRIPTION_PLANS,
@@ -345,9 +347,10 @@ const planCards = computed(() =>
       id: plan.id,
       name: plan.name,
       price: props.planPrices?.[plan.id] ?? '',
-      current: [plan.name, plan.name.replace('Storvv ', '')].includes(
-        props.currentSubscriptionLabel
-      ),
+      current: props.trialSummary
+        ? plan.id === props.trialSummary.plan
+        : [plan.name, plan.name.replace('Storvv ', '')].includes(props.currentSubscriptionLabel),
+      onTrial: plan.id === props.trialSummary?.trialPlan,
       stores: `${stores} ${stores === 1 ? 'store' : 'stores'}`,
       staff: `${limits.maxStaffPerStore} staff${stores > 1 ? ' per store' : ''}`,
       intro: PLAN_HIGHLIGHTS[plan.id].intro,

@@ -150,8 +150,11 @@ describe('getTrialSummary', () => {
       { subscription: 'storvv_micro', trialEndsAt: now + 30 * DAY },
       now
     )
-    expect(summary?.daysLeftLabel).toBe('Free trial · 30 days left')
-    expect(summary?.endsLabel).toContain('Then Storvv Micro, free, unless you choose a plan.')
+    expect(summary?.plan).toBe('storvv_micro')
+    expect(summary?.trialPlan).toBe('storvv_enterprise')
+    expect(summary?.daysLeftLabel).toBe('Enterprise free trial · 30 days left')
+    expect(summary?.endsLabel).toMatch(/^Everything in Enterprise until /)
+    expect(summary?.endsLabel).toContain('Then you stay on Micro, free, unless you choose a plan.')
   })
 
   it('says 1 day, not 1 days', () => {
@@ -159,7 +162,7 @@ describe('getTrialSummary', () => {
       { subscription: 'storvv_micro', trialEndsAt: now + DAY / 2 },
       now
     )
-    expect(summary?.daysLeftLabel).toBe('Free trial · 1 day left')
+    expect(summary?.daysLeftLabel).toBe('Enterprise free trial · 1 day left')
   })
 
   it('is null once the trial ends or the account pays', () => {

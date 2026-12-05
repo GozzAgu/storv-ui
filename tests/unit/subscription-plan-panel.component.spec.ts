@@ -105,8 +105,11 @@ describe('webBillingUrl', () => {
 
 describe('SubscriptionPlanPanel on a free trial', () => {
   const trialSummary = {
-    daysLeftLabel: 'Free trial · 30 days left',
-    endsLabel: 'Ends Nov 16, 2026. Then Storvv Micro, free, unless you choose a plan.',
+    plan: 'storvv_micro' as const,
+    trialPlan: 'storvv_enterprise' as const,
+    daysLeftLabel: 'Enterprise free trial · 30 days left',
+    endsLabel:
+      'Everything in Enterprise until Nov 16, 2026. Then you stay on Micro, free, unless you choose a plan.',
   }
   const trialProps = {
     ...baseProps,
@@ -137,7 +140,7 @@ describe('SubscriptionPlanPanel on a free trial', () => {
 
   it('shows the days left and keeps plan choice behind one link', async () => {
     const wrapper = mountTrial()
-    expect(wrapper.text()).toContain('Free trial · 30 days left')
+    expect(wrapper.text()).toContain('Enterprise free trial · 30 days left')
     expect(wrapper.find('#plan-switch-heading').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('Cancel auto-renew')
     expect(wrapper.text()).not.toContain('Add a store')
@@ -151,10 +154,15 @@ describe('SubscriptionPlanPanel on a free trial', () => {
     expect(wrapper.text()).toContain('replaces the trial')
   })
 
-  it('labels the trial plan card as a trial, not as the plan you have', () => {
-    const current = mountTrial().find('.s-plan__card.is-current')
-    expect(current.text()).toContain('Free trial')
-    expect(current.text()).not.toContain('Your plan')
+  it('names Micro as the plan you have and Enterprise as the trial', () => {
+    const wrapper = mountTrial()
+    expect(wrapper.find('.s-plan__name').text()).toBe('Storvv Micro')
+    const [micro, , enterprise] = wrapper.findAll('.s-plan__card')
+    expect(micro!.classes()).toContain('is-current')
+    expect(micro!.text()).toContain('Your plan')
+    expect(enterprise!.classes()).not.toContain('is-current')
+    expect(enterprise!.text()).toContain('Free trial')
+    expect(enterprise!.text()).not.toContain('Your plan')
   })
 
   it('folds the iOS website link the same way', async () => {
