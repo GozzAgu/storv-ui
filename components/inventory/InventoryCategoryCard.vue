@@ -1,14 +1,11 @@
 <template>
   <article
     class="s-c s-category-card"
-    :class="[
-      `s-category-card--tone-${tone}`,
-      {
-        's-category-card--selected': selected,
-        's-category-card--empty': isEmpty,
-        's-category-card--locked': locked,
-      },
-    ]"
+    :class="{
+      's-category-card--selected': selected,
+      's-category-card--empty': isEmpty,
+      's-category-card--locked': locked,
+    }"
   >
     <div class="s-category-card__panel">
       <div class="s-category-card__head">
@@ -84,14 +81,11 @@
 import { computed } from 'vue'
 import { ArrowRight, FolderTree, Lock } from '~/icons'
 import { folderKindIcon } from '~/utils/category-kind-icons'
-import { resolveCategoryKind } from '~/utils/category-kinds'
 import { formatCategoryDisplayName } from '~/utils/inventory-category-format'
 import {
   folderAvailabilityPercent,
   type FolderAvailabilityStats,
 } from '~/utils/inventory-folder-availability'
-
-const TONE_COUNT = 6
 
 const props = withDefaults(
   defineProps<{
@@ -144,14 +138,6 @@ defineEmits<{
 
 const displayName = computed(() => formatCategoryDisplayName(props.name))
 const kindIcon = computed(() => folderKindIcon({ type: props.type, name: props.name }))
-
-/** Same kind, same colour, on every screen and every visit. */
-const tone = computed(() => {
-  const key = resolveCategoryKind(props.type, props.name) || props.name
-  let hash = 0
-  for (const ch of String(key)) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0
-  return hash % TONE_COUNT
-})
 
 const isEmpty = computed(() => (props.childCount ?? 0) === 0 && props.itemCount === 0)
 

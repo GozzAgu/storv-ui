@@ -165,9 +165,8 @@
 }
 
 /* ── Category grid ───────────────────────────────────────── */
-/* One white card per category: a tinted icon tile and a status pill on top, the name and a
-   quiet meta line, an availability bar, then a labelled figure over a hairline with an arrow.
-   The tile tint follows the category kind so the same kind always reads the same colour. */
+/* One white card per category: a brand-blue icon tile and a status pill on top, the name and a
+   quiet meta line, an availability bar, then a labelled figure over a hairline with an arrow. */
 .s-category-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(208px, 1fr));
@@ -188,8 +187,6 @@ html:not(.dark) .s-table-card > :is(.s-category-grid, .s-product-grid) {
 }
 
 .s-category-card {
-  --tone: var(--s-accent);
-  --tone-bg: color-mix(in srgb, var(--tone) 12%, var(--s-surface));
   position: relative;
   display: flex;
   flex-direction: column;
@@ -201,24 +198,7 @@ html:not(.dark) .s-table-card > :is(.s-category-grid, .s-product-grid) {
     0 8px 20px -14px rgb(16 18 24 / 0.16);
 }
 
-.s-category-card--tone-1 {
-  --tone: #12b76a;
-}
-.s-category-card--tone-2 {
-  --tone: #f79009;
-}
-.s-category-card--tone-3 {
-  --tone: #7a5af8;
-}
-.s-category-card--tone-4 {
-  --tone: #ee46bc;
-}
-.s-category-card--tone-5 {
-  --tone: #0ba5ec;
-}
-
 html.dark .s-category-card {
-  --tone-bg: color-mix(in srgb, var(--tone) 18%, var(--s-surface));
   box-shadow: 0 0 0 1px var(--s-divider), 0 10px 28px -18px rgb(0 0 0 / 0.8);
 }
 
@@ -265,8 +245,8 @@ html.dark .s-category-card:hover {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: var(--tone-bg);
-  color: var(--tone);
+  background: var(--s-accent-soft);
+  color: var(--s-accent);
 }
 
 .s-category-card--empty .s-category-card__mark,
