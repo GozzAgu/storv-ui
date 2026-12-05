@@ -23,9 +23,6 @@
     <!-- Real customer quotes from utils/testimonials.ts; hidden when the list is empty -->
     <MkTestimonials />
 
-    <!-- The brand film, full screen on a loop: a pause that sums up the page before the price -->
-    <MkAboutFilm />
-
     <MvPricing />
 
     <section id="faq" class="mv-section mvq" aria-labelledby="mvq-title">
@@ -68,7 +65,6 @@ import SDialog from '~/components/s/SDialog.vue'
 import MkHero from '~/components/marketing/MkHero.vue'
 import MkIntro from '~/components/marketing/MkIntro.vue'
 import MkFaq from '~/components/marketing/MkFaq.vue'
-import MkAboutFilm from '~/components/marketing/MkAboutFilm.vue'
 import MkCta from '~/components/marketing/MkCta.vue'
 import MkTestimonials from '~/components/marketing/MkTestimonials.vue'
 import MvShowcase from '~/components/marketing/v2/MvShowcase.vue'
