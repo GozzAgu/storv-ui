@@ -561,6 +561,7 @@ onBeforeUnmount(() => {
 .mv .mva__topic-num {
   color: var(--mv-accent);
   font: 500 0.75rem / 1 var(--mv-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .mv .mva__topic-icon {
@@ -624,6 +625,7 @@ onBeforeUnmount(() => {
   font: 500 0.75rem / 1 var(--mv-font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 /* The stage: a flat tinted half, the phone standing in the middle of it */
@@ -643,6 +645,7 @@ onBeforeUnmount(() => {
   color: var(--mv-ink-3);
   font: 500 0.75rem / 1 var(--mv-font-mono);
   letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
 /* The phone: a dark frame around WhatsApp's own light chat colours */

@@ -204,6 +204,7 @@ onBeforeUnmount(() => observer?.disconnect())
   color: var(--pf-ink-3);
   font: 500 0.6875rem / 1 var(--mv-font-mono);
   letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
 }
 
 .mv .mvpf__meta span:first-child {
@@ -245,6 +246,7 @@ onBeforeUnmount(() => observer?.disconnect())
   gap: 6px 10px;
   color: var(--pf-ink-2);
   font: 500 0.75rem / 1 var(--mv-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* IMEI: a barcode a beam runs over, then the number and a saved mark */
@@ -292,6 +294,7 @@ onBeforeUnmount(() => observer?.disconnect())
   gap: 7px;
   margin: 0;
   font: 500 0.75rem / 1 var(--mv-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .mv .mvpf__ledger div {

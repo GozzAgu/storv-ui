@@ -1091,6 +1091,7 @@ html.dark .mv .mvd__swap-item figcaption b.is-minus {
   font: 500 0.6875rem / 1 var(--mv-font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 .mv .mvd__stats {

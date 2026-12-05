@@ -40,10 +40,10 @@
   --mv-radius-l: 16px;
   --mv-radius-xl: 24px;
 
-  /* Type: Bricolage Grotesque for headings, Albert Sans for reading, JetBrains Mono for the
-     small scanned-label details (the IMEI and receipt motif) */
-  --mv-font-display: 'Bricolage Grotesque', var(--s-font-sans);
-  --mv-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  /* Type: one family, Albert Sans, the typeface of the Storvv wordmark. Headings, reading text
+     and the small labels all use it; labels that show figures line their digits up (tabular). */
+  --mv-font-display: var(--s-font-sans);
+  --mv-font-mono: var(--s-font-sans);
   --mv-section-y: clamp(56px, 6vw, 88px);
 
   /* Depth: a hairline plus soft, layered shadows, lightest first */
@@ -109,6 +109,7 @@ html.dark .mv {
   font: 500 0.75rem / 1 var(--mv-font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 /* The signature: a short IMEI-style barcode, the thing every phone in the shop carries */

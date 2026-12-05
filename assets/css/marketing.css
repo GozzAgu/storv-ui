@@ -221,17 +221,6 @@ html.dark .mk-section--alt {
   color: var(--s-accent);
 }
 
-/* Italic serif accent word, as in the home hero */
-.mk-serif {
-  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.1em;
-  line-height: 0.9;
-  letter-spacing: -0.01em;
-  color: var(--s-accent);
-}
-
 /* Small-caps label above a section title */
 .mk-eyebrow {
   display: block;
@@ -2700,7 +2689,7 @@ html.dark .mk-frame {
 
 .mk-footer__col-title {
   margin-bottom: var(--s-space-1-5);
-  font: 500 0.6875rem / 1.25rem 'JetBrains Mono', var(--s-font-sans);
+  font: 500 0.6875rem / 1.25rem var(--s-font-sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--s-text-muted);
