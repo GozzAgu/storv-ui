@@ -8,8 +8,7 @@ import type {
 } from '~/types/payments-v2'
 import { PAYMENTS_V2_CURRENCY } from '~/utils/money-kobo'
 import { computePaymentSummary } from '~/utils/payment-summary'
-import { buildReceiptView, type ReceiptView } from '~/server/utils/receipt-view'
-import { storeDocRef, type AuditEventInput } from './audit-log'
+import type { AuditEventInput } from './audit-log'
 import { parseCheckoutReference } from './link-token'
 import { LINKS_COLLECTION } from './links'
 import { isOversold, planStockCommit, type StockIssue } from './link-stock'
@@ -59,8 +58,6 @@ export interface LinkChargeDeps {
   /** Payments V2 gate; when off the event is kept retryable so nothing is lost. */
   enabled: boolean
   now?: () => Date
-  /** Sends the payer's receipt; omitted when email delivery is not configured. */
-  sendPayerReceipt?: (toEmail: string, view: ReceiptView) => Promise<void>
   /** Ops email for problems a person must check; without it they are logged only. */
   alerts?: OpsAlertDeps
 }
@@ -333,57 +330,6 @@ async function markAttemptPaid(db: Firestore, linkId: string, charge: VerifiedCh
     )
 }
 
-type PayerReceiptStatus = NonNullable<PaymentLinkAttempt['payerReceipt']>['status']
-
-/**
- * One receipt email to the payer, built from stored data, to the address in Paystack's verify
- * response. The address is used here and dropped: only the outcome is stored on the attempt,
- * which is claimed first so a second run never sends again. A cancelled sale gets none.
- * Never throws: the payment is already applied.
- */
-async function sendPayerReceiptOnce(
-  db: Firestore,
-  link: PaymentLinkV2,
-  linkId: string,
-  charge: VerifiedCharge,
-  deps: LinkChargeDeps
-): Promise<void> {
-  if (!deps.sendPayerReceipt) return
-  const attemptRef = db
-    .collection(LINKS_COLLECTION)
-    .doc(linkId)
-    .collection('attempts')
-    .doc(charge.reference)
-  const stamp = () => (deps.now ? deps.now() : new Date()).toISOString()
-  const finish = (status: PayerReceiptStatus) =>
-    attemptRef.update({ payerReceipt: { status, at: stamp() } })
-  try {
-    const claimed = await db.runTransaction(async (tx) => {
-      const attempt = (await tx.get(attemptRef)).data() as PaymentLinkAttempt | undefined
-      if (!attempt || attempt.payerReceipt) return false
-      tx.update(attemptRef, { payerReceipt: { status: 'sending', at: stamp() } })
-      return true
-    })
-    if (!claimed) return
-    if (!charge.payerEmail) return void (await finish('no_address'))
-    const receipt = (
-      await storeDocRef(db, link.ownerId, link.storeId)
-        .collection('receipts')
-        .doc(link.receiptId)
-        .get()
-    ).data()
-    if (!receipt || receipt.status === 'cancelled') return void (await finish('skipped'))
-    const view = await buildReceiptView(db, link.ownerId, link.storeId, link.receiptId, receipt)
-    await deps.sendPayerReceipt(charge.payerEmail, view)
-    await finish('sent')
-  } catch {
-    console.error(
-      JSON.stringify({ tag: 'payments-payer-receipt-failed', reference: charge.reference })
-    )
-    await finish('failed').catch(() => undefined)
-  }
-}
-
 const VERIFY_PROBLEM_TEXT: Partial<Record<VerifyFailure, string>> = {
   AMOUNT_MISMATCH: 'the amount paid did not match the link',
   CURRENCY_MISMATCH: 'the currency was not NGN',
@@ -510,7 +456,6 @@ export async function handleLinkCharge(
         }
       )
     }
-    await sendPayerReceiptOnce(db, link, linkId, check.charge, deps)
     await notifyTradeSalePaid(db, linkId)
     await settleTradeLoanPayment(db, linkId)
     return { httpStatus: 200, outcome: applied.late ? 'applied_late' : 'applied' }

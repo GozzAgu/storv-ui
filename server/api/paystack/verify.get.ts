@@ -14,6 +14,7 @@ import {
 import {
   applySubscriptionToUser,
   fetchActivePaystackSubscription,
+  retireReplacedSubscription,
 } from '~/server/utils/paystack-subscription'
 import {
   attachPaystackSubscriptionToAddOn,
@@ -229,6 +230,13 @@ export default defineEventHandler(async (event) => {
       return { alreadyProcessed: false }
     })
 
+    // A reference that was already applied must not apply again: replaying an old Enterprise
+    // payment after switching down or cancelling would otherwise bring the plan back for free.
+    if (txResult.alreadyProcessed) {
+      return { success: true, paid: true, userId, planId, alreadyProcessed: true }
+    }
+
+    let newSubscriptionCode: string | null = null
     const customerCode = data.customer?.customer_code
     if (customerCode) {
       try {
@@ -238,6 +246,7 @@ export default defineEventHandler(async (event) => {
           data.metadata?.paystackPlanCode
         )
         if (activeSub?.subscription_code) {
+          newSubscriptionCode = activeSub.subscription_code
           await applySubscriptionToUser(adminDb, {
             userId,
             planId,
@@ -255,6 +264,17 @@ export default defineEventHandler(async (event) => {
       } catch (err) {
         console.warn('[paystack/verify] could not attach Paystack subscription record', err)
       }
+    }
+
+    // Paid: now stop the subscription this plan replaces (kept running until payment succeeded)
+    try {
+      await retireReplacedSubscription(adminDb, secretKey, {
+        userId,
+        reference: data.reference,
+        newSubscriptionCode,
+      })
+    } catch (err) {
+      console.warn('[paystack/verify] could not stop the replaced subscription', err)
     }
 
     if (planId !== ADD_ON_ELIGIBLE_PLAN) {

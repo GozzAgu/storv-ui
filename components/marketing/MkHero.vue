@@ -180,6 +180,7 @@ import {
   Banknote,
   CreditCard,
   FileSpreadsheet,
+  FileText,
   Landmark,
   MessageCircle,
   Pause,
@@ -379,8 +380,8 @@ const tiles = [
     outer: true,
   },
   {
-    label: 'WhatsApp receipts',
-    icon: MessageCircle,
+    label: 'PDF receipts',
+    icon: FileText,
     color: '#22c55e',
     side: 'right',
     spoke: 2,

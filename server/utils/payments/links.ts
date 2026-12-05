@@ -701,7 +701,11 @@ export async function startCheckout(
   if (!tokenHash) throw NOT_FOUND()
   const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : ''
   if (!EMAIL_PATTERN.test(email) || email.length > 254) {
-    throw new PaymentServiceError('INVALID_EMAIL', 400, 'Enter a valid email for your receipt')
+    throw new PaymentServiceError(
+      'INVALID_EMAIL',
+      400,
+      'Enter a valid email so Paystack can take the payment'
+    )
   }
   const nowDate = deps.now ?? new Date()
   const nowMs = nowDate.getTime()

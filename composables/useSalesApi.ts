@@ -211,6 +211,54 @@ export function useSalesApi() {
         '/api/sales/edit',
         { receiptId, changes, reason }
       ),
+    /**
+     * Corrects mistyped prices on a recorded sale. `lines`: the line's position on the receipt and
+     * the corrected price per unit. A big cut needs `approval` (a manager's PIN).
+     */
+    correctPrice: (
+      receiptId: string,
+      lines: Array<{ index: number; price: number }>,
+      reason: string,
+      approval?: SaleApproval
+    ) =>
+      post<{
+        status: 'corrected'
+        total: number
+        correctionDue: number
+        changes: Array<{
+          index: number
+          itemName: string
+          quantity: number
+          from: number
+          to: number
+        }>
+      }>('/api/sales/correct-price', { receiptId, lines, reason, ...(approval && { approval }) }),
+    /** The difference a price correction left was collected (or given back). */
+    settleCorrection: (receiptId: string, method: string) =>
+      post<{ status: 'settled'; settled: number }>('/api/sales/settle-correction', {
+        receiptId,
+        method,
+      }),
+    /**
+     * Withdraws a sale marked sold by mistake: the chosen lines (all when `lineIndexes` is empty)
+     * go back into stock where they came from.
+     */
+    withdrawSale: (
+      receiptId: string,
+      reason: string,
+      moneyTaken: boolean,
+      lineIndexes: number[] = []
+    ) =>
+      post<{ status: 'withdrawn' | 'partly_withdrawn'; returned: number; refundDue: number }>(
+        '/api/sales/withdraw',
+        { receiptId, reason, moneyTaken, ...(lineIndexes.length && { lineIndexes }) }
+      ),
+    /** Undoes "mark sold" on a stock loan: the units are back out with the borrower. */
+    undoStockLoanSold: (loanId: string, reason: string) =>
+      post<{ status: 'active'; restored: number }>('/api/stock-loans/undo-sold', {
+        loanId,
+        reason,
+      }),
     /** `heldItemIds`: "Needs checking" lines, held for inspection instead of going back on sale. */
     refundSale: (receiptId: string, reason: string, heldItemIds: string[] = []) =>
       post<{ status: 'refunded'; inspectionHoldIds: string[] }>('/api/sales/refund', {

@@ -3,7 +3,7 @@ import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore'
 import { useFirestore } from '~/composables/useFirestore'
 import { getQueryUserId } from '~/composables/useFirestorePaths'
 import { getCurrentStoreId } from '~/composables/useCurrentStore'
-import type { ReceiptEditEntry } from '~/utils/receipt-edit'
+import type { ReceiptEditEntry, ReceiptEditKind } from '~/utils/receipt-edit'
 
 /**
  * Reads a sale's edit history (`receipts/{id}/edits`, newest first). Loaded only for edited
@@ -40,7 +40,11 @@ export function useReceiptEdits(
         const data = d.data()
         return {
           id: d.id,
+          ...(typeof data.kind === 'string' && { kind: data.kind as ReceiptEditKind }),
           changes: Array.isArray(data.changes) ? data.changes : [],
+          ...(typeof data.totalFrom === 'number' && { totalFrom: data.totalFrom }),
+          ...(typeof data.totalTo === 'number' && { totalTo: data.totalTo }),
+          ...(typeof data.amount === 'number' && { amount: data.amount }),
           reason: String(data.reason ?? ''),
           editedBy: String(data.editedBy ?? ''),
           editedByName: String(data.editedByName ?? 'Staff'),

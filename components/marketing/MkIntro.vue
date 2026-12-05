@@ -185,7 +185,7 @@ const trades = [
     ],
     notes: [
       { title: 'Low stock', text: '20W charger · 4 left' },
-      { title: 'Receipt sent', text: '₦17,000 on WhatsApp' },
+      { title: 'Receipt ready', text: '₦17,000 · PDF downloaded' },
     ],
     src: '/marketing/tour-counter.webp',
     alt: 'A shop attendant holding out a card terminal at the counter, a shopping bag beside him',

@@ -331,6 +331,12 @@
         @select="handleLoanMenuMarkSold"
       />
       <SMenuItem
+        v-if="loanForOpenMenu && canUndoSold(loanForOpenMenu)"
+        label="Undo sold"
+        :icon="Undo2"
+        @select="handleLoanMenuUndoSold"
+      />
+      <SMenuItem
         v-if="openMenuActions.includes('return')"
         label="Return to stock"
         :icon="Undo2"
@@ -386,7 +392,7 @@
         loanPendingSold
           ? `${unitLabel(loanPendingSold)} from ${
               loanPendingSold.partyName
-            } will show as sold in your inventory. You can't undo this here.`
+            } will show as sold in your inventory.`
           : undefined
       "
       :dismissible="!confirmSoldLoading"
@@ -445,6 +451,47 @@
       </template>
     </SDialog>
 
+    <SDialog
+      :open="Boolean(loanPendingUndo)"
+      role="alertdialog"
+      size="sm"
+      title="Undo sold?"
+      :description="
+        loanPendingUndo
+          ? `For a loan marked sold by mistake. ${unitLabel(
+              loanPendingUndo
+            )} go back out on loan with ${loanPendingUndo.partyName}, and the loan is active again.`
+          : undefined
+      "
+      :dismissible="!undoSoldLoading"
+      @update:open="
+        (open: boolean) => {
+          if (!open && !undoSoldLoading) loanPendingUndo = null
+        }
+      "
+    >
+      <form id="stock-loan-undo-form" class="s-form" @submit.prevent="confirmUndoSold">
+        <STextarea
+          v-model="undoReason"
+          label="Reason"
+          required
+          :rows="2"
+          placeholder="For example, marked the wrong loan sold"
+        />
+      </form>
+      <template #footer>
+        <SButton :disabled="undoSoldLoading" @click="loanPendingUndo = null">Keep as sold</SButton>
+        <SButton
+          variant="primary"
+          type="submit"
+          form="stock-loan-undo-form"
+          :loading="undoSoldLoading"
+          :disabled="undoReason.trim().length < 3"
+          >Undo sold</SButton
+        >
+      </template>
+    </SDialog>
+
     <!-- Start a loan here: the form opens on "Pick the items to lend" -->
     <CreateSellerLoanModal v-model="showLendDialog" @success="onLoanCreated" />
   </div>
@@ -489,6 +536,7 @@ import { formatSaleWhen } from '~/utils/sale-display'
 import { useSellerLoanOutsStore, type SellerLoanOut } from '~/stores/sellerLoanOuts'
 import { useStoresStore } from '~/stores/stores'
 import { usePermissions } from '~/composables/usePermissions'
+import { isDemoModeActive } from '~/utils/demo-mode'
 import { useSubscriptionFeatures } from '~/composables/useSubscriptionFeatures'
 import { useAppToast } from '~/composables/useAppToast'
 import { useStockLoanActor } from '~/composables/useStockLoanActor'
@@ -977,6 +1025,36 @@ function closeSoldModal() {
   showSoldModal.value = false
   if (!confirmSoldLoading.value) {
     loanPendingSold.value = null
+  }
+}
+
+/** Server only: the owner or staff with "Withdraw sales marked sold by mistake". */
+function canUndoSold(loan: SellerLoanOut): boolean {
+  return loan.status === 'sold' && !isDemoModeActive() && can('receipts', 'withdraw')
+}
+
+const loanPendingUndo = ref<SellerLoanOut | null>(null)
+const undoReason = ref('')
+const undoSoldLoading = ref(false)
+
+function handleLoanMenuUndoSold() {
+  loanPendingUndo.value = takeMenuLoan()
+  undoReason.value = ''
+}
+
+async function confirmUndoSold() {
+  const loan = loanPendingUndo.value
+  const reason = undoReason.value.trim()
+  if (!loan || reason.length < 3 || undoSoldLoading.value) return
+  undoSoldLoading.value = true
+  try {
+    await sellerLoansStore.undoSellerLoanOutSold(loan.id, reason)
+    toast.success(`Undone. The items are out on loan with ${loan.partyName} again.`)
+    loanPendingUndo.value = null
+  } catch (e: unknown) {
+    toast.error(loanErrorMessage(e, 'Couldn’t undo this. Please try again.'))
+  } finally {
+    undoSoldLoading.value = false
   }
 }
 

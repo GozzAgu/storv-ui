@@ -9,7 +9,7 @@ export const SITE_NAME = 'Storvv'
 /** 1200×630 link-preview image (WhatsApp, LinkedIn, X, Facebook). */
 export const SHARE_IMAGE = {
   // Versioned so WhatsApp, LinkedIn and X fetch the image again after it changes
-  url: `${SITE_URL}/og/storvv-share.png?v=2026-12-02b`,
+  url: `${SITE_URL}/og/storvv-share.png?v=2026-12-05`,
   width: 1200,
   height: 630,
   alt: 'Storvv: never lose track of a phone. Stock control for phone, laptop and gadget dealers in Nigeria',
@@ -95,7 +95,7 @@ export function softwareJsonLd(offers: SoftwareOffer[]): JsonLd {
     applicationSubCategory: 'Point of sale and inventory management',
     operatingSystem: 'Web browser',
     description:
-      'Point of sale and inventory for phone, laptop and gadget stores: track every device by IMEI or serial, take trade-ins and part payments, run every branch and send receipts on WhatsApp.',
+      'Point of sale and inventory for phone, laptop and gadget stores: track every device by IMEI or serial, take trade-ins and part payments, run every branch and download every receipt as a PDF.',
     publisher: { '@id': `${SITE_URL}/#organization` },
     offers: offers.map((offer) => ({
       '@type': 'Offer',

@@ -621,11 +621,23 @@
             @cancel="cancelFromDrawer"
             @refund="refundFromDrawer"
             @edit="editFromDrawer"
+            @correct-price="correctPriceFromDrawer"
+            @withdraw="withdrawFromDrawer"
           />
           <EditReceiptModal
             v-model="showEditReceiptModal"
             :receipt="selectedReceipt"
             @edited="handleReceiptEdited"
+          />
+          <CorrectPriceModal
+            v-model="showCorrectPriceModal"
+            :receipt="selectedReceipt"
+            @corrected="handleReceiptEdited"
+          />
+          <WithdrawSaleModal
+            v-model="showWithdrawSaleModal"
+            :receipt="selectedReceipt"
+            @withdrawn="handleReceiptEdited"
           />
           <ReturnReceiptModal
             v-model="showReturnReceiptModal"
@@ -690,6 +702,18 @@
       @select="runReceiptMenuAction(handleEditReceipt)"
     />
     <SMenuItem
+      v-if="receiptForOpenMenu && canOfferCorrectPrice(receiptForOpenMenu)"
+      label="Correct price"
+      :icon="Tag"
+      @select="runReceiptMenuAction(handleCorrectPrice)"
+    />
+    <SMenuItem
+      v-if="receiptForOpenMenu && canOfferWithdraw(receiptForOpenMenu)"
+      label="Withdraw sale"
+      :icon="PackageCheck"
+      @select="runReceiptMenuAction(handleWithdrawSale)"
+    />
+    <SMenuItem
       v-if="receiptForOpenMenu?.status === 'completed' && canEditReceipts"
       label="Refund"
       :icon="Undo2"
@@ -722,10 +746,12 @@ import {
   EllipsisVertical,
   Eye,
   History,
+  PackageCheck,
   Plus,
   QrCode,
   ReceiptText,
   SearchX,
+  Tag,
   Trash2,
   Undo2,
 } from '~/icons'
@@ -761,6 +787,10 @@ import { getReceiptDisplayStatus } from '~/utils/receipt-status'
 // @ts-ignore
 import ReturnReceiptModal from '~/components/receipts/ReturnReceiptModal.vue'
 import EditReceiptModal from '~/components/receipts/EditReceiptModal.vue'
+import CorrectPriceModal from '~/components/receipts/CorrectPriceModal.vue'
+import WithdrawSaleModal from '~/components/receipts/WithdrawSaleModal.vue'
+import { saleAllowsPriceCorrection, saleAllowsWithdrawal } from '~/utils/sale-corrections'
+import { isDemoModeActive } from '~/utils/demo-mode'
 // @ts-ignore
 import DeleteReceiptModal from '~/components/receipts/DeleteReceiptModal.vue'
 // @ts-ignore
@@ -815,6 +845,8 @@ const {
   canEditSaleDetails,
   canDeleteReceipts,
   canViewFinancials,
+  can,
+  isStaff,
 } = usePermissions()
 const { getUserDocument } = useUser()
 const { getFirestoreInstance } = useFirestore()
@@ -1271,6 +1303,43 @@ function editFromDrawer(receipt: Receipt) {
 }
 
 const showEditReceiptModal = ref(false)
+const showCorrectPriceModal = ref(false)
+const showWithdrawSaleModal = ref(false)
+
+/** Server-only actions: hidden in demo mode, and for sales the server would refuse. */
+function canOfferCorrectPrice(receipt: Receipt): boolean {
+  return (
+    !isDemoModeActive() && can('receipts', 'correctPrice') && saleAllowsPriceCorrection(receipt)
+  )
+}
+
+function canOfferWithdraw(receipt: Receipt): boolean {
+  return (
+    !isDemoModeActive() &&
+    can('receipts', 'withdraw') &&
+    saleAllowsWithdrawal(receipt, !isStaff.value)
+  )
+}
+
+function handleCorrectPrice(receipt: Receipt) {
+  selectedReceipt.value = receipt
+  showCorrectPriceModal.value = true
+}
+
+function handleWithdrawSale(receipt: Receipt) {
+  selectedReceipt.value = receipt
+  showWithdrawSaleModal.value = true
+}
+
+function correctPriceFromDrawer(receipt: Receipt) {
+  showReceiptDetailsDrawer.value = false
+  handleCorrectPrice(receipt)
+}
+
+function withdrawFromDrawer(receipt: Receipt) {
+  showReceiptDetailsDrawer.value = false
+  handleWithdrawSale(receipt)
+}
 
 function handleEditReceipt(receipt: Receipt) {
   selectedReceipt.value = receipt

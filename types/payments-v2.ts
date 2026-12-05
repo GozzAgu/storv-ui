@@ -167,7 +167,10 @@ export interface PaymentLinkAttempt {
   paidAt?: string
   feesKobo?: number | null
   verifiedAt?: string
-  /** One automatic receipt email to the payer; the address itself is never stored. */
+  /**
+   * Older attempts only: the automatic receipt email to the payer, now removed (receipts are
+   * download only). Kept so stored attempts still type-check.
+   */
   payerReceipt?: {
     status: 'sending' | 'sent' | 'failed' | 'skipped' | 'no_address'
     at: string

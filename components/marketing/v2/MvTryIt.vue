@@ -14,8 +14,8 @@
         </div>
         <div class="mv-head__aside">
           <p class="mv-lede">
-            A sample shop picks a phone, scans its IMEI, takes a trade-in and sends the receipt. Tap
-            any step to look closer.
+            A sample shop picks a phone, scans its IMEI, takes a trade-in and downloads the receipt.
+            Tap any step to look closer.
           </p>
         </div>
       </div>
@@ -139,7 +139,7 @@
                   </div>
                 </div>
 
-                <!-- 4. Receipt, as the customer sees it -->
+                <!-- 4. Receipt, as the PDF the shop downloads -->
                 <div v-else :key="`receipt-${saleIndex}`" class="mvd__scene mvd__receipt">
                   <div class="mvd__phone">
                     <p class="mvd__phone-head">
@@ -156,21 +156,19 @@
                           <template v-if="owed > 0">&nbsp;· Balance {{ naira(owed) }}</template>
                         </span>
                         <span class="mvd__bubble-meta">
-                          Warranty 6 months
-                          <CheckCheck
-                            :size="16"
-                            :stroke-width="2"
-                            class="mvd__ticks"
-                            aria-hidden="true"
-                          />
+                          <span>Warranty 6 months</span>
+                          <span class="mvd__ticks">
+                            <FileDown :size="14" :stroke-width="2" aria-hidden="true" />
+                            receipt-{{ lastReceipt }}.pdf
+                          </span>
                         </span>
                       </div>
                     </div>
                   </div>
                   <ul class="mvd__after">
                     <li class="mvd__late">
-                      <MessageCircle :size="16" :stroke-width="2" aria-hidden="true" />
-                      Sent on WhatsApp
+                      <FileDown :size="16" :stroke-width="2" aria-hidden="true" />
+                      PDF receipt downloaded
                     </li>
                     <li class="mvd__late">
                       <PackageCheck :size="16" :stroke-width="2" aria-hidden="true" />
@@ -267,8 +265,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import {
   Check,
-  CheckCheck,
-  MessageCircle,
+  FileDown,
   PackageCheck,
   Pause,
   Play,
@@ -358,7 +355,7 @@ function countSale() {
   count.value += 1
   owedTotal.value += owed.value
   lastReceipt.value = 1042 + count.value
-  announce.value = `Sale complete. Receipt ${lastReceipt.value} sent on WhatsApp. ${product.value.short}: ${product.value.stock} left.`
+  announce.value = `Sale complete. Receipt ${lastReceipt.value} downloaded as a PDF. ${product.value.short}: ${product.value.stock} left.`
 }
 
 function show(index: number) {
@@ -888,7 +885,7 @@ html.dark .mv .mvd__swap-item figcaption b.is-minus {
   color: #ea580c;
 }
 
-/* 4. Receipt: a phone with the WhatsApp message */
+/* 4. Receipt: the PDF receipt, as a sheet */
 .mv .mvd__receipt {
   display: flex;
   align-items: center;
@@ -900,9 +897,9 @@ html.dark .mv .mvd__swap-item figcaption b.is-minus {
   flex: none;
   width: 250px;
   overflow: hidden;
-  border: 7px solid #11141c;
-  border-radius: 30px;
-  background: #efeae2;
+  border: 1px solid #e3e7ef;
+  border-radius: 14px;
+  background: #f6f8fc;
   box-shadow: 0 20px 40px -24px rgb(11 18 32 / 0.5);
 }
 
@@ -912,7 +909,7 @@ html.dark .mv .mvd__swap-item figcaption b.is-minus {
   gap: 8px;
   margin: 0;
   padding: 12px;
-  background: #075e54;
+  background: #11141c;
   color: #ffffff;
   font: 600 0.8125rem / 1 var(--s-font-sans);
 }
@@ -940,7 +937,7 @@ html.dark .mv .mvd__swap-item figcaption b.is-minus {
   gap: 4px;
   max-width: 92%;
   padding: 10px 12px;
-  border-radius: 4px 12px 12px 12px;
+  border-radius: 10px;
   background: #ffffff;
   box-shadow: 0 1px 1px rgb(0 0 0 / 0.08);
   color: #111b21;
@@ -954,14 +951,18 @@ html.dark .mv .mvd__swap-item figcaption b.is-minus {
 .mv .mvd__bubble-meta {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 8px;
   color: #667781;
   font-size: 0.6875rem;
 }
 
 .mv .mvd__ticks {
-  color: #53bdeb;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #3d63f2;
+  font-weight: 500;
 }
 
 .mv .mvd__after {
@@ -1091,6 +1092,7 @@ html.dark .mv .mvd__swap-item figcaption b.is-minus {
   font: 500 0.6875rem / 1 var(--mv-font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 .mv .mvd__stats {

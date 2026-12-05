@@ -32,8 +32,8 @@
           <Store class="dmc__icon" :size="30" :stroke-width="1.6" aria-hidden="true" />
           <h2 class="dmc__name">Quick look</h2>
           <p class="dmc__text">
-            One phone and gadget shop in Lagos, on the free plan. Ring up a sale, add stock and send
-            a receipt in a couple of minutes.
+            One phone and gadget shop in Lagos, on the free plan. Ring up a sale, add stock and
+            download a receipt in a couple of minutes.
           </p>
           <ul class="dmc__list">
             <li>

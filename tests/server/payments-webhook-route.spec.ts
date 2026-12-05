@@ -102,7 +102,6 @@ describe('Paystack webhook dispatch', () => {
     expect(m.handleLinkCharge).toHaveBeenCalledWith({ fake: 'db' }, LINK_REF, {
       enabled: true,
       paystack: expect.any(Function),
-      sendPayerReceipt: undefined,
       alerts: {},
     })
     expect(m.status).toHaveBeenLastCalledWith(500)
@@ -127,19 +126,15 @@ describe('Paystack webhook dispatch', () => {
     expect(m.status).toHaveBeenLastCalledWith(200)
   })
 
-  it('wires the payer receipt and ops email only when email is configured', async () => {
+  it('wires the ops email when email is configured, and never emails the payer a receipt', async () => {
     m.emailReady = true
     vi.stubEnv('PAYMENTS_ALERT_EMAIL', 'ops@example.test')
-    m.handleLinkCharge.mockImplementation(async (_db, _ref, deps) => {
-      await deps.sendPayerReceipt('payer@example.com', { receiptNumber: 'R-1' })
-      return { httpStatus: 200, outcome: 'applied' }
-    })
+    m.handleLinkCharge.mockResolvedValue({ httpStatus: 200, outcome: 'applied' })
     await run({ event: 'charge.success', data: { reference: LINK_REF } })
     const deps = m.handleLinkCharge.mock.calls[0]![2]
     expect(deps.alerts).toEqual({ to: 'ops@example.test', sendEmail: expect.any(Function) })
-    expect(m.sendReceiptEmail).toHaveBeenCalledWith(
-      expect.objectContaining({ toEmail: 'payer@example.com', view: { receiptNumber: 'R-1' } })
-    )
+    expect(deps).not.toHaveProperty('sendPayerReceipt')
+    expect(m.sendReceiptEmail).not.toHaveBeenCalled()
     vi.unstubAllEnvs()
     m.emailReady = false
   })

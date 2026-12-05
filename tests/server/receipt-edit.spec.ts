@@ -29,7 +29,15 @@ describe('canEditSales', () => {
         actor({
           permissions: {
             ...EMPTY_STAFF_PERMISSIONS,
-            receipts: { view: true, create: true, edit: false, delete: false, refund: true },
+            receipts: {
+              view: true,
+              create: true,
+              edit: false,
+              delete: false,
+              refund: true,
+              correctPrice: false,
+              withdraw: false,
+            },
           },
         })
       )

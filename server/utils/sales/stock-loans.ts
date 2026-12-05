@@ -22,7 +22,7 @@ import {
   forbid,
   type StoreActor,
 } from './actor'
-import { logSaleActivity } from './records'
+import { logSaleActivity, notifyStore } from './records'
 import { notifyStockLoanChange } from './stock-loan-notify'
 import type { ActivityDetails } from '~/utils/activity-details'
 
@@ -333,4 +333,95 @@ export async function closeStockLoan(
   outcome: 'returned' | 'sold'
 ) {
   await runStockLoanAction(db, actor, input, outcome === 'returned' ? 'return' : 'mark_sold')
+}
+
+/**
+ * Undoes "mark sold" on a stock loan, when it was pressed by mistake. The units go back to being
+ * out with the borrower (the loan is active again), so they still can't be sold or lent here
+ * until they come back. Units that have since been sold at the till, lent again or put on hold
+ * stop it: those moved on and need sorting out by hand. Same permission as withdrawing a sale.
+ */
+export async function undoStockLoanSold(
+  db: Firestore,
+  actor: StoreActor,
+  input: Record<string, unknown>
+): Promise<{ status: 'active'; restored: number }> {
+  requireEnterprise(actor)
+  if (!actor.isOwner && actor.permissions.receipts.withdraw !== true) {
+    forbid('You don’t have permission to undo this.')
+  }
+  const loanId = assertId(input.loanId, 'loanId')
+  const reason = normalizeReason(input.reason)
+  if (!reason || reason.length < 3) bad('Say why this is being undone')
+  const loanRef = actor.store.collection('sellerLoanOuts').doc(loanId)
+
+  const outcome = await db.runTransaction(async (tx) => {
+    const loanSnap = await tx.get(loanRef)
+    const loan = loanSnap.data()
+    if (!loan) throw createError({ statusCode: 404, message: 'Loan not found' })
+    if (normalizeStockLoanStatus(loan.status) !== 'sold') {
+      conflict('Only a loan marked sold can be undone.')
+    }
+    const lines = (Array.isArray(loan.lines) ? loan.lines : []) as Array<{
+      inventoryItemId: string
+      itemSummary?: string
+    }>
+    const ids = lines.map((l) => l.inventoryItemId).filter((id) => /^[\w-]{1,128}$/.test(id))
+    const snaps = ids.length
+      ? await tx.getAll(...ids.map((id) => actor.store.collection('inventoryItems').doc(id)))
+      : []
+
+    for (const snap of snaps) {
+      const name = lines.find((l) => l.inventoryItemId === snap.id)?.itemSummary || 'A product'
+      if (!snap.exists) conflict(`${name} was deleted from Inventory since. Restore it first.`)
+      const d = snap.data() ?? {}
+      if (d.soldReceiptId) conflict(`${name} has since been sold at the till.`)
+      if (d.sellerLoanOutId) conflict(`${name} is out on another loan.`)
+      if (d.pendingSaleReceiptId) conflict(`${name} is held on an order.`)
+      if (d.inspectionHoldId) conflict(`${name} is waiting for inspection.`)
+    }
+
+    const now = FieldValue.serverTimestamp()
+    tx.update(loanRef, {
+      status: 'active',
+      soldAt: FieldValue.delete(),
+      soldUndoneAt: now,
+      soldUndoneBy: actor.uid,
+      soldUndoneByName: actor.displayName,
+      soldUndoneReason: reason,
+      updatedAt: now,
+    })
+    for (const snap of snaps) {
+      tx.update(snap.ref, {
+        dateOut: FieldValue.delete(),
+        sellerLoanOutId: loanId,
+        sellerLoanPartyName: String(loan.partyName || ''),
+        sellerLoanPartyPhone: String(loan.partyPhone || ''),
+        sellerLoanOutAt: now,
+        updatedAt: now,
+      })
+    }
+    if (planHasFeature(actor.plan, 'activity_logs')) {
+      logSaleActivity(tx, actor, {
+        action: 'updated',
+        entityType: 'items_batch',
+        entityId: loanId,
+        entityName: `Undid "sold" on stock loan to ${String(loan.partyName || 'borrower')} (${
+          snaps.length
+        } item(s) back on loan): ${reason}`,
+        details: stockLoanActivityDetails(loan as Record<string, unknown>, 'On loan again'),
+      })
+    }
+    return { restored: snaps.length, partyName: String(loan.partyName || 'the borrower') }
+  })
+
+  await notifyStore(actor.store, {
+    ownerId: actor.ownerId,
+    actorUid: actor.uid,
+    type: 'receipt_edited',
+    title: 'Stock loan sale undone',
+    message: `${actor.displayName} undid "sold" on the loan to ${outcome.partyName}: ${reason}`,
+    metadata: { loanId },
+  })
+  return { status: 'active', restored: outcome.restored }
 }

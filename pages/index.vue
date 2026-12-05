@@ -93,7 +93,7 @@ const contactOpen = ref(false)
 useMarketingSeo({
   title: 'Storvv · Point of sale and inventory for phone and gadget stores',
   description:
-    'Point of sale and inventory software for phone, laptop and gadget stores in Nigeria. Track every device by IMEI or serial, take trade-ins and part payments, run every branch and send receipts on WhatsApp. Free for one store.',
+    'Point of sale and inventory software for phone, laptop and gadget stores in Nigeria. Track every device by IMEI or serial, take trade-ins and part payments, run every branch and download every receipt as a PDF. Free for one store.',
   path: '/',
   jsonLd: [
     organizationJsonLd(),

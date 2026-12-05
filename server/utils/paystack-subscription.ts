@@ -102,6 +102,47 @@ export async function disablePaystackSubscription(
   })
 }
 
+/**
+ * After a plan change is paid for, stop the subscription it replaces. Checkout only notes the old
+ * subscription (`replacesSubscriptionCode` on the pending checkout); stopping it before payment
+ * would leave someone who abandons the Paystack page with no plan. Safe to call from both verify
+ * and the webhook: the claim in the transaction means only one of them disables it.
+ */
+export async function retireReplacedSubscription(
+  db: Firestore,
+  secretKey: string,
+  params: { userId: string; reference: string; newSubscriptionCode?: string | null }
+): Promise<boolean> {
+  const pendingRef = db
+    .collection('users')
+    .doc(params.userId)
+    .collection('pendingCheckouts')
+    .doc(params.reference)
+
+  const claimed = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(pendingRef)
+    const pending = snap.data() as
+      | {
+          status?: string
+          replacesSubscriptionCode?: string
+          replacesSubscriptionEmailToken?: string
+          replacedSubscriptionRetiredAt?: string
+        }
+      | undefined
+    if (!pending || pending.status !== 'completed') return null
+    const code = pending.replacesSubscriptionCode
+    const token = pending.replacesSubscriptionEmailToken
+    if (!code || !token || pending.replacedSubscriptionRetiredAt) return null
+    if (params.newSubscriptionCode && params.newSubscriptionCode === code) return null
+    tx.update(pendingRef, { replacedSubscriptionRetiredAt: new Date().toISOString() })
+    return { code, token }
+  })
+  if (!claimed) return false
+
+  await disablePaystackSubscription(secretKey, claimed.code, claimed.token)
+  return true
+}
+
 /** All Paystack subscriptions for a customer (the list API returns an array; older shapes nest it). */
 export async function listPaystackSubscriptions(
   secretKey: string,
@@ -124,10 +165,10 @@ export async function fetchActivePaystackSubscription(
 ): Promise<PaystackSubscriptionRecord | null> {
   const all = await listPaystackSubscriptions(secretKey, customerCode)
   const subs = planCode ? all.filter((s) => s.plan?.plan_code === planCode) : all
+  // Never fall back to a cancelled or completed subscription: applying one as "active" would
+  // give a plan that no longer bills.
   const active =
-    subs.find((s) => s.status === 'active') ||
-    subs.find((s) => s.status === 'non-renewing') ||
-    subs[0]
+    subs.find((s) => s.status === 'active') || subs.find((s) => s.status === 'non-renewing')
   return active ?? null
 }
 

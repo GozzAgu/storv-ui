@@ -340,7 +340,7 @@ function priceLines(
  * Approval is needed for a discount above the staff limit, unless the seller may approve such
  * discounts themselves. Checked before the transaction because a wrong PIN is recorded.
  */
-async function requireApproval(
+export async function requireApproval(
   db: Firestore,
   actor: StoreActor,
   approval: CreateSaleRequest['approval'],

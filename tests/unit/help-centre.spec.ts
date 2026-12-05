@@ -40,7 +40,7 @@ describe('searchHelp', () => {
   })
 
   it('needs every word to match, in any order', () => {
-    const results = searchHelp('whatsapp receipt')
+    const results = searchHelp('download receipt')
     expect(results.flatMap((t) => t.answers.map((a) => a.id))).toEqual(['receipt'])
   })
 

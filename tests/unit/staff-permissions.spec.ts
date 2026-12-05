@@ -18,6 +18,8 @@ describe('deriveDefaultPermissions', () => {
       edit: true,
       delete: false,
       refund: true,
+      correctPrice: false,
+      withdraw: false,
     })
     expect(p.buybacks).toEqual({ view: true, create: true, edit: true, delete: false })
     expect(p.sellerLoans.view).toBe(true)
@@ -34,6 +36,8 @@ describe('deriveDefaultPermissions', () => {
       edit: true,
       delete: false,
       refund: true,
+      correctPrice: false,
+      withdraw: false,
     })
     expect(p.buybacks.view).toBe(false)
     expect(p.sellerLoans.view).toBe(true)
@@ -48,6 +52,8 @@ describe('deriveDefaultPermissions', () => {
       edit: false,
       delete: false,
       refund: true,
+      correctPrice: false,
+      withdraw: false,
     })
     expect(p.sellerLoans.view).toBe(true)
     expect(p.leads.delete).toBe(true)
@@ -61,6 +67,8 @@ describe('deriveDefaultPermissions', () => {
       edit: false,
       delete: false,
       refund: false,
+      correctPrice: false,
+      withdraw: false,
     })
     expect(p.leads).toEqual({ view: true, create: true, edit: true, delete: false })
     expect(p.buybacks.view).toBe(false)
@@ -82,6 +90,8 @@ describe('deriveDefaultPermissions', () => {
       edit: false,
       delete: false,
       refund: false,
+      correctPrice: false,
+      withdraw: false,
     })
     expect(p.products).toEqual({ view: true, create: false, edit: false, delete: false })
   })
@@ -110,7 +120,15 @@ describe('resolveStaffPermissions', () => {
       role: 'staff',
       permissions: {
         products: { view: true, create: false, edit: false, delete: false },
-        receipts: { view: true, create: true, edit: false, delete: false, refund: false },
+        receipts: {
+          view: true,
+          create: true,
+          edit: false,
+          delete: false,
+          refund: false,
+          correctPrice: false,
+          withdraw: false,
+        },
       },
     })
     expect(result.leads.view).toBe(true)

@@ -13,14 +13,22 @@
             · {{ formatWhen(entry.editedAt) }}
           </span>
         </p>
+        <p v-if="kindTitle(entry)" class="s-receipt-edits__kind">{{ kindTitle(entry) }}</p>
         <p v-if="entry.reason" class="s-receipt-edits__reason">“{{ entry.reason }}”</p>
         <ul v-if="entry.changes.length" class="s-receipt-edits__changes">
-          <li v-for="change in entry.changes" :key="change.field">
-            <span class="s-receipt-edits__field">{{ fieldLabel(change.field) }}:</span>
-            <del>{{ change.from || 'Empty' }}</del>
+          <li v-for="(change, i) in entry.changes" :key="`${change.field}-${i}`">
+            <span class="s-receipt-edits__field">{{ changeLabel(change) }}:</span>
+            <del>{{ changeValue(entry, change.from) }}</del>
             <span aria-hidden="true">→</span>
             <span class="ds-sr-only">changed to</span>
-            <ins>{{ change.to || 'Empty' }}</ins>
+            <ins>{{ changeValue(entry, change.to) }}</ins>
+          </li>
+          <li v-if="showTotal(entry)">
+            <span class="s-receipt-edits__field">Sale total:</span>
+            <del>{{ formatCurrency(entry.totalFrom ?? 0) }}</del>
+            <span aria-hidden="true">→</span>
+            <span class="ds-sr-only">changed to</span>
+            <ins>{{ formatCurrency(entry.totalTo ?? 0) }}</ins>
           </li>
         </ul>
       </li>
@@ -36,11 +44,15 @@ import { friendlyDisplayMessage } from '~/utils/friendly-error'
 import { computed } from 'vue'
 import type { Receipt } from '~/stores/receipts'
 import { useReceiptEdits } from '~/composables/useReceiptEdits'
+import { usePreferences } from '~/composables/usePreferences'
 import {
   RECEIPT_EDIT_FIELD_LABELS,
   type ReceiptEditableField,
   type ReceiptEditEntry,
+  type ReceiptEditHistoryChange,
 } from '~/utils/receipt-edit'
+
+const { formatCurrency } = usePreferences()
 
 const props = defineProps<{ receipt: Receipt | null }>()
 
@@ -66,8 +78,34 @@ const entries = computed<ReceiptEditEntry[]>(() => {
   ]
 })
 
-function fieldLabel(field: string): string {
-  return RECEIPT_EDIT_FIELD_LABELS[field as ReceiptEditableField] ?? field
+function kindTitle(entry: ReceiptEditEntry): string {
+  if (entry.kind === 'price_correction') return 'Corrected a price'
+  if (entry.kind === 'withdrawal') return 'Withdrew items marked sold by mistake'
+  return ''
+}
+
+function changeLabel(change: ReceiptEditHistoryChange): string {
+  if (change.label) {
+    return change.quantity && change.quantity > 1
+      ? `${change.label} × ${change.quantity}`
+      : change.label
+  }
+  return RECEIPT_EDIT_FIELD_LABELS[change.field as ReceiptEditableField] ?? change.field
+}
+
+function changeValue(entry: ReceiptEditEntry, value: string | number): string {
+  if (entry.kind === 'price_correction' && typeof value === 'number') {
+    return `${formatCurrency(value)} each`
+  }
+  return value === '' || value === null || value === undefined ? 'Empty' : String(value)
+}
+
+function showTotal(entry: ReceiptEditEntry): boolean {
+  return (
+    typeof entry.totalFrom === 'number' &&
+    typeof entry.totalTo === 'number' &&
+    entry.totalFrom !== entry.totalTo
+  )
 }
 
 function formatWhen(date: Date): string {
@@ -93,6 +131,13 @@ function formatWhen(date: Date): string {
   padding: var(--s-space-1-5) var(--s-space-2);
   border-radius: var(--s-radius-lg, var(--s-radius));
   background: var(--s-surface-2);
+}
+
+.s-receipt-edits__kind {
+  margin: var(--s-space-half) 0 0;
+  font: var(--s-text-small);
+  font-weight: 500;
+  color: var(--s-text);
 }
 
 .s-receipt-edits__who,

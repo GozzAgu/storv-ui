@@ -62,7 +62,10 @@
                 <b>Receipt #1042</b>
                 <span>iPhone 14 Pro · ₦970,000</span>
                 <span>Warranty: 6 months</span>
-                <span class="mvpf__ticks"><CheckCheck :size="15" :stroke-width="2" /></span>
+                <span class="mvpf__file">
+                  <FileDown :size="14" :stroke-width="2" aria-hidden="true" />
+                  receipt-1042.pdf
+                </span>
               </span>
             </template>
           </div>
@@ -77,7 +80,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { Check, CheckCheck } from '~/icons'
+import { Check, FileDown } from '~/icons'
 import { useMarketingMotion } from '~/composables/useMarketingMotion'
 
 // The four things a gadget store feels first; every one is in the app today.
@@ -86,7 +89,7 @@ const tiles = [
   { id: 'imei', code: 'IMEI', label: 'IMEI tracking', line: 'No duplicate phones' },
   { id: 'trade', code: 'TRADE-IN', label: 'Trade-ins', line: 'Old phone off the price' },
   { id: 'part', code: 'BALANCE', label: 'Part payments', line: 'Balances tracked' },
-  { id: 'receipt', code: 'RECEIPT', label: 'WhatsApp receipts', line: 'With warranty terms' },
+  { id: 'receipt', code: 'RECEIPT', label: 'PDF receipts', line: 'With warranty terms' },
 ]
 
 // The balance meter: 24 segments, 17 lit, about 71%
@@ -204,6 +207,7 @@ onBeforeUnmount(() => observer?.disconnect())
   color: var(--pf-ink-3);
   font: 500 0.6875rem / 1 var(--mv-font-mono);
   letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
 }
 
 .mv .mvpf__meta span:first-child {
@@ -245,6 +249,7 @@ onBeforeUnmount(() => observer?.disconnect())
   gap: 6px 10px;
   color: var(--pf-ink-2);
   font: 500 0.75rem / 1 var(--mv-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* IMEI: a barcode a beam runs over, then the number and a saved mark */
@@ -292,6 +297,7 @@ onBeforeUnmount(() => observer?.disconnect())
   gap: 7px;
   margin: 0;
   font: 500 0.75rem / 1 var(--mv-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .mv .mvpf__ledger div {
@@ -361,7 +367,7 @@ onBeforeUnmount(() => observer?.disconnect())
   color: #fbbf24;
 }
 
-/* WhatsApp: the receipt as it lands in the customer's chat */
+/* The receipt as a PDF, ready to download or print */
 .mv .mvpf__vis:has(.mvpf__bubble) {
   align-items: flex-start;
 }
@@ -372,8 +378,9 @@ onBeforeUnmount(() => observer?.disconnect())
   gap: 5px;
   min-width: 78%;
   padding: 10px 12px 10px;
-  border-radius: 3px 12px 12px 12px;
-  background: #005c4b;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
   color: rgb(233 237 239 / 0.78);
   font: 400 0.75rem / 1.2 var(--s-font-sans);
 }
@@ -384,11 +391,13 @@ onBeforeUnmount(() => observer?.disconnect())
   font-weight: 600;
 }
 
-.mv .mvpf__ticks {
-  position: absolute;
-  right: 10px;
-  bottom: 8px;
-  color: #53bdeb;
+.mv .mvpf__file {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  color: #93c5fd;
+  font-weight: 500;
 }
 
 /* ── Power-up (the finished state is the default) ──────────────────────── */

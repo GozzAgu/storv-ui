@@ -378,7 +378,6 @@ const compareGroups = computed<
       { label: 'Stores', values: ['1', 'Up to 2', 'Up to 3, then add more'] },
       { label: 'Departments', values: ['1', '10', 'Unlimited'] },
       { label: 'Staff', values: ['Up to 2', '5 per store', '5 per store, then add seats'] },
-      { label: 'WhatsApp receipts', values: ['10 a month', '50 a month', 'Unlimited'] },
       {
         label: `Extra store (${enterpriseLimits.maxStaffPerStore} staff included)`,
         values: [false, false, `${addOnPrice('store')} / month`],
@@ -476,7 +475,7 @@ const PLAN_COPY: Record<string, { lines: string[] }> = {
       '1 store, 2 staff',
       'IMEI and serial tracking',
       'Trade-ins and part payments',
-      'WhatsApp and PDF receipts',
+      'Downloadable PDF receipts',
       'Low-stock alerts',
     ],
   },
@@ -486,7 +485,7 @@ const PLAN_COPY: Record<string, { lines: string[] }> = {
       'Confirmed stock transfers',
       'Reports, PDF and Excel',
       'Customer balance ledger',
-      '50 WhatsApp receipts a month',
+      'Activity log of every change',
     ],
   },
   enterprise: {
@@ -494,7 +493,6 @@ const PLAN_COPY: Record<string, { lines: string[] }> = {
       '3 branches, 5 staff each',
       'Stock lent out, tracked back',
       'Copy categories between branches',
-      'Unlimited WhatsApp receipts',
       'Add branches or staff seats',
     ],
   },

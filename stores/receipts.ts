@@ -109,6 +109,21 @@ export function mapReceiptData(
     lastEditReason: typeof data.lastEditReason === 'string' ? data.lastEditReason : undefined,
     storefrontInquiryId:
       typeof data.storefrontInquiryId === 'string' ? data.storefrontInquiryId : undefined,
+    correctionDue:
+      typeof data.correctionDue === 'number' && data.correctionDue !== 0
+        ? data.correctionDue
+        : undefined,
+    priceCorrected: data.priceCorrected === true,
+    withdrawn: data.withdrawn === true,
+    withdrawnAt: data.withdrawnAt?.toDate
+      ? data.withdrawnAt.toDate()
+      : data.withdrawnAt
+      ? new Date(data.withdrawnAt)
+      : undefined,
+    withdrawnByName: typeof data.withdrawnByName === 'string' ? data.withdrawnByName : undefined,
+    withdrawReason: typeof data.withdrawReason === 'string' ? data.withdrawReason : undefined,
+    withdrawnItems: Array.isArray(data.withdrawnItems) ? data.withdrawnItems : undefined,
+    tradeLoanId: typeof data.tradeLoanId === 'string' ? data.tradeLoanId : undefined,
   } as Receipt
 }
 
@@ -177,6 +192,14 @@ export interface ReceiptItem {
   unitCost?: number
   /** Reserved for a future per-item commission UI; not wired up yet (commission is receipt-level today). */
   commissionAmount?: number
+  /** The price was corrected after the sale (POST /api/sales/correct-price). */
+  priceCorrected?: boolean
+  /** The price first recorded, before any correction. */
+  priceBeforeCorrection?: number
+  /** On `withdrawnItems`: when it went back into stock (a Firestore timestamp) and why. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a Firestore Timestamp, like `date`
+  withdrawnAt?: Date | any
+  withdrawnReason?: string
 }
 
 export interface Receipt {
@@ -192,6 +215,25 @@ export interface Receipt {
   total: number
   paymentMethod: string
   status: 'completed' | 'pending' | 'refunded' | 'balance_due' | 'cancelled'
+  /**
+   * Left by a price correction or a withdrawal on a paid sale, until someone settles it: positive
+   * is still to collect from the customer, negative is to give back.
+   */
+  correctionDue?: number
+  /** A price on this sale was corrected after it was recorded. */
+  priceCorrected?: boolean
+  /**
+   * The whole sale was withdrawn because it was marked sold by mistake (status is then
+   * `cancelled`, so reports leave it out) and its items went back into stock.
+   */
+  withdrawn?: boolean
+  withdrawnAt?: Date
+  withdrawnByName?: string
+  withdrawReason?: string
+  /** Lines taken off the sale by a partial withdrawal; they went back into stock. */
+  withdrawnItems?: ReceiptItem[]
+  /** Sold through a partner (stock-loan) sale; withdraw and correct refuse these. */
+  tradeLoanId?: string
   /** Amount collected so far (balance-due / layaway sales). */
   amountPaid?: number
   /** Remaining amount owed; cleared when status becomes completed. */
@@ -214,7 +256,8 @@ export interface Receipt {
   commissionAmount?: number
   commissionOwedToName?: string // Free-text payee (often an external referral agent, not necessarily staff)
   commissionOwedToUid?: string // Optional staff uid, when the payee is a staff member
-  commissionStatus?: 'owed' | 'paid'
+  /** `cancelled` when the sale was withdrawn before the commission was paid. */
+  commissionStatus?: 'owed' | 'paid' | 'cancelled'
   commissionPaidAt?: Date | any
   commissionPaidBy?: string // uid of the admin/owner who marked it paid
   commissionNotes?: string

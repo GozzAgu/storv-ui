@@ -102,7 +102,7 @@ const steps: Step[] = [
     storvv: [
       'Works in any browser: phone, laptop, tablet or desktop',
       'Sales save on your device for up to 3 days offline, then sync',
-      'Receipts sent on WhatsApp',
+      'Receipts ready to download',
     ],
     figure: '48%',
     figureNote: 'of sales rung up on a phone',
@@ -166,6 +166,7 @@ const steps: Step[] = [
   letter-spacing: 0.06em;
   text-align: left;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 .mv .mvsu__table tbody tr {
@@ -189,6 +190,7 @@ const steps: Step[] = [
 .mv .mvsu__num {
   color: var(--mv-accent);
   font: 500 0.875rem / 1.6 var(--mv-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .mv .mvsu__step {
@@ -256,6 +258,7 @@ const steps: Step[] = [
   margin: 14px 0 0;
   color: var(--mv-ink-3);
   font: 400 0.75rem / 1.4 var(--mv-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Phones and small tablets: each step becomes a block of label and value lines */

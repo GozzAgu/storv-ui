@@ -4,12 +4,13 @@
       <div class="mvw__head">
         <h2 id="mvw-title" class="mv-h2">Every phone, payment and branch, in one place.</h2>
         <p class="mv-lede">
-          IMEI scans, cash, transfers, POS terminal payments, WhatsApp receipts and every branch
-          land in the same Storvv workspace. Nothing copied across by hand.
+          Offline sales, split payments, customer debts, trade-ins, stock loans and staff access all
+          come into the same Storvv workspace. Nothing copied across by hand.
         </p>
       </div>
 
-      <!-- The hub: each tool on the left and right runs a line in to Storvv in the middle -->
+      <!-- The hub: each problem Storvv solves runs a line in to Storvv in the middle, and the
+           sparks travel inward: Storvv houses all of it -->
       <div class="mvw__hub">
         <svg class="mvw__lines" :viewBox="`0 0 ${W} ${H}`" aria-hidden="true" focusable="false">
           <defs>
@@ -40,10 +41,25 @@
         </svg>
 
         <span class="mvw__core">
-          <img src="/brand/storvv-symbol.svg" alt="Storvv" width="40" height="40" />
+          <!-- The looping logo GIF can't be paused, so the still logo stands in when motion is off.
+               Both are in the markup and CSS picks one, so server and browser render the same. -->
+          <img
+            src="/brand/storvv-symbol.svg"
+            alt="Storvv"
+            width="40"
+            height="40"
+            class="mvw__core-still"
+          />
+          <img
+            src="/brand/storvv-loader.gif"
+            alt="Storvv"
+            width="64"
+            height="64"
+            class="mvw__core-gif"
+          />
         </span>
 
-        <ul class="mvw__nodes" aria-label="Works with">
+        <ul class="mvw__nodes" aria-label="What Storvv handles">
           <li
             v-for="node in nodes"
             :key="node.label"
@@ -188,18 +204,19 @@
 import {
   ArrowRight,
   Banknote,
-  CreditCard,
+  ChartColumn,
   CheckCheck,
   ChevronLeft,
   FileSpreadsheet,
-  SendHorizontal,
-  Landmark,
+  HandCoins,
+  Handshake,
   MessageCircle,
   Pause,
   Play,
-  Printer,
+  Repeat,
   ScanBarcode,
-  Store,
+  SendHorizontal,
+  ShieldCheck,
   UsersRound,
   WifiOff,
   Wallet,
@@ -218,22 +235,24 @@ const CY = H / 2
 const ANCHOR = 330
 const ROWS = [62, 154, 246, 338]
 
+/** Drawn from the feature in to Storvv, so the sparks (which run along the path) travel inward. */
 function curve(side: 'left' | 'right', y: number) {
   const dir = side === 'left' ? -1 : 1
-  const start = CX + dir * 52
-  const end = CX + dir * ANCHOR
-  return `M${start} ${CY} C${CX + dir * 170} ${CY} ${CX + dir * 200} ${y} ${end} ${y}`
+  const feature = CX + dir * ANCHOR
+  const core = CX + dir * 52
+  return `M${feature} ${y} C${CX + dir * 200} ${y} ${CX + dir * 170} ${CY} ${core} ${CY}`
 }
 
 const nodes = [
-  { side: 'left', label: 'Cash', icon: Banknote, color: '#16a34a' },
-  { side: 'left', label: 'Bank transfer', icon: Landmark, color: '#2563eb' },
-  { side: 'left', label: 'POS terminal', icon: CreditCard, color: '#f97316' },
-  { side: 'left', label: 'IMEI & barcode scan', icon: ScanBarcode, color: '#7c3aed' },
-  { side: 'right', label: 'WhatsApp receipts', icon: MessageCircle, color: '#16a34a' },
-  { side: 'right', label: 'Receipt printing', icon: Printer, color: '#475069' },
-  { side: 'right', label: 'Excel import', icon: FileSpreadsheet, color: '#0f7b45' },
-  { side: 'right', label: 'Every branch', icon: Store, color: '#e11d48' },
+  // Each one is a problem dealers bring us, solved by something the app does today
+  { side: 'left', label: 'Sell with no network', icon: WifiOff, color: '#2563eb' },
+  { side: 'left', label: 'Cash, transfer & POS', icon: Banknote, color: '#16a34a' },
+  { side: 'left', label: 'Know who owes you', icon: HandCoins, color: '#f97316' },
+  { side: 'left', label: 'Track every IMEI', icon: ScanBarcode, color: '#7c3aed' },
+  { side: 'right', label: 'Trade-ins on the sale', icon: Repeat, color: '#0891b2' },
+  { side: 'right', label: 'Stock lent to dealers', icon: Handshake, color: '#475069' },
+  { side: 'right', label: 'Control staff access', icon: ShieldCheck, color: '#0f7b45' },
+  { side: 'right', label: 'Profit on every sale', icon: ChartColumn, color: '#e11d48' },
 ].map((node, i) => {
   const side = node.side as 'left' | 'right'
   const y = ROWS[i % 4]!
@@ -392,7 +411,7 @@ onBeforeUnmount(() => {
   animation-delay: var(--delay);
 }
 
-/* Sparks run from each tool in to Storvv */
+/* Sparks run from each feature in to Storvv */
 @keyframes mvw-pulse {
   to {
     stroke-dashoffset: 0;
@@ -424,14 +443,38 @@ onBeforeUnmount(() => {
   content: '';
 }
 
+/* The ring closes in on the logo, with the sparks */
 @keyframes mvw-ring {
   from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  to {
     opacity: 0.9;
     transform: scale(1);
   }
-  to {
-    opacity: 0;
-    transform: scale(1.35);
+}
+
+.mv .mvw__core-gif {
+  display: block;
+}
+
+.mv .mvw__core-still,
+.mv .mvw.is-still .mvw__core-gif {
+  display: none;
+}
+
+.mv .mvw.is-still .mvw__core-still {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv .mvw__core-gif {
+    display: none;
+  }
+
+  .mv .mvw__core-still {
+    display: block;
   }
 }
 
@@ -561,6 +604,7 @@ onBeforeUnmount(() => {
 .mv .mva__topic-num {
   color: var(--mv-accent);
   font: 500 0.75rem / 1 var(--mv-font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .mv .mva__topic-icon {
@@ -624,6 +668,7 @@ onBeforeUnmount(() => {
   font: 500 0.75rem / 1 var(--mv-font-mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
 }
 
 /* The stage: a flat tinted half, the phone standing in the middle of it */
@@ -643,6 +688,7 @@ onBeforeUnmount(() => {
   color: var(--mv-ink-3);
   font: 500 0.75rem / 1 var(--mv-font-mono);
   letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
 }
 
 /* The phone: a dark frame around WhatsApp's own light chat colours */

@@ -34,8 +34,8 @@
         <aside class="gd__cta" aria-label="Try Storvv">
           <p class="gd__cta-title">Free for your first store.</p>
           <p class="gd__p">
-            Storvv tracks every device by IMEI, takes trade-ins and part payments, and sends
-            receipts on WhatsApp.
+            Storvv tracks every device by IMEI, takes trade-ins and part payments, and gives you
+            every receipt as a PDF.
           </p>
           <div class="gd__cta-actions">
             <NuxtLink :to="signupUrl" class="gd__btn">

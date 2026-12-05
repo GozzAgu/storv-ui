@@ -125,5 +125,6 @@ html.dark .mv .mkt__divider {
   color: var(--mv-ink-3);
   font: 500 0.8125rem / 1.3 var(--mv-font-mono);
   letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 </style>

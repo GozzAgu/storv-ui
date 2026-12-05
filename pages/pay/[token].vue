@@ -83,7 +83,8 @@
           <SInput
             v-model="email"
             type="email"
-            label="Email (for your receipt)"
+            label="Email"
+            hint="Paystack needs it to take the payment"
             placeholder="you@example.com"
             autocomplete="email"
           />
