@@ -210,7 +210,7 @@ All plans include the dashboard, inventory, receipts, returns, customers, depart
 
 Other rules in the same file:
 
-- **Free trial**: new owner accounts get `NEW_ACCOUNT_TRIAL_DAYS` (90) days of `TRIAL_PLAN` (Enterprise), then fall back to Micro unless they pay. The server writes `trialEndsAt`; owners cannot.
+- **Free trial**: new owner accounts get `NEW_ACCOUNT_TRIAL_DAYS` (30) days of `TRIAL_PLAN` (Enterprise), then fall back to Micro unless they pay. The server writes `trialEndsAt`; owners cannot.
 - **Effective plan**: `resolveEffectiveSubscriptionPlan()` applies the trial and drops a canceled paid plan to Micro once its paid period ends.
 - **Add-ons**: Enterprise only (`ADD_ON_ELIGIBLE_PLAN`). Monthly prices are in `SUBSCRIPTION_ADD_ON_PRICES_NGN` (extra store, extra staff seat) and must match the Paystack add-on plan amounts.
 - **Feature checks**: `planHasFeature()`, `getMinimumPlanForFeature()`, `getPlanLimits()`, `getStaffLimitForStore()`.

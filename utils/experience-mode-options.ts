@@ -12,11 +12,11 @@ export const EXPERIENCE_MODE_OPTIONS: ExperienceModeOption[] = [
     mode: 'solo',
     title: 'Just me',
     description:
-      'A focused setup for running the business yourself. Enable team and multi-location tools later.',
+      'A focused setup for running the business yourself. Switch to Growing business when you add staff or locations.',
     changesWhenSelected: [
-      'Hides Departments, branches switcher, and Multi-Store Sync by default',
-      'Payment links stay off until you turn them on in Advanced features',
-      'You can unlock team and branch tools anytime in Settings',
+      'Hides Departments, branches switcher, and Multi-Store Sync',
+      'Hides team, roles, approvals and payment links',
+      'Switch to Growing business anytime in Settings to turn them on',
     ],
   },
   {

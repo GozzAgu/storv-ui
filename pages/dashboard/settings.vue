@@ -95,6 +95,7 @@
           />
 
           <SCard
+            id="workspace-style"
             title="Workspace style"
             description="How much of the app to show. This doesn't change what you pay."
           >
@@ -103,34 +104,6 @@
               :disabled="!canEditSettings || isSavingExperienceMode"
               @update:model-value="onExperienceModeChange"
             />
-          </SCard>
-
-          <SCard
-            v-if="showProgressiveUnlockPanel"
-            id="advanced-features"
-            title="Advanced features"
-            description="You chose a simple setup. Turn on team and multi-location tools when you need them. Your plan and role permissions still apply."
-          >
-            <div class="s-settings__rows">
-              <div
-                v-for="option in soloProgressiveUnlockOptions"
-                :key="option.capability"
-                class="s-settings__row"
-              >
-                <SCheckbox
-                  :model-value="
-                    isProgressiveCapabilityEnabled(option.capability, enabledCapabilities)
-                  "
-                  variant="switch"
-                  :label="option.label"
-                  :description="option.description"
-                  :disabled="
-                    !canEditSettings || togglingProgressiveCapability === option.capability
-                  "
-                  @update:model-value="(checked: boolean) => onProgressiveCapabilityToggle(option.capability, checked)"
-                />
-              </div>
-            </div>
           </SCard>
 
           <ScheduledBackupPanel />
@@ -587,14 +560,6 @@ import { openChurnSurveyModal } from '~/composables/growth-prompts-state'
 import { useBackupPreferences } from '~/composables/useBackupPreferences'
 import { useSensitiveAction } from '~/composables/useSensitiveAction'
 import { NAIRA_PRICES } from '~/composables/useMarketingPricing'
-import {
-  applyEnabledCapabilitiesToStoreDetails,
-  getProgressiveUnlockOptionsForPlan,
-  isProgressiveCapabilityEnabled,
-  isProgressiveUnlockAvailableForPlan,
-  setProgressiveCapabilityEnabled,
-} from '~/utils/business-experience-settings'
-
 type AccountLogoUploadResult = { url: string; path: string }
 
 definePageMeta({
@@ -638,21 +603,6 @@ const authStore = useAuthStore()
 const { authFetch, getAuthHeaders } = useAuthenticatedFetch()
 const inventoryStore = useInventoryStore()
 const toast = useAppToast()
-
-const { isSoloExperience, enabledCapabilities } = useBusinessCapabilities()
-const effectiveSubscriptionPlan = computed(() =>
-  resolveEffectiveSubscriptionPlan(userStore.userData)
-)
-const soloProgressiveUnlockOptions = computed(() =>
-  getProgressiveUnlockOptionsForPlan(effectiveSubscriptionPlan.value)
-)
-const showProgressiveUnlockPanel = computed(
-  () =>
-    userStore.isSuperAdmin &&
-    isSoloExperience.value &&
-    soloProgressiveUnlockOptions.value.length > 0
-)
-const togglingProgressiveCapability = ref<BusinessCapability | null>(null)
 
 const {
   exporting: dataExporting,
@@ -1546,11 +1496,10 @@ watch(showBranchDetails, () => {
 
 // Load store information and settings from Firestore
 onMounted(async () => {
-  // Deep links (#settings-subscription, #advanced-features) both land in the "account" tab.
+  // Deep links (#settings-subscription, #workspace-style, legacy #advanced-features) all land in the "account" tab.
   if (
     import.meta.client &&
-    (window.location.hash === '#settings-subscription' ||
-      window.location.hash === '#advanced-features') &&
+    ['#settings-subscription', '#workspace-style', '#advanced-features'].includes(window.location.hash) &&
     settingsTabs.value.some((tab) => tab.value === 'account')
   ) {
     activeSettingsTab.value = 'account'
@@ -1704,58 +1653,6 @@ const updateStoreSettings = async (settings: any) => {
   } catch (error: any) {
     console.error('Error saving settings:', error)
     toast.error(error.message || 'Failed to save settings. Please try again.')
-  }
-}
-
-const onProgressiveCapabilityToggle = async (capability: BusinessCapability, enabled: boolean) => {
-  if (!currentUser.value) {
-    toast.error('You must be signed in to save settings')
-    return
-  }
-
-  if (!canEditSettings.value) {
-    toast.error('Only super admins can edit settings')
-    return
-  }
-
-  const plan = resolveEffectiveSubscriptionPlan(userStore.userData)
-  if (enabled && !isProgressiveUnlockAvailableForPlan(capability, plan)) {
-    toast.error('This feature is not included on your current plan.')
-    return
-  }
-
-  togglingProgressiveCapability.value = capability
-  try {
-    const targetUserId = await getTargetUserId()
-    if (!targetUserId) {
-      toast.error('Unable to determine target user. Please try again.')
-      return
-    }
-
-    const userData = await getUserDocument(targetUserId)
-    const currentStoreDetails = userData?.storeDetails
-    if (!currentStoreDetails?.storeName) {
-      toast.error('Store details are missing. Complete store setup first.')
-      return
-    }
-
-    const nextEnabled = setProgressiveCapabilityEnabled(
-      currentStoreDetails.enabledCapabilities,
-      capability,
-      enabled
-    )
-
-    await updateUserDocument(targetUserId, {
-      storeDetails: applyEnabledCapabilitiesToStoreDetails(currentStoreDetails, nextEnabled),
-    })
-
-    await userStore.fetchUserData(currentUser.value.uid)
-    toast.success(enabled ? 'Feature enabled' : 'Feature turned off')
-  } catch (error: any) {
-    console.error('Error saving experience settings:', error)
-    toast.error(error.message || 'Failed to save experience settings. Please try again.')
-  } finally {
-    togglingProgressiveCapability.value = null
   }
 }
 
