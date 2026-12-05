@@ -151,6 +151,12 @@ describe('SubscriptionPlanPanel on a free trial', () => {
     expect(wrapper.text()).toContain('replaces the trial')
   })
 
+  it('labels the trial plan card as a trial, not as the plan you have', () => {
+    const current = mountTrial().find('.s-plan__card.is-current')
+    expect(current.text()).toContain('Free trial')
+    expect(current.text()).not.toContain('Your plan')
+  })
+
   it('folds the iOS website link the same way', async () => {
     const wrapper = mountTrial(true)
     expect(wrapper.find('#plan-web-heading').exists()).toBe(false)

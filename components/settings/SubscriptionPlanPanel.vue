@@ -181,7 +181,9 @@
           >
             <div class="s-plan__card-head">
               <span class="s-plan__card-name">{{ plan.name.replace('Storvv ', '') }}</span>
-              <SBadge v-if="plan.current" size="sm" tone="success">Your plan</SBadge>
+              <SBadge v-if="plan.current" size="sm" :tone="trialSummary ? 'info' : 'success'">
+                {{ trialSummary ? 'Free trial' : 'Your plan' }}
+              </SBadge>
             </div>
             <p class="s-plan__card-price">{{ plan.price }}</p>
 
