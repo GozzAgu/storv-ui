@@ -5,11 +5,6 @@
   flex-direction: column;
 }
 
-.s-table-card > .s-category-grid,
-.s-table-card > .s-product-grid {
-  padding: var(--s-space-2);
-}
-
 /* Branch staff: read-only totals from the main store */
 .s-main-store-summary .s-card__body {
   display: flex;
@@ -180,10 +175,38 @@
   }
 }
 
-/* Light mode: the grid sits on the page grey so white cards lift off it */
-html:not(.dark) .s-table-card > :is(.s-category-grid, .s-product-grid) {
+/* A panel holding a card grid ends with its cards, instead of stretching to the bottom of the
+   page like a table panel (data.css) */
+.s-page > .s-table-card.s-inventory__section:has(> .s-category-grid) {
+  flex: none;
+  overflow: hidden;
+}
+
+/* The well behind the cards: page tone with a faint dot grid and a soft inner top edge */
+.s-table-card > :is(.s-category-grid, .s-product-grid) {
+  --well-dot: rgb(16 18 24 / 0.07);
+  flex: 1;
+  padding: 20px;
+  background-color: var(--s-bg);
+  background-image: radial-gradient(var(--well-dot) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: 8px 8px;
+  box-shadow: inset 0 1px 0 var(--s-divider), inset 0 8px 16px -12px rgb(16 18 24 / 0.08);
+}
+
+html.dark .s-table-card > :is(.s-category-grid, .s-product-grid) {
+  --well-dot: rgb(255 255 255 / 0.06);
+  background-color: color-mix(in srgb, var(--s-bg) 70%, var(--s-surface));
+  box-shadow: inset 0 1px 0 var(--s-divider), inset 0 8px 16px -12px rgb(0 0 0 / 0.5);
+}
+
+/* The head's own rule would double the well's top edge */
+.s-table-card__head:has(+ :is(.s-category-grid, .s-product-grid)) {
+  border-bottom-color: transparent;
+}
+
+.s-table-card > :is(.s-category-grid, .s-product-grid):last-child {
   border-radius: 0 0 var(--s-radius-lg) var(--s-radius-lg);
-  background: var(--s-bg);
 }
 
 .s-category-card {
@@ -579,6 +602,10 @@ html.dark .s-category-card:hover {
 
 /* Two columns on phones: tighter padding so naira totals fit */
 @media (max-width: 639px) {
+  .s-table-card > :is(.s-category-grid, .s-product-grid) {
+    padding: var(--s-space-1-5);
+  }
+
   .s-category-card {
     padding: var(--s-space-1-5);
   }
