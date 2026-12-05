@@ -1,13 +1,13 @@
 <template>
   <MkNavMenu
     label="Features"
-    :heading="{ label: 'Feature overview', to: '/features' }"
-    lede="Everything a shop runs on, from the stock room to the till to the daily report."
-    :items="features"
+    :heading="{ label: 'Features', to: '/features', more: 'All features' }"
+    :items="areas"
     :side="{
-      heading: 'Built in',
-      lede: 'No add-ons to buy or connect.',
-      items: builtIn,
+      groups: [
+        { heading: 'Built in', items: builtIn },
+        { heading: 'Coming soon', items: comingSoon },
+      ],
       link: { label: 'Book a walkthrough', to: '?walkthrough=1' },
     }"
   />
@@ -18,13 +18,15 @@ import {
   BarChart3,
   Boxes,
   Building2,
+  CreditCard,
   FileDown,
   FileSpreadsheet,
-  HandCoins,
   ReceiptText,
+  Repeat,
   ScanBarcode,
+  Store,
+  TabletSmartphone,
   UserCog,
-  Wallet,
   WifiOff,
 } from '~/icons'
 import MkNavMenu, {
@@ -32,56 +34,63 @@ import MkNavMenu, {
   type MkNavMenuSideItem,
 } from '~/components/marketing/MkNavMenu.vue'
 
-const features: MkNavMenuItem[] = [
+/** The six areas on /features, with the same names, in the same order */
+const areas: MkNavMenuItem[] = [
   {
     icon: Boxes,
-    title: 'Inventory',
+    title: 'IMEI & stock',
     tint: 'sand',
-    text: "Know what's on every shelf, by serial, IMEI or engine number, and why anything left.",
+    text: 'IMEI or serial per unit, spec fields and low-stock alerts.',
     to: '/features?area=inventory#explore',
   },
   {
     icon: ReceiptText,
-    title: 'Sales and receipts',
+    title: 'Sales',
     tint: 'peach',
-    text: 'Ring up a sale in seconds and download the receipt as a PDF.',
+    text: 'Quick Sale, PDF receipts with warranty terms, and refunds.',
     to: '/features?area=sales#explore',
   },
   {
-    icon: HandCoins,
-    title: 'Customers and balances',
+    icon: Repeat,
+    title: 'Trade-ins',
     tint: 'rose',
-    text: 'Deposits, part payments and who still owes you.',
-    to: '/features?area=sales#explore',
+    text: 'Trade-in credit on the sale, deposits and part payments.',
+    to: '/features?area=tradeins#explore',
+  },
+  {
+    icon: Building2,
+    title: 'Branches',
+    tint: 'sage',
+    text: 'A second store, confirmed transfers and stock loans.',
+    to: '/features?area=branches#explore',
+  },
+  {
+    icon: UserCog,
+    title: 'Team',
+    tint: 'lilac',
+    text: 'Roles, departments, two-factor sign-in and an activity log.',
+    to: '/features?area=team#explore',
   },
   {
     icon: BarChart3,
     title: 'Reports',
     tint: 'sky',
-    text: 'Revenue, top products and stock value at a glance.',
+    text: 'Overview, global search, and PDF and Excel exports.',
     to: '/features?area=insights#explore',
-  },
-  {
-    icon: UserCog,
-    title: 'Team and roles',
-    tint: 'lilac',
-    text: 'Decide who can edit stock, give discounts or see reports.',
-    to: '/features?area=team#explore',
-  },
-  {
-    icon: Building2,
-    title: 'Branches and transfers',
-    tint: 'sage',
-    text: 'Every branch under one login, with stock moving between them.',
-    to: '/features?area=branches#explore',
   },
 ]
 
 const builtIn: MkNavMenuSideItem[] = [
-  { icon: FileDown, label: 'Downloadable PDF receipts' },
-  { icon: FileSpreadsheet, label: 'Excel import and export' },
-  { icon: ScanBarcode, label: 'Camera barcode scanning' },
   { icon: WifiOff, label: 'Offline selling' },
-  { icon: Wallet, label: 'Cash, transfer, OPay, Moniepoint and more' },
+  { icon: ScanBarcode, label: 'Camera barcode scanning' },
+  { icon: FileDown, label: 'PDF receipts' },
+  { icon: FileSpreadsheet, label: 'Excel import and export' },
+]
+
+/** The same list as the Coming soon section on /features */
+const comingSoon: MkNavMenuSideItem[] = [
+  { icon: Store, label: 'Storefront', to: '/features#soon', soon: true },
+  { icon: CreditCard, label: 'Payment links', to: '/features#soon', soon: true },
+  { icon: TabletSmartphone, label: 'iOS and Android apps', to: '/features#soon', soon: true },
 ]
 </script>

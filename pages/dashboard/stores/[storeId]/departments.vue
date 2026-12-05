@@ -297,7 +297,8 @@
 
           <SPagination
             :current-page="currentPage"
-            :page-size="itemsPerPage"
+            v-model:page-size="itemsPerPage"
+            :page-size-options="pageSizeOptions"
             :total="filteredDepartments.length"
             label="Departments pagination"
             @page-change="handlePageChange"
@@ -385,6 +386,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTablePageSize } from '~/composables/useTablePageSize'
 import BulkDeleteConfirmModal from '~/components/dashboard/BulkDeleteConfirmModal.vue'
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import {
@@ -461,7 +463,7 @@ const getInitialPage = (): number => {
   return 1
 }
 const currentPage = ref(getInitialPage())
-const itemsPerPage = ref(100)
+const { pageSize: itemsPerPage, pageSizeOptions } = useTablePageSize('departments')
 
 // Import stores directly - Pinia handles SSR automatically
 import { useDepartmentsStore } from '~/stores/departments'

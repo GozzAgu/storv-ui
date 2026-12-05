@@ -172,21 +172,40 @@
           <ChevronRight :size="16" :stroke-width="2" aria-hidden="true" />
           Compare plans
         </summary>
-        <dl class="s-plan__features">
-          <div v-for="(lines, id) in compareLines" :key="id">
-            <dt>
-              {{ SUBSCRIPTION_PLANS.find((p) => p.id === id)?.name }}
-              <span v-if="planPrices?.[id]" class="s-plan__compare-price">{{
-                planPrices[id]
-              }}</span>
-            </dt>
-            <dd>
-              <ul>
-                <li v-for="(line, i) in lines" :key="i">{{ line }}</li>
-              </ul>
-            </dd>
-          </div>
-        </dl>
+        <ul class="s-plan__cards">
+          <li
+            v-for="plan in planCards"
+            :key="plan.id"
+            class="s-plan__card"
+            :class="{ 'is-current': plan.current }"
+          >
+            <div class="s-plan__card-head">
+              <span class="s-plan__card-name">{{ plan.name.replace('Storvv ', '') }}</span>
+              <SBadge v-if="plan.current" size="sm" tone="success">Your plan</SBadge>
+            </div>
+            <p class="s-plan__card-price">{{ plan.price }}</p>
+
+            <div class="s-plan__card-limits">
+              <span>
+                <Store :size="14" :stroke-width="2" aria-hidden="true" />
+                {{ plan.stores }}
+              </span>
+              <span>
+                <Users :size="14" :stroke-width="2" aria-hidden="true" />
+                {{ plan.staff }}
+              </span>
+            </div>
+
+            <p v-if="plan.intro" class="s-plan__card-intro">{{ plan.intro }}</p>
+            <ul class="s-plan__card-list">
+              <li v-for="line in plan.lines" :key="line">
+                <Check :size="14" :stroke-width="2.5" aria-hidden="true" />
+                {{ line }}
+              </li>
+            </ul>
+            <p v-if="plan.extra" class="s-plan__card-extra">{{ plan.extra }}</p>
+          </li>
+        </ul>
       </details>
 
       <section v-if="showQaPlanSwitcher" class="s-plan__qa" aria-labelledby="plan-qa-heading">
@@ -247,7 +266,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { ChevronRight, ExternalLink, Store, UserPlus } from '~/icons'
+import { Check, ChevronRight, ExternalLink, Store, UserPlus, Users } from '~/icons'
 import SBadge from '~/components/s/SBadge.vue'
 import SButton from '~/components/s/SButton.vue'
 import SCard from '~/components/s/SCard.vue'
@@ -258,7 +277,7 @@ import {
   getPlanLimits,
   SUBSCRIPTION_ADD_ON_PRICES_NGN,
   SUBSCRIPTION_PLANS,
-  getPlanFeatureSummary,
+  PLAN_HIGHLIGHTS,
   type SubscriptionAddOnKind,
   type SubscriptionPlan,
 } from '~/types/subscription'
@@ -312,8 +331,32 @@ const planChoiceOpen = ref(false)
 const planChoiceHidden = computed(() => Boolean(props.trialSummary) && !planChoiceOpen.value)
 
 const addOnRows = computed(() => props.addOns ?? [])
-/** Same prices as the add-on cards and checkout, so the comparison can't disagree with them. */
-const compareLines = computed(() => getPlanFeatureSummary(addOnPriceLabels.value))
+/*
+ * One card per plan: price, how many stores and staff, and what it adds. Add-on prices are the
+ * same ones the add-on cards and checkout use, so the cards can't disagree with them.
+ */
+const planCards = computed(() =>
+  SUBSCRIPTION_PLANS.map((plan) => {
+    const limits = getPlanLimits(plan.id)
+    const stores = limits.maxStores
+    return {
+      id: plan.id,
+      name: plan.name,
+      price: props.planPrices?.[plan.id] ?? '',
+      current: [plan.name, plan.name.replace('Storvv ', '')].includes(
+        props.currentSubscriptionLabel
+      ),
+      stores: `${stores} ${stores === 1 ? 'store' : 'stores'}`,
+      staff: `${limits.maxStaffPerStore} staff${stores > 1 ? ' per store' : ''}`,
+      intro: PLAN_HIGHLIGHTS[plan.id].intro,
+      lines: PLAN_HIGHLIGHTS[plan.id].lines,
+      extra:
+        plan.id === 'storvv_enterprise'
+          ? `Need more room? Extra stores ${addOnPriceLabels.value.store}/mo, extra staff seats ${addOnPriceLabels.value.staff}/mo.`
+          : null,
+    }
+  })
+)
 const addOnPriceLabels = computed(
   () =>
     props.addOnPrices ?? {

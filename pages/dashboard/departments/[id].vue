@@ -298,7 +298,8 @@
 
           <SPagination
             :current-page="staffCurrentPage"
-            :page-size="staffItemsPerPage"
+            v-model:page-size="staffItemsPerPage"
+            :page-size-options="pageSizeOptions"
             :total="rosterPaginationTotal"
             label="Staff pagination"
             @page-change="handleStaffPageChange"
@@ -384,6 +385,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTablePageSize } from '~/composables/useTablePageSize'
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import {
   ArrowLeftRight,
@@ -476,7 +478,7 @@ const getStaffInitialPage = (): number => {
   return 1
 }
 const staffCurrentPage = ref(getStaffInitialPage())
-const staffItemsPerPage = ref(100)
+const { pageSize: staffItemsPerPage, pageSizeOptions } = useTablePageSize('department-staff')
 const staffSearchQuery = ref('')
 
 function matchesStaffSearch(member: Staff, query: string): boolean {

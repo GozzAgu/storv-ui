@@ -167,7 +167,7 @@ const whatsappUrl = storvvWhatsappLink('Hi Storvv, I need help with something.')
 useMarketingSeo({
   title: 'Help centre · Storvv',
   description:
-    'Answers for phone and gadget stores about Storvv inventory, IMEI, sales, trade-ins, staff, branches and plans.',
+    'Answers for gadget stores and every shop about Storvv inventory, IMEI, sales, trade-ins, staff, branches and plans.',
   path: '/help',
   jsonLd: [
     breadcrumbJsonLd('Help centre', '/help'),

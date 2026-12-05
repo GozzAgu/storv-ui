@@ -1,13 +1,10 @@
 <template>
   <MkNavMenu
     label="Product"
-    :heading="{ label: 'How Storvv works', to: '/#product' }"
-    lede="One system for the stock room, the counter and the daily report, built for gadget stores."
+    :heading="{ label: 'Who it’s for', to: '/#use-cases', more: 'See every shop' }"
     :items="businesses"
     :side="{
-      heading: 'Problems it solves',
-      lede: 'The everyday headaches Storvv takes off your plate.',
-      items: problems,
+      groups: [{ heading: 'Also in the app', items: inTheApp }],
       link: { label: 'Watch a sample sale', to: '/#try' },
     }"
   />
@@ -15,23 +12,25 @@
 
 <script setup lang="ts">
 import {
-  BarChart3,
-  Building2,
-  HandCoins,
+  ArrowLeftRight,
+  Car,
+  ClipboardList,
+  Handshake,
   Headphones,
+  History,
   Laptop,
-  PackageSearch,
-  ShieldCheck,
+  Repeat,
+  ShoppingBasket,
   Smartphone,
+  Truck,
   Tv,
-  WifiOff,
-  Workflow,
 } from '~/icons'
 import MkNavMenu, {
   type MkNavMenuItem,
   type MkNavMenuSideItem,
 } from '~/components/marketing/MkNavMenu.vue'
 
+/** The trades on the home page's use-case section, gadgets first */
 const businesses: MkNavMenuItem[] = [
   {
     icon: Smartphone,
@@ -49,7 +48,7 @@ const businesses: MkNavMenuItem[] = [
   },
   {
     icon: Tv,
-    title: 'Electronics',
+    title: 'Electronics & appliances',
     tint: 'sage',
     text: 'Big tickets sold on part payment.',
     to: '/?trade=electronics#use-cases',
@@ -62,43 +61,28 @@ const businesses: MkNavMenuItem[] = [
     to: '/?trade=accessories#use-cases',
   },
   {
-    icon: Building2,
-    title: 'Many branches',
+    icon: ShoppingBasket,
+    title: 'Supermarkets & groceries',
     tint: 'sand',
-    text: 'One stock count, with confirmed transfers.',
-    to: '/#product',
+    text: 'Barcode scanning, stock counted for you.',
+    to: '/?trade=supermarkets#use-cases',
   },
   {
-    icon: Workflow,
-    title: 'See what it does',
+    icon: Car,
+    title: 'Car dealers',
     tint: 'rose',
-    text: 'IMEI, selling, trade-ins and branches, with real screens.',
-    to: '/#product',
+    text: 'Every car by chassis number.',
+    to: '/?trade=cars#use-cases',
   },
 ]
 
-const problems: MkNavMenuSideItem[] = [
-  {
-    icon: PackageSearch,
-    label: "Stock counts that don't add up",
-    to: '/features?area=inventory#explore',
-  },
-  { icon: HandCoins, label: 'Losing track of who owes you', to: '/features?area=sales#explore' },
-  {
-    icon: WifiOff,
-    label: 'Sales stuck when the internet drops',
-    to: '/features?area=sales#explore',
-  },
-  {
-    icon: Building2,
-    label: "Branches you can't see from home",
-    to: '/features?area=branches#explore',
-  },
-  {
-    icon: ShieldCheck,
-    label: 'Staff seeing more than they should',
-    to: '/features?area=team#explore',
-  },
-  { icon: BarChart3, label: 'Adding up the day by hand', to: '/features?area=insights#explore' },
+/** Pages from the app's own sidebar (utils/shell-nav.ts), named as the app names them */
+const inTheApp: MkNavMenuSideItem[] = [
+  { icon: ArrowLeftRight, label: 'Branch transfers', to: '/features?area=branches#explore' },
+  { icon: Handshake, label: 'Stock lent out', to: '/features?area=branches#explore' },
+  { icon: Repeat, label: 'Customer trade-ins', to: '/features?area=tradeins#explore' },
+  { icon: Truck, label: 'Returns & write-offs', to: '/features?area=inventory#explore' },
+  { icon: ClipboardList, label: 'Sales leads', to: '/features?area=sales#explore' },
+  { icon: History, label: 'Activity log', to: '/features?area=team#explore' },
 ]
 </script>

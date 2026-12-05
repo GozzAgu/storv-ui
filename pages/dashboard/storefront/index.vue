@@ -218,7 +218,8 @@
 
         <SPagination
           :current-page="currentPage"
-          :page-size="PAGE_SIZE"
+          v-model:page-size="rowsPerPage"
+          :page-size-options="pageSizeOptions"
           :total="filtered.length"
           label="Inquiries pagination"
           @page-change="onPageChange"
@@ -325,6 +326,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTablePageSize } from '~/composables/useTablePageSize'
 import { friendlyDisplayMessage } from '~/utils/friendly-error'
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { getDocs, limit, query } from 'firebase/firestore'
@@ -411,7 +413,7 @@ const VALID_STATUSES = new Set<StorefrontInquiryStatus>([
   'completed',
 ])
 
-const PAGE_SIZE = 50
+const { pageSize: rowsPerPage, pageSizeOptions } = useTablePageSize('storefront-inquiries')
 const EMPTY_PAYMENT = '-'
 
 const { authFetch } = useAuthenticatedFetch()
@@ -457,7 +459,10 @@ const filtered = computed(() => {
 
 const currentPage = ref(1)
 const paginated = computed(() =>
-  filtered.value.slice((currentPage.value - 1) * PAGE_SIZE, currentPage.value * PAGE_SIZE)
+  filtered.value.slice(
+    (currentPage.value - 1) * rowsPerPage.value,
+    currentPage.value * rowsPerPage.value
+  )
 )
 watch([statusFilter, searchQuery], () => {
   currentPage.value = 1

@@ -199,7 +199,8 @@
 
           <SPagination
             :current-page="currentPage"
-            :page-size="PAGE_SIZE"
+            v-model:page-size="rowsPerPage"
+            :page-size-options="pageSizeOptions"
             :total="filteredBuybacks.length"
             label="Trade-ins pagination"
             @page-change="(page) => (currentPage = page)"
@@ -213,6 +214,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTablePageSize } from '~/composables/useTablePageSize'
 import { computed, onMounted, ref, watch } from 'vue'
 import { Lock, Plus, SearchX, Store, TriangleAlert, Undo2 } from '~/icons'
 import SButton from '~/components/s/SButton.vue'
@@ -235,7 +237,7 @@ definePageMeta({
   layout: 'dashboard',
 })
 
-const PAGE_SIZE = 50
+const { pageSize: rowsPerPage, pageSizeOptions } = useTablePageSize('trade-ins')
 
 const buybacksStore = useCustomerBuybacksStore()
 const inventoryStore = useInventoryStore()
@@ -271,8 +273,8 @@ const filteredTotalPaid = computed(() =>
 )
 
 const paginatedBuybacks = computed(() => {
-  const start = (currentPage.value - 1) * PAGE_SIZE
-  return filteredBuybacks.value.slice(start, start + PAGE_SIZE)
+  const start = (currentPage.value - 1) * rowsPerPage.value
+  return filteredBuybacks.value.slice(start, start + rowsPerPage.value)
 })
 
 watch(searchQuery, () => {

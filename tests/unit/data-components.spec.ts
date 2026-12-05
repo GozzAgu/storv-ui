@@ -36,6 +36,29 @@ describe('SPagination', () => {
     const wrapper = mount(SPagination, { props: { currentPage: 1, total: 12, pageSize: 100 } })
     expect(wrapper.find('nav').exists()).toBe(false)
   })
+
+  it('lets people pick rows per page and goes back to page 1', async () => {
+    const wrapper = mount(SPagination, {
+      props: { currentPage: 3, total: 120, pageSize: 25, pageSizeOptions: [25, 50, 100] },
+    })
+    await wrapper.get('select[aria-label="Rows per page"]').setValue('50')
+    expect(wrapper.emitted('update:pageSize')?.[0]).toEqual([50])
+    expect(wrapper.emitted('page-change')?.[0]).toEqual([1])
+  })
+
+  it('keeps the rows picker on a single page so a bigger size can be undone', () => {
+    const wrapper = mount(SPagination, {
+      props: { currentPage: 1, total: 60, pageSize: 100, pageSizeOptions: [25, 50, 100] },
+    })
+    expect(wrapper.find('select[aria-label="Rows per page"]').exists()).toBe(true)
+  })
+
+  it('shows no rows picker when everything fits in the smallest size', () => {
+    const wrapper = mount(SPagination, {
+      props: { currentPage: 1, total: 20, pageSize: 25, pageSizeOptions: [25, 50, 100] },
+    })
+    expect(wrapper.find('nav').exists()).toBe(false)
+  })
 })
 
 describe('SSortHeader', () => {

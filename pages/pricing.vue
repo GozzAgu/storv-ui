@@ -543,7 +543,7 @@ useMarketingSeo({
   title: 'Pricing · Storvv',
   description:
     (trialOffer ? `${trialOffer.headline} on every new account. ` : '') +
-    'Storvv pricing for phone and gadget stores: Micro is free forever for one store with IMEI tracking and trade-ins. Medium adds a second branch, transfers and reports. Enterprise covers 3 branches with 5 staff each, extra branches and seats, plus stock loans. Cancel anytime.',
+    'Storvv pricing for gadget stores and any shop with stock: Micro is free forever for one store with IMEI tracking and trade-ins. Medium adds a second branch, transfers and reports. Enterprise covers 3 branches with 5 staff each, extra branches and seats, plus stock loans. Cancel anytime.',
   path: '/pricing',
   jsonLd: () => [
     breadcrumbJsonLd('Pricing', '/pricing'),

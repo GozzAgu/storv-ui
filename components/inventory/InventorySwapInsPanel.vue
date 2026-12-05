@@ -172,9 +172,10 @@
     </template>
 
     <SPagination
-      v-if="!loading && filteredItems.length > PAGE_SIZE"
+      v-if="!loading"
       :current-page="currentPage"
-      :page-size="PAGE_SIZE"
+      v-model:page-size="rowsPerPage"
+      :page-size-options="pageSizeOptions"
       :total="filteredItems.length"
       label="Swap-ins pagination"
       @page-change="(page: number) => (currentPage = page)"
@@ -220,6 +221,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTablePageSize } from '~/composables/useTablePageSize'
 import { computed, onMounted, ref, watch } from 'vue'
 import SBadge from '~/components/s/SBadge.vue'
 import SButton from '~/components/s/SButton.vue'
@@ -246,7 +248,7 @@ import { useSwapInItems } from '~/composables/useSwapInItems'
 import { formatSaleWhen } from '~/utils/sale-display'
 import { useAppToast } from '~/composables/useAppToast'
 
-const PAGE_SIZE = 20
+const { pageSize: rowsPerPage, pageSizeOptions } = useTablePageSize('swap-ins')
 
 const inventoryStore = useInventoryStore()
 const { canManageInventoryItems, canViewFinancials, canViewProfitAndCost } = usePermissions()
@@ -367,7 +369,10 @@ const filteredTotals = computed(() =>
 )
 
 const paginatedItems = computed(() =>
-  filteredItems.value.slice((currentPage.value - 1) * PAGE_SIZE, currentPage.value * PAGE_SIZE)
+  filteredItems.value.slice(
+    (currentPage.value - 1) * rowsPerPage.value,
+    currentPage.value * rowsPerPage.value
+  )
 )
 
 const emptyTitle = computed(() => {

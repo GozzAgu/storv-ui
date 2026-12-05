@@ -197,7 +197,8 @@
 
           <SPagination
             :current-page="currentPage"
-            :page-size="itemsPerPage"
+            v-model:page-size="rowsPerPage"
+            :page-size-options="pageSizeOptions"
             :total="filteredLogs.length"
             label="Activity pagination"
             @page-change="handlePageChange"
@@ -209,6 +210,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTablePageSize } from '~/composables/useTablePageSize'
 definePageMeta({ layout: 'dashboard', middleware: 'auth' })
 
 import {
@@ -268,7 +270,7 @@ const allLogs = ref<ActivityLog[]>([])
 const searchQuery = ref('')
 const actionFilter = ref<'all' | ActivityAction>('all')
 const currentPage = ref(1)
-const itemsPerPage = 25
+const { pageSize: rowsPerPage, pageSizeOptions } = useTablePageSize('activity', 'log')
 const fetchLimit = ACTIVITY_LOGS_FETCH_LIMIT
 const loading = ref(true)
 const fetchError = ref<string | null>(null)
@@ -308,8 +310,8 @@ const filteredLogs = computed(() => {
 
 const paginatedLogs = computed(() => {
   const list = filteredLogs.value
-  const start = (currentPage.value - 1) * itemsPerPage
-  return list.slice(start, start + itemsPerPage)
+  const start = (currentPage.value - 1) * rowsPerPage.value
+  return list.slice(start, start + rowsPerPage.value)
 })
 
 const webActionTabs = computed(() =>

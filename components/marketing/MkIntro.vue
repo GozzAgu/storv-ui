@@ -13,12 +13,12 @@
     <div class="mk-container">
       <div class="mv-head">
         <div>
-          <h2 id="mku-title" class="mv-h2">Built for every gadget counter.</h2>
+          <h2 id="mku-title" class="mv-h2">Built for every counter.</h2>
         </div>
         <div class="mv-head__aside">
           <p class="mv-lede">
-            Phones by IMEI, laptops by serial, chargers by count. Each one recorded the way your
-            counter sells it.
+            Phones by IMEI, laptops by serial, groceries by barcode, cars by chassis number. Each
+            one recorded the way your counter sells it.
           </p>
         </div>
       </div>
@@ -109,14 +109,17 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   BellRing,
+  Car,
   ClipboardList,
   HandCoins,
   Headphones,
   Laptop,
   Repeat,
   ScanBarcode,
+  ShoppingBasket,
   Smartphone,
   Tv,
+  Users,
   Wallet,
 } from '~/icons'
 import { useMarketingMotion } from '~/composables/useMarketingMotion'
@@ -158,7 +161,7 @@ const trades = [
   },
   {
     id: 'electronics',
-    label: 'Electronics',
+    label: 'Electronics & appliances',
     icon: Tv,
     title: 'Big tickets, paid in parts',
     text: 'TVs and appliances by serial, on part payment.',
@@ -189,6 +192,40 @@ const trades = [
     ],
     src: '/marketing/tour-counter.webp',
     alt: 'A shop attendant holding out a card terminal at the counter, a shopping bag beside him',
+  },
+  {
+    id: 'supermarkets',
+    label: 'Supermarkets & groceries',
+    icon: ShoppingBasket,
+    title: 'Hundreds of items, counted for you',
+    text: 'Scan at the till. Stock drops with every sale.',
+    points: [
+      { icon: ScanBarcode, label: 'Barcode scan' },
+      { icon: BellRing, label: 'Low-stock alerts' },
+    ],
+    notes: [
+      { title: 'Rice · 50kg bag', text: '20 in stock · Barcode saved' },
+      { title: 'Low stock', text: 'Vegetable oil 5L · 3 left' },
+    ],
+    src: '/marketing/people/supermarket.webp',
+    alt: 'A supermarket attendant scanning stock with a handheld scanner beside shelves of fresh vegetables',
+  },
+  {
+    id: 'cars',
+    label: 'Car dealers',
+    icon: Car,
+    title: 'Every car by its chassis number',
+    text: 'One record per car. Paid in parts, owed in full view.',
+    points: [
+      { icon: ClipboardList, label: 'Custom spec fields' },
+      { icon: Users, label: 'Customer balances' },
+    ],
+    notes: [
+      { title: 'Toyota Camry 2018', text: 'Chassis no. saved · Lot A' },
+      { title: 'Part payment', text: '₦6,000,000 of ₦14,500,000' },
+    ],
+    src: '/marketing/people/car-dealer.webp',
+    alt: 'A car dealer holding up a car key and a tablet in a showroom, a white SUV behind him',
   },
 ]
 

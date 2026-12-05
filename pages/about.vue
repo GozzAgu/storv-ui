@@ -180,7 +180,7 @@ const channels = computed(() => [
 
 useMarketingSeo({
   title: 'About and contact · Storvv',
-  description: `Storvv is point of sale and inventory software for phone and gadget stores in Nigeria. Contact us on WhatsApp or by phone on ${STORVV_CONTACT.phoneDisplay}, or email ${STORVV_CONTACT.email}.`,
+  description: `Storvv is point of sale and inventory software for gadget stores and any shop with stock in Nigeria. Contact us on WhatsApp or by phone on ${STORVV_CONTACT.phoneDisplay}, or email ${STORVV_CONTACT.email}.`,
   path: '/about',
   jsonLd: [organizationJsonLd(), breadcrumbJsonLd('About', '/about')],
 })

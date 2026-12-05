@@ -708,6 +708,8 @@
           <SPagination
             :current-page="currentPage"
             :page-size="itemsPerPage"
+            :page-size-options="pageSizeOptions"
+            @update:page-size="onItemsPageSizeChange"
             :total="paginationTotal"
             label="Products pagination"
             @page-change="handlePageChange"
@@ -1481,6 +1483,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTablePageSize } from '~/composables/useTablePageSize'
 import SDialog from '~/components/s/SDialog.vue'
 import SDialogActions from '~/components/s/SDialogActions.vue'
 import SForm from '~/components/s/SForm.vue'
@@ -1506,7 +1509,6 @@ import {
   type InventoryItem,
   type TemplateField,
   type Template,
-  INVENTORY_FIRESTORE_PAGE_SIZE,
   SERVER_SALE_AND_TRANSFER_FIELDS,
 } from '~/stores/inventory'
 import { useReceiptsStore } from '~/stores/receipts'
@@ -2382,7 +2384,7 @@ const getInitialPage = (): number => {
   return 1
 }
 const currentPage = ref(getInitialPage())
-const itemsPerPage = ref(INVENTORY_FIRESTORE_PAGE_SIZE)
+const { pageSize: itemsPerPage, pageSizeOptions } = useTablePageSize('inventory-items')
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const isImporting = ref(false)
 const isExporting = ref(false)
@@ -3618,6 +3620,15 @@ const resetFilters = () => {
       console.warn('[inventory] Reset filters refetch failed:', err)
     })
   }
+}
+
+/**
+ * A new rows-per-page size. Off page 1, the pagination also moves to page 1, and that page
+ * change fetches with the new size; on page 1, fetch here.
+ */
+const onItemsPageSizeChange = (size: number) => {
+  itemsPerPage.value = size
+  if (currentPage.value === 1) void handlePageChange(1)
 }
 
 const handlePageChange = async (page: number) => {

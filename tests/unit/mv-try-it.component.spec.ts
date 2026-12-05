@@ -20,7 +20,7 @@ describe('MvTryIt', () => {
     const wrapper = mountDemo()
     await nextTick()
     expect(stats(wrapper)).toEqual(['₦0', '0', '₦0'])
-    expect(stock(wrapper)).toEqual(['4', '6', '2'])
+    expect(stock(wrapper)).toEqual(['4', '12', '20'])
     expect(wrapper.find('.mvd__device.is-picked').text()).toContain('iPhone 13')
     expect(wrapper.find('.mvd__play').attributes('aria-label')).toBe('Play the sample sale')
     wrapper.unmount()
@@ -49,7 +49,7 @@ describe('MvTryIt', () => {
     expect(bubble).toContain('Paid ₦150,000')
     expect(bubble).toContain('Balance ₦155,000')
     expect(stats(wrapper)).toEqual(['₦305,000', '1', '₦155,000'])
-    expect(stock(wrapper)).toEqual(['3', '6', '2'])
+    expect(stock(wrapper)).toEqual(['3', '12', '20'])
 
     // Looking at the receipt again does not sell the phone twice
     await step(wrapper, 0)
@@ -65,7 +65,7 @@ describe('MvTryIt', () => {
     await step(wrapper, 3)
     expect(button().attributes('disabled')).toBeUndefined()
     await button().trigger('click')
-    expect(stock(wrapper)).toEqual(['4', '6', '2'])
+    expect(stock(wrapper)).toEqual(['4', '12', '20'])
     expect(stats(wrapper)).toEqual(['₦0', '0', '₦0'])
     expect(wrapper.find('.mvd__pick').exists()).toBe(true)
     expect(button().attributes('disabled')).toBeDefined()
@@ -85,7 +85,7 @@ describe('MvTryIt', () => {
       await vi.advanceTimersByTimeAsync(ms)
     }
     expect(stats(wrapper)[1]).toBe('1')
-    expect(wrapper.find('.mvd__device.is-picked').text()).toContain('Samsung A54')
+    expect(wrapper.find('.mvd__device.is-picked').text()).toContain('Sneakers')
     wrapper.unmount()
     vi.unstubAllGlobals()
     vi.useRealTimers()

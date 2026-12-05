@@ -447,7 +447,8 @@
 
                 <SPagination
                   :current-page="currentPage"
-                  :page-size="itemsPerPage"
+                  v-model:page-size="itemsPerPage"
+                  :page-size-options="pageSizeOptions"
                   :total="sortedFilteredReceipts.length"
                   label="Sales pagination"
                   @page-change="handlePageChange"
@@ -736,6 +737,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTablePageSize } from '~/composables/useTablePageSize'
 import BulkDeleteConfirmModal from '~/components/dashboard/BulkDeleteConfirmModal.vue'
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { PencilSquareIcon, ChevronRightIcon } from '~/utils/app-icons'
@@ -997,7 +999,7 @@ const getInitialPage = (): number => {
   return 1
 }
 const currentPage = ref(getInitialPage())
-const itemsPerPage = ref(100)
+const { pageSize: itemsPerPage, pageSizeOptions } = useTablePageSize('sales')
 
 const formatPaymentMethod = (method: string | undefined) => {
   if (!method?.trim()) return EMPTY_CELL

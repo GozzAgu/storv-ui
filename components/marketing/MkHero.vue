@@ -17,7 +17,7 @@
           <h1 id="home-title" class="mkh__title mkh-in" style="--i: 0">
             <span class="mkh__title-line">Never lose track</span>
             <span class="mkh__title-line">
-              of a
+              of
               <span
                 class="mkh__word"
                 :style="{ width: wordWidths[word] ? `${wordWidths[word]}px` : undefined }"
@@ -41,11 +41,6 @@
           <div ref="measureEl" class="mkh__title mkh__word-measure" aria-hidden="true">
             <span v-for="w in words" :key="w" :data-word="w" class="mkh__word-text">{{ w }}.</span>
           </div>
-
-          <p class="mkh__lede mkh-in" style="--i: 1">
-            Stock control for gadget dealers. Every device by IMEI, every trade-in, and every
-            customer who still owes you.
-          </p>
 
           <div class="mkh__actions mkh-in" style="--i: 2">
             <NuxtLink :to="signupUrl" class="mk-cta-btn" data-mk-primary>
@@ -79,8 +74,8 @@
       <!-- Everything a shop runs, wired into one place -->
       <div class="mkh__hub mkh-in" style="--i: 4">
         <p class="ds-sr-only">
-          Storvv brings together cash, transfers, card and mobile money, barcode scanning, receipts
-          on WhatsApp, printing, spreadsheet imports and every branch.
+          Storvv brings together cash, transfers, card and mobile money, barcode scanning, PDF
+          receipts, printing, spreadsheet imports and every branch.
         </p>
         <div class="mkh__hub-canvas" aria-hidden="true">
           <svg class="mkh__lines" :viewBox="`0 0 ${W} ${H}`" focusable="false">
@@ -416,8 +411,18 @@ const tiles = [
   delay: -index * 0.8,
 }))
 
-/* The last word of the headline cycles through what a gadget store sells */
-const words = ['phone', 'laptop', 'tablet', 'gadget']
+/*
+ * The end of the headline cycles through what any shop owner worries about losing track of.
+ * Every one is something the app tracks: stock, staff permissions and the activity log,
+ * customer balances, trade-ins, and branches.
+ */
+const words = [
+  'what you sell',
+  'what your staff do',
+  'who owes you',
+  'every trade-in',
+  'every branch',
+]
 const wordIndex = ref(0)
 const word = computed(() => words[wordIndex.value % words.length]!)
 const measureEl = ref<HTMLElement | null>(null)

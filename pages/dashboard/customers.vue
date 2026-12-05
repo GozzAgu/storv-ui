@@ -213,7 +213,8 @@
 
         <SPagination
           :current-page="currentPage"
-          :page-size="PAGE_SIZE"
+          v-model:page-size="rowsPerPage"
+          :page-size-options="pageSizeOptions"
           :total="visibleCustomers.length"
           label="Customers pagination"
           @page-change="onPageChange"
@@ -379,19 +380,10 @@
 </template>
 
 <script setup lang="ts">
+import { useTablePageSize } from '~/composables/useTablePageSize'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import {
-  EllipsisVertical,
-  Eye,
-  Mail,
-  MapPin,
-  Phone,
-  Plus,
-  SearchX,
-  Users,
-  Wallet,
-} from '~/icons'
+import { EllipsisVertical, Eye, Mail, MapPin, Phone, Plus, SearchX, Users, Wallet } from '~/icons'
 import SAvatar from '~/components/s/SAvatar.vue'
 import LoyaltyCustomerRewards from '~/components/loyalty/LoyaltyCustomerRewards.vue'
 import LoyaltyTopCustomers from '~/components/loyalty/LoyaltyTopCustomers.vue'
@@ -434,7 +426,7 @@ definePageMeta({
   layout: 'dashboard',
 })
 
-const PAGE_SIZE = 50
+const { pageSize: rowsPerPage, pageSizeOptions } = useTablePageSize('customers')
 const EMPTY_CELL = '-'
 
 const route = useRoute()
@@ -553,7 +545,10 @@ const visibleCustomerTotals = computed(() => {
 
 const currentPage = ref(1)
 const paginatedCustomers = computed(() =>
-  visibleCustomers.value.slice((currentPage.value - 1) * PAGE_SIZE, currentPage.value * PAGE_SIZE)
+  visibleCustomers.value.slice(
+    (currentPage.value - 1) * rowsPerPage.value,
+    currentPage.value * rowsPerPage.value
+  )
 )
 watch([segment, searchQuery, sortBy], () => {
   currentPage.value = 1

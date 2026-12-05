@@ -1,69 +1,34 @@
 <template>
-  <div class="ds-root s-c s-page">
-    <SPageHeader title="Help">
-      <template #description>
-        How Storvv works: inventory, sales, staff access, branches and plans.
-      </template>
-      <template #actions>
-        <SButton variant="secondary" :loading="isReplayingTour" @click="replayDashboardTour">
-          Replay tour
-        </SButton>
-      </template>
-    </SPageHeader>
+  <div class="ds-root s-c s-page s-help">
+    <!-- A calm header: one question and one search box -->
+    <header class="s-help__hero">
+      <h1 class="s-help__hero-title">How can we help?</h1>
+      <p class="s-help__hero-lede">Search a question, or pick a topic below.</p>
+      <SSearch
+        v-model="searchQuery"
+        class="s-help__hero-search"
+        placeholder="Try “refund”, “add staff” or “transfer”"
+        label="Search help topics"
+      />
+    </header>
 
-    <div class="s-help__search">
-      <SSearch v-model="searchQuery" placeholder="Search help" label="Search help topics" />
-      <div class="s-help__topics" role="group" aria-label="Popular topics">
-        <button
-          v-for="topic in popularTopics"
-          :key="topic.query"
-          type="button"
-          class="s-help__topic"
-          :aria-pressed="trimmedSearch === topic.query"
-          @click="searchQuery = trimmedSearch === topic.query ? '' : topic.query"
+    <!-- Searching: matching articles, grouped by topic -->
+    <template v-if="trimmedSearch">
+      <SCard v-if="filteredCategories.length === 0">
+        <SEmptyState
+          title="No answers found"
+          :description="`Nothing matches “${trimmedSearch}”. Try another word, or ask us on WhatsApp.`"
         >
-          {{ topic.label }}
-        </button>
-      </div>
-    </div>
-
-    <SCard v-if="filteredCategories.length === 0">
-      <SEmptyState
-        title="No help topics found"
-        :description="`Nothing matches “${trimmedSearch}”. Try another word.`"
-      >
-        <template #icon><SearchX :size="24" :stroke-width="1.75" aria-hidden="true" /></template>
-        <template #actions>
-          <SButton variant="secondary" @click="searchQuery = ''">Clear search</SButton>
-        </template>
-      </SEmptyState>
-    </SCard>
-
-    <div v-else class="s-help__layout">
-      <nav class="s-help__toc s-hide-md" aria-label="Help topics">
-        <p class="s-help__toc-label">Topics</p>
-        <ul>
-          <li v-for="cat in filteredCategories" :key="cat.id">
-            <a
-              :href="`#${cat.id}`"
-              class="s-help__toc-link"
-              :aria-current="activeSection === cat.id ? 'true' : undefined"
-              @click.prevent="scrollToSection(cat.id)"
-            >
-              <span class="s-help__toc-text">{{ cat.title }}</span>
-              <span class="s-help__toc-count">{{ cat.articles.length }}</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-
-      <div class="s-help__sections">
-        <p v-if="trimmedSearch" class="s-help__results" role="status">
-          {{ resultCount }} {{ resultCount === 1 ? 'article' : 'articles' }} for “{{
-            trimmedSearch
-          }}”
+          <template #icon><SearchX :size="24" :stroke-width="1.75" aria-hidden="true" /></template>
+          <template #actions>
+            <SButton variant="secondary" @click="searchQuery = ''">Clear search</SButton>
+          </template>
+        </SEmptyState>
+      </SCard>
+      <div v-else class="s-help__sections">
+        <p class="s-help__results" role="status">
+          {{ resultCount }} {{ resultCount === 1 ? 'answer' : 'answers' }} for “{{ trimmedSearch }}”
         </p>
-
         <section
           v-for="cat in filteredCategories"
           :id="cat.id"
@@ -75,86 +40,99 @@
             <span class="s-help__section-icon" aria-hidden="true">
               <component :is="cat.webIcon" :size="18" :stroke-width="1.75" />
             </span>
-            <div class="s-help__section-text">
-              <h2
-                :id="`${cat.id}-title`"
-                class="s-help__section-title"
-                v-html="highlightText(cat.title, trimmedSearch, WEB_MARK_CLASS)"
-              />
-              <p
-                class="s-help__section-blurb"
-                v-html="highlightText(cat.blurb, trimmedSearch, WEB_MARK_CLASS)"
-              />
-            </div>
+            <h2 :id="`${cat.id}-title`" class="s-help__section-title">{{ cat.label }}</h2>
           </header>
-
-          <div class="s-help__articles">
-            <article
-              v-for="(article, idx) in cat.articles"
-              :key="article.title"
-              class="s-help__article"
-              :data-open="isOpen(cat.id, idx) || undefined"
-            >
-              <h3 class="s-help__article-heading">
-                <button
-                  :id="articleId(cat.id, idx) + '-btn'"
-                  type="button"
-                  class="s-help__article-toggle"
-                  :aria-expanded="isOpen(cat.id, idx)"
-                  :aria-controls="articleId(cat.id, idx)"
-                  @click="toggleArticle(cat.id, idx)"
-                >
-                  <span
-                    class="s-help__article-title"
-                    v-html="highlightText(article.title, trimmedSearch, WEB_MARK_CLASS)"
-                  />
-                  <ChevronDown
-                    class="s-help__article-chevron"
-                    :size="18"
-                    :stroke-width="1.75"
-                    aria-hidden="true"
-                  />
-                </button>
-              </h3>
-              <div
-                v-show="isOpen(cat.id, idx)"
-                :id="articleId(cat.id, idx)"
-                class="s-help__article-body"
-                role="region"
-                :aria-labelledby="articleId(cat.id, idx) + '-btn'"
-              >
-                <p
-                  v-for="(para, pIdx) in article.body"
-                  :key="pIdx"
-                  v-html="highlightText(para, trimmedSearch, WEB_MARK_CLASS)"
-                />
-                <div v-if="article.bullets?.length" class="s-help__note">
-                  <p class="s-help__note-label">Good to know</p>
-                  <ul>
-                    <li
-                      v-for="(b, bIdx) in article.bullets"
-                      :key="bIdx"
-                      v-html="highlightText(b, trimmedSearch, WEB_MARK_CLASS)"
-                    />
-                  </ul>
-                </div>
-              </div>
-            </article>
-          </div>
+          <HelpArticleList
+            :category-id="cat.id"
+            :articles="cat.articles"
+            :search="trimmedSearch"
+            :is-open="isOpen"
+            :highlight="highlightText"
+            @toggle="toggleArticle"
+          />
         </section>
       </div>
-    </div>
+    </template>
+
+    <!-- One topic open: its articles, with a way back -->
+    <section
+      v-else-if="openCategory"
+      class="s-help__topic-view"
+      :aria-labelledby="`${openCategory.id}-title`"
+    >
+      <button type="button" class="s-help__back" @click="openTopic(null)">
+        <ArrowLeft :size="16" :stroke-width="2" aria-hidden="true" />
+        All topics
+      </button>
+      <header class="s-help__section-head">
+        <span class="s-help__section-icon" aria-hidden="true">
+          <component :is="openCategory.webIcon" :size="20" :stroke-width="1.75" />
+        </span>
+        <div>
+          <h2 :id="`${openCategory.id}-title`" class="s-help__section-title">
+            {{ openCategory.label }}
+          </h2>
+          <p class="s-help__section-blurb">{{ openCategory.summary }}</p>
+        </div>
+      </header>
+      <HelpArticleList
+        :category-id="openCategory.id"
+        :articles="openCategory.articles"
+        search=""
+        :is-open="isOpen"
+        :highlight="highlightText"
+        @toggle="toggleArticle"
+      />
+    </section>
+
+    <!-- Start: every topic as a card -->
+    <ul v-else class="s-help__grid" aria-label="Help topics">
+      <li v-for="cat in categories" :key="cat.id">
+        <button type="button" class="s-help__card" @click="openTopic(cat.id)">
+          <span class="s-help__card-icon" aria-hidden="true">
+            <component :is="cat.webIcon" :size="20" :stroke-width="1.75" />
+          </span>
+          <span class="s-help__card-title">{{ cat.label }}</span>
+          <span class="s-help__card-text">{{ cat.summary }}</span>
+          <span class="s-help__card-count">
+            {{ cat.articles.length }} {{ cat.articles.length === 1 ? 'article' : 'articles' }}
+            <ArrowRight :size="14" :stroke-width="2" aria-hidden="true" />
+          </span>
+        </button>
+      </li>
+    </ul>
+
+    <!-- Always at the foot: a person to ask, and the tour -->
+    <aside class="s-help__contact" aria-label="More help">
+      <div class="s-help__contact-text">
+        <p class="s-help__contact-title">Still need help?</p>
+        <p class="s-help__contact-lede">Chat with the Storvv team, or take the tour again.</p>
+      </div>
+      <div class="s-help__contact-actions">
+        <SButton variant="primary" :to="whatsappUrl" target="_blank" rel="noopener">
+          <template #leading>
+            <MessageCircle :size="16" :stroke-width="2" aria-hidden="true" />
+          </template>
+          Chat on WhatsApp
+        </SButton>
+        <SButton variant="secondary" :loading="isReplayingTour" @click="replayDashboardTour">
+          Replay tour
+        </SButton>
+      </div>
+    </aside>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { Component } from 'vue'
 import {
+  ArrowLeft,
   ArrowLeftRight,
+  ArrowRight,
   BarChart3,
   Building2,
-  ChevronDown,
   LayoutGrid,
+  MessageCircle,
   Megaphone,
   Package,
   Receipt,
@@ -168,12 +146,13 @@ import {
 import SButton from '~/components/s/SButton.vue'
 import SCard from '~/components/s/SCard.vue'
 import SEmptyState from '~/components/s/SEmptyState.vue'
-import SPageHeader from '~/components/s/SPageHeader.vue'
+import HelpArticleList from '~/components/help/HelpArticleList.vue'
 import SSearch from '~/components/s/SSearch.vue'
 import { useUser } from '~/composables/useUser'
 import { useAuthStore } from '~/stores/auth'
 import { useUserStore } from '~/stores/user'
 import { useAppToast } from '~/composables/useAppToast'
+import { storvvWhatsappLink } from '~/utils/storvv-whatsapp'
 import {
   dashboardHelpCategories,
   type DashboardHelpCategory,
@@ -216,42 +195,104 @@ async function replayDashboardTour() {
   }
 }
 
-type Category = DashboardHelpCategory & { webIcon: Component }
+type Category = DashboardHelpCategory & { webIcon: Component; label: string; summary: string }
 
-const webCategoryIcons: Record<DashboardHelpCategoryId, Component> = {
-  'recent-updates': Megaphone,
-  'mobile-app': Smartphone,
-  'getting-started': Sparkles,
-  'navigation-search': LayoutGrid,
-  inventory: Package,
-  'sales-receipts-customers': Receipt,
-  analytics: BarChart3,
-  'activity-logs': ShieldCheck,
-  'departments-staff': Building2,
-  'multi-store': ArrowLeftRight,
-  'settings-subscription': Settings,
-  'profile-notifications': UserRound,
-}
+/*
+ * How each topic shows on the page: a plain name, one short line and an icon, in the order a
+ * shop owner needs them. Getting started first; what's new and the mobile app last.
+ */
+const TOPICS: Array<{
+  id: DashboardHelpCategoryId
+  label: string
+  summary: string
+  icon: Component
+}> = [
+  {
+    id: 'getting-started',
+    label: 'Getting started',
+    summary: 'Set up your shop and learn who can do what.',
+    icon: Sparkles,
+  },
+  {
+    id: 'inventory',
+    label: 'Inventory',
+    summary: 'Categories, products, serial numbers and stock.',
+    icon: Package,
+  },
+  {
+    id: 'sales-receipts-customers',
+    label: 'Sales & customers',
+    summary: 'Selling, receipts, refunds and customer balances.',
+    icon: Receipt,
+  },
+  {
+    id: 'analytics',
+    label: 'Reports',
+    summary: 'Revenue, best sellers and exports.',
+    icon: BarChart3,
+  },
+  {
+    id: 'departments-staff',
+    label: 'Staff & roles',
+    summary: 'Add staff and choose what they can see and do.',
+    icon: Building2,
+  },
+  {
+    id: 'multi-store',
+    label: 'Branches & transfers',
+    summary: 'Run more than one shop and move stock between them.',
+    icon: ArrowLeftRight,
+  },
+  {
+    id: 'settings-subscription',
+    label: 'Plans & settings',
+    summary: 'Your plan, billing and shop settings.',
+    icon: Settings,
+  },
+  {
+    id: 'profile-notifications',
+    label: 'Profile & security',
+    summary: 'Your details, password and notifications.',
+    icon: UserRound,
+  },
+  {
+    id: 'navigation-search',
+    label: 'Finding your way',
+    summary: 'The menu, search and switching branches.',
+    icon: LayoutGrid,
+  },
+  {
+    id: 'activity-logs',
+    label: 'Activity log',
+    summary: 'See who changed what, and when.',
+    icon: ShieldCheck,
+  },
+  {
+    id: 'mobile-app',
+    label: 'Mobile app',
+    summary: 'Using Storvv on your phone.',
+    icon: Smartphone,
+  },
+  {
+    id: 'recent-updates',
+    label: 'What’s new',
+    summary: 'The latest changes to Storvv.',
+    icon: Megaphone,
+  },
+]
 
-const categories: Category[] = dashboardHelpCategories.map((category) => ({
-  ...category,
-  webIcon: webCategoryIcons[category.id],
-}))
+const categories: Category[] = TOPICS.flatMap((topic) => {
+  const category = dashboardHelpCategories.find((c) => c.id === topic.id)
+  return category
+    ? [{ ...category, webIcon: topic.icon, label: topic.label, summary: topic.summary }]
+    : []
+})
+
+const whatsappUrl = storvvWhatsappLink('Hi Storvv, I need help with my account.')
 
 const router = useRouter()
 
 const searchQuery = ref('')
-
-const popularTopics = [
-  { label: "What's new", query: 'recent updates' },
-  { label: 'Mobile app', query: 'ios android native' },
-  { label: 'Getting started', query: 'getting started' },
-  { label: 'Staff & roles', query: 'staff' },
-  { label: 'Sales & refunds', query: 'receipt' },
-  { label: 'Inventory', query: 'inventory' },
-  { label: 'Stock loans', query: 'stock loan' },
-  { label: 'Plans & billing', query: 'plan' },
-] as const
 
 const trimmedSearch = computed(() => searchQuery.value.trim())
 
@@ -294,7 +335,7 @@ const filteredCategories = computed(() => {
 
   return categories
     .map((cat) => {
-      const catText = `${cat.title} ${cat.blurb}`
+      const catText = `${cat.label} ${cat.summary} ${cat.title}`
       const articles = cat.articles.filter((a) => {
         const inTitle = textMatches(a.title, n)
         const inBody = a.body.some((p) => textMatches(p, n))
@@ -343,52 +384,18 @@ function toggleArticle(catId: string, idx: number) {
   target.value = next
 }
 
-const activeSection = ref<string>(categories[0]?.id ?? '')
-let sectionObserver: IntersectionObserver | null = null
+/** The topic being read, kept in the address (#inventory) so it can be shared and reloaded. */
+const openTopicId = ref<string | null>(null)
+const openCategory = computed(() => categories.find((c) => c.id === openTopicId.value) ?? null)
 
-function observeSections() {
-  sectionObserver?.disconnect()
-  if (!import.meta.client || !('IntersectionObserver' in window)) return
-  sectionObserver = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((e) => e.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-      if (visible[0]) activeSection.value = visible[0].target.id
-    },
-    { rootMargin: '-96px 0px -60% 0px' }
-  )
-  for (const cat of filteredCategories.value) {
-    const el = document.getElementById(cat.id)
-    if (el) sectionObserver.observe(el)
-  }
-}
-
-watch(filteredCategories, () => {
-  activeSection.value = filteredCategories.value[0]?.id ?? ''
-  nextTick(observeSections)
-})
-
-onBeforeUnmount(() => sectionObserver?.disconnect())
-
-function scrollToSection(id: string) {
-  if (!import.meta.client) return
-  activeSection.value = id
-  router.replace({ hash: `#${id}` })
-  nextTick(() => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  })
+function openTopic(id: string | null) {
+  openTopicId.value = id
+  router.replace({ hash: id ? `#${id}` : '' })
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 onMounted(() => {
-  if (!import.meta.client) return
-  observeSections()
-  const h = window.location.hash
-  if (h.length > 1) {
-    const id = h.slice(1)
-    requestAnimationFrame(() => {
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    })
-  }
+  const id = window.location.hash.slice(1)
+  if (id && categories.some((c) => c.id === id)) openTopicId.value = id
 })
 </script>

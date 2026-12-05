@@ -47,6 +47,23 @@ const buttons = (wrapper: ReturnType<typeof mountPanel>) =>
   wrapper.findAll('button').map((b) => b.text())
 
 describe('SubscriptionPlanPanel', () => {
+  it('compares plans as short cards and marks the current one', () => {
+    const wrapper = mountPanel(false)
+    const cards = wrapper.findAll('.s-plan__card')
+    expect(cards.map((c) => c.find('.s-plan__card-name').text())).toEqual([
+      'Micro',
+      'Medium',
+      'Enterprise',
+    ])
+    expect(wrapper.findAll('.s-plan__card.is-current')).toHaveLength(1)
+    expect(wrapper.find('.s-plan__card.is-current').text()).toContain('Your plan')
+    for (const card of cards) {
+      expect(card.findAll('.s-plan__card-list li').length).toBeLessThanOrEqual(4)
+    }
+    expect(cards[0]!.text()).toContain('1 store')
+    expect(cards[2]!.text()).toContain('5 staff per store')
+  })
+
   it('lets owners on the web switch plan and buy add-ons', () => {
     const wrapper = mountPanel(false)
     expect(buttons(wrapper)).toEqual(
