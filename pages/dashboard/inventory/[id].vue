@@ -199,6 +199,11 @@
               </SIconButton>
             </template>
           </InventoryCategoryCard>
+          <InventoryCategoryAddCard
+            v-if="canAddSubcategories"
+            label="New subcategory"
+            @click="openCreateSubcategoryModal"
+          />
         </div>
         <SPagination
           :current-page="hubCurrentPage"
@@ -1599,6 +1604,7 @@ import {
 import { bulkStockOf, countDrop } from '~/utils/stock-removal-records'
 import CreateSellerLoanModal from '~/components/seller-loans/CreateSellerLoanModal.vue'
 import InventoryCategoryCard from '~/components/inventory/InventoryCategoryCard.vue'
+import InventoryCategoryAddCard from '~/components/inventory/InventoryCategoryAddCard.vue'
 import {
   ChevronRight,
   Copy,

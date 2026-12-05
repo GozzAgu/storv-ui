@@ -230,6 +230,11 @@
             </SIconButton>
           </template>
         </InventoryCategoryCard>
+        <InventoryCategoryAddCard
+          v-if="canCreateInventoryFolders && !selectedDepartmentId && !searchQuery"
+          label="New category"
+          @click="openCreateFolderModal"
+        />
       </div>
 
       <template v-else>
@@ -1187,6 +1192,7 @@ import SSpinner from '~/components/s/SSpinner.vue'
 import STabs from '~/components/s/STabs.vue'
 import DeleteFolderModal from '~/components/inventory/DeleteFolderModal.vue'
 import InventoryCategoryCard from '~/components/inventory/InventoryCategoryCard.vue'
+import InventoryCategoryAddCard from '~/components/inventory/InventoryCategoryAddCard.vue'
 import InventorySwapInsPanel from '~/components/inventory/InventorySwapInsPanel.vue'
 import {
   isSwapInStatusFilter,
