@@ -324,7 +324,8 @@
 
           <SPagination
             :current-page="currentPage"
-            :page-size="PAGE_SIZE"
+            v-model:page-size="rowsPerPage"
+            :page-size-options="pageSizeOptions"
             :total="visibleLinks.length"
             label="Payment links pagination"
             @page-change="onPageChange"
@@ -371,6 +372,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTablePageSize } from '~/composables/useTablePageSize'
 import { friendlyDisplayMessage } from '~/utils/friendly-error'
 import { ref, computed, onMounted, watch, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
@@ -428,7 +430,7 @@ definePageMeta({
   middleware: 'auth',
 })
 
-const PAGE_SIZE = 50
+const { pageSize: rowsPerPage, pageSizeOptions } = useTablePageSize('payment-links')
 
 const route = useRoute()
 const { showPaymentLinksComingSoon, canCreateStandaloneLinks } = usePaymentLinksLaunch()
@@ -597,7 +599,10 @@ const visibleLinks = computed(() => {
 
 const currentPage = ref(1)
 const paginatedLinks = computed(() =>
-  visibleLinks.value.slice((currentPage.value - 1) * PAGE_SIZE, currentPage.value * PAGE_SIZE)
+  visibleLinks.value.slice(
+    (currentPage.value - 1) * rowsPerPage.value,
+    currentPage.value * rowsPerPage.value
+  )
 )
 watch([searchQuery, statusFilter], () => {
   currentPage.value = 1

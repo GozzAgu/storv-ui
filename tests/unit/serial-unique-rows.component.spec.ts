@@ -73,4 +73,22 @@ describe('SerialUniqueRows', () => {
     await w.findAll('button')[0]!.trigger('click')
     expect(w.emitted('remove')?.[0]).toEqual([0])
   })
+
+  it('fills this row and adds rows when a list of serials is pasted', async () => {
+    const w = mountRows({ serials: ['', ''], values: [{}, {}], uniqueFields: [] })
+    const second = w.findAll('input')[1]!
+    const event = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent
+    Object.defineProperty(event, 'clipboardData', {
+      value: { getData: () => 'SN1\nSN2\nSN3' },
+    })
+    second.element.dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(true)
+    expect(w.emitted('update:serials')?.at(-1)).toEqual([['', 'SN1', 'SN2', 'SN3']])
+  })
+
+  it('removes a serial from the compact grid', async () => {
+    const w = mountRows({ serials: ['A1', 'A2'], values: [{}, {}], uniqueFields: [] })
+    await w.findAll('.s-serial-grid__remove')[1]!.trigger('click')
+    expect(w.emitted('remove')).toEqual([[1]])
+  })
 })

@@ -14,8 +14,8 @@
         </div>
         <div class="mv-head__aside">
           <p class="mv-lede">
-            A sample shop picks a phone, scans its IMEI, takes a trade-in and downloads the receipt.
-            Tap any step to look closer.
+            A sample shop sells a phone with a trade-in, a pair of sneakers and a bag of rice. Scan,
+            pay, receipt, and the stock moves. Tap any step to look closer.
           </p>
         </div>
       </div>
@@ -83,7 +83,7 @@
                     <p class="mvd__scan-code">{{ product.code }}</p>
                     <span class="mvd__chip mvd__chip--green mvd__late">
                       <ShieldCheck :size="14" :stroke-width="2" aria-hidden="true" />
-                      Not sold before
+                      {{ product.check }}
                     </span>
                   </div>
                 </div>
@@ -156,7 +156,7 @@
                           <template v-if="owed > 0">&nbsp;· Balance {{ naira(owed) }}</template>
                         </span>
                         <span class="mvd__bubble-meta">
-                          <span>Warranty 6 months</span>
+                          <span>{{ product.terms }}</span>
                           <span class="mvd__ticks">
                             <FileDown :size="14" :stroke-width="2" aria-hidden="true" />
                             receipt-{{ lastReceipt }}.pdf
@@ -277,12 +277,16 @@ import {
 import MvDeviceArt from '~/components/marketing/v2/MvDeviceArt.vue'
 import { useMarketingMotion } from '~/composables/useMarketingMotion'
 
-const SCENES = ['Pick', 'Scan', 'Trade-in & pay', 'Receipt']
+const SCENES = ['Pick', 'Scan', 'Pay', 'Receipt']
 /** How long each moment stays on screen while it plays */
 const SCENE_MS = [2400, 2600, 3400, 4000]
 const TRADE_IN = 180000
 const TRADE_TONE: [string, string] = ['#475569', '#cbd5e1']
 
+/*
+ * Gadgets first, then the other shops Storvv runs: a phone tracked by IMEI with a trade-in,
+ * fashion counted by size, and food sold by the bag.
+ */
 const START = [
   {
     id: 'ip13',
@@ -291,36 +295,42 @@ const START = [
     price: 485000,
     start: 4,
     code: 'IMEI 356 938 035 643 809',
+    check: 'Not sold before',
+    terms: 'Warranty 6 months',
     kind: 'phone' as const,
     tone: ['#1e3a8a', '#60a5fa'] as [string, string],
   },
   {
-    id: 'a54',
-    name: 'Samsung A54 · 256GB',
-    short: 'Samsung A54',
-    price: 310000,
-    start: 6,
-    code: 'IMEI 352 114 870 221 604',
-    kind: 'phone' as const,
-    tone: ['#5b21b6', '#c4b5fd'] as [string, string],
+    id: 'am90',
+    name: 'Air Max 90 · Size 42',
+    short: 'Sneakers',
+    price: 65000,
+    start: 12,
+    code: 'SKU AM90-42-WHT',
+    check: 'Size 42 in stock',
+    terms: 'Exchange within 7 days',
+    kind: 'shoe' as const,
+    tone: ['#e11d48', '#fb7185'] as [string, string],
   },
   {
-    id: 'hp840',
-    name: 'HP EliteBook 840',
-    short: 'EliteBook 840',
-    price: 610000,
-    start: 2,
-    code: 'Serial 5CG2341KQ7',
-    kind: 'laptop' as const,
-    tone: ['#0f172a', '#3d63f2'] as [string, string],
+    id: 'rice50',
+    name: 'Rice · 50kg bag',
+    short: 'Rice 50kg',
+    price: 82000,
+    start: 20,
+    code: 'Barcode 6 154001 220 034',
+    check: 'Counted from stock',
+    terms: 'Thank you for buying',
+    kind: 'sack' as const,
+    tone: ['#15803d', '#4ade80'] as [string, string],
   },
 ]
 
 /** The day the sample shop plays through, one sale after another */
 const SALES = [
   { product: 'ip13', trade: true, part: true },
-  { product: 'a54', trade: false, part: false },
-  { product: 'hp840', trade: false, part: true },
+  { product: 'am90', trade: false, part: false },
+  { product: 'rice50', trade: false, part: true },
 ]
 
 const products = reactive(START.map((item) => ({ ...item, stock: item.start })))
@@ -634,7 +644,7 @@ html.dark .mv .mvd__chip--green {
   color: #4ade80;
 }
 
-/* 1. Pick: three drawn devices, the chosen one lifted */
+/* 1. Pick: three drawn products, the chosen one lifted */
 .mv .mvd__pick {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -680,6 +690,14 @@ html.dark .mv .mvd__chip--green {
   max-width: 168px;
 }
 
+.mv .mvd__device-art .mvda--shoe {
+  max-width: 150px;
+}
+
+.mv .mvd__device-art .mvda--sack {
+  max-width: 82px;
+}
+
 .mv .mvd__device-name {
   color: var(--mv-ink);
   font: 600 0.9375rem / 1.3 var(--s-font-sans);
@@ -702,7 +720,7 @@ html.dark .mv .mvd__chip--green {
   right: 10px;
 }
 
-/* 2. Scan: the device, its barcode with a beam, and the check */
+/* 2. Scan: the product, its code with a beam, and the check */
 .mv .mvd__scan {
   display: flex;
   align-items: center;
@@ -723,6 +741,14 @@ html.dark .mv .mvd__chip--green {
 
 .mv .mvd__scan-art .mvda--laptop {
   max-width: 180px;
+}
+
+.mv .mvd__scan-art .mvda--shoe {
+  max-width: 160px;
+}
+
+.mv .mvd__scan-art .mvda--sack {
+  max-width: 110px;
 }
 
 .mv .mvd__scan-info {
@@ -801,6 +827,14 @@ html.dark .mv .mvd__chip--green {
 
 .mv .mvd__swap-art .mvda--laptop {
   width: 176px;
+}
+
+.mv .mvd__swap-art .mvda--shoe {
+  width: 160px;
+}
+
+.mv .mvd__swap-art .mvda--sack {
+  width: 92px;
 }
 
 .mv .mvd__swap-item figcaption {

@@ -1,121 +1,132 @@
 <template>
   <div class="s-c s-notify" :class="`s-notify--${variant}`">
     <div class="s-notify__head">
-      <h2 v-if="variant === 'dropdown'" class="s-notify__title">Notifications</h2>
-      <STabs
-        v-else
-        v-model="activeTab"
-        :tabs="tabs"
-        label="Notification filters"
-        class="s-notify__tabs"
-      />
-      <div class="s-notify__head-actions">
-        <SButton
-          v-if="unreadCount > 0"
-          variant="ghost"
-          size="sm"
-          :disabled="notificationsStore.loading"
-          @click="handleMarkAllAsRead"
-        >
-          <template #leading
-            ><CheckCheck :size="16" :stroke-width="2" aria-hidden="true"
-          /></template>
-          Mark all read
-        </SButton>
-        <NuxtLink
-          v-if="variant === 'dropdown'"
-          to="/dashboard/notifications"
-          class="s-link s-notify__view-all"
-          @click="emit('close')"
-        >
-          View all
-        </NuxtLink>
+      <div class="s-notify__heading">
+        <h2 v-if="variant === 'dropdown'" class="s-notify__title">Notifications</h2>
+        <span v-if="unreadCount > 0" class="s-notify__count">{{ unreadCount }} new</span>
       </div>
+      <button
+        v-if="unreadCount > 0"
+        type="button"
+        class="s-notify__mark"
+        :disabled="notificationsStore.loading"
+        @click="handleMarkAllAsRead"
+      >
+        <CheckCheck :size="15" :stroke-width="2" aria-hidden="true" />
+        Mark all read
+      </button>
     </div>
 
-    <div v-if="variant === 'dropdown'" class="s-notify__segment">
-      <STabs v-model="activeTab" :tabs="tabs" label="Notification filters" block />
+    <!-- Slim tabs: everything, or just what's new -->
+    <div class="s-notify__tabs" role="tablist" aria-label="Notification filters">
+      <button
+        v-for="tab in tabs"
+        :key="tab.value"
+        type="button"
+        role="tab"
+        class="s-notify__tab"
+        :aria-selected="activeTab === tab.value"
+        @click="activeTab = tab.value"
+      >
+        {{ tab.label }}
+        <span v-if="tab.count" class="s-notify__tab-count">{{ tab.count }}</span>
+      </button>
     </div>
 
     <div class="s-notify__body">
       <ul
         v-if="notificationsStore.loading && notifications.length === 0"
-        class="s-list"
+        class="s-notify__list"
         aria-label="Loading notifications"
         aria-busy="true"
       >
-        <li v-for="i in 4" :key="i" class="s-list__item s-notify__item" aria-hidden="true">
-          <SSkeleton circle height="32px" />
+        <li v-for="i in 4" :key="i" class="s-notify__item" aria-hidden="true">
+          <SSkeleton width="36px" height="36px" />
           <div class="s-notify__content">
             <SSkeleton width="45%" height="14px" />
             <SSkeleton width="85%" height="12px" />
-            <SSkeleton width="20%" height="12px" />
           </div>
         </li>
       </ul>
 
-      <SEmptyState
-        v-else-if="filteredNotifications.length === 0"
-        :title="activeTab === 'inbox' ? 'No notifications yet' : 'No read notifications'"
-        :description="
-          activeTab === 'inbox'
-            ? 'Sales, inventory, and team activity will show up here.'
-            : 'Notifications you\'ve read will appear here.'
-        "
-      >
-        <template #icon><Bell :size="24" :stroke-width="1.75" /></template>
-      </SEmptyState>
-
-      <ul v-else class="s-list">
-        <li v-for="notification in filteredNotifications" :key="notification.id">
-          <button
-            type="button"
-            class="s-list__item s-list__item--interactive s-notify__item"
-            :class="{ 's-notify__item--unread': !notification.read }"
-            @click="handleNotificationClick(notification)"
-          >
-            <span
-              class="s-notify__icon"
-              :class="`s-notify__icon--${getTone(notification)}`"
-              aria-hidden="true"
-            >
-              <component :is="getIcon(notification)" :size="16" :stroke-width="1.75" />
-            </span>
-            <span class="s-notify__content">
-              <span class="s-notify__item-title">{{ notification.title }}</span>
-              <span v-if="notification.message" class="s-notify__message">
-                {{ formatMessageWithAccountCurrency(notification.message) }}
-              </span>
-              <span class="s-notify__time">{{ formatTime(notification.createdAt) }}</span>
-            </span>
-            <span v-if="!notification.read" class="s-notify__dot">
-              <span class="ds-sr-only">Unread</span>
-            </span>
-          </button>
-        </li>
-      </ul>
-
-      <div
-        v-if="notificationsStore.hasMore && filteredNotifications.length > 0"
-        class="s-notify__foot"
-      >
-        <SButton
-          variant="ghost"
-          size="sm"
-          block
-          :loading="notificationsStore.loading"
-          @click="loadMoreNotifications"
-        >
-          Load more
-        </SButton>
+      <div v-else-if="filteredNotifications.length === 0" class="s-notify__empty">
+        <span class="s-notify__empty-icon" aria-hidden="true">
+          <CheckCheck v-if="activeTab === 'unread'" :size="22" :stroke-width="1.75" />
+          <Bell v-else :size="22" :stroke-width="1.75" />
+        </span>
+        <p class="s-notify__empty-title">
+          {{ activeTab === 'unread' ? 'You’re all caught up' : 'No notifications yet' }}
+        </p>
+        <p class="s-notify__empty-text">
+          {{
+            activeTab === 'unread'
+              ? 'New sales, stock and team activity will show up here.'
+              : 'Sales, stock and team activity will show up here.'
+          }}
+        </p>
       </div>
+
+      <template v-else>
+        <section v-for="group in groupedNotifications" :key="group.label" class="s-notify__group">
+          <h3 class="s-notify__group-label">{{ group.label }}</h3>
+          <ul class="s-notify__list">
+            <li v-for="notification in group.items" :key="notification.id">
+              <button
+                type="button"
+                class="s-notify__item"
+                :class="{ 's-notify__item--unread': !notification.read }"
+                @click="handleNotificationClick(notification)"
+              >
+                <span class="s-notify__icon" aria-hidden="true">
+                  <component :is="getIcon(notification)" :size="17" :stroke-width="1.85" />
+                </span>
+                <span class="s-notify__content">
+                  <span class="s-notify__row">
+                    <span class="s-notify__item-title">{{ notification.title }}</span>
+                    <span class="s-notify__time">{{ formatTime(notification.createdAt) }}</span>
+                  </span>
+                  <span v-if="notification.message" class="s-notify__message">
+                    {{ formatMessageWithAccountCurrency(notification.message) }}
+                  </span>
+                </span>
+                <span v-if="!notification.read" class="s-notify__dot">
+                  <span class="ds-sr-only">Unread</span>
+                </span>
+              </button>
+            </li>
+          </ul>
+        </section>
+
+        <div v-if="notificationsStore.hasMore" class="s-notify__more">
+          <SButton
+            variant="ghost"
+            size="sm"
+            block
+            :loading="notificationsStore.loading"
+            @click="loadMoreNotifications"
+          >
+            Load more
+          </SButton>
+        </div>
+      </template>
     </div>
+
+    <NuxtLink
+      v-if="variant === 'dropdown'"
+      to="/dashboard/notifications"
+      class="s-notify__foot"
+      @click="emit('close')"
+    >
+      View all notifications
+      <ArrowRight :size="15" :stroke-width="2" aria-hidden="true" />
+    </NuxtLink>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, type Component } from 'vue'
 import {
+  ArrowRight,
   BadgeCheck,
   Bell,
   Building2,
@@ -134,9 +145,8 @@ import {
   WifiOff,
 } from '~/icons'
 import SButton from '~/components/s/SButton.vue'
-import SEmptyState from '~/components/s/SEmptyState.vue'
 import SSkeleton from '~/components/s/SSkeleton.vue'
-import STabs from '~/components/s/STabs.vue'
+import { groupNotificationsByDay } from '~/utils/notification-groups'
 import { useNotificationsStore, type Notification } from '~/stores/notifications'
 import { useRouter } from 'vue-router'
 import { useAppToast } from '~/composables/useAppToast'
@@ -158,24 +168,22 @@ const router = useRouter()
 const toast = useAppToast()
 const { formatCurrency } = usePreferences()
 
-const activeTab = ref<'inbox' | 'read'>('inbox')
+const activeTab = ref<'all' | 'unread'>('all')
 
 const notifications = computed(() => notificationsStore.notifications)
 const unreadNotifications = computed(() => notificationsStore.unreadNotifications)
 const unreadCount = computed(() => unreadNotifications.value.length)
-const readCount = computed(() => notificationsStore.readNotifications.length)
 
-const tabs = computed(() => [
-  { value: 'inbox', label: 'Inbox', count: unreadCount.value || undefined },
-  { value: 'read', label: 'Read', count: readCount.value || undefined },
+const tabs = computed<Array<{ value: 'all' | 'unread'; label: string; count?: number }>>(() => [
+  { value: 'all', label: 'All' },
+  { value: 'unread', label: 'Unread', count: unreadCount.value || undefined },
 ])
 
-const filteredNotifications = computed(() => {
-  if (activeTab.value === 'inbox') return notifications.value
-  return notificationsStore.readNotifications
-})
+const filteredNotifications = computed(() =>
+  activeTab.value === 'unread' ? unreadNotifications.value : notifications.value
+)
 
-type Tone = 'accent' | 'success' | 'warning' | 'info' | 'neutral'
+const groupedNotifications = computed(() => groupNotificationsByDay(filteredNotifications.value))
 
 function getIcon(notification: Notification): Component {
   const type = notification.type || ''
@@ -195,49 +203,6 @@ function getIcon(notification: Notification): Component {
   if (type === 'offline_sale_refused') return WifiOff
   if (type === 'import_completed' || type === 'export_completed') return FileDown
   return Bell
-}
-
-function getTone(notification: Notification): Tone {
-  const type = notification.type || ''
-  if (
-    type === 'payment_rejected' ||
-    type === 'till_count_difference' ||
-    type === 'payment_link_problem' ||
-    type === 'payment_link_sale_cancelled' ||
-    type === 'payout_changed' ||
-    type === 'trade_loan_due' ||
-    type === 'swap_in_needs_price' ||
-    type === 'offline_sale_refused' ||
-    type === 'transfer_rejected' ||
-    type === 'stock_loan_rejected'
-  )
-    return 'warning'
-  if (
-    type === 'payment_awaiting_confirmation' ||
-    type === 'transfer_awaiting_receipt' ||
-    type === 'stock_loan_awaiting_approval'
-  )
-    return 'accent'
-  if (type === 'transfer_received' || type === 'stock_loan_approved') return 'success'
-  if (
-    type === 'payment_received' ||
-    type === 'trade_accepted' ||
-    type === 'trade_reply' ||
-    type === 'trade_paid'
-  )
-    return 'success'
-  if (
-    type === 'trade_invite' ||
-    type === 'trade_request' ||
-    type === 'trade_sale' ||
-    type === 'trade_loan'
-  )
-    return 'accent'
-  if (type.endsWith('_deleted') || type === 'receipt_refunded') return 'warning'
-  if (type.startsWith('receipt') || type === 'lead_converted') return 'success'
-  if (type.startsWith('lead') || type === 'storefront_inquiry') return 'accent'
-  if (type.startsWith('item') || type.startsWith('folder')) return 'info'
-  return 'neutral'
 }
 
 function formatMessageWithAccountCurrency(message: string): string {

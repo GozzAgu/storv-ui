@@ -1,5 +1,5 @@
 <template>
-  <!-- Block and page loaders show the Storvv mark with its lid lifting; inside buttons and text
+  <!-- Block and page loaders show the animated Storvv mark; inside buttons and text
        (under 20px) the plain ring stays, since the mark's motion is lost that small -->
   <span
     v-if="size >= BRAND_MIN"
@@ -9,7 +9,24 @@
     :aria-label="label"
     :role="label ? 'status' : undefined"
   >
-    <img src="/brand/storvv-loader.svg" alt="" :width="size" :height="size" decoding="async" />
+    <!-- Light and dark GIFs are both in the markup; CSS shows the one that suits the theme -->
+    <img
+      class="s-loader__light"
+      src="/brand/storvv-loader.gif"
+      alt=""
+      :width="size"
+      :height="size"
+      decoding="async"
+    />
+    <img
+      class="s-loader__dark"
+      src="/brand/storvv-loader-dark.gif"
+      alt=""
+      :width="size"
+      :height="size"
+      loading="lazy"
+      decoding="async"
+    />
   </span>
   <Loader2
     v-else
@@ -48,5 +65,20 @@ const BRAND_MIN = 20
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* The light GIF sits on white; multiply drops the white so it blends into any light surface */
+.s-loader__light {
+  mix-blend-mode: multiply;
+}
+
+.s-loader .s-loader__dark,
+html.dark .s-loader .s-loader__light {
+  display: none;
+}
+
+/* The dark GIF has a see-through background, made for dark surfaces */
+html.dark .s-loader .s-loader__dark {
+  display: block;
 }
 </style>

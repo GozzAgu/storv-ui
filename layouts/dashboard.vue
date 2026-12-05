@@ -110,7 +110,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, watch, nextTick, defineAsyncComponent } from 'vue'
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  computed,
+  watch,
+  nextTick,
+  defineAsyncComponent,
+  provide,
+} from 'vue'
 import { RefreshCw } from '~/icons'
 import SButton from '~/components/s/SButton.vue'
 import SIconButton from '~/components/s/SIconButton.vue'
@@ -130,6 +139,7 @@ import {
   buildShellMoreSections,
   buildShellFooterNav,
   buildShellNavSections,
+  SHELL_PAGE_TITLE_KEY,
   shellNavLabel,
   shellRouteTitle,
   type ShellNavItem,
@@ -385,6 +395,8 @@ const shellPageTitle = computed(() => {
   return shellRouteTitle(route.path.slice(basePath.value.length))
 })
 
+provide(SHELL_PAGE_TITLE_KEY, shellPageTitle)
+
 useHead({ title: () => (shellPageTitle.value ? `${shellPageTitle.value} - Storvv` : 'Storvv') })
 
 // Load stores and departments when user data is available
@@ -560,29 +572,8 @@ const userName = computed(() => {
     return cachedUserName.value
   }
 
-  // If we have a cached name for the same user, keep using it (prevents flicker)
-  // Also check localStorage in case ref was reset on refresh
-  if (cachedUserName.value && cachedUserId.value === currentUserId) {
-    return cachedUserName.value
-  }
-
-  // Check localStorage if ref cache is empty (e.g., after page refresh)
-  if (!cachedUserName.value && currentUserId) {
-    const storedName = getCachedUserName()
-    const storedUserId = getCachedUserId()
-    if (storedName && storedUserId === currentUserId) {
-      cachedUserName.value = storedName
-      cachedUserId.value = storedUserId
-      return storedName
-    }
-  }
-
-  // If no current user but we have cached data, use cache (prevents flicker during sign out)
-  if (!currentUserId && cachedUserName.value) {
-    return cachedUserName.value
-  }
-
-  // Try to get name from Firestore userData first (only if it's for the current auth user)
+  // The saved account name wins over the cache, so a renamed business shows at once.
+  // (Only when the loaded data is for the current auth user.)
   // During staff creation, ignore userData if it's for staff (preserve super admin cache)
   if (userStore.userData?.name && currentUserId && userStore.userData.uid === currentUserId) {
     const name = (userStore.userData.name || '').trim()
@@ -609,6 +600,28 @@ const userName = computed(() => {
       return name
     }
   }
+  // Before account data loads, use the cached name for the same user (prevents flicker)
+  // Also check localStorage in case ref was reset on refresh
+  if (cachedUserName.value && cachedUserId.value === currentUserId) {
+    return cachedUserName.value
+  }
+
+  // Check localStorage if ref cache is empty (e.g., after page refresh)
+  if (!cachedUserName.value && currentUserId) {
+    const storedName = getCachedUserName()
+    const storedUserId = getCachedUserId()
+    if (storedName && storedUserId === currentUserId) {
+      cachedUserName.value = storedName
+      cachedUserId.value = storedUserId
+      return storedName
+    }
+  }
+
+  // If no current user but we have cached data, use cache (prevents flicker during sign out)
+  if (!currentUserId && cachedUserName.value) {
+    return cachedUserName.value
+  }
+
   // Fallback to Firebase Auth displayName
   if (authStore.currentUser?.displayName && currentUserId && !isStaffCreationInProgress()) {
     const name = authStore.currentUser.displayName ?? null

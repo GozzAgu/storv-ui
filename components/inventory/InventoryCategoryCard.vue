@@ -10,8 +10,11 @@
     <div class="s-category-card__panel">
       <div class="s-category-card__head">
         <span class="s-category-card__mark" aria-hidden="true">
-          <Lock v-if="locked" :size="14" :stroke-width="2" />
-          <component :is="kindIcon" v-else :size="14" :stroke-width="2" />
+          <Lock v-if="locked" :size="16" :stroke-width="2" />
+          <component :is="kindIcon" v-else :size="16" :stroke-width="2" />
+        </span>
+        <span class="s-category-card__status" :class="`s-category-card__status--${status.tone}`">
+          {{ status.label }}
         </span>
         <div v-if="hasOverlays" class="s-category-card__controls">
           <slot name="checkbox" />
@@ -26,33 +29,49 @@
       </h3>
 
       <ul class="s-category-card__chips">
-        <li
-          v-if="childCount > 0"
-          class="s-category-card__chip"
-          :title="metaLabel"
-          :aria-label="metaLabel"
-        >
-          <FolderTree :size="12" :stroke-width="2" aria-hidden="true" />
-          <span aria-hidden="true">{{ childCount }}</span>
+        <li class="s-category-card__meta">
+          <FolderTree v-if="childCount > 0" :size="12" :stroke-width="2" aria-hidden="true" />
+          {{ metaLabel }}
         </li>
-        <li v-else class="s-category-card__chip">{{ metaLabel }}</li>
         <li v-if="hasSerialNumbers" class="s-category-card__chip">Serial</li>
-        <li v-if="lowStockCount > 0" class="s-category-card__chip s-category-card__chip--warn">
-          {{ lowStockCount }} low
+        <li
+          v-if="hasOverlays"
+          class="s-category-card__status s-category-card__status--inline"
+          :class="`s-category-card__status--${status.tone}`"
+        >
+          {{ status.label }}
         </li>
       </ul>
+
+      <div v-if="showAvailability" class="s-category-card__stock">
+        <div class="s-category-card__stock-row">
+          <span>Available</span>
+          <span class="s-category-card__stock-count">
+            {{ availabilityStats!.available }}<span aria-hidden="true">/</span
+            ><span class="ds-sr-only"> of </span>{{ availabilityStats!.total }}
+          </span>
+        </div>
+        <div
+          class="s-category-card__bar"
+          role="progressbar"
+          :aria-valuenow="availablePercent"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-label="`${availablePercent}% available`"
+        >
+          <span :style="{ width: `${availablePercent}%` }" />
+        </div>
+      </div>
     </div>
 
     <div class="s-category-card__foot">
-      <span class="s-category-card__value">
-        <template v-if="valueLabel">
-          <span class="ds-sr-only">Stock value </span>{{ valueLabel }}
-        </template>
-        <template v-else>{{ locked ? 'No access' : 'Open' }}</template>
-      </span>
+      <div class="s-category-card__figure">
+        <span class="s-category-card__label">{{ footLabel }}</span>
+        <span class="s-category-card__value">{{ footValue }}</span>
+      </div>
       <span class="s-category-card__go" aria-hidden="true">
         <Lock v-if="locked" :size="14" :stroke-width="2" />
-        <ArrowUpRight v-else :size="14" :stroke-width="2" />
+        <ArrowRight v-else :size="14" :stroke-width="2" />
       </span>
     </div>
   </article>
@@ -60,10 +79,13 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ArrowUpRight, FolderTree, Lock } from '~/icons'
+import { ArrowRight, FolderTree, Lock } from '~/icons'
 import { folderKindIcon } from '~/utils/category-kind-icons'
 import { formatCategoryDisplayName } from '~/utils/inventory-category-format'
-import type { FolderAvailabilityStats } from '~/utils/inventory-folder-availability'
+import {
+  folderAvailabilityPercent,
+  type FolderAvailabilityStats,
+} from '~/utils/inventory-folder-availability'
 
 const props = withDefaults(
   defineProps<{
@@ -73,7 +95,7 @@ const props = withDefaults(
     childCount?: number
     lowStockCount?: number
     totalValue?: number
-    /** Pre-formatted stock value shown next to the item count. */
+    /** Pre-formatted stock value shown in the footer. */
     valueLabel?: string
     selected?: boolean
     hasSerialNumbers?: boolean
@@ -119,13 +141,39 @@ const kindIcon = computed(() => folderKindIcon({ type: props.type, name: props.n
 
 const isEmpty = computed(() => (props.childCount ?? 0) === 0 && props.itemCount === 0)
 
+const showAvailability = computed(
+  () => !props.locked && (props.availabilityStats?.total ?? 0) > 0 && (props.childCount ?? 0) === 0
+)
+
+const availablePercent = computed(() =>
+  props.availabilityStats ? folderAvailabilityPercent(props.availabilityStats) : 0
+)
+
+const status = computed<{ label: string; tone: 'neutral' | 'success' | 'warning' | 'error' }>(
+  () => {
+    if (props.locked) return { label: 'No access', tone: 'neutral' }
+    if (isEmpty.value) return { label: 'Empty', tone: 'neutral' }
+    const stats = props.availabilityStats
+    if (stats && stats.total > 0 && stats.available === 0)
+      return { label: 'Sold out', tone: 'error' }
+    if (props.lowStockCount > 0) return { label: `${props.lowStockCount} low`, tone: 'warning' }
+    return { label: 'In stock', tone: 'success' }
+  }
+)
+
 const metaLabel = computed(() => {
   if ((props.childCount ?? 0) > 0) {
     const n = props.childCount ?? 0
     return `${n} subcategor${n === 1 ? 'y' : 'ies'}`
   }
-  if (isEmpty.value) return 'Empty'
+  if (isEmpty.value) return 'No items yet'
   const n = props.itemCount
   return `${n} ${n === 1 ? 'item' : 'items'}`
+})
+
+const footLabel = computed(() => (props.valueLabel ? 'Stock value' : 'Items'))
+const footValue = computed(() => {
+  if (props.locked) return 'No access'
+  return props.valueLabel || String(props.itemCount)
 })
 </script>

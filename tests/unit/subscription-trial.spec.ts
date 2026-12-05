@@ -16,8 +16,8 @@ const DAY = 86_400_000
 const now = Date.UTC(2026, 9, 17, 12)
 
 describe('the free trial switch', () => {
-  it('gives new accounts 90 days', () => {
-    expect(NEW_ACCOUNT_TRIAL_DAYS).toBe(90)
+  it('gives new accounts 30 days', () => {
+    expect(NEW_ACCOUNT_TRIAL_DAYS).toBe(30)
   })
 })
 
@@ -70,8 +70,8 @@ describe('effective plan during a trial', () => {
 describe('decideTrialStart (server)', () => {
   const owner = { role: 'superAdmin', createdAt: new Date(now - DAY) }
 
-  it('starts a 90 day trial on a new owner account', () => {
-    expect(decideTrialStart(owner, now)).toEqual({ start: true, trialEndsAtMs: now + 90 * DAY })
+  it('starts a 30 day trial on a new owner account', () => {
+    expect(decideTrialStart(owner, now)).toEqual({ start: true, trialEndsAtMs: now + 30 * DAY })
   })
 
   it('never moves an existing trial', () => {
@@ -108,7 +108,7 @@ describe('decideTrialStart (server)', () => {
   it('starts the trial when the login itself is new', () => {
     expect(decideTrialStart(owner, now, undefined, now - DAY)).toEqual({
       start: true,
-      trialEndsAtMs: now + 90 * DAY,
+      trialEndsAtMs: now + 30 * DAY,
     })
   })
 
@@ -150,8 +150,11 @@ describe('getTrialSummary', () => {
       { subscription: 'storvv_micro', trialEndsAt: now + 30 * DAY },
       now
     )
-    expect(summary?.daysLeftLabel).toBe('Free trial · 30 days left')
-    expect(summary?.endsLabel).toContain('Then Storvv Micro, free, unless you choose a plan.')
+    expect(summary?.plan).toBe('storvv_micro')
+    expect(summary?.trialPlan).toBe('storvv_enterprise')
+    expect(summary?.daysLeftLabel).toBe('Enterprise free trial · 30 days left')
+    expect(summary?.endsLabel).toMatch(/^Everything in Enterprise until /)
+    expect(summary?.endsLabel).toContain('Then you stay on Micro, free, unless you choose a plan.')
   })
 
   it('says 1 day, not 1 days', () => {
@@ -159,7 +162,7 @@ describe('getTrialSummary', () => {
       { subscription: 'storvv_micro', trialEndsAt: now + DAY / 2 },
       now
     )
-    expect(summary?.daysLeftLabel).toBe('Free trial · 1 day left')
+    expect(summary?.daysLeftLabel).toBe('Enterprise free trial · 1 day left')
   })
 
   it('is null once the trial ends or the account pays', () => {

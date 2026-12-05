@@ -916,7 +916,7 @@ Select **⋮** on a branch:
 - **Edit details**: change any field, or untick **Branch is active**.
 - **Delete branch**: permanently removes it. Its stock, staff and sales are not moved anywhere, so move or close them first. You can't delete the branch you're currently using.
 
-If you're in "Just me" mode and don't see Branches, turn on **Multi-location administration** in **Settings → Account & workspace → Advanced features**.
+If you're in "Just me" mode and don't see Branches, switch **Settings → Account & workspace → Workspace style** to **Growing business**.
 
 ---
 
@@ -949,8 +949,7 @@ Open **Settings** from the bottom of the menu. Only the owner can change setting
   - **Compare plans** to see what each includes.
   - **Billing history** shows past payments.
   - **Cancel auto-renew**: keep your plan until the end of the period, then move to Micro.
-- **Workspace style**: switch between **Just me** and **Growing business**. This changes what's shown, not what you pay.
-- **Advanced features** (Just me mode): turn on **Team & staff management**, **Multi-location administration** and other tools individually.
+- **Workspace style**: switch between **Just me** and **Growing business**. This changes what's shown, not what you pay. Team, branches, roles, approvals and payment links are for **Growing business**.
 - **Backup reminders**: turn on **In-app reminders** and choose **Weekly** or **Monthly**.
 - **If you cancel**: what happens to your access and data.
 - **Recent price & name changes**: who changed product prices, costs, quantities or names in the last 30 days, showing old and new values.

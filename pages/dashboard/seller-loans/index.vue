@@ -302,7 +302,8 @@
 
           <SPagination
             :current-page="currentPage"
-            :page-size="itemsPerPage"
+            v-model:page-size="itemsPerPage"
+            :page-size-options="pageSizeOptions"
             :total="filteredLoans.length"
             label="Stock loans pagination"
             @page-change="handlePageChange"
@@ -498,6 +499,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTablePageSize } from '~/composables/useTablePageSize'
 import { computed, ref, watch, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import {
   ChevronDown,
@@ -647,7 +649,7 @@ const getInitialPage = (): number => {
 }
 
 const currentPage = ref(getInitialPage())
-const itemsPerPage = ref(100)
+const { pageSize: itemsPerPage, pageSizeOptions } = useTablePageSize('stock-loans')
 
 const filteredLoans = computed(() => {
   const rows = sellerLoansStore.loans

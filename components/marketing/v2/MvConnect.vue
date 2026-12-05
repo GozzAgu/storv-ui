@@ -55,7 +55,15 @@
             alt="Storvv"
             width="64"
             height="64"
-            class="mvw__core-gif"
+            class="mvw__core-gif mvw__core-gif--light"
+          />
+          <img
+            src="/brand/storvv-loader-dark.gif"
+            alt=""
+            width="64"
+            height="64"
+            loading="lazy"
+            class="mvw__core-gif mvw__core-gif--dark"
           />
         </span>
 
@@ -235,11 +243,16 @@ const CY = H / 2
 const ANCHOR = 330
 const ROWS = [62, 154, 246, 338]
 
-/** Drawn from the feature in to Storvv, so the sparks (which run along the path) travel inward. */
+/**
+ * Drawn from the feature in to Storvv, so the sparks (which run along the path) travel inward.
+ * Each line ends on the logo itself, inside the tile, so the sparks visibly go into it.
+ */
+const LOGO_EDGE = 18
+
 function curve(side: 'left' | 'right', y: number) {
   const dir = side === 'left' ? -1 : 1
   const feature = CX + dir * ANCHOR
-  const core = CX + dir * 52
+  const core = CX + dir * LOGO_EDGE
   return `M${feature} ${y} C${CX + dir * 200} ${y} ${CX + dir * 170} ${CY} ${core} ${CY}`
 }
 
@@ -389,7 +402,9 @@ onBeforeUnmount(() => {
 
 .mv .mvw__lines {
   position: absolute;
+  z-index: 1;
   inset: 0;
+  pointer-events: none;
   width: 100%;
   height: 100%;
   overflow: visible;
@@ -457,6 +472,23 @@ onBeforeUnmount(() => {
 
 .mv .mvw__core-gif {
   display: block;
+}
+
+/* The light GIF sits on white; multiply drops the white into the tile. Dark mode swaps in the
+   GIF with a see-through background. */
+.mv .mvw__core-gif--light {
+  mix-blend-mode: multiply;
+}
+
+.mv .mvw__core-gif--dark,
+html.dark .mv .mvw__core-gif--light {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.dark .mv .mvw:not(.is-still) .mvw__core-gif--dark {
+    display: block;
+  }
 }
 
 .mv .mvw__core-still,

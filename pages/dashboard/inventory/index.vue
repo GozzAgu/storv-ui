@@ -230,6 +230,11 @@
             </SIconButton>
           </template>
         </InventoryCategoryCard>
+        <InventoryCategoryAddCard
+          v-if="canCreateInventoryFolders && !selectedDepartmentId && !searchQuery"
+          label="New category"
+          @click="openCreateFolderModal"
+        />
       </div>
 
       <template v-else>
@@ -411,7 +416,8 @@
       <SPagination
         v-if="categoryFilter !== 'swap-ins'"
         :current-page="currentPage"
-        :page-size="itemsPerPage"
+        v-model:page-size="itemsPerPage"
+        :page-size-options="pageSizeOptions"
         :total="foldersForCategoryList.length"
         label="Categories pagination"
         @page-change="handlePageChange"
@@ -1140,6 +1146,7 @@
 </template>
 
 <script setup lang="ts">
+import { useTablePageSize } from '~/composables/useTablePageSize'
 import SDialog from '~/components/s/SDialog.vue'
 import SDialogActions from '~/components/s/SDialogActions.vue'
 import SField from '~/components/s/SField.vue'
@@ -1185,6 +1192,7 @@ import SSpinner from '~/components/s/SSpinner.vue'
 import STabs from '~/components/s/STabs.vue'
 import DeleteFolderModal from '~/components/inventory/DeleteFolderModal.vue'
 import InventoryCategoryCard from '~/components/inventory/InventoryCategoryCard.vue'
+import InventoryCategoryAddCard from '~/components/inventory/InventoryCategoryAddCard.vue'
 import InventorySwapInsPanel from '~/components/inventory/InventorySwapInsPanel.vue'
 import {
   isSwapInStatusFilter,
@@ -1493,7 +1501,7 @@ const getInitialPage = (): number => {
   return 1
 }
 const currentPage = ref(getInitialPage())
-const itemsPerPage = ref(100)
+const { pageSize: itemsPerPage, pageSizeOptions } = useTablePageSize('inventory-categories')
 const sidebarCollapsed = ref(false)
 
 // Load sidebar state from localStorage

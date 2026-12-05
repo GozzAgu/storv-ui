@@ -25,7 +25,7 @@ function mountIntro() {
 const expanded = (wrapper: ReturnType<typeof mountIntro>) =>
   wrapper.findAll('.mkw__head').map((head) => head.attributes('aria-expanded'))
 
-const only = (index: number) => [0, 1, 2, 3].map((i) => String(i === index))
+const only = (index: number) => [0, 1, 2, 3, 4, 5].map((i) => String(i === index))
 
 /** The title of the one trade whose details are showing. */
 const openTitle = (wrapper: ReturnType<typeof mountIntro>) =>
@@ -36,7 +36,7 @@ describe('MkIntro', () => {
     const wrapper = mountIntro()
     expect(expanded(wrapper)).toEqual(only(0))
     expect(openTitle(wrapper)).toBe('Every phone by its IMEI')
-    expect(wrapper.findAll('.mkw__detail[hidden]')).toHaveLength(3)
+    expect(wrapper.findAll('.mkw__detail[hidden]')).toHaveLength(5)
     wrapper.unmount()
   })
 
@@ -106,11 +106,17 @@ describe('MkIntro', () => {
     wrapper.unmount()
   })
 
-  it('keeps the tabs to gadget trades', () => {
+  it('leads with gadget trades, then other kinds of shop', () => {
     route.query = {}
     const wrapper = mountIntro()
     const tabs = wrapper.findAll('.mkw__head').map((head) => head.text())
-    expect(tabs.join(' ')).not.toMatch(/Supermarket|Pharmac|Fashion|Auto|Wholesale/)
+    expect(tabs.slice(0, 4)).toEqual([
+      'Phone shops',
+      'Laptops & computers',
+      'Electronics & appliances',
+      'Accessories',
+    ])
+    expect(tabs.slice(4)).toEqual(['Supermarkets & groceries', 'Car dealers'])
     wrapper.unmount()
   })
 })

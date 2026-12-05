@@ -3,7 +3,9 @@
     ref="sectionEl"
     class="mv-section mvpf"
     :class="{ 'is-in': shown, 'is-still': still }"
-    aria-label="What gadget stores get"
+    aria-label="What your shop gets"
+    @pointerenter="hovering = true"
+    @pointerleave="hovering = false"
   >
     <div class="mk-container">
       <!-- A dark instrument console docked on the foot of the hero: four readouts, one per job -->
@@ -11,15 +13,16 @@
         <li v-for="(tile, n) in tiles" :key="tile.id" class="mvpf__cell">
           <div class="mvpf__meta" aria-hidden="true">
             <span>{{ `0${n + 1}` }}</span>
-            <span>{{ tile.code }}</span>
+            <span>{{ tile.id === 'serial' ? sale.codeKind : tile.code }}</span>
           </div>
 
           <!-- A readout of the real thing, so there is next to nothing to read -->
-          <div class="mvpf__vis" aria-hidden="true">
-            <template v-if="tile.id === 'imei'">
+          <!-- Keyed by the sample sale, so each new business replays the readout's entrance -->
+          <div :key="`${tile.id}-${saleIndex}`" class="mvpf__vis" aria-hidden="true">
+            <template v-if="tile.id === 'serial'">
               <span class="mvpf__barcode"><span class="mvpf__beam" /></span>
               <span class="mvpf__readout">
-                <span>35 291108 482914 7</span>
+                <span>{{ sale.code }}</span>
                 <span class="mvpf__ok"><Check :size="12" :stroke-width="3" /> Saved once</span>
               </span>
             </template>
@@ -27,44 +30,46 @@
             <template v-else-if="tile.id === 'trade'">
               <dl class="mvpf__ledger">
                 <div>
-                  <dt>iPhone 14 Pro</dt>
-                  <dd>₦1,150,000</dd>
+                  <dt>{{ sale.item }}</dt>
+                  <dd>{{ naira(sale.price) }}</dd>
                 </div>
                 <div>
-                  <dt>iPhone 11 in</dt>
-                  <dd>−₦180,000</dd>
+                  <dt>{{ sale.tradeIn }} in</dt>
+                  <dd>−{{ naira(sale.credit) }}</dd>
                 </div>
                 <div class="mvpf__ledger-total">
                   <dt>To pay</dt>
-                  <dd>₦970,000</dd>
+                  <dd>{{ naira(toPay) }}</dd>
                 </div>
               </dl>
             </template>
 
             <template v-else-if="tile.id === 'part'">
-              <span class="mvpf__figure"><b>71%</b> paid</span>
+              <span class="mvpf__figure"
+                ><b>{{ paidPercent }}%</b> paid</span
+              >
               <span class="mvpf__meter">
                 <i
                   v-for="s in SEGMENTS"
                   :key="s"
-                  :class="{ 'is-on': s <= PAID }"
+                  :class="{ 'is-on': s <= paidSegments }"
                   :style="{ '--i': s }"
                 />
               </span>
               <span class="mvpf__readout">
-                <span>₦710,000 of ₦1m</span>
-                <span class="mvpf__owed">₦290,000 owed</span>
+                <span>{{ short(sale.paid) }} of {{ short(toPay) }}</span>
+                <span class="mvpf__owed">{{ short(toPay - sale.paid) }} owed</span>
               </span>
             </template>
 
             <template v-else>
               <span class="mvpf__bubble">
-                <b>Receipt #1042</b>
-                <span>iPhone 14 Pro · ₦970,000</span>
-                <span>Warranty: 6 months</span>
+                <b>Receipt #{{ receiptNo }}</b>
+                <span>{{ sale.short }} · {{ naira(toPay) }}</span>
+                <span>{{ sale.terms }}</span>
                 <span class="mvpf__file">
                   <FileDown :size="14" :stroke-width="2" aria-hidden="true" />
-                  receipt-1042.pdf
+                  receipt-{{ receiptNo }}.pdf
                 </span>
               </span>
             </template>
@@ -74,27 +79,139 @@
           <p class="mvpf__line">{{ tile.line }}</p>
         </li>
       </ul>
+
+      <!-- Gadget dealers first, but every kind of shop fits: these are the shop types the app's
+           categories are built for (utils/category-kinds.ts) -->
+      <div class="mvpf__any">
+        <p class="mvpf__any-title">Storvv works for <strong>any shop with stock</strong>.</p>
+        <ul class="mvpf__kinds" aria-label="Shops Storvv is set up for">
+          <li v-for="k in shopKinds" :key="k.label" class="mvpf__kind">
+            <component :is="k.icon" :size="16" :stroke-width="2" aria-hidden="true" />
+            {{ k.label }}
+          </li>
+        </ul>
+      </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { Check, FileDown } from '~/icons'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  BookOpen,
+  Car,
+  Check,
+  FileDown,
+  Pill,
+  Shirt,
+  ShoppingBasket,
+  Smartphone,
+  Sofa,
+  Wrench,
+} from '~/icons'
 import { useMarketingMotion } from '~/composables/useMarketingMotion'
 
-// The four things a gadget store feels first; every one is in the app today.
-// The readout figures are a made-up sample sale (1,150,000 − 180,000 = 970,000).
-const tiles = [
-  { id: 'imei', code: 'IMEI', label: 'IMEI tracking', line: 'No duplicate phones' },
-  { id: 'trade', code: 'TRADE-IN', label: 'Trade-ins', line: 'Old phone off the price' },
-  { id: 'part', code: 'BALANCE', label: 'Part payments', line: 'Balances tracked' },
-  { id: 'receipt', code: 'RECEIPT', label: 'PDF receipts', line: 'With warranty terms' },
+// Category groups from utils/category-kinds.ts, gadgets first
+const shopKinds = [
+  { label: 'Phones & tech', icon: Smartphone },
+  { label: 'Fashion & beauty', icon: Shirt },
+  { label: 'Food & drink', icon: ShoppingBasket },
+  { label: 'Health & pharmacy', icon: Pill },
+  { label: 'Building & hardware', icon: Wrench },
+  { label: 'Auto & transport', icon: Car },
+  { label: 'Home & appliances', icon: Sofa },
+  { label: 'Office, books & school', icon: BookOpen },
 ]
 
-// The balance meter: 24 segments, 17 lit, about 71%
+// Four things every shop with stock needs; every one is in the app today
+const tiles = [
+  {
+    id: 'serial',
+    code: 'SERIAL',
+    label: 'Serial tracking',
+    line: 'IMEI, chassis or serial, saved once',
+  },
+  { id: 'trade', code: 'TRADE-IN', label: 'Trade-ins', line: 'The old item off the price' },
+  { id: 'part', code: 'BALANCE', label: 'Part payments', line: 'Balances tracked' },
+  { id: 'receipt', code: 'RECEIPT', label: 'PDF receipts', line: 'With your terms on them' },
+]
+
+/*
+ * Made-up sample sales from different shops, gadgets first. All four tiles show the same sale,
+ * so the sums agree: price − trade-in credit = to pay, and paid + owed = to pay.
+ */
+const SALES = [
+  {
+    codeKind: 'IMEI',
+    code: '35 291108 482914 7',
+    item: 'iPhone 14 Pro',
+    short: 'iPhone 14 Pro',
+    price: 1_150_000,
+    tradeIn: 'iPhone 11',
+    credit: 180_000,
+    paid: 690_000,
+    terms: 'Warranty: 6 months',
+  },
+  {
+    codeKind: 'CHASSIS NO.',
+    code: '4T1BF1FK8JU512947',
+    item: 'Toyota Camry 2018',
+    short: 'Toyota Camry',
+    price: 14_500_000,
+    tradeIn: 'Corolla 2012',
+    credit: 4_500_000,
+    paid: 6_000_000,
+    terms: 'Papers handed over',
+  },
+  {
+    codeKind: 'SERIAL',
+    code: 'S/N 5CG2147QXR',
+    item: 'HP EliteBook 840',
+    short: 'HP EliteBook 840',
+    price: 610_000,
+    tradeIn: 'Dell Latitude',
+    credit: 160_000,
+    paid: 250_000,
+    terms: 'Warranty: 3 months',
+  },
+  {
+    codeKind: 'SERIAL',
+    code: 'S/N RT45K6000S8',
+    item: 'Samsung fridge 450L',
+    short: 'Samsung fridge',
+    price: 780_000,
+    tradeIn: 'Old fridge',
+    credit: 120_000,
+    paid: 450_000,
+    terms: 'Warranty: 1 year',
+  },
+  {
+    codeKind: 'SERIAL',
+    code: 'S/N SPG3800E2-0417',
+    item: 'Generator 3.5kVA',
+    short: 'Generator 3.5kVA',
+    price: 520_000,
+    tradeIn: 'Old generator',
+    credit: 90_000,
+    paid: 300_000,
+    terms: 'Warranty: 6 months',
+  },
+]
+
+const saleIndex = ref(0)
+const sale = computed(() => SALES[saleIndex.value]!)
+const toPay = computed(() => sale.value.price - sale.value.credit)
+const paidPercent = computed(() => Math.round((sale.value.paid / toPay.value) * 100))
+const receiptNo = computed(() => 1042 + saleIndex.value)
+
+// The balance meter: 24 segments, lit in proportion to what has been paid
 const SEGMENTS = 24
-const PAID = 17
+const paidSegments = computed(() => Math.round((sale.value.paid / toPay.value) * SEGMENTS))
+
+const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`
+/** Whole millions read shorter (₦6m), so the balance line fits a narrow tile */
+const short = (n: number) =>
+  n >= 1_000_000 && n % 1_000_000 === 0 ? `₦${n / 1_000_000}m` : naira(n)
 
 /* The console powers up once, when it first comes into view */
 const { still } = useMarketingMotion()
@@ -118,7 +235,22 @@ onMounted(() => {
   observer.observe(sectionEl.value)
 })
 
-onBeforeUnmount(() => observer?.disconnect())
+/*
+ * A new shop's sale every few seconds, once the console is in view. It holds while the pointer
+ * is over it, and never runs for reduced motion or after the site-wide pause.
+ */
+const hovering = ref(false)
+let timer: ReturnType<typeof setInterval> | undefined
+const cycling = computed(() => shown.value && !still.value && !hovering.value)
+watch(cycling, (on) => {
+  clearInterval(timer)
+  if (on) timer = setInterval(() => (saleIndex.value = (saleIndex.value + 1) % SALES.length), 5000)
+})
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  clearInterval(timer)
+})
 </script>
 
 <style>
@@ -141,6 +273,55 @@ onBeforeUnmount(() => observer?.disconnect())
   --pf-ink-3: rgb(226 232 245 / 0.4);
   --pf-accent: #8ea2ff;
   --pf-green: #4ade80;
+}
+
+/* Any shop: a quiet line and a row of shop types under the console */
+.mv .mvpf__any {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: clamp(28px, 4vw, 40px);
+  text-align: center;
+}
+
+.mv .mvpf__any-title {
+  margin: 0;
+  color: var(--mv-ink-2);
+  font: 400 1rem / 1.5 var(--s-font-sans);
+}
+
+.mv .mvpf__any-title strong {
+  color: var(--mv-ink);
+  font-weight: 600;
+}
+
+.mv .mvpf__kinds {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mv .mvpf__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--mv-surface);
+  box-shadow: 0 0 0 1px var(--mv-line);
+  color: var(--mv-ink);
+  font: 500 0.875rem / 1 var(--s-font-sans);
+  white-space: nowrap;
+}
+
+.mv .mvpf__kind svg {
+  flex: none;
+  color: var(--mv-accent);
 }
 
 /* Four cells split by hairlines, inside a thin bright frame */

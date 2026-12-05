@@ -677,8 +677,41 @@
   font-variant-numeric: tabular-nums;
 }
 
+.s-pagination__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-space-2);
+}
+
 .s-pagination__summary {
   margin: 0;
+}
+
+.s-pagination__size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.s-pagination__select {
+  height: 30px;
+  padding: 0 26px 0 10px;
+  border: 1px solid var(--s-line);
+  border-radius: var(--s-radius);
+  background: var(--s-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2364748b' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 8px center;
+  color: var(--s-text);
+  font: inherit;
+  appearance: none;
+  cursor: pointer;
+}
+
+.s-pagination__select:focus-visible {
+  outline: none;
+  border-color: var(--s-accent);
+  box-shadow: var(--s-focus-ring);
 }
 
 .s-pagination__controls {
@@ -800,9 +833,10 @@ html.s-figures-hidden :is(.s-stat__value, .s-stat__foot, .s-metrics__value, [dat
 }
 
 /* Shrink to the asterisks so text after a short figure doesn't sit behind a gap. Right-aligned
-   figures keep their width so columns stay lined up. */
+   figures keep their width so columns stay lined up. Stat feet keep their own layout: capped, the
+   wrapping row inside would reflow and change the card's height. */
 html.s-figures-hidden
-  :is(.s-stat__value, .s-stat__foot, .s-metrics__value, [data-figure]):not(
+  :is(.s-stat__value, .s-metrics__value, [data-figure]):not(
     .s-table__num,
     .s-today__row-value,
     [data-figure-align='end']
@@ -818,9 +852,9 @@ html.s-figures-hidden span[data-figure]:not(.s-table__num, [data-figure-align='e
 }
 
 html.s-figures-hidden :is(.s-stat__foot)::after {
+  align-items: flex-start;
   color: var(--s-text-muted);
 }
-
 html.s-figures-hidden :is(.s-table__num, .s-today__row-value, [data-figure-align='end']) {
   --s-figure-mask-align: flex-end;
 }

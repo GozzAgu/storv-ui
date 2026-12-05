@@ -12,9 +12,9 @@
           <SButton
             v-if="canSelfUnlock"
             variant="primary"
-            :to="dashPath('/dashboard/settings#advanced-features')"
+            :to="dashPath('/dashboard/settings#workspace-style')"
           >
-            Turn on in Settings
+            Open Settings
           </SButton>
           <SButton :to="dashPath('/dashboard')">Back to dashboard</SButton>
         </template>
@@ -116,7 +116,7 @@ const emptyDescription = computed(() => {
 
 const emptyTips = computed(() => {
   if (canSelfUnlock.value) {
-    return ['Open Settings → Advanced features to turn this on when you are ready.']
+    return ['Switch your workspace style to Growing business in Settings to turn this on.']
   }
   if (userStore.userData?.role === 'staff') {
     return ['Ask your store administrator if you need access to this feature.']

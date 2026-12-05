@@ -29,7 +29,7 @@ export const MARKETING_PLANS: MarketingPlan[] = [
   {
     id: 'micro',
     name: 'Micro',
-    for: 'One phone or gadget shop',
+    for: 'One shop, gadgets or anything else',
     icon: Store,
     featured: false,
     cta: 'Start free',

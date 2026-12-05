@@ -2153,6 +2153,8 @@ const savePersonalInfo = async () => {
       })
     }
 
+    // Reload the account so the header's account menu shows the new name straight away
+    await userStore.fetchUserData(currentUser.value.uid)
     isEditingPersonalInfo.value = false
     Object.assign(backupData, { ...profileData })
     toast.success('Profile updated successfully!')

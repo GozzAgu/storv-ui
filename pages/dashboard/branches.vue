@@ -24,11 +24,11 @@
     <SCard v-else-if="!canManage">
       <SEmptyState
         title="Branches are turned off"
-        description="Your workspace is set up for a single location. Turn on multi-location in Settings to add and manage branches."
+        description="Your workspace is set up for a single location. Switch your workspace style to Growing business in Settings to add and manage branches."
       >
         <template #icon><Store :size="24" :stroke-width="1.75" /></template>
         <template #actions>
-          <SButton variant="primary" :to="dashPath('/settings#advanced-features')"
+          <SButton variant="primary" :to="dashPath('/settings#workspace-style')"
             >Open Settings</SButton
           >
         </template>

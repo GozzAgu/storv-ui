@@ -1,8 +1,17 @@
 <template>
-  <div class="s-c s-page-header">
+  <div
+    class="s-c s-page-header"
+    :class="{
+      's-page-header--title-in-shell': titleInShell,
+      's-page-header--eyebrow-in-shell': eyebrowInShell,
+      's-page-header--bare': bare,
+    }"
+  >
     <div class="s-page-header__text">
-      <slot name="eyebrow" />
-      <div class="s-page-header__title-row">
+      <div v-if="$slots.eyebrow" ref="eyebrowEl" class="s-page-header__eyebrow-slot">
+        <slot name="eyebrow" />
+      </div>
+      <div class="s-page-header__title-row" :class="{ 's-page-header__title-row--solo': !back }">
         <NuxtLink
           v-if="back"
           :to="back.to"
@@ -23,12 +32,43 @@
 </template>
 
 <script setup lang="ts">
+import { computed, inject, onMounted, onUpdated, ref, useSlots, watch } from 'vue'
 import { ArrowLeft } from '~/icons'
+import { SHELL_PAGE_TITLE_KEY, sameShellLabel } from '~/utils/shell-nav'
 
-defineProps<{
+const props = defineProps<{
   title: string
   description?: string
   /** Parent page for nested routes; renders a back link beside the title. */
   back?: { to: string; label: string }
 }>()
+
+const slots = useSlots()
+const shellTitle = inject(SHELL_PAGE_TITLE_KEY, null)
+
+const eyebrowEl = ref<HTMLElement | null>(null)
+const eyebrowText = ref('')
+
+function readEyebrow() {
+  eyebrowText.value = eyebrowEl.value?.textContent ?? ''
+}
+
+onMounted(readEyebrow)
+onUpdated(readEyebrow)
+
+const titleInShell = computed(() => sameShellLabel(props.title, shellTitle?.value))
+const eyebrowInShell = computed(() => sameShellLabel(eyebrowText.value, shellTitle?.value))
+
+/** Nothing left to show once the repeated name is gone: drop the header and its spacing. */
+const bare = computed(
+  () =>
+    titleInShell.value &&
+    !props.back &&
+    (!slots.eyebrow || eyebrowInShell.value) &&
+    !props.description &&
+    !slots.description &&
+    !slots.actions
+)
+
+watch(() => shellTitle?.value, readEyebrow)
 </script>

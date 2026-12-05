@@ -36,6 +36,24 @@
   white-space: nowrap;
 }
 
+/* Phones: the longer endings ("what your staff do.") are wider than the screen, so they may wrap */
+@media (max-width: 559px) {
+  .mkh__title-line:last-child,
+  .mkh__title-line:last-child .mkh__word-text {
+    white-space: normal;
+  }
+
+  .mkh__title-line:last-child .mkh__word {
+    width: auto !important;
+    vertical-align: baseline;
+  }
+
+  /* Room for the longest word's three lines, so the page doesn't jump as the word changes */
+  .mkh__title:not(.mkh__word-measure) {
+    min-height: calc(3 * 1.08em);
+  }
+}
+
 /* The cycling word: brand gradient, a marker swash under it, width eased between words */
 .mkh__word {
   /* The two blues of the Storvv mark */

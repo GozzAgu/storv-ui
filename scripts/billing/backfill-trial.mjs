@@ -3,7 +3,7 @@
  * One-time: give existing free owner accounts the free trial, starting today.
  *
  * DRY RUN by default: reads users/* and prints counts only (no document IDs). Writes nothing.
- * With --apply it sets `trialEndsAt` (now + 90 days) on each eligible owner doc, and only there.
+ * With --apply it sets `trialEndsAt` (now + 30 days) on each eligible owner doc, and only there.
  *
  * Eligible: role superAdmin, stored plan Micro (or none), and no trialEndsAt yet. Paid accounts,
  * staff and accounts that already had a trial are left alone.
@@ -16,7 +16,8 @@ import { readFileSync } from 'node:fs'
 import { initializeApp, cert } from 'firebase-admin/app'
 import { getFirestore, Timestamp } from 'firebase-admin/firestore'
 
-const TRIAL_DAYS = 90
+/** Keep in step with NEW_ACCOUNT_TRIAL_DAYS in types/subscription.ts. */
+const TRIAL_DAYS = 30
 const APPLY = process.argv.includes('--apply')
 
 function loadCredentials() {

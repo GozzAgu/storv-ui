@@ -1,10 +1,23 @@
 <template>
   <nav
-    v-if="total > 0 && (totalPages > 1 || !hideWhenSinglePage)"
+    v-if="total > 0 && (totalPages > 1 || !hideWhenSinglePage || canResize)"
     class="s-c s-pagination"
     :aria-label="label"
   >
-    <p class="s-pagination__summary">{{ rangeStart }} to {{ rangeEnd }} of {{ total }}</p>
+    <div class="s-pagination__info">
+      <p class="s-pagination__summary">{{ rangeStart }} to {{ rangeEnd }} of {{ total }}</p>
+      <label v-if="canResize" class="s-pagination__size">
+        <span>Rows</span>
+        <select
+          class="s-pagination__select"
+          :value="pageSize"
+          aria-label="Rows per page"
+          @change="onSizeChange(($event.target as HTMLSelectElement).value)"
+        >
+          <option v-for="size in pageSizeOptions" :key="size" :value="size">{{ size }}</option>
+        </select>
+      </label>
+    </div>
     <div class="s-pagination__controls">
       <SIconButton
         label="Previous page"
@@ -43,11 +56,26 @@ const props = withDefaults(
     pageSize?: number
     hideWhenSinglePage?: boolean
     label?: string
+    /** Sizes people can pick from (utils/table-page-size.ts); no picker when left out */
+    pageSizeOptions?: readonly number[]
   }>(),
-  { pageSize: 100, hideWhenSinglePage: true, label: 'Pagination' }
+  { pageSize: 25, hideWhenSinglePage: true, label: 'Pagination', pageSizeOptions: () => [] }
 )
 
-const emit = defineEmits<{ 'page-change': [page: number] }>()
+const emit = defineEmits<{ 'page-change': [page: number]; 'update:pageSize': [size: number] }>()
+
+/* The picker shows once there are more rows than the smallest size, and stays visible on a
+   single page so a bigger size can always be switched back */
+const canResize = computed(
+  () => props.pageSizeOptions.length > 1 && props.total > Math.min(...props.pageSizeOptions)
+)
+
+function onSizeChange(value: string) {
+  const size = Number(value)
+  if (!size || size === props.pageSize) return
+  emit('update:pageSize', size)
+  if (props.currentPage !== 1) emit('page-change', 1)
+}
 
 const totalPages = computed(() => Math.max(1, Math.ceil(props.total / props.pageSize)))
 const rangeStart = computed(() =>

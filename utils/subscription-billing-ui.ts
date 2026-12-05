@@ -7,6 +7,7 @@ import {
   resolveEffectiveSubscriptionPlan,
   trialDaysLeft,
   trialEndsAtMs,
+  TRIAL_PLAN,
   type SubscriptionPlan,
   type TrialFields,
 } from '~/types/subscription'
@@ -109,7 +110,14 @@ export function formatBillingCyclePriceLabel(
   return `${price} ${suffix}`
 }
 
-export type TrialSummary = { daysLeftLabel: string; endsLabel: string }
+export type TrialSummary = {
+  /** The plan the account is actually on (trials only run on Micro). */
+  plan: SubscriptionPlan
+  /** The plan the trial unlocks. */
+  trialPlan: SubscriptionPlan
+  daysLeftLabel: string
+  endsLabel: string
+}
 
 /** Plan & billing copy while the free trial runs; null when there is no running trial. */
 export function getTrialSummary(
@@ -123,9 +131,12 @@ export function getTrialSummary(
     day: 'numeric',
     year: 'numeric',
   })
+  const trialName = getPlanDisplayName(TRIAL_PLAN).replace('Storvv ', '')
   return {
-    daysLeftLabel: `Free trial · ${days} ${days === 1 ? 'day' : 'days'} left`,
-    endsLabel: `Ends ${endDate}. Then Storvv Micro, free, unless you choose a plan.`,
+    plan: 'storvv_micro',
+    trialPlan: TRIAL_PLAN,
+    daysLeftLabel: `${trialName} free trial · ${days} ${days === 1 ? 'day' : 'days'} left`,
+    endsLabel: `Everything in ${trialName} until ${endDate}. Then you stay on Micro, free, unless you choose a plan.`,
   }
 }
 

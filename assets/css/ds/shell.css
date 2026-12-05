@@ -861,7 +861,7 @@ html:has(.s-shell.ds-root) body {
 }
 
 .s-popover-host--notifications {
-  width: 360px;
+  width: 380px;
   max-width: calc(100vw - var(--s-space-2) * 2);
 }
 

@@ -14,7 +14,7 @@ export function normalizeSubscriptionPlan(raw: unknown): SubscriptionPlan {
  * Free trial for new owner accounts: the full app for this many days from sign-up, then Micro
  * unless they pay. Set to 0 to stop giving new sign-ups a trial; trials already running finish.
  */
-export const NEW_ACCOUNT_TRIAL_DAYS = 90
+export const NEW_ACCOUNT_TRIAL_DAYS = 30
 
 /** What a trial unlocks. */
 export const TRIAL_PLAN: SubscriptionPlan = 'storvv_enterprise'
@@ -456,6 +456,41 @@ const PLAN_FEATURE_LINES: Record<SubscriptionPlan, string[]> = {
     'Paystack auto-renew · billing history · cancel anytime in Settings',
   ],
 }
+
+/**
+ * The few things that set each plan apart, for the plan cards in Settings. Short on purpose:
+ * the full list lives in getPlanFeatureSummary. Each paid plan includes the one before it.
+ */
+export const PLAN_HIGHLIGHTS: Record<SubscriptionPlan, { intro: string | null; lines: string[] }> =
+  {
+    storvv_micro: {
+      intro: null,
+      lines: [
+        'Inventory by serial number or count',
+        'Sales, returns and customers',
+        'PDF receipts',
+        'Dashboard and notifications',
+      ],
+    },
+    storvv_medium: {
+      intro: 'Everything in Micro, plus',
+      lines: [
+        'Reports, activity log and exports',
+        'Customer balances and sales leads',
+        'Transfers between branches',
+        'Supplier returns',
+      ],
+    },
+    storvv_enterprise: {
+      intro: 'Everything in Medium, plus',
+      lines: [
+        'Stock lent to other dealers',
+        'Copy categories between branches',
+        'Unlimited departments',
+        'Priority support',
+      ],
+    },
+  }
 
 export const SUBSCRIPTION_FEATURE_SUMMARY: Record<SubscriptionPlan, string[]> =
   getPlanFeatureSummary()

@@ -3,7 +3,7 @@ import { getTrialOffer } from '~/utils/trial-offer'
 
 describe('getTrialOffer', () => {
   it('follows the trial switch', () => {
-    expect(getTrialOffer()?.headline).toBe('Enterprise free for 3 months')
+    expect(getTrialOffer()?.headline).toBe('Enterprise free for 1 month')
     expect(getTrialOffer(0)).toBeNull()
   })
 

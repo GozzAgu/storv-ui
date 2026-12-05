@@ -1,7 +1,7 @@
 import { NEW_ACCOUNT_TRIAL_DAYS } from '~/types/subscription'
 
 export interface TrialOffer {
-  /** "3 months" */
+  /** "1 month" */
   length: string
   headline: string
   detail: string

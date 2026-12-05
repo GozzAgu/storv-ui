@@ -519,6 +519,21 @@
   font: var(--s-text-body);
 }
 
+/* Desktop shows the page name in the top bar, so the header drops a title or eyebrow that only
+   repeats it. Below 1024px the branch switcher takes the bar's title slot, so headers keep it. */
+@media (min-width: 1024px) {
+  .s-page-header--eyebrow-in-shell .s-page-header__eyebrow-slot,
+  .s-page-header--title-in-shell .s-page-header__title,
+  .s-page-header--title-in-shell .s-page-header__title-row--solo,
+  .s-page-header--bare {
+    display: none;
+  }
+
+  .s-page-header--title-in-shell .s-page-header__description {
+    margin-top: 0;
+  }
+}
+
 .s-page-header__actions {
   display: flex;
   flex-wrap: wrap;

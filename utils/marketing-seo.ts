@@ -95,7 +95,7 @@ export function softwareJsonLd(offers: SoftwareOffer[]): JsonLd {
     applicationSubCategory: 'Point of sale and inventory management',
     operatingSystem: 'Web browser',
     description:
-      'Point of sale and inventory for phone, laptop and gadget stores: track every device by IMEI or serial, take trade-ins and part payments, run every branch and download every receipt as a PDF.',
+      'Point of sale and inventory for phone, laptop and gadget stores, and any shop with stock: track every item by IMEI, serial or count, take trade-ins and part payments, run every branch and download every receipt as a PDF.',
     publisher: { '@id': `${SITE_URL}/#organization` },
     offers: offers.map((offer) => ({
       '@type': 'Offer',

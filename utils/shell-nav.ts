@@ -1,3 +1,4 @@
+import type { InjectionKey, Ref } from 'vue'
 import type { DashboardNavIconKey } from '~/utils/dashboard-nav-icons'
 import { isDepartmentsAreaPath, isDepartmentsNavHref } from '~/utils/department-routes'
 
@@ -19,6 +20,24 @@ export type ShellNavSection = {
   id: string
   label: string | null
   items: ShellNavItem[]
+}
+
+/** The title the top bar shows, so page headers can skip repeating it. */
+export const SHELL_PAGE_TITLE_KEY: InjectionKey<Readonly<Ref<string>>> = Symbol('shellPageTitle')
+
+/** Compares page labels loosely: case, spacing and "&" vs "and" don't count as a difference. */
+export function sameShellLabel(
+  a: string | null | undefined,
+  b: string | null | undefined
+): boolean {
+  const norm = (s: string | null | undefined) =>
+    String(s ?? '')
+      .toLowerCase()
+      .replace(/&amp;|&/g, 'and')
+      .replace(/\s+/g, ' ')
+      .trim()
+  const left = norm(a)
+  return left !== '' && left === norm(b)
 }
 
 export const SHELL_CUSTOMERS_NAV_NAME = 'Customers'
