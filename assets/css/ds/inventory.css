@@ -182,20 +182,15 @@
   overflow: hidden;
 }
 
-/* The well behind the cards: page tone with a faint dot grid and a soft inner top edge */
+/* The well behind the cards: page tone with a soft inner top edge */
 .s-table-card > :is(.s-category-grid, .s-product-grid) {
-  --well-dot: rgb(16 18 24 / 0.07);
   flex: 1;
   padding: 20px;
   background-color: var(--s-bg);
-  background-image: radial-gradient(var(--well-dot) 1px, transparent 1px);
-  background-size: 16px 16px;
-  background-position: 8px 8px;
   box-shadow: inset 0 1px 0 var(--s-divider), inset 0 8px 16px -12px rgb(16 18 24 / 0.08);
 }
 
 html.dark .s-table-card > :is(.s-category-grid, .s-product-grid) {
-  --well-dot: rgb(255 255 255 / 0.06);
   background-color: color-mix(in srgb, var(--s-bg) 70%, var(--s-surface));
   box-shadow: inset 0 1px 0 var(--s-divider), inset 0 8px 16px -12px rgb(0 0 0 / 0.5);
 }
@@ -226,12 +221,11 @@ html.dark .s-category-card {
 }
 
 .s-category-card:hover {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--s-accent) 22%, var(--s-divider)),
-    0 14px 30px -14px rgb(16 18 24 / 0.22);
+  box-shadow: 0 0 0 1px var(--s-divider), 0 14px 30px -14px rgb(16 18 24 / 0.22);
 }
 
 html.dark .s-category-card:hover {
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14), 0 14px 32px -16px rgb(0 0 0 / 0.85);
+  box-shadow: 0 0 0 1px var(--s-divider), 0 14px 32px -16px rgb(0 0 0 / 0.85);
 }
 
 .s-category-card--selected,
@@ -585,7 +579,7 @@ html.dark .s-category-card:hover {
 }
 
 .s-category-add:hover {
-  border-color: var(--s-btn-primary);
+  border-color: var(--s-text-muted);
   color: var(--s-text);
 }
 
