@@ -110,7 +110,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, watch, nextTick, defineAsyncComponent } from 'vue'
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  computed,
+  watch,
+  nextTick,
+  defineAsyncComponent,
+  provide,
+} from 'vue'
 import { RefreshCw } from '~/icons'
 import SButton from '~/components/s/SButton.vue'
 import SIconButton from '~/components/s/SIconButton.vue'
@@ -130,6 +139,7 @@ import {
   buildShellMoreSections,
   buildShellFooterNav,
   buildShellNavSections,
+  SHELL_PAGE_TITLE_KEY,
   shellNavLabel,
   shellRouteTitle,
   type ShellNavItem,
@@ -384,6 +394,8 @@ const shellPageTitle = computed(() => {
   if (active) return shellNavLabel(active.name)
   return shellRouteTitle(route.path.slice(basePath.value.length))
 })
+
+provide(SHELL_PAGE_TITLE_KEY, shellPageTitle)
 
 useHead({ title: () => (shellPageTitle.value ? `${shellPageTitle.value} - Storvv` : 'Storvv') })
 
