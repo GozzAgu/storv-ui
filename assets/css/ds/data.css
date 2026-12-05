@@ -833,9 +833,10 @@ html.s-figures-hidden :is(.s-stat__value, .s-stat__foot, .s-metrics__value, [dat
 }
 
 /* Shrink to the asterisks so text after a short figure doesn't sit behind a gap. Right-aligned
-   figures keep their width so columns stay lined up. */
+   figures keep their width so columns stay lined up. Stat feet keep their own layout: capped, the
+   wrapping row inside would reflow and change the card's height. */
 html.s-figures-hidden
-  :is(.s-stat__value, .s-stat__foot, .s-metrics__value, [data-figure]):not(
+  :is(.s-stat__value, .s-metrics__value, [data-figure]):not(
     .s-table__num,
     .s-today__row-value,
     [data-figure-align='end']
@@ -851,9 +852,9 @@ html.s-figures-hidden span[data-figure]:not(.s-table__num, [data-figure-align='e
 }
 
 html.s-figures-hidden :is(.s-stat__foot)::after {
+  align-items: flex-start;
   color: var(--s-text-muted);
 }
-
 html.s-figures-hidden :is(.s-table__num, .s-today__row-value, [data-figure-align='end']) {
   --s-figure-mask-align: flex-end;
 }
