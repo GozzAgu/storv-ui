@@ -75,6 +75,20 @@
               :disabled="isLocked('receipts')"
               @update:model-value="(on) => updateModule('receipts', { edit: on })"
             />
+            <SCheckbox
+              label="Correct prices on sales"
+              title="Fix a price typed wrongly on a sale. They give a reason, a manager PIN is needed for cuts above 10%, and you’re told about every lowered price."
+              :model-value="modelValue.receipts.correctPrice"
+              :disabled="isLocked('receipts')"
+              @update:model-value="(on) => updateModule('receipts', { correctPrice: on })"
+            />
+            <SCheckbox
+              label="Withdraw sales marked sold by mistake"
+              title="Take a sale back off the records and put its items back in stock, within 24 hours. Undo sold on stock loans too."
+              :model-value="modelValue.receipts.withdraw"
+              :disabled="isLocked('receipts')"
+              @update:model-value="(on) => updateModule('receipts', { withdraw: on })"
+            />
           </template>
         </div>
       </li>
@@ -241,7 +255,15 @@ function setLevel(key: PermissionModule, level: Level) {
     updateModule(
       key,
       key === 'receipts'
-        ? { view: false, create: false, edit: false, delete: false, refund: false }
+        ? {
+            view: false,
+            create: false,
+            edit: false,
+            delete: false,
+            refund: false,
+            correctPrice: false,
+            withdraw: false,
+          }
         : { view: false, create: false, edit: false, delete: false }
     )
   } else if (level === 'view') {

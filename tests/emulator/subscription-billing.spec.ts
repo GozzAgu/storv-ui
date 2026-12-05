@@ -396,6 +396,51 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
         })
         expect(monthsFromNow(u.subscriptionCurrentPeriodEnd)).toBeCloseTo(12, 0)
       })
+
+      it('keeps the current subscription when the owner abandons a new checkout', async () => {
+        const uid = await newOwner()
+        const { sub: monthly } = await subscribe(uid, 'storvv_enterprise', 'monthly')
+        await startCheckout(uid, 'storvv_enterprise', 'yearly')
+
+        expect(paystack.disabled).toEqual([])
+        expect(await user(uid)).toMatchObject({
+          subscription: 'storvv_enterprise',
+          subscriptionBillingCycle: 'monthly',
+          subscriptionStatus: 'active',
+          paystackSubscriptionCode: monthly.subscription_code,
+        })
+      })
+
+      it('stops the old subscription once when the webhook and verify both confirm the switch', async () => {
+        const uid = await newOwner()
+        const { sub: monthly } = await subscribe(uid, 'storvv_medium', 'monthly')
+        const { reference } = await startCheckout(uid, 'storvv_medium', 'yearly')
+        paystack.pay(reference)
+        await webhook(firstCharge(reference))
+        await verify(uid, reference)
+
+        expect(paystack.disabled).toEqual([
+          { code: monthly.subscription_code, token: monthly.email_token },
+        ])
+      })
+
+      it('does not bring back a plan by replaying an old payment reference', async () => {
+        const uid = await newOwner()
+        const { reference: enterpriseRef, sub: enterprise } = await subscribe(
+          uid,
+          'storvv_enterprise',
+          'monthly'
+        )
+        const { sub: medium } = await subscribe(uid, 'storvv_medium', 'monthly')
+        // Paystack still reports the old Enterprise subscription, now cancelled
+        enterprise.status = 'cancelled'
+
+        expect(await verify(uid, enterpriseRef)).toMatchObject({ alreadyProcessed: true })
+        expect(await user(uid)).toMatchObject({
+          subscription: 'storvv_medium',
+          paystackSubscriptionCode: medium.subscription_code,
+        })
+      })
     })
 
     describe('renewals (webhook)', () => {

@@ -14,7 +14,7 @@ export interface VerifiedCharge {
   channel: string
   paidAt: string
   feesKobo: number | null
-  /** `customer.email` for the one payer receipt. Never stored or logged. */
+  /** `customer.email` from Paystack. Never stored, logged or emailed by Storvv. */
   payerEmail: string | null
 }
 

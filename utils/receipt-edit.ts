@@ -35,10 +35,36 @@ export interface ReceiptEditChange {
   to: string
 }
 
+/**
+ * One line of a history entry. Detail edits use `field`/`from`/`to`; a price correction or a
+ * withdrawal also names the item (`label`) and its `quantity`, with prices as numbers.
+ */
+export interface ReceiptEditHistoryChange {
+  field: string
+  label?: string
+  quantity?: number
+  from: string | number
+  to: string | number
+}
+
+/** What kind of change an edit entry records. Older entries have none: detail edits. */
+export type ReceiptEditKind =
+  | 'details'
+  | 'price_correction'
+  | 'withdrawal'
+  | 'correction_collected'
+  | 'correction_refunded'
+
 /** One entry in `receipts/{id}/edits`, as the app reads it. */
 export interface ReceiptEditEntry {
   id: string
-  changes: ReceiptEditChange[]
+  kind?: ReceiptEditKind
+  changes: ReceiptEditHistoryChange[]
+  /** Price corrections and withdrawals: the sale's total before and after. */
+  totalFrom?: number
+  totalTo?: number
+  /** Settling a difference: the amount collected (positive) or given back (negative). */
+  amount?: number
   reason: string
   editedBy: string
   editedByName: string

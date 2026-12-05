@@ -118,8 +118,8 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         id: 'receipt',
-        q: 'How can I send a receipt?',
-        a: 'Print it, save it as a PDF, send it on WhatsApp, or share it as a link.',
+        q: 'How do I give a customer their receipt?',
+        a: 'Open the sale and choose Download receipt. You get a PDF you can print or hand over.',
       },
       {
         id: 'split',

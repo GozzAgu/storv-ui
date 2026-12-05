@@ -37,7 +37,7 @@ describe('receiptEmailErrorMessage', () => {
       statusCode: 503,
       data: { message: 'Add RESEND_API_KEY' },
     })
-    expect(message).toContain('WhatsApp')
+    expect(message).toContain('Download the PDF')
     expect(message).not.toContain('RESEND')
   })
 

@@ -12,13 +12,13 @@ import { handleLinkCharge } from '~/server/utils/payments/link-webhook'
 import { isLinkReference, webhookIpAllowed } from '~/server/utils/payments/webhook-guard'
 import { opsAlert, opsAlertDepsFromEnv } from '~/server/utils/payments/ops-alert'
 import { isResendConfigured } from '~/server/utils/delivery-config'
-import { sendReceiptEmail } from '~/server/utils/receipt-delivery-email'
 import { sendViaResend } from '~/server/utils/staff-invite-email'
 import {
   cancelAutoRenewForUser,
   extractSubscriptionFromChargePayload,
   findUserIdByPaystackSubscriptionCode,
   maybeDowngradeExpiredSubscription,
+  retireReplacedSubscription,
 } from '~/server/utils/paystack-subscription'
 import {
   applySubscriptionChargeOnce,
@@ -111,10 +111,6 @@ export default defineEventHandler(async (event) => {
       enabled: gate.enabled,
       paystack: (path, init) =>
         paystackRequest(path, { method: init.method, body: init.body, secretKey }),
-      sendPayerReceipt: emailReady
-        ? (toEmail, view) =>
-            sendReceiptEmail({ toEmail, view, caption: 'Thank you, your payment was received.' })
-        : undefined,
       alerts: opsAlertDepsFromEnv(emailReady ? sendViaResend : undefined),
     })
     setResponseStatus(event, result.httpStatus)
@@ -194,6 +190,17 @@ export default defineEventHandler(async (event) => {
             console.warn(
               JSON.stringify({ tag: 'paystack-webhook', event: 'duplicate-subscription-charge' })
             )
+          }
+          if (reference && secretKey) {
+            try {
+              await retireReplacedSubscription(adminDb, secretKey, {
+                userId: resolved.userId,
+                reference,
+                newSubscriptionCode: resolved.subscriptionCode,
+              })
+            } catch (err) {
+              logServerError('paystack/webhook.retire_replaced_subscription', err)
+            }
           }
         } else if (resolved) {
           if (resolved.userId) {

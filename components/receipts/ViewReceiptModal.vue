@@ -281,43 +281,17 @@
           Copy number
         </SButton>
       </div>
-      <SButton :disabled="!receipt" @click="handleEmailClick">
-        <template #leading>
-          <EnvelopeIcon :size="16" :stroke-width="1.75" aria-hidden="true" />
-        </template>
-        Email
-      </SButton>
       <SButton variant="primary" :loading="isPrinting" :disabled="!receipt" @click="handlePrintPDF">
         <template #leading>
-          <PrinterIcon v-if="!isPrinting" :size="16" :stroke-width="1.75" aria-hidden="true" />
+          <ArrowDownTrayIcon
+            v-if="!isPrinting"
+            :size="16"
+            :stroke-width="1.75"
+            aria-hidden="true"
+          />
         </template>
-        {{ isPrinting ? 'Generating…' : 'Print / PDF' }}
+        {{ isPrinting ? 'Generating…' : 'Download receipt' }}
       </SButton>
-    </template>
-  </SDialog>
-
-  <SDialog
-    :open="showEmailModal"
-    size="sm"
-    title="Send receipt by email"
-    @update:open="showEmailModal = $event"
-  >
-    <SInput
-      v-model="emailToSend"
-      label="Email address"
-      type="email"
-      autocomplete="email"
-      placeholder="name@example.com"
-      @keyup.enter="handleSendEmail"
-    />
-    <template #footer>
-      <SDialogActions
-        primary-label="Send"
-        :primary-loading="isSendingEmail"
-        :primary-disabled="!emailToSend || !isValidEmail(emailToSend)"
-        @cancel="showEmailModal = false"
-        @primary="handleSendEmail"
-      />
     </template>
   </SDialog>
 </template>
@@ -325,13 +299,10 @@
 <script setup lang="ts">
 import { friendlyDisplayMessage } from '~/utils/friendly-error'
 import SDialog from '~/components/s/SDialog.vue'
-import SDialogActions from '~/components/s/SDialogActions.vue'
 import SButton from '~/components/s/SButton.vue'
-import SInput from '~/components/s/SInput.vue'
 import SSpinner from '~/components/s/SSpinner.vue'
 import { ref, reactive, computed, watch, onMounted, nextTick, shallowRef } from 'vue'
-import { PrinterIcon, EnvelopeIcon, ClipboardDocumentIcon } from '~/utils/app-icons'
-import { receiptEmailErrorMessage } from '~/utils/receipt-email-error'
+import { ArrowDownTrayIcon, ClipboardDocumentIcon } from '~/utils/app-icons'
 import { useReceiptsStore, type Receipt, type ReceiptItem } from '~/stores/receipts'
 import type { InventoryItem } from '~/stores/inventory'
 import { useUserStore } from '~/stores/user'
@@ -345,13 +316,11 @@ import {
 } from '~/composables/useReceiptProductDetails'
 import { getInventoryItemDisplayName } from '~/composables/useInventoryItemDisplay'
 import { useAppToast } from '~/composables/useAppToast'
-import { useProductAnalytics } from '~/composables/useProductAnalytics'
 import { useUser } from '~/composables/useUser'
 import { getQueryUserId } from '~/composables/useFirestorePaths'
 import { loadReceiptPdfFonts, renderReceiptPdf } from '~/utils/receipt-pdf'
 import { useReceiptPaperHeader } from '~/composables/useReceiptPaperHeader'
 import { usePermissions } from '~/composables/usePermissions'
-import { useAuthenticatedFetch } from '~/composables/useAuthenticatedFetch'
 import { fetchProxiedImageDataUrl } from '~/utils/proxy-image-fetch'
 import { receiptGrossProfit, receiptLineCogs } from '~/utils/inventory-item-cost'
 
@@ -369,13 +338,8 @@ const emit = defineEmits<{
 const receiptContent = ref<HTMLElement | null>(null)
 const isCapturingPdf = ref(false)
 const isPrinting = ref(false)
-const isSendingEmail = ref(false)
-const showEmailModal = ref(false)
-const emailToSend = ref('')
 const { copyToClipboard } = useCopy()
 const toast = useAppToast()
-const { trackEvent } = useProductAnalytics()
-const { authFetch } = useAuthenticatedFetch()
 
 const copyReceiptNumber = (receiptNumber: string) => {
   copyToClipboard(receiptNumber, 'Receipt number')
@@ -606,17 +570,6 @@ const showSwapCreditLine = computed(() => {
 const receiptTotalLabel = computed(() => {
   return showSwapCreditLine.value ? 'Amount due' : 'Total'
 })
-
-// Pre-fill email when receipt changes
-watch(
-  () => props.receipt,
-  (receipt) => {
-    if (receipt?.customerEmail) {
-      emailToSend.value = receipt.customerEmail
-    }
-  },
-  { immediate: true }
-)
 
 // Load user data and folders if not already loaded
 watch(
@@ -865,96 +818,6 @@ const handlePrintPDF = async () => {
   } finally {
     isCapturingPdf.value = false
     isPrinting.value = false
-  }
-}
-
-const isValidEmail = (email: string) => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(email)
-}
-
-const generateReceiptPDF = async (): Promise<string> => {
-  if (!receiptContent.value || !props.receipt) {
-    throw new Error('Receipt content is required')
-  }
-
-  isCapturingPdf.value = true
-  try {
-    const pdf = await receiptElementToJsPdf(receiptContent.value)
-    const dataUri = pdf.output('datauristring')
-    const base64 = dataUri.split(',')[1]
-    if (!base64) {
-      throw new Error('Failed to generate PDF base64')
-    }
-    return base64
-  } finally {
-    isCapturingPdf.value = false
-  }
-}
-
-const handleEmailClick = () => {
-  if (!props.receipt) return
-  if (props.receipt.customerEmail) {
-    emailToSend.value = props.receipt.customerEmail
-  }
-  showEmailModal.value = true
-}
-
-const handleSendEmail = async () => {
-  if (!props.receipt) {
-    alert('Receipt data is required')
-    return
-  }
-
-  if (!emailToSend.value || !isValidEmail(emailToSend.value)) {
-    alert('Please enter a valid email address')
-    return
-  }
-
-  isSendingEmail.value = true
-  try {
-    const ownerUserId = (await getQueryUserId()) || useAuthStore().currentUser?.uid || ''
-    const storeId = props.receipt.storeId || ''
-    const pdfBase64 = await generateReceiptPDF()
-
-    const response = await authFetch<{ success: boolean; error?: string; message?: string }>(
-      '/api/receipts/send-email',
-      {
-        method: 'POST',
-        body: {
-          ownerUserId,
-          storeId,
-          receiptId: props.receipt.id,
-          receiptNumber: props.receipt.receiptNumber,
-          customerEmail: emailToSend.value,
-          receiptData: {
-            ...props.receipt,
-            businessName: businessName.value,
-            storeName: businessName.value,
-            salesTerms: receiptPolicies.salesTerms,
-            refundPolicy: receiptPolicies.refundPolicy,
-            warrantyPolicy: receiptPolicies.warrantyPolicy,
-          },
-          pdfBase64: pdfBase64,
-        },
-      }
-    )
-
-    if (!response.success) {
-      const errorMessage =
-        'error' in response && response.error ? String(response.error) : 'Failed to send email'
-      throw new Error(errorMessage)
-    }
-
-    alert('Receipt sent to email successfully!')
-    trackEvent('receipt_email_sent', { receipt_id: props.receipt.id })
-    showEmailModal.value = false
-    emailToSend.value = ''
-  } catch (error: any) {
-    console.error('Error sending receipt email:', error)
-    alert(receiptEmailErrorMessage(error))
-  } finally {
-    isSendingEmail.value = false
   }
 }
 </script>

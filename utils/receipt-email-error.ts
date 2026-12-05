@@ -6,7 +6,7 @@ export function receiptEmailErrorMessage(error: unknown): string {
     (error as { statusCode?: number; status?: number })?.statusCode ??
     (error as { status?: number })?.status
   if (status === 503) {
-    return 'Email receipts are not available right now. Share the receipt on WhatsApp or download the PDF instead.'
+    return 'Email receipts are not available right now. Download the PDF instead.'
   }
   return getApiErrorMessage(error, 'Could not send the email. Please try again.')
 }

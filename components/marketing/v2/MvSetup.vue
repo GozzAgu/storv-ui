@@ -102,7 +102,7 @@ const steps: Step[] = [
     storvv: [
       'Works in any browser: phone, laptop, tablet or desktop',
       'Sales save on your device for up to 3 days offline, then sync',
-      'Receipts sent on WhatsApp',
+      'Receipts ready to download',
     ],
     figure: '48%',
     figureNote: 'of sales rung up on a phone',

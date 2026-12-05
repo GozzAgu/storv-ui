@@ -368,8 +368,9 @@ describe('firestore.rules: Payments V2', () => {
       await assertFails(deleteDoc(doc(as('owner1'), `${STORE}/receipts/locked`)))
     })
 
-    it('legacy receipts: the owner can still correct them; cashiers record payments on the server', async () => {
-      await assertSucceeds(updateDoc(doc(as('owner1'), `${STORE}/receipts/legacy`), { total: 60 }))
+    it('legacy receipts: amounts change only on the server, even for the owner', async () => {
+      // Price corrections go through POST /api/sales/edit, which records who changed what and why
+      await assertFails(updateDoc(doc(as('owner1'), `${STORE}/receipts/legacy`), { total: 60 }))
       await assertFails(
         updateDoc(doc(as('cashier1'), `${STORE}/receipts/legacy`), {
           amountPaid: 60,

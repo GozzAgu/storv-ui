@@ -11,7 +11,6 @@ import {
   VALID_PLANS,
   resolvePaystackSecretKey,
 } from '~/server/utils/paystack-validation'
-import { disablePaystackSubscription } from '~/server/utils/paystack-subscription'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -96,18 +95,6 @@ export default defineEventHandler(async (event) => {
         }
       | undefined
 
-    if (existing?.paystackSubscriptionCode && existing?.paystackSubscriptionEmailToken) {
-      try {
-        await disablePaystackSubscription(
-          secretKey,
-          existing.paystackSubscriptionCode,
-          existing.paystackSubscriptionEmailToken
-        )
-      } catch (err) {
-        console.warn('[paystack/initialize] could not disable prior subscription', err)
-      }
-    }
-
     const normalizedEmail = email.trim().toLowerCase()
     const reference = `storvv_${planId}_${userId}_${Date.now()}`
     const baseUrl = getRequestURL(event).origin
@@ -146,22 +133,35 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    await adminDb.collection('users').doc(userId).collection('pendingCheckouts').doc(reference).set(
-      {
-        userId,
-        planId,
-        billingCycle,
-        paystackPlanCode,
-        email: normalizedEmail,
-        amount,
-        currency: PAYSTACK_CURRENCY,
-        reference,
-        status: 'initialized',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      },
-      { merge: true }
-    )
+    await adminDb
+      .collection('users')
+      .doc(userId)
+      .collection('pendingCheckouts')
+      .doc(reference)
+      .set(
+        {
+          userId,
+          planId,
+          billingCycle,
+          paystackPlanCode,
+          email: normalizedEmail,
+          amount,
+          currency: PAYSTACK_CURRENCY,
+          reference,
+          status: 'initialized',
+          // The current subscription keeps running until this checkout is paid; verify or the
+          // webhook then stops it (retireReplacedSubscription), so abandoning checkout costs nothing.
+          ...(existing?.paystackSubscriptionCode && existing?.paystackSubscriptionEmailToken
+            ? {
+                replacesSubscriptionCode: existing.paystackSubscriptionCode,
+                replacesSubscriptionEmailToken: existing.paystackSubscriptionEmailToken,
+              }
+            : {}),
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true }
+      )
 
     return {
       success: true,
@@ -173,7 +173,8 @@ export default defineEventHandler(async (event) => {
     console.error('Paystack initialize error:', err)
     throw createError({
       statusCode: 500,
-      message: err.message || 'Failed to initialize payment',
+      // The raw error can carry Paystack or Firestore internals; the detail stays in the logs.
+      message: 'Failed to start payment. Please try again or contact support.',
     })
   }
 })

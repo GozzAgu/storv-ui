@@ -12,6 +12,7 @@
           <span class="s-receipt-drawer__badges">
             <SBadge :tone="statusTone" size="md">{{ statusLabel }}</SBadge>
             <SBadge v-if="receipt.edited" tone="warning" size="md">Edited</SBadge>
+            <SBadge v-if="receipt.priceCorrected" tone="neutral" size="md">Price corrected</SBadge>
           </span>
           <span class="s-record-meta__date">{{ formatDate(receipt.date) }}</span>
         </div>
@@ -19,6 +20,12 @@
           Last edited
           <template v-if="receipt.lastEditedByName"> by {{ receipt.lastEditedByName }}</template>
           <template v-if="receipt.lastEditedAt"> · {{ formatDate(receipt.lastEditedAt) }}</template>
+        </p>
+        <p v-if="receipt.withdrawn" class="s-form-meta" role="note">
+          Withdrawn<template v-if="receipt.withdrawnByName">
+            by {{ receipt.withdrawnByName }}</template
+          ><template v-if="receipt.withdrawnAt"> · {{ formatDate(receipt.withdrawnAt) }}</template
+          >. The items went back into stock and this sale is left out of reports.
         </p>
 
         <section class="s-form-section">
@@ -42,6 +49,17 @@
             :items="receipt.items"
             :items-count-fallback="receipt.itemsCount"
           />
+        </section>
+
+        <section v-if="receipt.withdrawnItems?.length" class="s-form-section">
+          <h3 class="s-form-section__title">
+            Back in stock
+            <span class="s-form-section__count">{{ withdrawnCount }}</span>
+          </h3>
+          <p class="s-field__hint s-receipt-drawer__withdrawn-hint">
+            Taken off this sale because they were marked sold by mistake.
+          </p>
+          <ReceiptTableLineItems :items="receipt.withdrawnItems" />
         </section>
 
         <template v-if="v2Sale">
@@ -118,6 +136,8 @@
           </div>
         </dl>
 
+        <SettleCorrectionCard v-if="receipt.correctionDue && !v2Sale" :receipt="receipt" />
+
         <p v-if="isOutstanding && !v2Sale && receipt.notes" class="s-form-meta">
           <strong>Note:</strong> {{ receipt.notes }}
         </p>
@@ -147,6 +167,10 @@
         </template>
         Edit
       </SButton>
+      <SButton v-if="showCorrectPrice" @click="emit('correct-price', receipt!)">
+        Correct price
+      </SButton>
+      <SButton v-if="showWithdraw" @click="emit('withdraw', receipt!)">Withdraw</SButton>
       <SButton v-if="isOutstanding && canClose" variant="danger" @click="emit('cancel', receipt!)">
         Cancel order
       </SButton>
@@ -173,6 +197,9 @@ import SButton from '~/components/s/SButton.vue'
 import ReceiptTableLineItems from '~/components/receipts/ReceiptTableLineItems.vue'
 import { EyeIcon, PencilSquareIcon, PrinterIcon } from '~/utils/app-icons'
 import ReceiptEditHistory from '~/components/receipts/ReceiptEditHistory.vue'
+import SettleCorrectionCard from '~/components/receipts/SettleCorrectionCard.vue'
+import { saleAllowsPriceCorrection, saleAllowsWithdrawal } from '~/utils/sale-corrections'
+import { isDemoModeActive } from '~/utils/demo-mode'
 import type { Receipt } from '~/stores/receipts'
 import { receiptAmountPaid, receiptBalanceDue } from '~/utils/receipt-balance'
 import { getReceiptDisplayStatus } from '~/utils/receipt-status'
@@ -198,9 +225,30 @@ const emit = defineEmits<{
   cancel: [receipt: Receipt]
   refund: [receipt: Receipt]
   edit: [receipt: Receipt]
+  'correct-price': [receipt: Receipt]
+  withdraw: [receipt: Receipt]
 }>()
 
-const { canEditReceipts, canEditSaleDetails, canViewProfitAndCost } = usePermissions()
+const { canEditReceipts, canEditSaleDetails, canViewProfitAndCost, can, isStaff } = usePermissions()
+
+/** Server-only actions; demo mode has no server to send them to. */
+const showCorrectPrice = computed(
+  () =>
+    !!props.receipt &&
+    !isDemoModeActive() &&
+    can('receipts', 'correctPrice') &&
+    saleAllowsPriceCorrection(props.receipt)
+)
+const showWithdraw = computed(
+  () =>
+    !!props.receipt &&
+    !isDemoModeActive() &&
+    can('receipts', 'withdraw') &&
+    saleAllowsWithdrawal(props.receipt, !isStaff.value)
+)
+const withdrawnCount = computed(() =>
+  (props.receipt?.withdrawnItems ?? []).reduce((sum, item) => sum + (item.quantity || 0), 0)
+)
 
 const showCommission = computed(
   () => canViewProfitAndCost.value && (props.receipt?.commissionAmount ?? 0) > 0
@@ -252,6 +300,10 @@ function formatDate(d: Date | { toDate?: () => Date } | string | undefined) {
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--s-space-1);
+}
+
+.s-receipt-drawer__withdrawn-hint {
+  margin: 0 0 var(--s-space-1);
 }
 
 .s-receipt-drawer__edited {

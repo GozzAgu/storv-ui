@@ -1,3 +1,5 @@
+import { csvRow } from '~/utils/csv'
+
 export type AnalyticsExportProduct = {
   name: string
   quantity: number
@@ -111,14 +113,14 @@ export function downloadAnalyticsCsv(snapshot: AnalyticsReportSnapshot) {
   csvContent += 'Top Products\n'
   csvContent += 'Product,Quantity,Revenue\n'
   snapshot.topProducts.slice(0, 10).forEach((product) => {
-    csvContent += `"${product.name}",${product.quantity},${product.revenue}\n`
+    csvContent += csvRow([product.name, product.quantity, product.revenue])
   })
   csvContent += '\n'
 
   csvContent += 'Top Customers\n'
   csvContent += 'Customer Name,Email,Orders,Total Spent\n'
   snapshot.topCustomers.slice(0, 10).forEach((customer) => {
-    csvContent += `"${customer.name}","${customer.email}",${customer.orders},${customer.totalSpent}\n`
+    csvContent += csvRow([customer.name, customer.email, customer.orders, customer.totalSpent])
   })
 
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })

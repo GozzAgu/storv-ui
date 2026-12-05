@@ -918,39 +918,6 @@
     </template>
   </SDialog>
 
-  <!-- Email Input Modal -->
-  <SDialog
-    :open="showEmailModal"
-    @update:open="showEmailModal = $event"
-    size="sm"
-    title="Send receipt via email"
-  >
-    <template #default>
-      <SForm>
-        <SFormSection>
-          <SField label="Email address">
-            <SInput
-              v-model="emailToSend"
-              type="email"
-              placeholder="Enter email address"
-              @keyup.enter="sendReceiptEmail(lastCreatedReceiptId, lastCreatedReceiptData)"
-            />
-          </SField>
-        </SFormSection>
-      </SForm>
-    </template>
-    <template #footer>
-      <SDialogActions
-        cancel-label="Cancel"
-        primary-label="Send"
-        :primary-loading="isSendingEmail"
-        :primary-disabled="!emailToSend || !isValidEmail(emailToSend)"
-        @cancel="showEmailModal = false"
-        @primary="sendReceiptEmail(lastCreatedReceiptId, lastCreatedReceiptData)"
-      />
-    </template>
-  </SDialog>
-
   <ApprovalPinDialog
     v-model:open="approvalOpen"
     :reason="approvalReason"
@@ -982,7 +949,6 @@ import { newSaleId } from '~/utils/sales-outbox'
 import { invalidateFolderItemCaches } from '~/utils/inventory-items-firestore'
 import SField from '~/components/s/SField.vue'
 import SForm from '~/components/s/SForm.vue'
-import SFormSection from '~/components/s/SFormSection.vue'
 import SStep from '~/components/s/SStep.vue'
 import SStepSummary from '~/components/s/SStepSummary.vue'
 import SInput from '~/components/s/SInput.vue'
@@ -1016,7 +982,6 @@ import { useReceiptsStore, type ReceiptItem } from '~/stores/receipts'
 import { useSellerLoanOutsStore } from '~/stores/sellerLoanOuts'
 import { resolveItemUnitCost } from '~/utils/inventory-item-cost'
 import { PLAN_VIEW_ONLY_SALE_NOTICE } from '~/utils/plan-access'
-import { receiptEmailErrorMessage } from '~/utils/receipt-email-error'
 import { isSwapInPriceField, swapInCredit, swapInCreditField } from '~/utils/swap-in-credit'
 import { hasSaleUnitPrice } from '~/utils/inventory-item-price'
 import { usePlanViewOnly } from '~/composables/usePlanViewOnly'
@@ -1065,7 +1030,6 @@ const receiptsStore = useReceiptsStore()
 const customersStore = useCustomersStore()
 const storesStore = useStoresStore()
 const authStore = useAuthStore()
-const { authFetch } = useAuthenticatedFetch()
 const userStore = useUserStore()
 const staffStore = useStaffStore()
 const { formatCurrency, preferences } = usePreferences()
@@ -1104,12 +1068,6 @@ const currencySymbol = computed(() => preferences.value.currencySymbol || '$')
 const canUseSwapInReceipt = computed(
   () => userStore.isSuperAdmin || userStore.userData?.role === 'staff'
 )
-
-const isSendingEmail = ref(false)
-const showEmailModal = ref(false)
-const emailToSend = ref('')
-const lastCreatedReceiptId = ref('')
-const lastCreatedReceiptData = ref<any>(null)
 
 const steps = [
   { id: 'parent', label: 'Category' },
@@ -2179,8 +2137,6 @@ async function submitSale(approval?: SaleApproval) {
 
     void haptics.notify('success')
     emit('receipt-created', receipt)
-    lastCreatedReceiptId.value = receipt.id
-    lastCreatedReceiptData.value = receipt
     pendingSaleId.value = null
     resetForm()
     emit('update:modelValue', false)
@@ -2463,9 +2419,6 @@ const createReceiptLocally = async () => {
     void haptics.notify('success')
     emit('receipt-created', { ...receiptData, id: receiptId })
 
-    lastCreatedReceiptId.value = receiptId
-    lastCreatedReceiptData.value = receiptData
-
     resetForm()
     emit('update:modelValue', false)
   } catch (error: any) {
@@ -2473,55 +2426,6 @@ const createReceiptLocally = async () => {
     alert(`Error creating receipt: ${error.message || 'Unknown error'}`)
   } finally {
     isCreating.value = false
-  }
-}
-
-const isValidEmail = (email: string) => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  return emailRegex.test(email)
-}
-
-const sendReceiptEmail = async (receiptId: string, receiptData: any) => {
-  if (!emailToSend.value || !isValidEmail(emailToSend.value)) {
-    alert('Please enter a valid email address')
-    return
-  }
-
-  isSendingEmail.value = true
-  try {
-    // Note: For CreateReceiptModal, we send receiptData only
-    // The server can generate PDF from receipt data if needed
-    // For now, we'll rely on the HTML email body
-    // To attach PDF, you would need to either:
-    // 1. Open ViewReceiptModal to generate PDF from DOM
-    // 2. Generate PDF on server side from receipt data
-    const response = await authFetch<{ success: boolean; error?: string }>(
-      '/api/receipts/send-email',
-      {
-        method: 'POST',
-        body: {
-          receiptId,
-          receiptNumber: receiptData.receiptNumber,
-          customerEmail: emailToSend.value,
-          receiptData,
-        },
-      }
-    )
-
-    if (!response.success) {
-      const errorMessage =
-        'error' in response && response.error ? String(response.error) : 'Failed to send email'
-      throw new Error(errorMessage)
-    }
-
-    alert('Receipt sent to email successfully!')
-    showEmailModal.value = false
-    emailToSend.value = ''
-  } catch (error: any) {
-    console.error('Error sending receipt email:', error)
-    alert(receiptEmailErrorMessage(error))
-  } finally {
-    isSendingEmail.value = false
   }
 }
 </script>

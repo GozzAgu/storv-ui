@@ -31,6 +31,16 @@ export interface ModulePermission {
  */
 export interface ReceiptsPermission extends ModulePermission {
   refund: boolean
+  /**
+   * Correct a price on a recorded sale or an open stock loan (POST /api/sales/correct-price).
+   * The server works out the new totals and records who changed what and why. Off by default.
+   */
+  correctPrice: boolean
+  /**
+   * Withdraw a sale that was marked sold by mistake: the items go back into stock where they came
+   * from (POST /api/sales/withdraw). Off by default.
+   */
+  withdraw: boolean
 }
 
 export interface StaffPermissions {

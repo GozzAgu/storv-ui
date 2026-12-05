@@ -89,7 +89,7 @@ const cards = [
     title: 'Sales and receipts',
     area: 'Selling',
     tint: 'peach',
-    text: 'Split, part-pay, WhatsApp receipt.',
+    text: 'Split, part-pay, PDF receipt.',
     to: '/features?area=sales#explore',
     src: appShot('sales'),
     alt: 'Storvv sales with receipts, totals, payment method and status',

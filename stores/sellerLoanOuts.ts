@@ -281,5 +281,20 @@ export const useSellerLoanOutsStore = defineStore('sellerLoanOuts', {
     markSellerLoanOutSold(loanId: string) {
       return this.runLoanAction(loanId, 'mark_sold')
     },
+
+    /**
+     * Undo "Mark sold" when it was chosen by mistake: the units are back out with the borrower.
+     * Server only (the owner, or staff with `receipts.withdraw`); not offered in demo mode.
+     */
+    async undoSellerLoanOutSold(loanId: string, reason: string) {
+      assertPlanWritable()
+      const loan = this.loans.find((l) => l.id === loanId)
+      const { useSalesApi } = await import('~/composables/useSalesApi')
+      await useSalesApi().undoStockLoanSold(loanId, reason)
+      new Set(loan?.lines.map((l) => l.folderId) ?? []).forEach((fid) =>
+        invalidateFolderItemCaches(fid)
+      )
+      await this.fetchSellerLoanOuts(true)
+    },
   },
 })

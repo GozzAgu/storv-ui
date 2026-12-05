@@ -17,7 +17,15 @@ const emptyModule = (): ModulePermission => ({
 
 export const FULL_STAFF_PERMISSIONS: StaffPermissions = {
   products: { view: true, create: true, edit: true, delete: true },
-  receipts: { view: true, create: true, edit: true, delete: true, refund: true },
+  receipts: {
+    view: true,
+    create: true,
+    edit: true,
+    delete: true,
+    refund: true,
+    correctPrice: true,
+    withdraw: true,
+  },
   leads: { view: true, create: true, edit: true, delete: true },
   buybacks: { view: true, create: true, edit: true, delete: true },
   sellerLoans: { view: true, create: true, edit: true, delete: true },
@@ -27,7 +35,7 @@ export const FULL_STAFF_PERMISSIONS: StaffPermissions = {
 
 export const EMPTY_STAFF_PERMISSIONS: StaffPermissions = {
   products: emptyModule(),
-  receipts: { ...emptyModule(), refund: false },
+  receipts: { ...emptyModule(), refund: false, correctPrice: false, withdraw: false },
   leads: emptyModule(),
   buybacks: emptyModule(),
   sellerLoans: emptyModule(),
@@ -85,6 +93,9 @@ export function deriveDefaultPermissions(staff: LegacyStaffAccessFields): StaffP
     edit: isManager,
     delete: false,
     refund: hadRefundAccess,
+    // Changing money or stock on a recorded sale: the owner turns these on for each person
+    correctPrice: false,
+    withdraw: false,
   }
 
   const leads: ModulePermission = {
@@ -129,7 +140,14 @@ export function normalizeStaffPermissions(
   const derived = deriveDefaultPermissions(legacy)
   return {
     products: permissions.products ?? derived.products,
-    receipts: permissions.receipts ?? derived.receipts,
+    // Matrices saved before a receipts action existed don't have it: it starts off
+    receipts: permissions.receipts
+      ? {
+          ...permissions.receipts,
+          correctPrice: permissions.receipts.correctPrice === true,
+          withdraw: permissions.receipts.withdraw === true,
+        }
+      : derived.receipts,
     leads: permissions.leads ?? derived.leads,
     buybacks: permissions.buybacks ?? derived.buybacks,
     sellerLoans: permissions.sellerLoans ?? derived.sellerLoans,
@@ -203,6 +221,8 @@ export function hasAnyModuleManageAccess(permissions: StaffPermissions): boolean
     permissions.receipts.edit ||
     permissions.receipts.delete ||
     permissions.receipts.refund ||
+    permissions.receipts.correctPrice ||
+    permissions.receipts.withdraw ||
     // Leads create/edit are baseline for staff (same idea as receipts.create); only delete elevates.
     permissions.leads.delete ||
     isModuleManaging(permissions.buybacks) ||
@@ -262,6 +282,8 @@ export function summarizeStaffPermissions(
     !permissions.receipts.edit &&
     !permissions.receipts.delete &&
     !permissions.receipts.refund &&
+    !permissions.receipts.correctPrice &&
+    !permissions.receipts.withdraw &&
     !permissions.leads.delete &&
     !isModuleManaging(permissions.buybacks) &&
     !permissions.sellerLoans.delete &&

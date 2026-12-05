@@ -18,9 +18,9 @@ import {
   BarChart3,
   Boxes,
   Building2,
+  FileDown,
   FileSpreadsheet,
   HandCoins,
-  MessageCircle,
   ReceiptText,
   ScanBarcode,
   UserCog,
@@ -44,7 +44,7 @@ const features: MkNavMenuItem[] = [
     icon: ReceiptText,
     title: 'Sales and receipts',
     tint: 'peach',
-    text: 'Ring up a sale in seconds and send the receipt on WhatsApp.',
+    text: 'Ring up a sale in seconds and download the receipt as a PDF.',
     to: '/features?area=sales#explore',
   },
   {
@@ -78,7 +78,7 @@ const features: MkNavMenuItem[] = [
 ]
 
 const builtIn: MkNavMenuSideItem[] = [
-  { icon: MessageCircle, label: 'WhatsApp and PDF receipts' },
+  { icon: FileDown, label: 'Downloadable PDF receipts' },
   { icon: FileSpreadsheet, label: 'Excel import and export' },
   { icon: ScanBarcode, label: 'Camera barcode scanning' },
   { icon: WifiOff, label: 'Offline selling' },

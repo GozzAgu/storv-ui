@@ -16,7 +16,7 @@ import {
   startCheckout,
 } from '~/server/utils/payments/links'
 import { OPS_ALERTS_COLLECTION } from '~/server/utils/payments/ops-alert'
-import { buildReceiptView, type ReceiptView } from '~/server/utils/receipt-view'
+import { buildReceiptView } from '~/server/utils/receipt-view'
 import { PAYOUTS_COLLECTION, payoutDocId, type PaystackCall } from '~/server/utils/payments/payout'
 
 const ORIGIN = 'https://app.example.test'
@@ -451,78 +451,16 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('Payments V2 webhook (emul
       return JSON.stringify(docs.map((d) => ('docs' in d ? d.docs.map((x) => x.data()) : d.data())))
     }
 
-    it('emails the payer one server-built receipt and never stores the address', async () => {
+    it('never emails the payer and never stores their address', async () => {
       const s = await seed()
       const { link, refs } = await linkWithCheckout(s)
-      const sendPayerReceipt = vi.fn(async (_to: string, _view: ReceiptView) => undefined)
-      const deps = { paystack: paystackMock(link.amountKobo), enabled: true, sendPayerReceipt }
-
-      await Promise.all(Array.from({ length: 5 }, () => handleLinkCharge(db, refs[0], deps)))
-      await handleLinkCharge(db, refs[0], deps)
-
-      expect(sendPayerReceipt).toHaveBeenCalledTimes(1)
-      const [to, view] = sendPayerReceipt.mock.calls[0]!
-      expect(to).toBe(PAYER_EMAIL)
-      expect(view).toMatchObject({
-        receiptNumber: 'R-1',
-        storeName: 'Main Shop',
-        v2: true,
-        balanceDueKobo: 0,
-        payments: [{ methodLabel: 'Payment link', amountKobo: 10_000, status: 'confirmed' }],
-      })
-      expect((await attemptData(link.linkId, refs[0]!)).payerReceipt).toMatchObject({
-        status: 'sent',
-      })
-      expect(await everythingFor(s, link.linkId, refs[0]!)).not.toContain('payer.private')
-    })
-
-    it('records a failed payer email without failing the payment', async () => {
-      const s = await seed()
-      const { link, refs } = await linkWithCheckout(s)
-      const sendPayerReceipt = vi.fn(async () => {
-        throw new Error(`Resend rejected ${PAYER_EMAIL}`)
-      })
       const res = await handleLinkCharge(db, refs[0], {
         paystack: paystackMock(link.amountKobo),
         enabled: true,
-        sendPayerReceipt,
       })
       expect(res).toEqual({ httpStatus: 200, outcome: 'applied' })
-      expect((await attemptData(link.linkId, refs[0]!)).payerReceipt).toMatchObject({
-        status: 'failed',
-      })
-      const logged = (console.error as unknown as ReturnType<typeof vi.fn>).mock.calls
-        .flat()
-        .join(' ')
-      expect(logged).toContain('payments-payer-receipt-failed')
-      expect(logged).not.toContain('payer.private')
-    })
-
-    it('sends no receipt when Paystack has no address, or when the sale was cancelled', async () => {
-      const s1 = await seed()
-      const a = await linkWithCheckout(s1)
-      const send = vi.fn(async () => undefined)
-      await handleLinkCharge(db, a.refs[0], {
-        paystack: paystackMock(a.link.amountKobo, { customer: {} }),
-        enabled: true,
-        sendPayerReceipt: send,
-      })
-      expect((await attemptData(a.link.linkId, a.refs[0]!)).payerReceipt).toMatchObject({
-        status: 'no_address',
-      })
-
-      const s2 = await seed()
-      const b = await linkWithCheckout(s2)
-      await revokePaymentLink(db, s2.cashier, { linkId: b.link.linkId, reason: 'gone' })
-      await handleLinkCharge(db, b.refs[0], {
-        paystack: paystackMock(b.link.amountKobo),
-        enabled: true,
-        sendPayerReceipt: send,
-      })
-      expect((await attemptData(b.link.linkId, b.refs[0]!)).payerReceipt).toMatchObject({
-        status: 'skipped',
-      })
-      expect(send).not.toHaveBeenCalled()
+      expect((await attemptData(link.linkId, refs[0]!)).payerReceipt).toBeUndefined()
+      expect(await everythingFor(s, link.linkId, refs[0]!)).not.toContain('payer.private')
     })
 
     it('tells the owner and the link creator a payment was received, with no customer details', async () => {
