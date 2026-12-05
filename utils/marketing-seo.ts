@@ -9,7 +9,7 @@ export const SITE_NAME = 'Storvv'
 /** 1200×630 link-preview image (WhatsApp, LinkedIn, X, Facebook). */
 export const SHARE_IMAGE = {
   // Versioned so WhatsApp, LinkedIn and X fetch the image again after it changes
-  url: `${SITE_URL}/og/storvv-share.png?v=2026-12-02b`,
+  url: `${SITE_URL}/og/storvv-share.png?v=2026-12-05`,
   width: 1200,
   height: 630,
   alt: 'Storvv: never lose track of a phone. Stock control for phone, laptop and gadget dealers in Nigeria',
