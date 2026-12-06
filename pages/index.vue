@@ -87,7 +87,7 @@ const signupUrl = useMarketingSignupUrl()
 const contactOpen = ref(false)
 
 useMarketingSeo({
-  title: 'Storvv · Point of sale and inventory for gadget stores and every retail shop',
+  title: 'Storvv · Point of sale and inventory for every kind of business',
   description:
     'Point of sale and inventory software built for phone, laptop and gadget stores in Nigeria, and ready for any shop with stock. Track every item by IMEI, serial or count, take trade-ins and part payments, run every branch and download every receipt as a PDF. Free for one store.',
   path: '/',

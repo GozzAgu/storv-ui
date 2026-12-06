@@ -6,7 +6,7 @@
         <div class="mk-legal-head">
           <p class="mk-eyebrow">Legal</p>
           <h1 id="legal-title" class="mk-h1">Privacy Policy</h1>
-          <p class="mk-muted">Storvv: point of sale for gadget stores and every retail shop</p>
+          <p class="mk-muted">Storvv: point of sale for every kind of business</p>
           <p class="mk-muted">Last updated: May 9, 2026</p>
         </div>
       </div>
