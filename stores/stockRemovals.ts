@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { getDocs, limit, orderBy, query } from 'firebase/firestore'
+import { fetchAllOrdered } from '~/utils/firestore-ordered-page'
 import { useFirestore } from '~/composables/useFirestore'
 import { useAuthStore } from '~/stores/auth'
 import type { InventoryFolder, InventoryItem } from '~/stores/inventory'
@@ -18,7 +18,6 @@ import {
 
 /** Products deleted, removed with a category, or counted down, for the current branch. */
 
-const FETCH_LIMIT = 500
 const KINDS: StockRemovalKind[] = ['deleted', 'category_deleted', 'count_reduced']
 
 function iso(v: unknown): string | null {
@@ -96,14 +95,10 @@ export const useStockRemovalsStore = defineStore('stockRemovals', {
       this.loading = true
       this.error = null
       try {
-        const snap = await getDocs(
-          query(
-            getStockRemovalsCollection(db, userId, storeId),
-            orderBy('createdAt', 'desc'),
-            limit(FETCH_LIMIT)
-          )
+        this.removals = await fetchAllOrdered(
+          getStockRemovalsCollection(db, userId, storeId),
+          { orderField: 'createdAt', map: (id, data) => mapStockRemovalDoc(id, data) }
         )
-        this.removals = snap.docs.map((d) => mapStockRemovalDoc(d.id, d.data()))
         this.lastFetchedStoreId = storeId
       } catch (err) {
         console.error('[stockRemovals] fetch failed', err)

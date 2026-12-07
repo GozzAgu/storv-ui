@@ -35,7 +35,6 @@ export default defineEventHandler(async (event) => {
     .collection('stores')
     .doc(storeId)
     .collection('storefrontInquiries')
-    .limit(200)
     .get()
 
   const toMillis = (v: unknown): number => {

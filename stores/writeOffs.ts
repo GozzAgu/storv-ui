@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { getDocs, limit, orderBy, query } from 'firebase/firestore'
+import { fetchAllOrdered } from '~/utils/firestore-ordered-page'
 import { useFirestore } from '~/composables/useFirestore'
 import { useAuthStore } from '~/stores/auth'
 import { useInventoryStore } from '~/stores/inventory'
@@ -21,8 +21,6 @@ import {
  * Stock write-offs for the current branch. Read from Firestore; created through the server, which
  * moves the stock in the same step. Demo mode keeps them in memory.
  */
-
-const FETCH_LIMIT = 500
 
 function iso(v: unknown): string | null {
   if (!v) return null
@@ -116,14 +114,10 @@ export const useWriteOffsStore = defineStore('writeOffs', {
       this.loading = true
       this.error = null
       try {
-        const snap = await getDocs(
-          query(
-            getStockWriteOffsCollection(db, userId, storeId),
-            orderBy('createdAt', 'desc'),
-            limit(FETCH_LIMIT)
-          )
-        )
-        this.writeOffs = snap.docs.map((d) => mapWriteOffDoc(d.id, d.data()))
+        this.writeOffs = await fetchAllOrdered(getStockWriteOffsCollection(db, userId, storeId), {
+          orderField: 'createdAt',
+          map: (id, data) => mapWriteOffDoc(id, data),
+        })
         this.lastFetchedStoreId = storeId
       } catch (err) {
         console.error('[writeOffs] fetch failed', err)

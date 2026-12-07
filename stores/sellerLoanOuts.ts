@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { assertPlanWritable } from '~/utils/plan-view-only'
-import { getDocs, query, orderBy, limit } from 'firebase/firestore'
+import { fetchAllOrdered } from '~/utils/firestore-ordered-page'
 
 import { useFirestore } from '~/composables/useFirestore'
 import { useAuthStore } from '~/stores/auth'
@@ -143,8 +143,10 @@ export const useSellerLoanOutsStore = defineStore('sellerLoanOuts', {
       this.error = null
       try {
         const col = getSellerLoanOutsCollection(db, userId, storeId)
-        const snap = await getDocs(query(col, orderBy('createdAt', 'desc'), limit(200)))
-        this.loans = snap.docs.map((d) => mapLoanDoc(d.id, d.data() as Record<string, unknown>))
+        this.loans = await fetchAllOrdered(col, {
+          orderField: 'createdAt',
+          map: (id, data) => mapLoanDoc(id, data),
+        })
         this.lastFetchedStoreId = storeId
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : 'Failed to load stock loans'
