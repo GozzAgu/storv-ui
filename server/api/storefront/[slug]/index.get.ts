@@ -41,7 +41,6 @@ export default defineEventHandler(async (event) => {
     .doc(slug)
     .collection('items')
     .where('isListed', '==', true)
-    .limit(200)
     .get()
 
   let items = itemsSnap.docs

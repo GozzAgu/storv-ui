@@ -17,12 +17,11 @@ export default defineEventHandler(async (event) => {
   await requireStoreReadAccess(auth.uid, ownerUserId, storeId)
 
   const adminDb = getAdminFirestore()
-  // Two equality filters (no composite index needed); sort in memory.
+  // Every link for this store. Sorted below; a limit here used to hide the rest.
   const snap = await adminDb
     .collection('paymentLinks')
     .where('ownerUserId', '==', ownerUserId)
     .where('storeId', '==', storeId)
-    .limit(200)
     .get()
 
   const origin = getRequestURL(event).origin

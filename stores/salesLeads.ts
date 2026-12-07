@@ -1,13 +1,13 @@
 import { defineStore } from 'pinia'
 import { assertPlanWritable } from '~/utils/plan-view-only'
+import { fetchAllOrdered } from '~/utils/firestore-ordered-page'
 import {
   doc,
   getDoc,
   getDocs,
   query,
   where,
-  orderBy,
-  limit,
+  type DocumentData,
   setDoc,
   updateDoc,
   deleteDoc,
@@ -226,8 +226,10 @@ export const useSalesLeadsStore = defineStore('salesLeads', {
       this.error = null
       try {
         const col = getSalesLeadsCollection(db, userId, storeId)
-        const snap = await getDocs(query(col, orderBy('createdAt', 'desc'), limit(200)))
-        this.leads = snap.docs.map((d) => mapLeadDoc(d.id, d.data() as Record<string, unknown>))
+        this.leads = await fetchAllOrdered(col, {
+          orderField: 'createdAt',
+          map: (id, data) => mapLeadDoc(id, data),
+        })
         this.lastFetchedStoreId = storeId
       } catch (e: unknown) {
         this.error = e instanceof Error ? e.message : 'Failed to load sales leads'
@@ -321,22 +323,21 @@ export const useSalesLeadsStore = defineStore('salesLeads', {
       }
 
       const eventsCol = getLeadEventsCollection(db, ownerId, branchId)
+      const mapEvent = (id: string, data: DocumentData) =>
+        mapEventDoc(id, data as Record<string, unknown>)
       try {
-        const eventsSnap = await getDocs(
-          query(eventsCol, where('leadId', '==', leadId), orderBy('createdAt', 'desc'), limit(100))
-        )
-        this.events = eventsSnap.docs.map((d) =>
-          mapEventDoc(d.id, d.data() as Record<string, unknown>)
-        )
+        this.events = await fetchAllOrdered(eventsCol, {
+          orderField: 'createdAt',
+          filters: [where('leadId', '==', leadId)],
+          map: mapEvent,
+        })
       } catch (indexError: unknown) {
         const err = indexError as { code?: string; message?: string }
         if (err.code !== 'failed-precondition' && !err.message?.includes('index')) {
           throw indexError
         }
 
-        const fallbackSnap = await getDocs(
-          query(eventsCol, where('leadId', '==', leadId), limit(100))
-        )
+        const fallbackSnap = await getDocs(query(eventsCol, where('leadId', '==', leadId)))
         this.events = fallbackSnap.docs
           .map((d) => mapEventDoc(d.id, d.data() as Record<string, unknown>))
           .sort((a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0))

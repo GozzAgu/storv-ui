@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
 
   const [summarySnap, inquiriesSnap] = await Promise.all([
     storeRef.collection('storefrontAnalytics').doc('summary').get(),
-    storeRef.collection('storefrontInquiries').limit(200).get(),
+    storeRef.collection('storefrontInquiries').get(),
   ])
 
   const summary = summarySnap.exists ? summarySnap.data() || {} : {}

@@ -158,11 +158,14 @@
           </tfoot>
         </table>
       </div>
-      <div v-if="filtered.length > visible.length" class="s-log__more">
-        <SButton variant="ghost" size="sm" @click="limit += 50">
-          Show more ({{ filtered.length - visible.length }} left)
-        </SButton>
-      </div>
+      <SPagination
+        :current-page="currentPage"
+        v-model:page-size="rowsPerPage"
+        :page-size-options="pageSizeOptions"
+        :total="filtered.length"
+        label="Stock out log pagination"
+        @page-change="(page: number) => (currentPage = page)"
+      />
     </template>
 
     <p v-if="olderHidden > 0" class="s-callout s-log__plan">
@@ -185,7 +188,9 @@ import SBadge from '~/components/s/SBadge.vue'
 import SButton from '~/components/s/SButton.vue'
 import SCard from '~/components/s/SCard.vue'
 import SEmptyState from '~/components/s/SEmptyState.vue'
+import SPagination from '~/components/s/SPagination.vue'
 import SSearch from '~/components/s/SSearch.vue'
+import { useTablePageSize } from '~/composables/useTablePageSize'
 import SSelect from '~/components/s/SSelect.vue'
 import SHoverCard from '~/components/s/SHoverCard.vue'
 import StockOutReasonCard from '~/components/supplier-returns/StockOutReasonCard.vue'
@@ -234,7 +239,8 @@ const { formatCurrency } = usePreferences()
 
 const search = ref('')
 const typeFilter = ref<'all' | StockOutEntryType>('all')
-const limit = ref(50)
+const currentPage = ref(1)
+const { pageSize: rowsPerPage, pageSizeOptions } = useTablePageSize('stock-out-log', 'log')
 const restoringId = ref<string | null>(null)
 const error = ref('')
 
@@ -452,7 +458,10 @@ const filtered = computed(() => {
     )
   })
 })
-const visible = computed(() => filtered.value.slice(0, limit.value))
+const visible = computed(() => {
+  const start = (currentPage.value - 1) * rowsPerPage.value
+  return filtered.value.slice(start, start + rowsPerPage.value)
+})
 /** Restored deletions came back into stock, so they are listed but not counted as stock out. */
 const filteredTotals = computed(() => {
   const rows = filtered.value.filter((e) => !e.restored)
@@ -470,7 +479,7 @@ const emptyTitle = computed(() =>
 )
 
 watch([search, typeFilter], () => {
-  limit.value = 50
+  currentPage.value = 1
 })
 
 async function restore(removalId: string) {
@@ -545,12 +554,6 @@ watch(
 .s-log__muted {
   color: var(--s-text-muted);
   font: var(--s-text-small);
-}
-
-.s-log__more {
-  display: flex;
-  justify-content: center;
-  padding: var(--s-space-2);
 }
 
 .s-log__error {

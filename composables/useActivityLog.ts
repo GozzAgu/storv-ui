@@ -2,7 +2,8 @@
  * Activity logs for security auditing: track who changed what in inventory (and future entities).
  */
 
-import { doc, setDoc, getDocs, query, orderBy, limit, serverTimestamp } from 'firebase/firestore'
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore'
+import { fetchAllOrdered } from '~/utils/firestore-ordered-page'
 import { useFirestore } from '~/composables/useFirestore'
 import { getActivityLogsCollection } from '~/composables/useFirestorePaths'
 import { getQueryUserId } from '~/composables/useFirestorePaths'
@@ -205,19 +206,14 @@ export async function logActivity(params: LogActivityParams): Promise<void> {
   }
 }
 
-/** Default max documents to load; client-side search/pagination slice this set. */
-export const ACTIVITY_LOGS_FETCH_LIMIT = 500
-
-/** Fetch recent activity logs for the current store. */
-export async function fetchActivityLogs(
-  limitCount: number = ACTIVITY_LOGS_FETCH_LIMIT
-): Promise<ActivityLog[]> {
+/** Every activity event for the current store, newest first. The page turns them. */
+export async function fetchActivityLogs(): Promise<ActivityLog[]> {
   const { isDemoModeActive } = await import('~/utils/demo-mode')
   if (isDemoModeActive()) {
     const { getDemoActivityLogs } = await import('~/utils/demo-bridge')
     const { getCurrentStoreId } = await import('~/composables/useCurrentStore')
     const storeId = (await getCurrentStoreId()) ?? ''
-    return getDemoActivityLogs(storeId).slice(0, limitCount)
+    return getDemoActivityLogs(storeId)
   }
 
   const db = useFirestore().getFirestoreInstance()
@@ -232,22 +228,21 @@ export async function fetchActivityLogs(
   const storeId = await getCurrentStoreId()
   if (!storeId) return []
   const logsRef = getActivityLogsCollection(db, userId, storeId)
-  const q = query(logsRef, orderBy('createdAt', 'desc'), limit(limitCount))
-  const snapshot = await getDocs(q)
-  return snapshot.docs.map((d) => {
-    const data = d.data()
-    return {
-      id: d.id,
-      userId: data.userId ?? '',
-      userDisplayName: data.userDisplayName ?? 'Unknown',
-      action: data.action ?? 'updated',
-      entityType: data.entityType ?? 'item',
-      entityId: data.entityId ?? '',
-      entityName: normalizeActivityLogText((data.entityName as string | undefined) ?? '-'),
-      storeId: data.storeId ?? storeId,
-      createdAt: data.createdAt?.toDate?.() ?? new Date(data.createdAt),
-      details: sanitizeActivityDetails(data.details),
-    } as ActivityLog
+  return fetchAllOrdered(logsRef, {
+    orderField: 'createdAt',
+    map: (id, data) =>
+      ({
+        id,
+        userId: data.userId ?? '',
+        userDisplayName: data.userDisplayName ?? 'Unknown',
+        action: data.action ?? 'updated',
+        entityType: data.entityType ?? 'item',
+        entityId: data.entityId ?? '',
+        entityName: normalizeActivityLogText((data.entityName as string | undefined) ?? '-'),
+        storeId: data.storeId ?? storeId,
+        createdAt: data.createdAt?.toDate?.() ?? new Date(data.createdAt),
+        details: sanitizeActivityDetails(data.details),
+      }) as ActivityLog,
   })
 }
 

@@ -65,10 +65,6 @@
     </SCard>
 
     <template v-else>
-      <p v-if="reachedFetchCap" class="s-notice">
-        Showing the newest {{ fetchLimit }} events. Search to find older ones.
-      </p>
-
       <section class="s-table-card s-activity-card" aria-label="Activity">
         <div class="s-table-card__head">
           <STabs v-model="actionFilter" :tabs="webActionTabs" label="Filter by action" />
@@ -243,7 +239,6 @@ import SHoverCard from '~/components/s/SHoverCard.vue'
 import ActivityDetailCard from '~/components/activity/ActivityDetailCard.vue'
 import type { ActivityAction, ActivityEntityType, ActivityLog } from '~/composables/useActivityLog'
 import {
-  ACTIVITY_LOGS_FETCH_LIMIT,
   activityActionLabel,
   activityEntityTypeLabel,
   activityLogDetailSubtitle,
@@ -271,7 +266,6 @@ const searchQuery = ref('')
 const actionFilter = ref<'all' | ActivityAction>('all')
 const currentPage = ref(1)
 const { pageSize: rowsPerPage, pageSizeOptions } = useTablePageSize('activity', 'log')
-const fetchLimit = ACTIVITY_LOGS_FETCH_LIMIT
 const loading = ref(true)
 const fetchError = ref<string | null>(null)
 
@@ -281,8 +275,6 @@ const actionTabs: Array<{ value: 'all' | ActivityAction; label: string }> = [
   { value: 'updated', label: 'Updated' },
   { value: 'deleted', label: 'Deleted' },
 ]
-
-const reachedFetchCap = computed(() => allLogs.value.length >= fetchLimit)
 
 const filteredLogs = computed(() => {
   let list = allLogs.value
@@ -483,7 +475,7 @@ async function loadLogs(force = false) {
     if (inventoryStore.folders.length === 0) {
       await inventoryStore.fetchFolders().catch(() => {})
     }
-    const freshLogs = await fetchActivityLogs(fetchLimit)
+    const freshLogs = await fetchActivityLogs()
     allLogs.value = freshLogs
     if (storeId.value) {
       cachedActivityLogs = { storeId: storeId.value, logs: freshLogs, fetchedAt: Date.now() }

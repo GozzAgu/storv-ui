@@ -2,14 +2,11 @@ import { defineStore } from 'pinia'
 import { assertPlanWritable } from '~/utils/plan-view-only'
 import {
   doc,
-  getDocs,
-  query,
-  orderBy,
-  limit,
   serverTimestamp,
   writeBatch,
 } from 'firebase/firestore'
 
+import { fetchAllOrdered } from '~/utils/firestore-ordered-page'
 import { useFirestore } from '~/composables/useFirestore'
 import { useAuthStore } from '~/stores/auth'
 import { useInventoryStore } from '~/stores/inventory'
@@ -126,10 +123,10 @@ export const useCustomerBuybacksStore = defineStore('customerBuybacks', {
       this.error = null
       try {
         const col = getCustomerBuybacksCollection(db, userId, storeId)
-        const snap = await getDocs(query(col, orderBy('createdAt', 'desc'), limit(200)))
-        this.buybacks = snap.docs.map((d) =>
-          mapBuybackDoc(d.id, d.data() as Record<string, unknown>)
-        )
+        this.buybacks = await fetchAllOrdered(col, {
+          orderField: 'createdAt',
+          map: (id, data) => mapBuybackDoc(id, data),
+        })
         this.lastFetchedStoreId = storeId
       } catch (e: unknown) {
         const msg = e instanceof Error ? e.message : 'Failed to load buybacks'

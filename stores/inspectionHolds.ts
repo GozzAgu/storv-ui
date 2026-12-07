@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { getDocs, limit, orderBy, query } from 'firebase/firestore'
+import { fetchAllOrdered } from '~/utils/firestore-ordered-page'
 import { useFirestore } from '~/composables/useFirestore'
 import { useAuthStore } from '~/stores/auth'
 import { useInventoryStore } from '~/stores/inventory'
@@ -21,7 +21,6 @@ import type {
  * decisions go through the server. Demo mode keeps held items in memory.
  */
 
-const FETCH_LIMIT = 300
 const STATUSES: InspectionHoldStatus[] = ['held', 'restocked', 'to_supplier', 'written_off']
 
 function iso(v: unknown): string | null {
@@ -116,14 +115,10 @@ export const useInspectionHoldsStore = defineStore('inspectionHolds', {
       this.loading = true
       this.error = null
       try {
-        const snap = await getDocs(
-          query(
-            getInspectionHoldsCollection(db, userId, storeId),
-            orderBy('heldAt', 'desc'),
-            limit(FETCH_LIMIT)
-          )
-        )
-        this.holds = snap.docs.map((d) => mapInspectionHoldDoc(d.id, d.data()))
+        this.holds = await fetchAllOrdered(getInspectionHoldsCollection(db, userId, storeId), {
+          orderField: 'heldAt',
+          map: (id, data) => mapInspectionHoldDoc(id, data),
+        })
         this.lastFetchedStoreId = storeId
       } catch (err) {
         console.error('[inspectionHolds] fetch failed', err)

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { getDocs, limit, orderBy, query } from 'firebase/firestore'
+import { fetchAllOrdered } from '~/utils/firestore-ordered-page'
 import { useFirestore } from '~/composables/useFirestore'
 import { useAuthStore } from '~/stores/auth'
 import { getQueryUserId, getSupplierReturnsCollection } from '~/composables/useFirestorePaths'
@@ -24,7 +24,6 @@ import { RESTOCK_OUTCOMES, SUPPLIER_RETURN_OUTCOME_LABELS } from '~/types/suppli
  * Demo mode keeps sample rows in memory instead.
  */
 
-const FETCH_LIMIT = 500
 const STATUSES: SupplierReturnStatus[] = ['ready', 'with_supplier', 'resolved', 'rejected']
 
 function iso(v: unknown): string | null {
@@ -214,14 +213,10 @@ export const useSupplierReturnsStore = defineStore('supplierReturns', {
       this.loading = true
       this.error = null
       try {
-        const snap = await getDocs(
-          query(
-            getSupplierReturnsCollection(db, userId, storeId),
-            orderBy('createdAt', 'desc'),
-            limit(FETCH_LIMIT)
-          )
-        )
-        this.returns = snap.docs.map((d) => mapSupplierReturnDoc(d.id, d.data()))
+        this.returns = await fetchAllOrdered(getSupplierReturnsCollection(db, userId, storeId), {
+          orderField: 'createdAt',
+          map: (id, data) => mapSupplierReturnDoc(id, data),
+        })
         this.lastFetchedStoreId = storeId
       } catch (err) {
         console.error('[supplierReturns] fetch failed', err)

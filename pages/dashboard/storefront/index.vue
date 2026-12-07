@@ -329,7 +329,7 @@
 import { useTablePageSize } from '~/composables/useTablePageSize'
 import { friendlyDisplayMessage } from '~/utils/friendly-error'
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue'
-import { getDocs, limit, query } from 'firebase/firestore'
+import { getDocs, query } from 'firebase/firestore'
 import {
   CircleCheck,
   CreditCard,
@@ -729,7 +729,7 @@ async function load() {
     if (!db) throw new Error(CLOUD_UNAVAILABLE_MESSAGE)
 
     const col = getStorefrontInquiriesCollection(db, ownerUserId, storeId)
-    const snap = await getDocs(query(col, limit(200)))
+    const snap = await getDocs(query(col))
     const rows = snap.docs.map((d) => mapInquiryDoc(d.id, d.data() as Record<string, unknown>))
     rows.sort((a, b) => b.createdAtMs - a.createdAtMs)
 
