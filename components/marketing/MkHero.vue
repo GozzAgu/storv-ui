@@ -21,7 +21,7 @@
               >Never lose track<span class="mkh__of mkh__of--phone"> of</span></span
             >
             <span class="mkh__title-line">
-              <span class="mkh__of mkh__of--wide">of</span>
+              <span class="mkh__of mkh__of--wide">of </span>
               <span
                 class="mkh__word"
                 :style="{ width: wordWidths[word] ? `${wordWidths[word]}px` : undefined }"
