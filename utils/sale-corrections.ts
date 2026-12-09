@@ -14,11 +14,19 @@ export interface CorrectableSale {
   isSwapIn?: boolean
   tradeLoanId?: string
   items?: unknown[]
+  /** `stock_loan`: recorded by "mark sold" on a loan; undone from the loan, not withdrawn. */
+  source?: string
+  /** Money refunded so far; a sale with any refund can't be corrected or withdrawn. */
+  refundedAmount?: number
   date?: Date | string | { toDate?: () => Date } | null
 }
 
 function isV2(sale: CorrectableSale): boolean {
   return sale.paymentsV2 === true || !!sale.paymentSummary
+}
+
+function hasRefund(sale: CorrectableSale): boolean {
+  return (Number(sale.refundedAmount) || 0) > 0
 }
 
 function saleTime(sale: CorrectableSale): number {
@@ -35,6 +43,7 @@ export function saleAllowsPriceCorrection(sale: CorrectableSale): boolean {
   return (
     (sale.status === 'completed' || sale.status === 'balance_due') &&
     !isV2(sale) &&
+    !hasRefund(sale) &&
     (sale.items?.length ?? 0) > 0
   )
 }
@@ -49,6 +58,7 @@ export function saleAllowsWithdrawal(
   now = Date.now()
 ): boolean {
   if (sale.status !== 'completed' || isV2(sale) || sale.isSwapIn || sale.tradeLoanId) return false
+  if (hasRefund(sale) || sale.source === 'stock_loan') return false
   if ((sale.items?.length ?? 0) === 0) return false
   return isOwner || now - saleTime(sale) <= WITHDRAW_WINDOW_MS
 }

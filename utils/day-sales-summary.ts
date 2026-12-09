@@ -1,5 +1,10 @@
 import type { Receipt } from '~/stores/receipts'
 import { receiptAmountPaid, receiptBalanceDue, roundMoney } from '~/utils/receipt-balance'
+import {
+  receiptHasRefund,
+  receiptRefundedAmount,
+  tendersAfterRefunds,
+} from '~/utils/receipt-refunds'
 
 export type DaySalesMode = 'everyone' | 'mine'
 
@@ -91,17 +96,29 @@ function collectedOn(receipt: Receipt): number {
   return receipt.status === 'completed' ? receipt.total || 0 : receiptAmountPaid(receipt)
 }
 
-/** How a sale's collected money splits across payment methods. */
+/** How a sale's collected money splits across payment methods, after any partial refunds. */
 function tendersOf(receipt: Receipt): DaySalesTender[] {
+  return tendersAfterRefunds(grossTendersOf(receipt), receipt.refunds)
+}
+
+function grossTendersOf(receipt: Receipt): DaySalesTender[] {
   const payments = (receipt.payments ?? []).filter((p) => (p.amount || 0) > 0)
   const paymentsList = payments.map((p) => ({ method: p.method, amount: p.amount }))
   if (receipt.status === 'completed') {
     const split = (receipt.splitPayments ?? []).filter((p) => (p.amount || 0) > 0)
     if (split.length > 0) return split.map((p) => ({ method: p.method, amount: p.amount }))
     // Paid off in instalments: `paymentMethod` only holds the last one.
-    const paidInFull = payments.reduce((s, p) => s + p.amount, 0) >= (receipt.total || 0) - 0.01
+    const paidInFull =
+      payments.reduce((s, p) => s + p.amount, 0) >=
+      (receipt.total || 0) + receiptRefundedAmount(receipt) - 0.01
     if (payments.length > 0 && paidInFull) return paymentsList
-    return [{ method: receipt.paymentMethod, amount: receipt.total || 0 }]
+    // The total is already net of partial refunds; start from what was paid, refunds come off after
+    return [
+      {
+        method: receipt.paymentMethod,
+        amount: (receipt.total || 0) + receiptRefundedAmount(receipt),
+      },
+    ]
   }
   if (payments.length > 0) return paymentsList
   const paid = receiptAmountPaid(receipt)
@@ -143,7 +160,8 @@ export function summarizeDaySales(receipts: Receipt[], options: DaySalesOptions)
     return at !== null && at >= dayStart && at < dayEnd
   })
   const sales = onDay.filter(isSale)
-  const refunded = onDay.filter((r) => r.status === 'refunded')
+  // Any refund, whole or partial, on sales made this day
+  const refunded = onDay.filter(receiptHasRefund)
 
   const tenders = new Map<string, DaySalesTender>()
   const products = new Map<string, DaySalesProduct>()
@@ -209,7 +227,7 @@ export function summarizeDaySales(receipts: Receipt[], options: DaySalesOptions)
     owed: roundMoney(owed),
     refunds: {
       count: refunded.length,
-      amount: roundMoney(refunded.reduce((sum, r) => sum + (r.total || 0), 0)),
+      amount: roundMoney(refunded.reduce((sum, r) => sum + receiptRefundedAmount(r), 0)),
     },
     tenders: byAmount([...tenders.values()]),
     products: productRows,

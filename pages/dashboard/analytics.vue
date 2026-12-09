@@ -578,6 +578,7 @@
 </template>
 
 <script setup lang="ts">
+import { receiptHasRefund, receiptRefundedAmount } from '~/utils/receipt-refunds'
 import {
   ref,
   computed,
@@ -1083,18 +1084,20 @@ const lowStockItems = computed(() => {
 const lowStockCount = computed(() => lowStockItems.value.length)
 
 // Refund metrics (period-filtered)
-const refundedReceiptsInPeriod = computed(() =>
-  filteredReceipts.value.filter((r) => r.status === 'refunded')
-)
+// Any refund, whole or partial (a partly refunded sale is still completed)
+const refundedReceiptsInPeriod = computed(() => filteredReceipts.value.filter(receiptHasRefund))
 const refundedCount = computed(() => refundedReceiptsInPeriod.value.length)
 const refundAmount = computed(() =>
-  refundedReceiptsInPeriod.value.reduce((sum, r) => sum + (r.total || 0), 0)
+  refundedReceiptsInPeriod.value.reduce((sum, r) => sum + receiptRefundedAmount(r), 0)
 )
 const completedCountInPeriod = computed(
   () => filteredReceipts.value.filter((r) => r.status === 'completed').length
 )
+const fullyRefundedCountInPeriod = computed(
+  () => filteredReceipts.value.filter((r) => r.status === 'refunded').length
+)
 const refundRate = computed(() => {
-  const total = completedCountInPeriod.value + refundedCount.value
+  const total = completedCountInPeriod.value + fullyRefundedCountInPeriod.value
   return total > 0 ? (refundedCount.value / total) * 100 : 0
 })
 const refundRateText = computed(() => `${refundRate.value.toFixed(1)}% refund rate`)

@@ -66,6 +66,18 @@ export interface DemoReceipt {
   lastEditedAt?: string
   lastEditedByName?: string
   lastEditReason?: string
+  /** Partial refunds: lines that came back while the rest of the sale stayed. */
+  refundedItems?: Array<DemoReceiptLine & { refundedAt: string; refundReason?: string }>
+  refunds?: Array<{
+    at: string
+    byName: string
+    amount: number
+    linesValue: number
+    method: string
+    reason?: string
+    items: Array<{ name: string; quantity: number }>
+  }>
+  refundedAmount?: number
 }
 
 export interface DemoStoreRecord {

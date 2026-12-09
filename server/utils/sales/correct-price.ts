@@ -81,6 +81,14 @@ export function planPriceCorrection(
   if (status !== 'completed' && status !== 'balance_due') {
     conflict('Only completed or outstanding sales can have a price corrected.', 'NOT_CORRECTABLE')
   }
+  // The total of a partly refunded sale can hold an amount the shop kept, which a recount from
+  // the lines would lose.
+  if ((Number(receipt.refundedAmount) || 0) > 0) {
+    conflict(
+      'Some items on this sale were refunded, so its prices can’t be corrected.',
+      'HAS_REFUND'
+    )
+  }
   if (!Array.isArray(linesRaw) || linesRaw.length === 0)
     bad('Choose a price to correct', 'NO_CHANGES')
 

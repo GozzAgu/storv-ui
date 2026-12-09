@@ -1,4 +1,5 @@
 import type { Receipt } from '~/stores/receipts'
+import { isPartlyRefunded } from '~/utils/receipt-refunds'
 
 export type ReceiptStatusTone = 'success' | 'warning' | 'error' | 'neutral'
 
@@ -30,18 +31,26 @@ export function getReceiptStatusLabel(status: Receipt['status']): string {
 }
 
 /**
- * Status as shown on a sale. A refund with items still held for inspection reads "Return
+ * Status as shown on a sale. A sale with some items refunded reads "Partly refunded". A refund with items still held for inspection reads "Return
  * pending" until a manager decides each item; only then does it show as refunded. A sale withdrawn
  * because it was marked sold by mistake reads "Withdrawn".
  */
 export function getReceiptDisplayStatus(
-  receipt: Pick<Receipt, 'status' | 'inspectionPending' | 'withdrawn'>
+  receipt: Pick<Receipt, 'status' | 'inspectionPending' | 'withdrawn'> &
+    Partial<Pick<Receipt, 'total' | 'refundedAmount'>>
 ): {
   label: string
   tone: ReceiptStatusTone
 } {
   if (receipt.status === 'refunded' && receipt.inspectionPending) {
     return { label: 'Return pending', tone: 'warning' }
+  }
+  // Some items refunded, the rest still sold: stays completed so reports count what's left
+  if (isPartlyRefunded(receipt)) {
+    return {
+      label: receipt.inspectionPending ? 'Partly refunded · checking' : 'Partly refunded',
+      tone: 'warning',
+    }
   }
   // Withdrawn (marked sold by mistake) is stored as cancelled, so every report leaves it out
   if (receipt.status === 'cancelled' && receipt.withdrawn) {

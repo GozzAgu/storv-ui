@@ -22,6 +22,13 @@ import {
   type QueuedSale,
 } from '~/utils/sales-outbox'
 
+/** What "mark sold" on a stock loan records as the sale. */
+export interface StockLoanSaleInput {
+  /** Price each unit sold for, per inventory item id; missing = its shelf price. */
+  prices?: Record<string, number>
+  paymentMethod?: string
+}
+
 /**
  * Client for /api/sales/*, /api/stock-loans/* and /api/customer-accounts/*. The server decides
  * prices, totals and stock; this only says what happened. Sales made with no connection are
@@ -253,18 +260,48 @@ export function useSalesApi() {
         '/api/sales/withdraw',
         { receiptId, reason, moneyTaken, ...(lineIndexes.length && { lineIndexes }) }
       ),
+    /** Records the missing sale for every loan of the store marked sold before sales were recorded. */
+    recordMissingStockLoanSales: () =>
+      post<{ ok: true; recorded: number }>('/api/stock-loans/record-missing-sales', {}),
+    /** Records the sale for a loan marked sold before "mark sold" recorded one. */
+    recordStockLoanSale: (loanId: string, sale: StockLoanSaleInput = {}) =>
+      post<{ ok: true; receiptId: string; receiptNumber: string }>('/api/stock-loans/record-sale', {
+        loanId,
+        ...(sale.prices && { prices: sale.prices }),
+        ...(sale.paymentMethod && { paymentMethod: sale.paymentMethod }),
+      }),
     /** Undoes "mark sold" on a stock loan: the units are back out with the borrower. */
     undoStockLoanSold: (loanId: string, reason: string) =>
       post<{ status: 'active'; restored: number }>('/api/stock-loans/undo-sold', {
         loanId,
         reason,
       }),
-    /** `heldItemIds`: "Needs checking" lines, held for inspection instead of going back on sale. */
-    refundSale: (receiptId: string, reason: string, heldItemIds: string[] = []) =>
-      post<{ status: 'refunded'; inspectionHoldIds: string[] }>('/api/sales/refund', {
+    /**
+     * `heldItemIds`: "Needs checking" lines, held for inspection instead of going back on sale.
+     * `lines` refunds only those items ({ index, quantity }); leave it out for the whole sale.
+     * `amount` lowers the money given back (needs a reason); `refundMethod` is how it went back.
+     */
+    refundSale: (
+      receiptId: string,
+      reason: string,
+      heldItemIds: string[] = [],
+      options: {
+        lines?: Array<{ index: number; quantity: number }>
+        amount?: number
+        refundMethod?: string
+      } = {}
+    ) =>
+      post<{
+        status: 'refunded' | 'partly_refunded'
+        inspectionHoldIds: string[]
+        refunded: number
+      }>('/api/sales/refund', {
         receiptId,
         reason,
         ...(heldItemIds.length && { heldItemIds }),
+        ...(options.lines?.length && { lines: options.lines }),
+        ...(typeof options.amount === 'number' && { amount: options.amount }),
+        ...(options.refundMethod && { refundMethod: options.refundMethod }),
       }),
     /** Deletes products; the server records each one (reason, copy of the item, who, when). */
     removeItems: (itemIds: string[], why: DeleteWhy) =>
@@ -330,8 +367,16 @@ export function useSalesApi() {
     cancelStockLoan: (loanId: string) =>
       post<{ status: StockLoanStatus }>('/api/stock-loans/cancel', { loanId }),
     returnStockLoan: (loanId: string) => post<{ ok: true }>('/api/stock-loans/return', { loanId }),
-    markStockLoanSold: (loanId: string) =>
-      post<{ ok: true }>('/api/stock-loans/mark-sold', { loanId }),
+    /**
+     * The borrower sold the units: records a sale for them. `prices` per inventory item id (blank
+     * = shelf price) and how the borrower paid.
+     */
+    markStockLoanSold: (loanId: string, sale: StockLoanSaleInput = {}) =>
+      post<{ ok: true; receiptId?: string; receiptNumber?: string }>('/api/stock-loans/mark-sold', {
+        loanId,
+        ...(sale.prices && { prices: sale.prices }),
+        ...(sale.paymentMethod && { paymentMethod: sale.paymentMethod }),
+      }),
     applyLedgerEntry: (input: {
       customerName: string
       email?: string

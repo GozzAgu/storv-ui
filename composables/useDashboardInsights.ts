@@ -10,6 +10,7 @@ import { isStorefrontDashboardHidden } from '~/utils/storefront-launch'
 import { summarizeDaySales } from '~/utils/day-sales-summary'
 import type { InventoryItem } from '~/stores/inventory'
 import type { Receipt } from '~/stores/receipts'
+import { receiptHasRefund, receiptRefundedAmount } from '~/utils/receipt-refunds'
 
 export type DashboardAlertLevel = 'critical' | 'warning' | 'info'
 
@@ -164,17 +165,16 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
   const pendingReceiptsCount = computed(
     () => receiptsStore.receipts.filter((r) => r.status === 'pending').length
   )
+  /** Sales with any refund, whole or partial. */
   const refundedReceiptsCount = computed(
-    () => receiptsStore.receipts.filter((r) => r.status === 'refunded').length
+    () => receiptsStore.receipts.filter(receiptHasRefund).length
   )
   const balanceDueReceiptsCount = computed(
     () => receiptsStore.receipts.filter((r) => r.status === 'balance_due').length
   )
 
   const refundAmount = computed(() =>
-    receiptsStore.receipts
-      .filter((r) => r.status === 'refunded')
-      .reduce((sum, r) => sum + r.total, 0)
+    receiptsStore.receipts.reduce((sum, r) => sum + receiptRefundedAmount(r), 0)
   )
 
   const outstandingReceipts = computed(() =>

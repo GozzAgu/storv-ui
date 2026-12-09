@@ -2,17 +2,19 @@
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { deleteApp, initializeApp, type App } from 'firebase-admin/app'
-import { Timestamp, getFirestore, type Firestore } from 'firebase-admin/firestore'
+import { FieldValue, Timestamp, getFirestore, type Firestore } from 'firebase-admin/firestore'
 import { resolveStoreActor } from '~/server/utils/sales/actor'
 import { setApprovalPin } from '~/server/utils/sales/approval-pin'
 import { createSale, parseCreateSaleRequest } from '~/server/utils/sales/create-sale'
 import { correctSalePrice, settleCorrection } from '~/server/utils/sales/correct-price'
 import { WITHDRAW_WINDOW_MS, withdrawSale } from '~/server/utils/sales/withdraw'
+import { refundSale } from '~/server/utils/sales/balance'
 import { removeItems } from '~/server/utils/stock-removals'
 import {
   closeStockLoan,
   createStockLoan,
   undoStockLoanSold,
+  recordMissingStockLoanSales,
 } from '~/server/utils/sales/stock-loans'
 
 const OWNER = 'owner1'
@@ -373,8 +375,39 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
           partyName: 'Reseller',
           itemIds: ['iphone'],
         })
-        await closeStockLoan(db, owner, { loanId }, 'sold')
-        expect((await item('iphone').get()).data()?.dateOut).toBeTruthy()
+        const sold = await closeStockLoan(
+          db,
+          owner,
+          { loanId, prices: { iphone: 850_000 }, paymentMethod: 'Transfer' },
+          'sold'
+        )
+        expect((await item('iphone').get()).data()).toMatchObject({
+          dateOut: expect.anything(),
+          soldPrice: 850_000,
+          soldReceiptId: sold.receiptId,
+        })
+        // Recorded as a sale to the borrower, so it shows on the Sales page.
+        const saleRef = store().collection('receipts').doc(String(sold.receiptId))
+        expect((await saleRef.get()).data()).toMatchObject({
+          source: 'stock_loan',
+          sellerLoanOutId: loanId,
+          customerName: 'Reseller',
+          status: 'completed',
+          total: 850_000,
+          paymentMethod: 'Transfer',
+          receiptNumber: sold.receiptNumber,
+          items: [
+            expect.objectContaining({ itemId: 'iphone', price: 850_000, listPrice: 900_000 }),
+          ],
+        })
+        // It is undone from the loan, not withdrawn from Sales.
+        await expect(
+          withdrawSale(db, await actor('withdrawer'), {
+            receiptId: String(sold.receiptId),
+            reason: 'Wrong',
+            moneyTaken: false,
+          })
+        ).rejects.toMatchObject({ data: { code: 'STOCK_LOAN_SALE' } })
 
         await expect(
           undoStockLoanSold(db, await actor('cashier'), { loanId, reason: 'Pressed by mistake' })
@@ -386,9 +419,117 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
 
         const loan = (await store().collection('sellerLoanOuts').doc(loanId).get()).data()
         expect(loan).toMatchObject({ status: 'active', soldUndoneReason: 'Pressed by mistake' })
+        expect(loan?.soldReceiptId).toBeUndefined()
         const phone = (await item('iphone').get()).data()
         expect(phone?.dateOut).toBeUndefined()
+        expect(phone?.soldReceiptId).toBeUndefined()
         expect(phone?.sellerLoanOutId).toBe(loanId)
+        // The recorded sale leaves the totals, saying why.
+        expect((await saleRef.get()).data()).toMatchObject({
+          status: 'cancelled',
+          withdrawn: true,
+          withdrawReason: expect.stringContaining('Pressed by mistake'),
+        })
+      })
+    })
+
+    describe('loans marked sold before sales were recorded', () => {
+      it('get their sale recorded automatically, once', async () => {
+        const owner = await actor('owner1')
+        const { loanId } = await createStockLoan(db, owner, {
+          partyName: 'Reseller',
+          itemIds: ['iphone'],
+        })
+        const sold = await closeStockLoan(db, owner, { loanId }, 'sold')
+        // As the old code left it: sold, with no sale anywhere.
+        await store().collection('receipts').doc(String(sold.receiptId)).delete()
+        const loanRef = store().collection('sellerLoanOuts').doc(loanId)
+        await loanRef.update({
+          soldReceiptId: FieldValue.delete(),
+          soldReceiptNumber: FieldValue.delete(),
+        })
+        await item('iphone').update({
+          soldReceiptId: FieldValue.delete(),
+          soldPrice: FieldValue.delete(),
+        })
+
+        // Staff who can't mark loans sold change nothing.
+        expect(await recordMissingStockLoanSales(db, await actor('cashier'))).toEqual({
+          recorded: 0,
+        })
+        expect(await recordMissingStockLoanSales(db, owner)).toEqual({ recorded: 1 })
+
+        const loan = (await loanRef.get()).data()
+        expect(loan?.soldReceiptId).toBeTruthy()
+        const sale = (await store().collection('receipts').doc(loan?.soldReceiptId).get()).data()
+        expect(sale).toMatchObject({
+          source: 'stock_loan',
+          status: 'completed',
+          total: 900_000,
+          customerName: 'Reseller',
+          createdBy: OWNER,
+          storeId: STORE,
+        })
+        expect((await item('iphone').get()).data()?.soldReceiptId).toBe(loan?.soldReceiptId)
+        // Already recorded: a second visit adds nothing.
+        expect(await recordMissingStockLoanSales(db, owner)).toEqual({ recorded: 0 })
+      })
+    })
+
+    describe('partial refund', () => {
+      it('returns some lines, lowers the total and keeps the sale', async () => {
+        const { receiptId } = await sell([
+          { itemId: 'iphone', quantity: 1 },
+          { itemId: 'usb', quantity: 3 },
+        ])
+        const ref = store().collection('receipts').doc(receiptId)
+        const items = (await ref.get()).data()?.items as Array<{ itemId: string }>
+        const usbIndex = items.findIndex((l) => l.itemId === 'usb')
+
+        // More money back than the lines are worth is refused.
+        await expect(
+          refundSale(db, await actor('manager'), {
+            receiptId,
+            lines: [{ index: usbIndex, quantity: 2 }],
+            amount: 20_000,
+          })
+        ).rejects.toMatchObject({ statusCode: 400 })
+
+        const result = await refundSale(db, await actor('manager'), {
+          receiptId,
+          lines: [{ index: usbIndex, quantity: 2 }],
+          refundMethod: 'Cash',
+        })
+        expect(result.status).toBe('partly_refunded')
+        const after = (await ref.get()).data()
+        expect(after).toMatchObject({
+          status: 'completed',
+          total: 905_000,
+          refundedAmount: 10_000,
+          refundedItems: [expect.objectContaining({ itemId: 'usb', quantity: 2 })],
+        })
+        expect(after?.items).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ itemId: 'iphone' }),
+            expect.objectContaining({ itemId: 'usb', quantity: 1 }),
+          ])
+        )
+        expect((await item('usb').get()).data()?.stock).toBe(9)
+        // A sale with a refund can no longer be withdrawn.
+        await expect(
+          withdrawSale(db, await actor('withdrawer'), {
+            receiptId,
+            reason: 'Rang it up wrong',
+            moneyTaken: false,
+          })
+        ).rejects.toMatchObject({ data: { code: 'HAS_REFUND' } })
+
+        // Refunding what's left finishes the sale off.
+        const rest = await refundSale(db, await actor('manager'), { receiptId, reason: 'All back' })
+        expect(rest.status).toBe('refunded')
+        expect((await ref.get()).data()).toMatchObject({ status: 'refunded' })
+        expect((await item('iphone').get()).data()?.dateOut).toBeUndefined()
+        expect((await item('usb').get()).data()?.stock).toBe(10)
       })
     })
   }

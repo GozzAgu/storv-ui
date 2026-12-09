@@ -12,6 +12,8 @@ import { DEMO_STORAGE_KEY, getStoredDemoVariant, type DemoVariant } from '~/util
 import { sanitizeDemoDisplayDashes } from '~/utils/demo-display-text'
 import { createDemoSeedState, demoId, nextDemoReceiptNumber } from '~/utils/demo-seed'
 import { normalizeEntityName } from '~/utils/capitalize-text'
+import { roundMoney } from '~/utils/receipt-balance'
+import { splitRefundLines } from '~/utils/receipt-refunds'
 
 function normalizeDemoState(state: DemoState): DemoState {
   for (const store of state.stores) {
@@ -483,6 +485,63 @@ export const useDemoAppStore = defineStore('demoApp', {
       if (receiptData.customerEmail) customer.email = receiptData.customerEmail
       this.persist()
       return customer.id
+    },
+
+    /**
+     * Partial refund: the chosen units go back on sale (except `heldItemIds`), the sale keeps the
+     * rest with its total lowered by `amount`. Same result as the server's partial refund.
+     */
+    partlyRefundReceipt(
+      receiptId: string,
+      input: {
+        picks: ReadonlyArray<{ index: number; quantity: number }>
+        amount: number
+        method: string
+        reason: string
+        heldItemIds?: readonly string[]
+      }
+    ) {
+      const receipt = this.currentStore.receipts.find((r) => r.id === receiptId)
+      if (!receipt || receipt.status !== 'completed') return
+      const { returned, remaining } = splitRefundLines(receipt.items, input.picks)
+      if (returned.length === 0) return
+      const held = new Set(input.heldItemIds ?? [])
+      for (const line of returned) {
+        if (held.has(line.itemId)) continue
+        const item = this.currentStore.items.find((i) => i.id === line.itemId)
+        if (item) item.sold = Math.max(0, item.sold - line.quantity)
+      }
+      const at = new Date().toISOString()
+      const amount = roundMoney(input.amount)
+      receipt.items = remaining
+      receipt.total = roundMoney(Math.max(0, receipt.total - amount))
+      if (typeof receipt.amountPaid === 'number') {
+        receipt.amountPaid = roundMoney(Math.max(0, receipt.amountPaid - amount))
+      }
+      receipt.refundedItems = [
+        ...(receipt.refundedItems ?? []),
+        ...returned.map((l) => ({
+          ...l,
+          refundedAt: at,
+          ...(input.reason && { refundReason: input.reason }),
+        })),
+      ]
+      receipt.refunds = [
+        ...(receipt.refunds ?? []),
+        {
+          at,
+          byName: 'you',
+          amount,
+          linesValue: roundMoney(returned.reduce((sum, l) => sum + l.price * l.quantity, 0)),
+          method: input.method,
+          ...(input.reason && { reason: input.reason }),
+          items: returned.map((l) => ({ name: l.itemName, quantity: l.quantity })),
+        },
+      ]
+      receipt.refundedAmount = roundMoney((receipt.refundedAmount ?? 0) + amount)
+      const customer = this.currentStore.customers.find((c) => c.name === receipt.customerName)
+      if (customer) customer.totalSpent = Math.max(0, customer.totalSpent - amount)
+      this.persist()
     },
 
     /** Refund: lines go back on sale, except `heldItemIds`, which wait for inspection. */
