@@ -2,7 +2,7 @@
   <section class="mv-section mvsu" aria-labelledby="mvsu-title">
     <div class="mk-container">
       <div class="mv-head">
-        <h2 id="mvsu-title" class="mv-h2">Selling by this afternoon.</h2>
+        <h2 id="mvsu-title" class="mv-h2">Selling by <MvMark>this afternoon.</MvMark></h2>
         <div class="mv-head__aside">
           <p class="mv-lede">
             Four steps from your notebook to your first receipt, with free setup help on WhatsApp.
@@ -14,54 +14,100 @@
         </div>
       </div>
 
-      <!-- A dense, plain table: every step, what you do, what Storvv does, and a sample shop's
-           numbers. Every line is something the app or the team does today. -->
-      <div class="mvsu__wrap">
-        <table class="mvsu__table">
-          <caption class="ds-sr-only">
-            Setting up Storvv, step by step
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col" class="mvsu__col-num">Step</th>
-              <th scope="col">What you do</th>
-              <th scope="col">What Storvv does</th>
-              <th scope="col" class="mvsu__col-sample">Sample shop</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(step, i) in steps" :key="step.id">
-              <td class="mvsu__num">{{ String(i + 1).padStart(2, '0') }}</td>
-              <th scope="row" class="mvsu__step">
-                <span class="mvsu__area">{{ step.area }}</span>
-                <span class="mvsu__do">{{ step.youDo }}</span>
-              </th>
-              <td class="mvsu__does">
-                <ul>
-                  <li v-for="line in step.storvv" :key="line">{{ line }}</li>
-                </ul>
-              </td>
-              <td class="mvsu__sample">
-                <span class="mvsu__figure">{{ step.figure }}</span>
-                <span class="mvsu__figure-note">{{ step.figureNote }}</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <p class="mvsu__foot">Sample shop figures are made up to show the layout.</p>
+      <!-- The first day as a timeline: four stops on a hand-drawn path, each with a small
+           still of that step in Storvv. Every line is something the app or the team does today. -->
+      <div class="mvsu__day">
+        <svg class="mvsu__path" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M10 22C140 6 260 34 380 20S620 6 740 22 900 30 990 16" />
+        </svg>
+
+        <ol class="mvsu__stops">
+          <li v-for="(step, i) in steps" :key="step.id" class="mvsu__stop">
+            <p class="mvsu__time">
+              <span class="mvsu__dot" aria-hidden="true">{{ i + 1 }}</span>
+              <span>{{ step.time }}</span>
+            </p>
+
+            <div class="mvsu__card">
+              <!-- A small, made-up still of the step -->
+              <div class="mvsu__still" aria-hidden="true">
+                <template v-if="step.id === 'stock'">
+                  <div class="mvsu__file">
+                    <FileSpreadsheet :size="18" :stroke-width="2" />
+                    <span>stock-list.xlsx</span>
+                    <b>100%</b>
+                  </div>
+                  <div class="mvsu__meter"><span style="width: 100%" /></div>
+                </template>
+                <template v-else-if="step.id === 'team'">
+                  <div class="mvsu__people">
+                    <span
+                      v-for="p in team"
+                      :key="p.initials"
+                      class="mvsu__person"
+                      :style="{ '--tone': p.tone }"
+                      >{{ p.initials }}</span
+                    >
+                  </div>
+                  <div class="mvsu__roles">
+                    <span>Manager</span>
+                    <span>Cashier</span>
+                    <span>Sales</span>
+                  </div>
+                </template>
+                <template v-else-if="step.id === 'selling'">
+                  <div class="mvsu__receipt">
+                    <Receipt :size="18" :stroke-width="2" />
+                    <span>REC-4H7Q2K</span>
+                    <b>Paid</b>
+                  </div>
+                  <div class="mvsu__receipt-line">
+                    <span>iPhone 13 128GB</span>
+                    <span class="mv-num">₦485,000</span>
+                  </div>
+                </template>
+                <template v-else>
+                  <div class="mvsu__chat">
+                    <span class="mvsu__bubble mvsu__bubble--in">How do I add a branch?</span>
+                    <span class="mvsu__bubble mvsu__bubble--out"
+                      >Open Branches in the menu. Sending a short video now.</span
+                    >
+                  </div>
+                </template>
+              </div>
+
+              <h3 class="mvsu__area">{{ step.area }}</h3>
+              <p class="mvsu__do">{{ step.youDo }}</p>
+              <ul class="mvsu__does">
+                <li v-for="line in step.storvv" :key="line">
+                  <Check :size="14" :stroke-width="2.5" aria-hidden="true" />
+                  {{ line }}
+                </li>
+              </ul>
+              <p class="mvsu__figure">
+                <b class="mv-num">{{ step.figure }}</b>
+                {{ step.figureNote }}
+              </p>
+            </div>
+          </li>
+        </ol>
+        <p class="mvsu__foot">Times and sample figures are made up to show a typical first day.</p>
       </div>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { ArrowRight } from '~/icons'
+import MvMark from '~/components/marketing/v2/MvMark.vue'
+import { ArrowRight, Check, FileSpreadsheet, Receipt } from '~/icons'
 import { useMarketingSignupUrl } from '~/composables/useMarketingSite'
 
 const signupUrl = useMarketingSignupUrl()
 
 interface Step {
   id: string
+  /** When it might happen on a first day; illustrative only. */
+  time: string
   area: string
   youDo: string
   /** What the app or the team takes care of; each line is true today. */
@@ -70,9 +116,17 @@ interface Step {
   figureNote: string
 }
 
+const team = [
+  { initials: 'AO', tone: '#3d63f2' },
+  { initials: 'CE', tone: '#15803d' },
+  { initials: 'TB', tone: '#b45309' },
+  { initials: 'NK', tone: '#7c3aed' },
+]
+
 const steps: Step[] = [
   {
     id: 'stock',
+    time: '9:00 am',
     area: 'Stock',
     youDo: 'Import your Excel list',
     storvv: [
@@ -85,6 +139,7 @@ const steps: Step[] = [
   },
   {
     id: 'team',
+    time: '10:30 am',
     area: 'Team',
     youDo: 'Add staff and give each a role',
     storvv: [
@@ -97,6 +152,7 @@ const steps: Step[] = [
   },
   {
     id: 'selling',
+    time: '12:00 pm',
     area: 'Selling',
     youDo: 'Sell from the phone or laptop you have',
     storvv: [
@@ -109,6 +165,7 @@ const steps: Step[] = [
   },
   {
     id: 'support',
+    time: 'Any time',
     area: 'Help',
     youDo: 'Message us when you are stuck',
     storvv: [
@@ -149,150 +206,281 @@ const steps: Step[] = [
   transform: translateX(3px);
 }
 
-/* ── The table: hairlines only, tight rows, numbers in mono ─────────────── */
+/* ── The day: four stops on a hand-drawn path ───────────────────────────── */
 
-.mv .mvsu__table {
+.mv .mvsu__day {
+  position: relative;
+}
+
+.mv .mvsu__path {
+  position: absolute;
+  top: 2px;
+  left: 0;
   width: 100%;
-  border-collapse: collapse;
-  border-top: 2px solid var(--mv-ink);
-  font: 400 0.9375rem / 1.5 var(--s-font-sans);
+  height: 40px;
+  pointer-events: none;
 }
 
-.mv .mvsu__table thead th {
-  padding: 12px 16px 12px 0;
-  border-bottom: 1px solid var(--mv-line);
-  color: var(--mv-ink-3);
-  font: 500 0.6875rem / 1.2 var(--mv-font-mono);
-  letter-spacing: 0.06em;
-  text-align: left;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
+.mv .mvsu__path path {
+  fill: none;
+  stroke: var(--mv-marker);
+  stroke-dasharray: 2 12;
+  stroke-linecap: round;
+  stroke-width: 4;
 }
 
-.mv .mvsu__table tbody tr {
-  border-bottom: 1px solid var(--mv-line);
-}
-
-.mv .mvsu__table tbody :is(td, th) {
-  padding: 22px 24px 22px 0;
-  text-align: left;
-  vertical-align: top;
-}
-
-.mv .mvsu__col-num {
-  width: 64px;
-}
-
-.mv .mvsu__col-sample {
-  width: 200px;
-}
-
-.mv .mvsu__num {
-  color: var(--mv-accent);
-  font: 500 0.875rem / 1.6 var(--mv-font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.mv .mvsu__step {
-  width: 28%;
-  font-weight: 400;
-}
-
-.mv .mvsu__area {
-  display: block;
-  color: var(--mv-ink);
-  font: 700 1.375rem / 1.2 var(--mv-font-display);
-  letter-spacing: -0.02em;
-}
-
-.mv .mvsu__do {
-  display: block;
-  margin-top: 4px;
-  color: var(--mv-ink-2);
-}
-
-.mv .mvsu__does ul {
+.mv .mvsu__stops {
+  position: relative;
   display: grid;
-  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.mv .mvsu__does li {
-  position: relative;
-  padding-left: 16px;
-  color: var(--mv-ink-2);
-}
-
-.mv .mvsu__does li::before {
-  position: absolute;
-  top: 0.7em;
-  left: 0;
-  width: 6px;
-  height: 1px;
-  background: var(--mv-ink-3);
-  content: '';
-}
-
-.mv .mvsu__sample {
-  padding-right: 0;
-}
-
-.mv .mvsu__figure {
-  display: block;
+.mv .mvsu__time {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
   color: var(--mv-ink);
-  font: 600 1.25rem / 1.2 var(--mv-font-mono);
-  letter-spacing: -0.02em;
+  font: 600 0.9375rem / 1 var(--s-font-sans);
   font-variant-numeric: tabular-nums;
 }
 
-.mv .mvsu__figure-note {
+.mv .mvsu__time > span:last-child {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--mv-page);
+}
+
+.mv .mvsu__dot {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--mv-ink);
+  box-shadow: 0 0 0 6px var(--mv-page);
+  color: var(--mv-page);
+  font: 700 0.875rem / 1 var(--s-font-sans);
+}
+
+.mv .mvsu__stop:last-child .mvsu__dot {
+  background: var(--mv-accent);
+  color: #ffffff;
+}
+
+.mv .mvsu__card {
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 56px);
+  padding: 16px 18px 18px;
+  border-radius: var(--mv-radius-l);
+  background: var(--mv-surface);
+  box-shadow: 0 0 0 1px var(--mv-hair), 0 1px 2px rgb(11 18 32 / 0.04),
+    0 14px 32px -16px rgb(11 18 32 / 0.16);
+  font: 400 0.875rem / 1.45 var(--s-font-sans);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .mv .mvsu__card:hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* The still: a recessed panel with a sliver of the app */
+.mv .mvsu__still {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-height: 96px;
+  margin-bottom: 16px;
+  padding: 14px;
+  border-radius: var(--mv-radius-m);
+  background: var(--mv-inset);
+  box-shadow: inset 0 0 0 1px var(--mv-line);
+}
+
+.mv .mvsu__file,
+.mv .mvsu__receipt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mv-ink-2);
+  font-weight: 500;
+}
+
+.mv .mvsu__file svg {
+  color: var(--mv-success);
+}
+
+.mv .mvsu__receipt svg {
+  color: var(--mv-accent);
+}
+
+.mv .mvsu__file b,
+.mv .mvsu__receipt b {
+  margin-left: auto;
+  color: var(--mv-success);
+  font-size: 0.75rem;
+}
+
+.mv .mvsu__meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--mv-line);
+  overflow: hidden;
+}
+
+.mv .mvsu__meter span {
   display: block;
-  margin-top: 4px;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mv-success);
+}
+
+.mv .mvsu__people {
+  display: flex;
+}
+
+.mv .mvsu__person {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: -8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tone) 16%, var(--mv-surface));
+  box-shadow: 0 0 0 2px var(--mv-inset);
+  color: var(--tone);
+  font: 700 0.6875rem / 1 var(--s-font-sans);
+}
+
+.mv .mvsu__roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mv .mvsu__roles span {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--mv-surface);
+  box-shadow: inset 0 0 0 1px var(--mv-line);
+  color: var(--mv-ink-2);
+  font: 600 0.6875rem / 1.2 var(--s-font-sans);
+}
+
+.mv .mvsu__receipt-line {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px dashed var(--mv-line);
+  color: var(--mv-ink);
+  font-weight: 600;
+}
+
+.mv .mvsu__chat {
+  display: grid;
+  gap: 6px;
+}
+
+.mv .mvsu__bubble {
+  max-width: 88%;
+  padding: 7px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.mv .mvsu__bubble--in {
+  justify-self: start;
+  border-bottom-left-radius: 4px;
+  background: var(--mv-surface);
+  box-shadow: inset 0 0 0 1px var(--mv-line);
+}
+
+.mv .mvsu__bubble--out {
+  justify-self: end;
+  border-bottom-right-radius: 4px;
+  background: #dcf8c6;
+  color: #0b1220;
+}
+
+.mv .mvsu__area {
+  margin: 0;
+  color: var(--mv-ink);
+  font: 700 1.125rem / 1.2 var(--mv-font-display);
+  letter-spacing: -0.01em;
+}
+
+.mv .mvsu__do {
+  margin: 4px 0 12px;
+  color: var(--mv-ink-2);
+}
+
+.mv .mvsu__does {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  color: var(--mv-ink-2);
+  font-size: 0.8125rem;
+}
+
+.mv .mvsu__does li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+.mv .mvsu__does svg {
+  margin-top: 2px;
+  color: var(--mv-success);
+}
+
+.mv .mvsu__figure {
+  margin: auto 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--mv-line);
   color: var(--mv-ink-3);
   font-size: 0.8125rem;
 }
 
-.mv .mvsu__foot {
-  margin: 14px 0 0;
-  color: var(--mv-ink-3);
-  font: 400 0.75rem / 1.4 var(--mv-font-mono);
-  font-variant-numeric: tabular-nums;
+.mv .mvsu__figure b {
+  display: block;
+  color: var(--mv-ink);
+  font: 700 1.25rem / 1.2 var(--mv-font-display);
 }
 
-/* Phones and small tablets: each step becomes a block of label and value lines */
-@media (max-width: 899px) {
-  .mv .mvsu__table thead {
+.mv .mvsu__foot {
+  margin: 20px 0 0;
+  color: var(--mv-ink-3);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 1099px) {
+  .mv .mvsu__stops {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 32px;
+  }
+
+  .mv .mvsu__path {
     display: none;
   }
+}
 
-  .mv .mvsu__table,
-  .mv .mvsu__table tbody,
-  .mv .mvsu__table tr,
-  .mv .mvsu__table tbody :is(td, th) {
-    display: block;
-    width: auto;
+@media (max-width: 599px) {
+  .mv .mvsu__stops {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .mv .mvsu__table tbody tr {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
-    column-gap: 8px;
-    padding: 20px 0;
-  }
-
-  .mv .mvsu__table tbody :is(td, th) {
-    padding: 0;
-  }
-
-  .mv .mvsu__num {
-    grid-row: span 3;
-  }
-
-  .mv .mvsu__does,
-  .mv .mvsu__sample {
-    margin-top: 12px;
+  .mv .mvsu__card {
+    height: auto;
   }
 }
 </style>

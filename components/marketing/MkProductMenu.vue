@@ -5,7 +5,7 @@
     :items="businesses"
     :side="{
       groups: [{ heading: 'Also in the app', items: inTheApp }],
-      link: { label: 'Watch a sample sale', to: '/#try' },
+      link: { label: 'Try the live demo', to: '/demo' },
     }"
   />
 </template>

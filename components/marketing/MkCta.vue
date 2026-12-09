@@ -3,9 +3,9 @@
     <div class="mk-container">
       <div class="mk-cta mk-reveal">
         <div class="mk-cta__copy">
-          <h2 :id="titleId" class="mk-h2">
+          <h2 :id="titleId" class="mk-h2 mv-mark-host">
             {{ title }}
-            <span v-if="accent" class="mk-accent">{{ accent }}</span>
+            <MvMark v-if="accent" class="mk-accent">{{ accent }}</MvMark>
           </h2>
           <p v-if="lede" class="mk-lede">{{ lede }}</p>
           <div class="mk-actions mk-actions--center">
@@ -43,6 +43,7 @@
 </template>
 
 <script setup lang="ts">
+import MvMark from '~/components/marketing/v2/MvMark.vue'
 import { appShot } from '~/utils/marketing-shots'
 import { useId } from 'vue'
 import { CalendarDays } from '~/icons'

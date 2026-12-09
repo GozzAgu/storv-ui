@@ -1,27 +1,38 @@
 <template>
-  <section id="product" class="mv-section mvx" aria-label="What Storvv does">
+  <section id="product" class="mv-section mvx" aria-labelledby="mvx-title">
     <div class="mk-container">
-      <!-- Each area is a card; on larger screens they stick and stack as you scroll -->
-      <ol ref="stackEl" class="mvx__stack">
-        <li
-          v-for="(block, i) in blocks"
-          :key="block.id"
-          class="mvx__card"
-          :class="{ 'mvx__card--dark': i % 2 === 1 }"
-          :style="{ '--i': i }"
-        >
-          <article class="mvx__grid" :aria-labelledby="`mvx-${block.id}`">
-            <div class="mvx__copy">
-              <p class="mvx__kicker">
-                <span class="mv-num">{{ String(i + 1).padStart(2, '0') }}</span>
-                <span class="mvx__kicker-rule" aria-hidden="true" />
-                <span class="mvx__kicker-total">{{ String(blocks.length).padStart(2, '0') }}</span>
+      <header class="mvx__head">
+        <p class="mvx__eyebrow">A day at the counter</p>
+        <h2 id="mvx-title" class="mv-h2 mv-mark-host">
+          Your whole shop, <MvMark>screen by screen.</MvMark>
+        </h2>
+        <p class="mv-lede">The four screens you will use every day. Scroll and watch each one.</p>
+      </header>
+
+      <!-- The flow: steps on the left; on wide screens the app screen on the right stays put
+           and changes to match the step in the middle of the window -->
+      <div class="mvx__flow" :style="{ '--tone': blocks[active]!.tone }">
+        <ol class="mvx__steps">
+          <li
+            v-for="(block, i) in blocks"
+            :key="block.id"
+            :ref="(el) => (stepEls[i] = el as HTMLElement | null)"
+            class="mvx__step"
+            :class="{ 'is-active': active === i, 'is-done': i < active }"
+            :style="{ '--c': block.tone }"
+          >
+            <span class="mvx__dot" aria-hidden="true">{{ i + 1 }}</span>
+            <article class="mvx__copy" :aria-labelledby="`mvx-${block.id}`">
+              <p class="mvx__tag">
+                <component :is="block.icon" :size="16" :stroke-width="2" aria-hidden="true" />
+                {{ block.tag }}
               </p>
-              <h2 :id="`mvx-${block.id}`" class="mvx__title">
+              <h3 :id="`mvx-${block.id}`" class="mvx__title mv-mark-host">
                 {{ block.title }}
-                <span class="mvx__accent">{{ block.accent }}</span>
-              </h2>
+                <MvMark class="mvx__accent">{{ block.accent }}</MvMark>
+              </h3>
               <p class="mvx__text">{{ block.text }}</p>
+              <p class="mvx__note" aria-hidden="true">{{ block.note }}</p>
               <NuxtLink
                 :to="block.to"
                 class="mvx__btn"
@@ -30,38 +41,79 @@
                 See how
                 <ArrowRight :size="16" :stroke-width="2" aria-hidden="true" />
               </NuxtLink>
-            </div>
 
-            <figure class="mvx__visual">
-              <button
-                type="button"
-                class="mvx__zoom"
-                :aria-label="`View larger: ${block.alt}`"
-                @click="openPreview(block, $event)"
-              >
-                <!-- A browser window around the screen, so it reads as the real app -->
-                <span class="mvx__chrome" aria-hidden="true">
-                  <span class="mvx__dots"><i /><i /><i /></span>
-                  <span class="mvx__url">app.storvv.com/{{ block.path }}</span>
-                </span>
+              <!-- Phones and tablets: each step carries its own screen -->
+              <figure class="mvx__inline">
+                <button
+                  type="button"
+                  class="mvx__zoom"
+                  :aria-label="`View larger: ${block.alt}`"
+                  @click="openPreview(block, $event)"
+                >
+                  <span class="mvx__chrome" aria-hidden="true">
+                    <span class="mvx__dots"><i /><i /><i /></span>
+                    <span class="mvx__url">app.storvv.com/{{ block.path }}</span>
+                  </span>
+                  <img
+                    class="mvx__shot"
+                    :src="block.src"
+                    :alt="block.alt"
+                    width="1440"
+                    height="900"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+              </figure>
+            </article>
+          </li>
+        </ol>
+
+        <!-- Wide screens: one window that follows the steps -->
+        <div class="mvx__stage" aria-hidden="true">
+          <div class="mvx__stage-inner">
+            <span class="mvx__wash" />
+            <button
+              type="button"
+              class="mvx__zoom mvx__zoom--stage"
+              tabindex="-1"
+              @click="openPreview(blocks[active]!, $event)"
+            >
+              <span class="mvx__chrome">
+                <span class="mvx__dots"><i /><i /><i /></span>
+                <span class="mvx__url">app.storvv.com/{{ blocks[active]!.path }}</span>
+              </span>
+              <span class="mvx__shots">
                 <img
+                  v-for="(block, i) in blocks"
+                  :key="block.id"
                   class="mvx__shot"
+                  :class="{ 'is-shown': active === i }"
                   :src="block.src"
-                  :alt="block.alt"
+                  alt=""
                   width="1440"
                   height="900"
                   loading="lazy"
                   decoding="async"
                 />
-                <span class="mvx__zoom-tag" aria-hidden="true">
-                  <Maximize2 :size="14" :stroke-width="2" />
-                  View larger
-                </span>
-              </button>
-            </figure>
-          </article>
-        </li>
-      </ol>
+              </span>
+              <span class="mvx__zoom-tag">
+                <Maximize2 :size="14" :stroke-width="2" />
+                View larger
+              </span>
+            </button>
+            <p class="mvx__pager">
+              <span
+                v-for="(block, i) in blocks"
+                :key="block.id"
+                class="mvx__pip"
+                :class="{ 'is-active': active === i }"
+                :style="{ '--c': block.tone }"
+              />
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- A large look at any screen: Escape, the close button or a click outside closes it -->
@@ -98,10 +150,11 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { ArrowRight, Maximize2, X } from '~/icons'
+import '@fontsource-variable/caveat'
+import MvMark from '~/components/marketing/v2/MvMark.vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ArrowLeftRight, ArrowRight, Maximize2, Receipt, Repeat, ScanBarcode, X } from '~/icons'
 import { appShot } from '~/utils/marketing-shots'
-import { useMarketingMotion } from '~/composables/useMarketingMotion'
 
 type Block = (typeof blocks)[number]
 
@@ -131,13 +184,17 @@ function onPreviewClose() {
   opener?.focus()
 }
 
-// Every line is something the app does today
+// Every line is something the app does today; the notes are the owner's side of it
 const blocks = [
   {
     id: 'imei',
-    title: 'Every device,',
-    accent: 'tracked by IMEI.',
-    text: 'Each unit saved once. Duplicates refused.',
+    tag: 'Inventory',
+    icon: ScanBarcode,
+    tone: '#3d63f2',
+    title: 'Every item,',
+    accent: 'tracked by its code.',
+    text: 'Each phone saved once by IMEI, each laptop by serial. Duplicates are refused.',
+    note: 'No more selling the same phone twice!',
     to: '/features?area=inventory#explore',
     path: 'inventory',
     src: appShot('inventory'),
@@ -145,9 +202,13 @@ const blocks = [
   },
   {
     id: 'selling',
+    tag: 'Sales',
+    icon: Receipt,
+    tone: '#16a34a',
     title: 'Ring up a sale',
     accent: 'in seconds.',
-    text: 'Split or part-pay. Warranty on the receipt.',
+    text: 'Split it or let them pay bit by bit. The warranty prints on the receipt.',
+    note: 'Cash, transfer or POS. All recorded.',
     to: '/features?area=sales#explore',
     path: 'sales',
     src: appShot('sales'),
@@ -155,9 +216,13 @@ const blocks = [
   },
   {
     id: 'tradeins',
-    title: 'Old phone off',
-    accent: 'the new price.',
-    text: 'The credit shows on the receipt.',
+    tag: 'Trade-ins',
+    icon: Repeat,
+    tone: '#ea580c',
+    title: 'Their old phone,',
+    accent: 'off the new price.',
+    text: 'Take it in as part payment. The credit shows on the receipt.',
+    note: 'The maths is done for you.',
     to: '/features?area=sales#explore',
     path: 'buybacks',
     src: appShot('tradeins'),
@@ -165,9 +230,13 @@ const blocks = [
   },
   {
     id: 'branches',
+    tag: 'Branches',
+    icon: ArrowLeftRight,
+    tone: '#7c3aed',
     title: 'One stock count,',
     accent: 'every branch.',
-    text: 'Staff see only their own job.',
+    text: 'Move stock between shops and see it arrive. Staff only see their own job.',
+    note: 'No more driving round to count.',
     to: '/features?area=branches#explore',
     path: 'branches',
     src: appShot('branches'),
@@ -176,236 +245,193 @@ const blocks = [
 ]
 
 /*
- * The stack effect. While a card is pinned and the next one slides over it, the pinned card
- * sinks back (smaller, dimmer) and the incoming card's screen tilts up into place. Both are
- * driven by scroll position through two CSS variables: --p (0..1, how covered a card is) and
- * --e (0..1, how far a card has come in). Off for reduced motion, the site-wide pause, and
- * small screens where the cards do not stick.
+ * The step nearest the middle of the window is the active one: it lights up, and the window
+ * on the right shows its screen. Watched with an observer on a thin band across the middle.
  */
-const { still } = useMarketingMotion()
-const stackEl = ref<HTMLElement | null>(null)
-let frame = 0
-let sticky: MediaQueryList | null = null
-
-function paint() {
-  frame = 0
-  const cards = stackEl.value ? ([...stackEl.value.children] as HTMLElement[]) : []
-  const on = !still.value && !!sticky?.matches
-  const vh = window.innerHeight
-  cards.forEach((card, i) => {
-    if (!on) {
-      card.style.removeProperty('--p')
-      card.style.removeProperty('--e')
-      return
-    }
-    const rect = card.getBoundingClientRect()
-    const next = cards[i + 1]?.getBoundingClientRect()
-    const covered = next ? (rect.bottom - next.top) / rect.height : 0
-    const entered = (vh - rect.top) / (vh * 0.7)
-    card.style.setProperty('--p', Math.min(1, Math.max(0, covered)).toFixed(3))
-    card.style.setProperty('--e', Math.min(1, Math.max(0, entered)).toFixed(3))
-  })
-}
-
-function schedule() {
-  if (!frame) frame = requestAnimationFrame(paint)
-}
+const active = ref(0)
+const stepEls = ref<(HTMLElement | null)[]>([])
+let stepObserver: IntersectionObserver | null = null
 
 onMounted(() => {
-  sticky = window.matchMedia('(min-width: 900px) and (min-height: 680px)')
-  window.addEventListener('scroll', schedule, { passive: true })
-  window.addEventListener('resize', schedule)
-  sticky.addEventListener('change', schedule)
-  schedule()
+  if (!('IntersectionObserver' in window)) return
+  stepObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        const i = stepEls.value.indexOf(entry.target as HTMLElement)
+        if (i >= 0) active.value = i
+      }
+    },
+    { rootMargin: '-45% 0px -45% 0px' }
+  )
+  for (const el of stepEls.value) if (el) stepObserver.observe(el)
 })
 
-watch(still, schedule)
-
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', schedule)
-  window.removeEventListener('resize', schedule)
-  sticky?.removeEventListener('change', schedule)
-  if (frame) cancelAnimationFrame(frame)
-})
+onBeforeUnmount(() => stepObserver?.disconnect())
 </script>
 
 <style>
-.mv .mvx__stack {
+.mv .mvx {
+  --hand: 'Caveat Variable', 'Noteworthy', 'Bradley Hand', 'Segoe Print', cursive;
+}
+
+.mv .mvx__head {
+  max-width: 720px;
+  margin: 0 auto clamp(40px, 6vw, 72px);
+  text-align: center;
+}
+
+.mv .mvx__head .mv-lede {
+  margin-inline: auto;
+}
+
+.mv .mvx__eyebrow {
+  margin: 0 0 14px;
+  color: var(--mv-accent);
+  font: 600 0.8125rem / 1 var(--s-font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── The flow: steps beside a window that stays in view ─────────────────── */
+
+.mv .mvx__flow {
   display: grid;
-  gap: 24px;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
+  gap: clamp(32px, 5vw, 80px);
+}
+
+.mv .mvx__steps {
+  position: relative;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* ── Card ──────────────────────────────────────────────────────────────── */
-
-/* Matte cards in the logo's two blues: a pale wash of its light blue, then its deep blue.
-   Flat solid colours with one crisp edge, no gradients or glow. */
-.mv .mvx__card {
-  --mvx-bg: #e3e8ff;
-  --mvx-edge: #c9d3ff;
-  --mvx-ink: #0c1938;
-  --mvx-ink-2: #3c4766;
-  --mvx-accent: #3d63f2;
-  --mvx-btn-bg: #0c1938;
-  --mvx-btn-ink: #ffffff;
-  position: relative;
-  overflow: hidden;
-  border-radius: 28px;
-  /* Brand backgrounds: the light mark, or the white mark on the blue cards */
-  background: var(--mvx-bg) var(--mvx-art) center / cover no-repeat;
-  --mvx-art: url('/marketing/bg/mark-light.svg');
-  box-shadow: 0 0 0 1px var(--mvx-edge), 0 1px 2px rgb(11 18 32 / 0.04),
-    0 30px 60px -40px rgb(11 26 58 / 0.35);
-}
-
-/* Light cards: the screen sits on the left, over the mark's shapes, so the mark fades out
-   there and only its soft blue glow shows behind the copy */
-.mv .mvx__card:not(.mvx__card--dark) {
-  background: linear-gradient(
-      90deg,
-      var(--mvx-bg) 0%,
-      color-mix(in srgb, var(--mvx-bg) 85%, transparent) 45%,
-      transparent 85%
-    ),
-    var(--mvx-bg) var(--mvx-art) center / cover no-repeat;
-}
-
-/* A hairline of light along the card's top edge */
-.mv .mvx__card::before {
+/* The rail: a dotted line down the left, the numbered dots sit on it */
+.mv .mvx__steps::before {
   position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 8%;
-  left: 8%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--mvx-accent), transparent);
-  opacity: 0.6;
-  pointer-events: none;
+  top: 24px;
+  bottom: 24px;
+  left: 19px;
+  border-left: 2px dotted var(--mv-line);
   content: '';
 }
 
-.mv .mvx__card--dark {
-  --mvx-bg: #3d63f2;
-  --mvx-edge: #3456db;
-  --mvx-ink: #ffffff;
-  --mvx-ink-2: rgb(255 255 255 / 0.9);
-  --mvx-accent: #c9d3ff;
-  --mvx-btn-bg: #ffffff;
-  --mvx-btn-ink: #2346cf;
-  --mvx-art: url('/marketing/bg/mark-white.svg');
-}
-
-/* Dark mode: the same two blues, deepened so they sit calmly on a dark page */
-html.dark .mv .mvx__card {
-  --mvx-bg: #161c3d;
-  --mvx-edge: #252d5a;
-  --mvx-ink: #ffffff;
-  --mvx-ink-2: rgb(226 232 255 / 0.74);
-  --mvx-accent: #8ea2ff;
-  --mvx-btn-bg: #ffffff;
-  --mvx-btn-ink: #0c1938;
-}
-
-html.dark .mv .mvx__card {
-  --mvx-art: url('/marketing/bg/mark-navy-clear.svg');
-}
-
-html.dark .mv .mvx__card.mvx__card--dark {
-  --mvx-art: url('/marketing/bg/mark-white.svg');
-}
-
-html.dark .mv .mvx__card--dark {
-  --mvx-bg: #2f4fd0;
-  --mvx-edge: #3c5ce0;
-  --mvx-accent: #c9d3ff;
-  --mvx-btn-ink: #2346cf;
-}
-
-.mv .mvx__grid {
+.mv .mvx__step {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
-  gap: clamp(28px, 4vw, 64px);
-  align-items: center;
-  padding: clamp(28px, 4vw, 64px);
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  min-height: 72vh;
+  padding: 8vh 0;
 }
 
-/* Light cards put the screen first; dark cards mirror, like a page turning */
-.mv .mvx__card:not(.mvx__card--dark) .mvx__grid {
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+.mv .mvx__step:first-child {
+  padding-top: 0;
 }
 
-.mv .mvx__card:not(.mvx__card--dark) .mvx__visual {
-  order: -1;
+.mv .mvx__step:last-child {
+  min-height: 0;
+  padding-bottom: 12vh;
 }
 
-/* ── Copy ──────────────────────────────────────────────────────────────── */
+.mv .mvx__dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--mv-surface);
+  box-shadow: 0 0 0 2px var(--mv-line);
+  color: var(--mv-ink-3);
+  font: 700 0.9375rem / 1 var(--s-font-sans);
+  transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease,
+    transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
 
-.mv .mvx__kicker {
+.mv .mvx__step.is-done .mvx__dot {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent);
+  color: var(--c);
+}
+
+.mv .mvx__step.is-active .mvx__dot {
+  background: var(--c);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 18%, transparent);
+  color: #ffffff;
+  transform: scale(1.1);
+}
+
+/* Steps not in focus rest a little quieter */
+.mv .mvx__copy {
+  opacity: 0.4;
+  transition: opacity 0.4s ease;
+}
+
+.mv .mvx__step.is-active .mvx__copy {
+  opacity: 1;
+}
+
+.mv .mvx__tag {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin: 0 0 24px;
-  padding: 7px 12px;
+  gap: 7px;
+  margin: 6px 0 16px;
+  padding: 6px 11px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--mvx-ink) 6%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mvx-ink) 10%, transparent);
-  color: var(--mvx-ink-2);
-  font: 500 0.75rem / 1 var(--mv-font-mono);
-  letter-spacing: 0.1em;
-  font-variant-numeric: tabular-nums;
-}
-
-.mv .mvx__kicker .mv-num {
-  color: var(--mvx-accent);
-  font-weight: 700;
-}
-
-.mv .mvx__kicker-rule {
-  width: 20px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.4;
-}
-
-.mv .mvx__kicker-total {
-  opacity: 0.6;
+  background: color-mix(in srgb, var(--c) 10%, transparent);
+  color: var(--c);
+  font: 600 0.8125rem / 1 var(--s-font-sans);
 }
 
 .mv .mvx__title {
   margin: 0;
-  color: var(--mvx-ink);
-  font: 700 clamp(2rem, 4vw, 3.25rem) / 1.06 var(--mv-font-display);
+  color: var(--mv-ink);
+  font: 700 clamp(1.875rem, 3.2vw, 2.75rem) / 1.08 var(--mv-font-display);
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
 
-/* The title reads as one plain sentence; the counter pill carries the colour */
 .mv .mvx__accent {
   color: inherit;
 }
 
 .mv .mvx__text {
-  max-width: 480px;
-  margin: 24px 0 0;
-  color: var(--mvx-ink-2);
-  font: 400 1.0625rem / 1.65 var(--s-font-sans);
+  max-width: 440px;
+  margin: 18px 0 0;
+  color: var(--mv-ink-2);
+  font: 400 1.0625rem / 1.6 var(--s-font-sans);
+}
+
+/* The owner's side of it, in hand-writing */
+.mv .mvx__note {
+  margin: 14px 0 0;
+  color: var(--c);
+  font: 600 1.5rem / 1.1 var(--hand);
+  rotate: -2deg;
+  transform-origin: 0 50%;
 }
 
 .mv .mvx__btn {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
-  margin-top: 32px;
+  min-height: 46px;
+  margin-top: 24px;
   padding: 0 20px;
-  border-radius: 10px;
-  background: var(--mvx-btn-bg);
-  color: var(--mvx-btn-ink);
+  border-radius: 999px;
+  background: var(--mv-ink);
+  color: #ffffff;
   font: 600 0.9375rem / 1 var(--s-font-sans);
   text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: background-color 0.25s ease, transform 0.2s ease;
+}
+
+.mv .mvx__step.is-active .mvx__btn {
+  background: var(--c);
 }
 
 .mv .mvx__btn svg {
@@ -413,7 +439,6 @@ html.dark .mv .mvx__card--dark {
 }
 
 .mv .mvx__btn:hover {
-  box-shadow: 0 6px 16px -12px rgb(11 18 32 / 0.45);
   transform: translateY(-1px);
 }
 
@@ -422,17 +447,87 @@ html.dark .mv .mvx__card--dark {
 }
 
 .mv .mvx__btn:focus-visible {
-  outline: 2px solid var(--mvx-accent);
+  outline: 2px solid var(--c);
   outline-offset: 3px;
 }
 
-/* ── Visual: the whole screen, no panel behind it; click for a large view ─ */
+/* ── The window on the right ────────────────────────────────────────────── */
 
-.mv .mvx__visual {
+.mv .mvx__stage {
+  position: relative;
+}
+
+.mv .mvx__stage-inner {
+  position: sticky;
+  top: calc(50vh - min(26vw, 260px));
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+}
+
+/* A soft wash of the step's colour behind the window, shifting as the steps change */
+.mv .mvx__wash {
+  position: absolute;
+  z-index: -1;
+  inset: -8% -6% 4%;
+  border-radius: 40px;
+  background: radial-gradient(
+      60% 70% at 30% 20%,
+      color-mix(in srgb, var(--tone) 22%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 60% at 80% 90%,
+      color-mix(in srgb, var(--tone) 14%, transparent),
+      transparent 70%
+    ),
+    var(--mv-band-grey);
+  transition: background 0.6s ease;
+}
+
+.mv .mvx__shots {
+  position: relative;
+  display: grid;
+}
+
+.mv .mvx__shots .mvx__shot {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 0.5s ease, transform 0.6s ease;
+}
+
+.mv .mvx__shots .mvx__shot.is-shown {
+  opacity: 1;
+  transform: none;
+}
+
+.mv .mvx__pager {
+  display: flex;
+  gap: 8px;
   margin: 0;
 }
 
-/* The screen sits in a browser window: a slim title bar over the full screenshot */
+.mv .mvx__pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--mv-line);
+  transition: width 0.35s ease, background-color 0.35s ease;
+}
+
+.mv .mvx__pip.is-active {
+  width: 28px;
+  background: var(--c);
+}
+
+/* ── The window itself: a browser frame around the screenshot ──────────── */
+
+.mv .mvx__inline {
+  display: none;
+  margin: 24px 0 0;
+}
+
 .mv .mvx__zoom {
   position: relative;
   display: block;
@@ -442,16 +537,10 @@ html.dark .mv .mvx__card--dark {
   border: 0;
   border-radius: 14px;
   background: #f6f7fb;
-  /* A double bezel: the window's edge, a pale 6px rim, then a long shadow */
-  box-shadow: 0 0 0 1px rgb(11 18 32 / 0.08), 0 0 0 6px rgb(255 255 255 / 0.55),
-    0 0 0 7px rgb(11 26 58 / 0.08), 0 32px 64px -32px rgb(11 26 58 / 0.45);
+  box-shadow: 0 0 0 1px rgb(11 18 32 / 0.08), 0 0 0 6px rgb(255 255 255 / 0.7),
+    0 0 0 7px rgb(11 26 58 / 0.06), 0 32px 64px -32px rgb(11 26 58 / 0.4);
   cursor: zoom-in;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.mv .mvx__card--dark .mvx__zoom {
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.2), 0 0 0 6px rgb(255 255 255 / 0.12),
-    0 0 0 7px rgb(255 255 255 / 0.14), 0 32px 64px -32px rgb(0 0 0 / 0.55);
+  transition: transform 0.3s ease;
 }
 
 .mv .mvx__chrome {
@@ -535,35 +624,8 @@ html.dark .mv .mvx__card--dark {
 }
 
 .mv .mvx__zoom:focus-visible {
-  outline: 2px solid var(--mvx-accent);
+  outline: 2px solid var(--mv-accent);
   outline-offset: 4px;
-}
-
-html.dark .mv .mvx__zoom,
-html.dark .mv .mvx__chrome {
-  background: #11162b;
-}
-
-html.dark .mv .mvx__chrome {
-  border-bottom-color: #242b47;
-}
-
-html.dark .mv .mvx__dots i {
-  background: #2c3454;
-}
-
-html.dark .mv .mvx__url {
-  background: #0b1020;
-  box-shadow: inset 0 0 0 1px #242b47;
-  color: #9aa3c0;
-}
-
-/* Touch screens have no hover: keep the tag showing */
-@media (hover: none) {
-  .mv .mvx__zoom-tag {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* ── Large preview ─────────────────────────────────────────────────────── */
@@ -656,76 +718,72 @@ html.mvx-preview-open {
 @media (prefers-reduced-motion: reduce) {
   .mvx-preview[open],
   .mv .mvx__zoom,
-  .mv .mvx__zoom-tag {
+  .mv .mvx__zoom-tag,
+  .mv .mvx__dot,
+  .mv .mvx__copy,
+  .mv .mvx__wash,
+  .mv .mvx__shots .mvx__shot {
     animation: none;
     transition: none;
   }
 }
 
-/* ── Stack: cards stick under the nav and the next one slides over ─────── */
+/* ── Phones and tablets: one step after another, each with its screen ──── */
 
-@media (min-width: 900px) and (min-height: 680px) {
-  .mv .mvx__stack {
-    gap: 40px;
+@media (max-width: 899px) {
+  .mv .mvx__flow {
+    grid-template-columns: 1fr;
   }
 
-  .mv .mvx__card {
-    position: sticky;
-    top: calc(96px + var(--i) * 14px);
-    display: grid;
-    align-items: center;
-    min-height: min(640px, calc(100vh - 140px));
-    box-shadow: 0 0 0 1px var(--mvx-edge), 0 -1px 3px rgb(11 18 32 / 0.05);
-    /* Covered by the next card: sink back from the top edge and dim */
-    transform: scale(calc(1 - var(--p, 0) * 0.06));
-    transform-origin: 50% 0;
-    filter: brightness(calc(1 - var(--p, 0) * 0.22)) saturate(calc(1 - var(--p, 0) * 0.3));
-    will-change: transform, filter;
+  .mv .mvx__stage {
+    display: none;
   }
 
-  .mv .mvx__grid {
-    opacity: calc(1 - var(--p, 0) * 0.55);
+  .mv .mvx__inline {
+    display: block;
   }
 
-  /* Coming in: the screen tilts up off the card and settles flat */
-  .mv .mvx__visual {
-    transform: perspective(1600px) rotateX(calc((1 - var(--e, 1)) * 14deg))
-      translateY(calc((1 - var(--e, 1)) * 48px)) scale(calc(0.96 + var(--e, 1) * 0.04));
-    transform-origin: 50% 100%;
+  .mv .mvx__step,
+  .mv .mvx__step:last-child {
+    min-height: 0;
+    padding: 0 0 56px;
   }
 
   .mv .mvx__copy {
-    opacity: calc(0.2 + var(--e, 1) * 0.8);
-    transform: translateY(calc((1 - var(--e, 1)) * 24px));
-  }
-}
-
-@media (max-width: 899px) {
-  .mv .mvx__grid,
-  .mv .mvx__card:not(.mvx__card--dark) .mvx__grid {
-    grid-template-columns: 1fr;
-    gap: 28px;
+    opacity: 1;
   }
 
-  .mv .mvx__card:not(.mvx__card--dark) .mvx__visual {
-    order: 0;
+  .mv .mvx__step .mvx__dot {
+    background: var(--c);
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 18%, transparent);
+    color: #ffffff;
   }
 
-  .mv .mvx__visual {
-    order: 2;
-  }
-
-  .mv .mvx__card {
-    border-radius: 22px;
+  .mv .mvx__btn {
+    background: var(--c);
   }
 }
 
 @media (max-width: 479px) {
-  .mv .mvx__grid {
-    padding: 28px 20px 20px;
+  .mv .mvx__step {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 14px;
   }
 
-  .mv .mvx__shot,
+  .mv .mvx__dot {
+    width: 32px;
+    height: 32px;
+    font-size: 0.8125rem;
+  }
+
+  .mv .mvx__steps::before {
+    left: 15px;
+  }
+
+  .mv .mvx__note {
+    font-size: 1.3125rem;
+  }
+
   .mv .mvx__zoom {
     border-radius: 8px;
   }

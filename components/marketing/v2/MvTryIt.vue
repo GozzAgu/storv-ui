@@ -10,7 +10,7 @@
       <div class="mv-head">
         <div>
           <p class="mv-eyebrow">See it work</p>
-          <h2 id="mvd-title" class="mv-h2">Watch one sale, start to receipt.</h2>
+          <h2 id="mvd-title" class="mv-h2">Watch one sale, <MvMark>start to receipt.</MvMark></h2>
         </div>
         <div class="mv-head__aside">
           <p class="mv-lede">
@@ -43,144 +43,218 @@
 
         <div class="mvd__body">
           <div class="mvd__main">
+            <!-- What is happening right now, in plain words -->
+            <p class="mvd__caption">
+              <span class="mvd__caption-step">Step {{ scene + 1 }} of {{ SCENES.length }}</span>
+              <Transition name="mvd-caption" mode="out-in">
+                <span :key="`${saleIndex}-${scene}`" class="mvd__caption-text">{{ caption }}</span>
+              </Transition>
+            </p>
             <!-- The stage: one moment of the sale at a time, drawn rather than filled in -->
-            <div class="mvd__stage">
-              <Transition name="mvd-scene" mode="out-in">
-                <!-- 1. Pick -->
-                <div v-if="scene === 0" :key="`pick-${saleIndex}`" class="mvd__scene mvd__pick">
-                  <div
-                    v-for="item in products"
-                    :key="item.id"
-                    class="mvd__device"
-                    :class="{ 'is-picked': item.id === product.id }"
-                  >
-                    <span class="mvd__device-art">
-                      <MvDeviceArt :kind="item.kind" :tone="item.tone" />
-                    </span>
-                    <span class="mvd__device-name">{{ item.short }}</span>
-                    <span class="mvd__device-price">{{ naira(item.price) }}</span>
-                    <span class="mvd__device-stock">{{ item.stock }} in stock</span>
-                    <span v-if="item.id === product.id" class="mvd__chip mvd__chip--blue">
-                      <Check :size="12" :stroke-width="3" aria-hidden="true" /> Picked
-                    </span>
-                  </div>
-                </div>
-
-                <!-- 2. Scan -->
-                <div
-                  v-else-if="scene === 1"
-                  :key="`scan-${saleIndex}`"
-                  class="mvd__scene mvd__scan"
-                >
-                  <span class="mvd__scan-art">
-                    <MvDeviceArt :kind="product.kind" :tone="product.tone" />
-                  </span>
-                  <div class="mvd__scan-info">
-                    <p class="mvd__scan-name">{{ product.name }}</p>
-                    <div class="mvd__barcode" aria-hidden="true">
-                      <span class="mvd__beam" />
+            <div class="mvd__work">
+              <div class="mvd__stage">
+                <Transition name="mvd-scene" mode="out-in">
+                  <!-- 1. Pick -->
+                  <div v-if="scene === 0" :key="`pick-${saleIndex}`" class="mvd__scene mvd__pick">
+                    <div
+                      v-for="item in products"
+                      :key="item.id"
+                      class="mvd__device"
+                      :class="{ 'is-picked': item.id === product.id }"
+                    >
+                      <span class="mvd__device-art">
+                        <MvDeviceArt :kind="item.kind" :tone="item.tone" />
+                      </span>
+                      <span class="mvd__device-name">{{ item.short }}</span>
+                      <span class="mvd__device-price">{{ naira(item.price) }}</span>
+                      <span class="mvd__device-stock">{{ item.stock }} in stock</span>
+                      <span v-if="item.id === product.id" class="mvd__chip mvd__chip--blue">
+                        <Check :size="12" :stroke-width="3" aria-hidden="true" /> Picked
+                      </span>
                     </div>
-                    <p class="mvd__scan-code">{{ product.code }}</p>
-                    <span class="mvd__chip mvd__chip--green mvd__late">
-                      <ShieldCheck :size="14" :stroke-width="2" aria-hidden="true" />
-                      {{ product.check }}
-                    </span>
                   </div>
-                </div>
 
-                <!-- 3. Trade-in and payment -->
-                <div
-                  v-else-if="scene === 2"
-                  :key="`deal-${saleIndex}`"
-                  class="mvd__scene mvd__deal"
-                >
-                  <div class="mvd__swap">
-                    <figure class="mvd__swap-item">
-                      <span class="mvd__swap-art">
-                        <MvDeviceArt :kind="product.kind" :tone="product.tone" />
+                  <!-- 2. Scan -->
+                  <div
+                    v-else-if="scene === 1"
+                    :key="`scan-${saleIndex}`"
+                    class="mvd__scene mvd__scan"
+                  >
+                    <span class="mvd__scan-art">
+                      <MvDeviceArt :kind="product.kind" :tone="product.tone" />
+                    </span>
+                    <div class="mvd__scan-info">
+                      <p class="mvd__scan-name">{{ product.name }}</p>
+                      <div class="mvd__barcode" aria-hidden="true">
+                        <span class="mvd__beam" />
+                      </div>
+                      <p class="mvd__scan-code">{{ product.code }}</p>
+                      <span class="mvd__chip mvd__chip--green mvd__late">
+                        <ShieldCheck :size="14" :stroke-width="2" aria-hidden="true" />
+                        {{ product.check }}
                       </span>
-                      <figcaption>
-                        {{ product.short }}<b>{{ naira(product.price) }}</b>
-                      </figcaption>
-                    </figure>
-                    <template v-if="sale.trade">
-                      <span class="mvd__swap-arrow" aria-hidden="true">
-                        <Repeat :size="18" :stroke-width="2" />
-                      </span>
-                      <figure class="mvd__swap-item is-old mvd__late">
+                    </div>
+                  </div>
+
+                  <!-- 3. Trade-in and payment -->
+                  <div
+                    v-else-if="scene === 2"
+                    :key="`deal-${saleIndex}`"
+                    class="mvd__scene mvd__deal"
+                  >
+                    <div class="mvd__swap">
+                      <figure class="mvd__swap-item">
                         <span class="mvd__swap-art">
-                          <MvDeviceArt kind="phone" :tone="TRADE_TONE" />
+                          <MvDeviceArt :kind="product.kind" :tone="product.tone" />
                         </span>
                         <figcaption>
-                          Trade-in iPhone 11<b class="is-minus">−{{ naira(TRADE_IN) }}</b>
+                          {{ product.short }}<b>{{ naira(product.price) }}</b>
                         </figcaption>
                       </figure>
-                    </template>
-                  </div>
-
-                  <div class="mvd__money">
-                    <p class="mvd__total">
-                      Total <b>{{ naira(total) }}</b>
-                    </p>
-                    <div
-                      class="mvd__paybar"
-                      role="img"
-                      :aria-label="`${naira(paid)} paid of ${naira(total)}`"
-                    >
-                      <span :style="{ width: `${(paid / total) * 100}%` }" />
-                    </div>
-                    <p class="mvd__paynote">
-                      <template v-if="owed > 0">
-                        <b>{{ naira(paid) }}</b> paid now ·
-                        <b class="is-owed">{{ naira(owed) }}</b> on the customer's balance
-                      </template>
-                      <template v-else>Paid in full by transfer</template>
-                    </p>
-                  </div>
-                </div>
-
-                <!-- 4. Receipt, as the PDF the shop downloads -->
-                <div v-else :key="`receipt-${saleIndex}`" class="mvd__scene mvd__receipt">
-                  <div class="mvd__phone">
-                    <p class="mvd__phone-head">
-                      <span class="mvd__phone-avatar" aria-hidden="true">S</span>
-                      Storvv Sample Shop
-                    </p>
-                    <div class="mvd__phone-chat">
-                      <div class="mvd__bubble">
-                        <span class="mvd__bubble-head">Receipt #{{ lastReceipt }}</span>
-                        <span>{{ product.name }}</span>
-                        <span v-if="sale.trade">Trade-in iPhone 11 −{{ naira(TRADE_IN) }}</span>
-                        <span>
-                          Paid <b>{{ naira(paid) }}</b>
-                          <template v-if="owed > 0">&nbsp;· Balance {{ naira(owed) }}</template>
+                      <template v-if="sale.trade">
+                        <span class="mvd__swap-arrow" aria-hidden="true">
+                          <Repeat :size="18" :stroke-width="2" />
                         </span>
-                        <span class="mvd__bubble-meta">
-                          <span>{{ product.terms }}</span>
-                          <span class="mvd__ticks">
-                            <FileDown :size="14" :stroke-width="2" aria-hidden="true" />
-                            receipt-{{ lastReceipt }}.pdf
+                        <figure class="mvd__swap-item is-old mvd__late">
+                          <span class="mvd__swap-art">
+                            <MvDeviceArt kind="phone" :tone="TRADE_TONE" />
                           </span>
-                        </span>
+                          <figcaption>
+                            Trade-in iPhone 11<b class="is-minus">−{{ naira(TRADE_IN) }}</b>
+                          </figcaption>
+                        </figure>
+                      </template>
+                    </div>
+
+                    <div class="mvd__money">
+                      <p class="mvd__total">
+                        Total <b>{{ naira(total) }}</b>
+                      </p>
+                      <div
+                        class="mvd__paybar"
+                        role="img"
+                        :aria-label="`${naira(paid)} paid of ${naira(total)}`"
+                      >
+                        <span :style="{ width: `${(paid / total) * 100}%` }" />
+                      </div>
+                      <p class="mvd__paynote">
+                        <template v-if="owed > 0">
+                          <b>{{ naira(paid) }}</b> paid now ·
+                          <b class="is-owed">{{ naira(owed) }}</b> on the customer's balance
+                        </template>
+                        <template v-else>Paid in full by transfer</template>
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- 4. Receipt, as the PDF the shop downloads -->
+                  <div v-else :key="`receipt-${saleIndex}`" class="mvd__scene mvd__receipt">
+                    <div class="mvd__phone">
+                      <p class="mvd__phone-head">
+                        <span class="mvd__phone-avatar" aria-hidden="true">S</span>
+                        Storvv Sample Shop
+                      </p>
+                      <div class="mvd__phone-chat">
+                        <div class="mvd__bubble">
+                          <span class="mvd__bubble-head">Receipt #{{ lastReceipt }}</span>
+                          <span>{{ product.name }}</span>
+                          <span v-if="sale.trade">Trade-in iPhone 11 −{{ naira(TRADE_IN) }}</span>
+                          <span>
+                            Paid <b>{{ naira(paid) }}</b>
+                            <template v-if="owed > 0">&nbsp;· Balance {{ naira(owed) }}</template>
+                          </span>
+                          <span class="mvd__bubble-meta">
+                            <span>{{ product.terms }}</span>
+                            <span class="mvd__ticks">
+                              <FileDown :size="14" :stroke-width="2" aria-hidden="true" />
+                              receipt-{{ lastReceipt }}.pdf
+                            </span>
+                          </span>
+                        </div>
                       </div>
                     </div>
+                    <ul class="mvd__after">
+                      <li class="mvd__late">
+                        <FileDown :size="16" :stroke-width="2" aria-hidden="true" />
+                        PDF receipt downloaded
+                      </li>
+                      <li class="mvd__late">
+                        <PackageCheck :size="16" :stroke-width="2" aria-hidden="true" />
+                        {{ product.short }}: {{ product.stock }} left
+                      </li>
+                      <li v-if="owed > 0" class="mvd__late">
+                        <Wallet :size="16" :stroke-width="2" aria-hidden="true" />
+                        Balance saved on the customer
+                      </li>
+                    </ul>
                   </div>
-                  <ul class="mvd__after">
-                    <li class="mvd__late">
-                      <FileDown :size="16" :stroke-width="2" aria-hidden="true" />
-                      PDF receipt downloaded
-                    </li>
-                    <li class="mvd__late">
-                      <PackageCheck :size="16" :stroke-width="2" aria-hidden="true" />
-                      {{ product.short }}: {{ product.stock }} left
-                    </li>
-                    <li v-if="owed > 0" class="mvd__late">
-                      <Wallet :size="16" :stroke-width="2" aria-hidden="true" />
-                      Balance saved on the customer
-                    </li>
-                  </ul>
-                </div>
-              </Transition>
+                </Transition>
+              </div>
+              <!-- The sale as it builds up: each step adds its lines; later steps wait greyed out -->
+              <aside class="mvd__ticket" aria-label="This sale">
+                <p class="mvd__ticket-head">
+                  This sale
+                  <span>{{ scene === SCENES.length - 1 ? 'Done' : 'In progress' }}</span>
+                </p>
+                <ol class="mvd__ticket-rows">
+                  <li class="is-on">
+                    <span class="mvd__ticket-num">1</span>
+                    <span class="mvd__ticket-what">
+                      <small>Item</small>
+                      {{ product.name }}
+                    </span>
+                    <b>{{ naira(product.price) }}</b>
+                  </li>
+                  <li :class="{ 'is-on': scene >= 1 }">
+                    <span class="mvd__ticket-num">2</span>
+                    <span class="mvd__ticket-what">
+                      <small>{{ product.kind === 'phone' ? 'IMEI checked' : 'Scanned' }}</small>
+                      {{ scene >= 1 ? product.check : 'Waiting for the scan' }}
+                    </span>
+                    <Check
+                      v-if="scene >= 1"
+                      class="mvd__ticket-ok"
+                      :size="16"
+                      :stroke-width="2.5"
+                    />
+                  </li>
+                  <li :class="{ 'is-on': scene >= 2 }">
+                    <span class="mvd__ticket-num">3</span>
+                    <span class="mvd__ticket-what">
+                      <small>Payment</small>
+                      <template v-if="scene < 2">Waiting for payment</template>
+                      <template v-else>
+                        <span v-if="sale.trade" class="mvd__ticket-line">
+                          Their iPhone 11 <em>−{{ naira(TRADE_IN) }}</em>
+                        </span>
+                        <span class="mvd__ticket-line">
+                          Paid now <em>{{ naira(paid) }}</em>
+                        </span>
+                        <span v-if="owed > 0" class="mvd__ticket-line is-owed">
+                          Still owes <em>{{ naira(owed) }}</em>
+                        </span>
+                      </template>
+                    </span>
+                  </li>
+                  <li :class="{ 'is-on': scene >= 3 }">
+                    <span class="mvd__ticket-num">4</span>
+                    <span class="mvd__ticket-what">
+                      <small>Receipt</small>
+                      {{ scene >= 3 ? `#${lastReceipt} ready as a PDF` : 'Not yet' }}
+                    </span>
+                    <Check
+                      v-if="scene >= 3"
+                      class="mvd__ticket-ok"
+                      :size="16"
+                      :stroke-width="2.5"
+                    />
+                  </li>
+                </ol>
+                <p class="mvd__ticket-total">
+                  Total
+                  <b>{{ scene >= 2 ? naira(total) : naira(product.price) }}</b>
+                </p>
+              </aside>
             </div>
 
             <!-- The timeline: play or pause, or tap a step to stop on it -->
@@ -220,6 +294,7 @@
           <!-- Today, as the owner sees it, moving with every sale -->
           <aside class="mvd__today" aria-label="Today in the sample shop">
             <p class="mvd__today-title">Today · Ikeja</p>
+            <p class="mvd__today-hint">Your totals and stock update after every sale.</p>
             <dl class="mvd__stats">
               <div>
                 <dt>Sales</dt>
@@ -262,6 +337,7 @@
 </template>
 
 <script setup lang="ts">
+import MvMark from '~/components/marketing/v2/MvMark.vue'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import {
   Check,
@@ -277,9 +353,9 @@ import {
 import MvDeviceArt from '~/components/marketing/v2/MvDeviceArt.vue'
 import { useMarketingMotion } from '~/composables/useMarketingMotion'
 
-const SCENES = ['Pick', 'Scan', 'Pay', 'Receipt']
-/** How long each moment stays on screen while it plays */
-const SCENE_MS = [2400, 2600, 3400, 4000]
+const SCENES = ['Choose item', 'Scan it', 'Take payment', 'Receipt']
+/** How long each moment stays on screen while it plays: long enough to read the caption */
+const SCENE_MS = [3200, 3400, 4200, 4800]
 const TRADE_IN = 180000
 const TRADE_TONE: [string, string] = ['#475569', '#cbd5e1']
 
@@ -346,6 +422,30 @@ const paid = computed(() =>
   sale.value.part ? Math.round(total.value / 2 / 10000) * 10000 : total.value
 )
 const owed = computed(() => total.value - paid.value)
+
+/** The caption over the stage: what happens at this step of this sale */
+const caption = computed(() => {
+  const item = product.value
+  switch (scene.value) {
+    case 0:
+      return `A customer wants ${item.name.replace(' · ', ', ')}. Tap it to start the sale.`
+    case 1:
+      return item.kind === 'phone'
+        ? 'Scan the IMEI. Storvv checks this exact phone was never sold before.'
+        : 'Scan the barcode. Storvv knows the item and takes it from stock.'
+    case 2:
+      if (sale.value.trade) {
+        return `They hand in an old iPhone 11, worth ${naira(
+          TRADE_IN
+        )} off. They pay part now and owe the rest.`
+      }
+      return owed.value > 0
+        ? `They pay ${naira(paid.value)} now. The rest is saved as their balance.`
+        : 'They pay in full by transfer.'
+    default:
+      return 'Done. A PDF receipt is ready, and your stock and totals update by themselves.'
+  }
+})
 
 const sales = ref(0)
 const count = ref(0)
@@ -1417,6 +1517,209 @@ html.dark .mv .mvd__fine-reset {
 
   .mv .mvd__step {
     font-size: 0.6875rem;
+  }
+}
+
+/* ── The caption: one plain sentence per step ───────────────────────────── */
+
+.mv .mvd__caption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin: 0;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--mv-line);
+  background: color-mix(in srgb, var(--mv-accent) 6%, var(--mv-surface));
+  color: var(--mv-ink);
+  font: 500 0.9375rem / 1.4 var(--s-font-sans);
+}
+
+.mv .mvd__caption-step {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--mv-ink);
+  color: var(--mv-page);
+  font: 600 0.75rem / 1 var(--s-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.mv .mvd-caption-enter-active,
+.mv .mvd-caption-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.mv .mvd-caption-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.mv .mvd-caption-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+@media (max-width: 599px) {
+  .mv .mvd__caption {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.875rem;
+  }
+}
+
+.mv .mvd__today-hint {
+  margin: -4px 0 14px;
+  color: var(--mv-ink-3);
+  font: 400 0.8125rem / 1.4 var(--s-font-sans);
+}
+
+/* ── The stage and the sale ticket beside it ────────────────────────────── */
+
+.mv .mvd__work {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+}
+
+.mv .mvd__ticket {
+  display: flex;
+  flex-direction: column;
+  margin: 20px 20px 20px 0;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--mv-inset);
+  box-shadow: inset 0 0 0 1px var(--mv-line);
+}
+
+.mv .mvd__ticket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 14px;
+  color: var(--mv-ink);
+  font: 700 1rem / 1 var(--s-font-sans);
+}
+
+.mv .mvd__ticket-head span {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--mv-surface);
+  box-shadow: 0 0 0 1px var(--mv-line);
+  color: var(--mv-ink-3);
+  font: 600 0.6875rem / 1 var(--s-font-sans);
+}
+
+.mv .mvd__ticket-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mv .mvd__ticket-rows li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--mv-line);
+  color: var(--mv-ink-3);
+  font: 400 0.8125rem / 1.4 var(--s-font-sans);
+  transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.mv .mvd__ticket-rows li.is-on {
+  background: var(--mv-surface);
+  box-shadow: 0 0 0 1px var(--mv-hair), 0 6px 14px -10px rgb(11 18 32 / 0.25);
+  color: var(--mv-ink);
+}
+
+.mv .mvd__ticket-num {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--mv-line);
+  color: var(--mv-ink-3);
+  font: 700 0.6875rem / 1 var(--s-font-sans);
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.mv .mvd__ticket-rows li.is-on .mvd__ticket-num {
+  background: var(--mv-accent);
+  color: #ffffff;
+}
+
+.mv .mvd__ticket-what {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mv .mvd__ticket-what small {
+  color: var(--mv-ink-3);
+  font: 600 0.6875rem / 1 var(--s-font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.mv .mvd__ticket-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mv .mvd__ticket-line em {
+  flex: none;
+  font-style: normal;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mv .mvd__ticket-line.is-owed em {
+  color: var(--mv-warning);
+}
+
+.mv .mvd__ticket-rows li > b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.mv .mvd__ticket-ok {
+  color: var(--mv-success);
+}
+
+.mv .mvd__ticket-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: auto 0 0;
+  padding-top: 14px;
+  border-top: 1px dashed var(--mv-line);
+  color: var(--mv-ink-2);
+  font: 500 0.875rem / 1 var(--s-font-sans);
+}
+
+.mv .mvd__ticket-total b {
+  color: var(--mv-ink);
+  font: 700 1.375rem / 1 var(--mv-font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1179px) {
+  .mv .mvd__work {
+    grid-template-columns: 1fr;
+  }
+
+  .mv .mvd__ticket {
+    margin: 0 16px 16px;
   }
 }
 </style>

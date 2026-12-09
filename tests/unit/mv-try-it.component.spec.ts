@@ -81,7 +81,7 @@ describe('MvTryIt', () => {
     await wrapper.find('.mvd__play').trigger('click')
     expect(wrapper.find('.mvd__play').attributes('aria-label')).toBe('Pause the sample sale')
     // Pick, scan, trade-in and receipt, then the next sale begins
-    for (const ms of [2400, 2600, 3400, 4000]) {
+    for (const ms of [3200, 3400, 4200, 4800]) {
       await vi.advanceTimersByTimeAsync(ms)
     }
     expect(stats(wrapper)[1]).toBe('1')

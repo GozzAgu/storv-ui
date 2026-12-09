@@ -3,7 +3,9 @@
     <div class="mk-container">
       <div class="mv-head">
         <div>
-          <h2 id="mvp-title" class="mv-h2">Free for your first store.</h2>
+          <h2 id="mvp-title" class="mv-h2">
+            <MvMark variant="circle">Free</MvMark> for your first store.
+          </h2>
         </div>
         <div class="mv-head__aside">
           <!-- The sum a dealer does in their head: a used iPhone 13 (₦485,000) vs 24 months of Medium -->
@@ -66,6 +68,7 @@
 </template>
 
 <script setup lang="ts">
+import MvMark from '~/components/marketing/v2/MvMark.vue'
 import { ArrowRight, Check } from '~/icons'
 import {
   CYCLE_SAVINGS,

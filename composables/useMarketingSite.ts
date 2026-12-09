@@ -1,5 +1,4 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useThemeStore } from '~/stores/theme'
 
 /** Where "Sign in" and "Start free" send people. */
 export function useMarketingAppUrl() {
@@ -35,14 +34,9 @@ export function useHydrated() {
 }
 
 /** Wordmark that contrasts the current theme (CSS swaps it before first paint, see marketing-future.css). */
+/** The marketing site is light only, so its logo is always the dark-on-light one. */
 export function useMarketingLogo() {
-  const themeStore = useThemeStore()
-  const hydrated = useHydrated()
-  return computed(() =>
-    hydrated.value && themeStore.actualTheme === 'dark'
-      ? '/brand/storvv-logo-reversed.svg'
-      : '/brand/storvv-logo.svg'
-  )
+  return computed(() => '/brand/storvv-logo.svg')
 }
 
 /**

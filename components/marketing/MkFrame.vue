@@ -19,19 +19,15 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useThemeStore } from '~/stores/theme'
 
 const props = defineProps<{
   src: string
-  /** Shown instead of `src` in dark mode. */
+  /** Unused: the marketing site is light only. Kept so existing callers still type-check. */
   darkSrc?: string
   alt: string
   url: string
   eager?: boolean
 }>()
 
-const themeStore = useThemeStore()
-const imageSrc = computed(() =>
-  props.darkSrc && themeStore.actualTheme === 'dark' ? props.darkSrc : props.src
-)
+const imageSrc = computed(() => props.src)
 </script>

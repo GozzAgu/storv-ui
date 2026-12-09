@@ -1,9 +1,9 @@
 <template>
   <header class="mk-head" :class="{ 'mk-head--center': align === 'center' }">
     <p v-if="eyebrow" class="mk-eyebrow">{{ eyebrow }}</p>
-    <component :is="level" :id="titleId" class="mk-h2">
+    <component :is="level" :id="titleId" class="mk-h2 mv-mark-host">
       {{ title }}
-      <span v-if="accent" class="mk-accent">{{ accent }}</span>
+      <MvMark v-if="accent" class="mk-accent">{{ accent }}</MvMark>
     </component>
     <p v-if="lede" class="mk-lede">{{ lede }}</p>
     <slot />
@@ -11,6 +11,7 @@
 </template>
 
 <script setup lang="ts">
+import MvMark from '~/components/marketing/v2/MvMark.vue'
 withDefaults(
   defineProps<{
     title: string

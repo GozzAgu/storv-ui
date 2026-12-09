@@ -6,8 +6,8 @@
       <div class="mk-container">
         <div class="mk-hero__copy">
           <p class="mk-eyebrow">Security &amp; trust</p>
-          <h1 id="security-title" class="mk-h1">
-            Every phone, sale and branch, <span class="mk-accent">accounted for.</span>
+          <h1 id="security-title" class="mk-h1 mv-mark-host">
+            Every item, sale and branch, <MvMark class="mk-accent">accounted for.</MvMark>
           </h1>
           <div class="mk-actions mk-actions--center">
             <SButton variant="primary" size="lg" class="mk-btn" to="#layers">
@@ -80,8 +80,8 @@
         <div class="mk-split">
           <div class="mk-split__copy">
             <p class="mk-eyebrow">Who can do what</p>
-            <h2 id="roles-title" class="mk-h2">
-              No shared logins. <span class="mk-accent">Just the right access.</span>
+            <h2 id="roles-title" class="mk-h2 mv-mark-host">
+              No shared logins. <MvMark class="mk-accent">Just the right access.</MvMark>
             </h2>
             <div>
               <STabs
@@ -156,6 +156,7 @@
 </template>
 
 <script setup lang="ts">
+import MvMark from '~/components/marketing/v2/MvMark.vue'
 import { breadcrumbJsonLd, faqJsonLd } from '~/utils/marketing-seo'
 import { useMarketingSeo } from '~/composables/useMarketingSeo'
 import type { Component } from 'vue'
