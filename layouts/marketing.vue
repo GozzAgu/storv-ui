@@ -50,10 +50,6 @@
                 <rect x="2" width="1" height="2" fill="#008751" />
               </svg>
             </span>
-            <SIconButton class="mk-header__theme" :label="themeLabel" @click="toggleTheme">
-              <Moon v-if="isDark" :size="18" aria-hidden="true" />
-              <Sun v-else :size="18" aria-hidden="true" />
-            </SIconButton>
             <SButton
               variant="ghost"
               class="mk-btn mk-btn--compact mk-header__signin"
@@ -174,23 +170,6 @@
           </button>
 
           <div class="mk-menu__foot mk-menu__stagger" :style="{ '--i': pageLinks.length + 2 }">
-            <div class="mk-menu__appearance">
-              <span :id="appearanceLabelId" class="mk-menu__appearance-label">Appearance</span>
-              <div class="mk-segmented" role="radiogroup" :aria-labelledby="appearanceLabelId">
-                <button
-                  v-for="option in themeOptions"
-                  :key="option.value"
-                  type="button"
-                  role="radio"
-                  class="mk-segmented__option"
-                  :aria-checked="hydrated && theme === option.value"
-                  :aria-label="option.label"
-                  @click="setTheme(option.value)"
-                >
-                  <component :is="option.icon" :size="16" :stroke-width="1.75" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
             <div class="mk-menu__actions">
               <SButton variant="primary" class="mk-btn mk-menu__cta" :to="signupUrl"
                 >Start free</SButton
@@ -254,8 +233,8 @@ import '~/assets/css/marketing-home.css'
 import '~/assets/css/marketing-future.css'
 // The current design system (tokens and shared parts), scoped under .mv on the root below
 import '~/assets/css/marketing-v2.css'
-import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue'
-import { ArrowRight, ArrowUp, CalendarDays, ChevronRight, Monitor, Moon, Sun } from '~/icons'
+import { computed, nextTick, onBeforeMount, onMounted, onUnmounted, ref, watch } from 'vue'
+import { ArrowRight, ArrowUp, CalendarDays, ChevronRight } from '~/icons'
 import SButton from '~/components/s/SButton.vue'
 import SIconButton from '~/components/s/SIconButton.vue'
 import MkFeatureMenu from '~/components/marketing/MkFeatureMenu.vue'
@@ -270,7 +249,6 @@ import { useSectionScroll } from '~/composables/useSectionScroll'
 import { useSmoothScroll } from '~/composables/useSmoothScroll'
 import { useCardSpotlight } from '~/composables/useCardSpotlight'
 import {
-  useHydrated,
   useMarketingLogo,
   useMarketingReveal,
   usePagePrimaryInView,
@@ -307,16 +285,10 @@ const logoSrc = useMarketingLogo()
 /** Over the home hero photo the header uses the white logo, in either theme. */
 // Stays on while the header is over the photo, so scrolling never flips its colours mid-photo
 const headerOverPhoto = ref(true)
-/** Pages that open on a dark hero (the home photo, or a navy page hero): the header goes white. */
+/** Pages that open on a dark hero, where the header goes white. */
 const PHOTO_HERO_PATHS = [
+  // Only the home page opens on a dark photo; the other pages have light heroes
   '/',
-  '/features',
-  '/pricing',
-  '/security',
-  '/about',
-  '/help',
-  '/privacy',
-  '/terms',
 ]
 const headerOverlay = computed(
   () => PHOTO_HERO_PATHS.includes(route.path) && headerOverPhoto.value && !menuOpen.value
@@ -325,7 +297,7 @@ const headerLogo = computed(() =>
   headerOverlay.value ? '/brand/storvv-logo-reversed.svg' : logoSrc.value
 )
 const { scrollToSection, scrollToTop, goToSection } = useSectionScroll()
-const { theme, actualTheme, setTheme, initTheme, applyTheme } = useTheme()
+const { actualTheme, initTheme, applyTheme } = useTheme()
 useMarketingReveal()
 
 /*
@@ -337,7 +309,7 @@ useHead({
     {
       key: 'mk-prepaint',
       tagPosition: 'head',
-      innerHTML: `(function(){try{var h=document.documentElement,t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);if(d){h.classList.add('dark');h.style.colorScheme='dark'}if(localStorage.getItem('${TOP_BAR_DISMISS_KEY}'))h.classList.add('mk-topbar-off')}catch(e){}})();`,
+      innerHTML: `(function(){try{var h=document.documentElement;h.dataset.lightOnly='1';h.classList.remove('dark');h.style.colorScheme='light';if(localStorage.getItem('${TOP_BAR_DISMISS_KEY}'))h.classList.add('mk-topbar-off')}catch(e){}})();`,
     },
   ],
 })
@@ -353,12 +325,12 @@ const pageLinks = [
   { label: 'Help', to: '/help' },
 ]
 
-const hydrated = useHydrated()
-const isDark = computed(() => hydrated.value && actualTheme.value === 'dark')
-const themeLabel = computed(() => (isDark.value ? 'Switch to light mode' : 'Switch to dark mode'))
-
-function toggleTheme() {
-  setTheme(isDark.value ? 'light' : 'dark')
+/** The marketing site is light only (see stores/theme.ts); the app keeps the visitor's choice. */
+function setLightOnly(on: boolean) {
+  const html = document.documentElement
+  if (on) html.dataset.lightOnly = '1'
+  else delete html.dataset.lightOnly
+  applyTheme()
 }
 
 function syncThemeColor() {
@@ -366,13 +338,6 @@ function syncThemeColor() {
   if (meta) meta.setAttribute('content', getComputedStyle(document.body).backgroundColor)
 }
 
-const themeOptions = [
-  { value: 'light', label: 'Light', icon: Sun },
-  { value: 'dark', label: 'Dark', icon: Moon },
-  { value: 'system', label: 'System', icon: Monitor },
-] as const
-
-const appearanceLabelId = useId()
 const menuOpen = ref(false)
 const menuEl = ref<HTMLElement | null>(null)
 const burgerEl = ref<HTMLButtonElement | null>(null)
@@ -468,9 +433,11 @@ watch(menuOpen, (open, wasOpen) => {
   }
 })
 
+onBeforeMount(() => setLightOnly(true))
+
 onMounted(() => {
   initTheme()
-  applyTheme()
+  setLightOnly(true)
   syncThemeColor()
   desktopQuery = window.matchMedia('(min-width: 900px)')
   desktopQuery.addEventListener('change', closeMenuOnDesktop)
@@ -485,6 +452,8 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  // Leaving for the app: its own light or dark theme comes back.
+  setLightOnly(false)
   document.body.style.overflow = ''
   desktopQuery?.removeEventListener('change', closeMenuOnDesktop)
   window.removeEventListener('scroll', onScroll)

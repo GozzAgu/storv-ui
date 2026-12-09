@@ -95,6 +95,83 @@ html.dark .mv {
 
 /* ── Shared building blocks ─────────────────────────────────────────────── */
 
+/* Hand-drawn marks (MvMark.vue): a warm marker under, or around, a heading's key words.
+   Drawn as SVG strokes so they stay crisp at any size and never change the text. */
+.mv {
+  --mv-marker: #f5b941;
+  /* The grey band behind alternate sections, a step deeper than the page */
+  --mv-band-grey: #eef0f5;
+}
+
+.mv .mv-h2,
+.mv .mv-mark-host {
+  isolation: isolate;
+}
+
+.mv .mv-mark {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.mv .mv-mark svg {
+  position: absolute;
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mv .mv-mark path {
+  fill: none;
+  stroke: var(--mv-marker);
+  stroke-linecap: round;
+}
+
+.mv .mv-mark--underline svg {
+  left: -2%;
+  bottom: -0.1em;
+  width: 104%;
+  height: 0.4em;
+}
+
+.mv .mv-mark--underline path {
+  stroke-width: 10;
+  opacity: 0.85;
+}
+
+.mv .mv-mark--circle svg {
+  inset: -0.22em -0.32em -0.18em;
+  width: calc(100% + 0.64em);
+  height: calc(100% + 0.4em);
+}
+
+.mv .mv-mark--circle path {
+  stroke-width: 4;
+}
+
+/* Drawn in as the heading scrolls into view, where motion is welcome */
+@media (prefers-reduced-motion: no-preference) {
+  .mv .mv-mark path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: mv-mark-draw 0.9s 0.2s cubic-bezier(0.6, 0, 0.2, 1) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+}
+
+@keyframes mv-mark-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (max-width: 699px) {
+  .mv .mv-mark {
+    white-space: normal;
+  }
+}
+
 .mv .mv-section {
   padding-block: var(--mv-section-y);
 }
@@ -220,8 +297,9 @@ html.dark .mv {
 }
 
 /* ══ Site-wide: every marketing page's shared parts in the same style ══════
-   Page heroes become navy bands, headings use the new type, cards and tags go flat and
-   hairlined, alternate sections take a soft tint. Page-specific polish follows below. */
+   The home page's look everywhere: light page heroes, accent phrases with the hand-drawn
+   marker underline, soft white cards with colourful icons, and alternate sections on a grey
+   band with a curved top. Page-specific polish follows below. */
 
 /* ── Type ───────────────────────────────────────────────────────────────── */
 
@@ -257,101 +335,120 @@ html.dark .mv {
   letter-spacing: -0.03em;
 }
 
-/* The accent phrase: solid logo blue on its own line, no gradient fill */
+/* The accent phrase: the hand-drawn marker underline, in the heading's own colour.
+   A plain span (older markup) keeps the solid blue so it still stands out. */
 .mv :is(h1, h2, .mk-h1, .mk-h2) .mk-accent {
-  display: block;
   background: none;
   -webkit-background-clip: initial;
   background-clip: initial;
   color: var(--mv-accent);
 }
 
+.mv :is(h1, h2, .mk-h1, .mk-h2) .mk-accent.mv-mark {
+  display: inline-block;
+  color: inherit;
+}
+
+.mv :is(h1, h2, .mk-h1, .mk-h2) {
+  text-wrap: balance;
+}
+
 .mv .mk-lede {
   color: var(--mv-ink-2);
 }
 
-/* ── Page heroes: a navy band, lit softly from the top ─────────────────── */
+/* ── Page heroes: light, like the home page's section heads ──────────────── */
 
 .mv .mk-hero--page {
-  --mv-ink: var(--mv-band-ink);
-  --mv-ink-2: var(--mv-band-ink-2);
-  --mv-ink-3: var(--mv-band-ink-2);
-  --mv-line: var(--mv-band-line);
-  --mv-accent: var(--mv-accent-soft);
-  /* Older parts inside the hero (tabs, chips) read the app's tokens: point them at the band too */
-  --s-text: #f3f6fc;
-  --s-text-2: rgb(243 246 252 / 0.78);
-  --s-text-muted: rgb(243 246 252 / 0.6);
-  --s-surface: rgb(255 255 255 / 0.06);
-  --s-surface-2: rgb(255 255 255 / 0.08);
-  --s-line: rgb(255 255 255 / 0.14);
-  --s-divider: rgb(255 255 255 / 0.14);
-  --mk-hairline: rgb(255 255 255 / 0.16);
-  margin-bottom: clamp(32px, 5vw, 64px);
-  padding-top: calc(var(--mk-header-h) + clamp(72px, 9vw, 128px));
-  padding-bottom: clamp(56px, 7vw, 96px);
-  border-radius: 0 0 36px 36px;
-  /* Brand background: navy with the Storvv mark, solid navy underneath while it loads */
-  background: var(--mv-band) url('/marketing/bg/mark-navy.svg') 70% center / cover no-repeat;
-  color: var(--mv-band-ink);
+  margin-bottom: 0;
+  padding-top: calc(var(--mk-header-h) + clamp(64px, 8vw, 112px));
+  padding-bottom: clamp(48px, 6vw, 80px);
+  background: var(--mv-surface);
+  color: var(--mv-ink);
+}
+
+/* The old glow behind page heroes has no place on a white page */
+.mv .mk-hero--page .mk-hero__backdrop {
+  display: none;
+}
+
+.mv .mk-hero--page .mk-eyebrow {
+  margin-inline: auto;
+  margin-bottom: 18px;
 }
 
 .mv .mk-hero--page .mk-h1 {
-  color: #ffffff;
-  font-size: clamp(2.5rem, 5vw, 3.75rem);
+  color: var(--mv-ink);
+  font-size: clamp(2.5rem, 5.2vw, 4rem);
 }
 
 .mv .mk-hero--page .mk-lede,
 .mv .mk-hero--page .mk-hero__copy > p:not(.mk-eyebrow) {
-  color: var(--mv-band-ink-2);
+  color: var(--mv-ink-2);
 }
 
 .mv .mk-hero--page .mk-hero__note {
-  color: var(--mv-band-ink-2);
+  color: var(--mv-ink-3);
 }
 
 .mv .mk-hero--page .mk-hero__note svg {
-  color: #6ee7a0;
+  color: var(--mv-success);
 }
 
 @media (max-width: 639px) {
   .mv .mk-hero--page {
-    padding-top: calc(var(--mk-header-h) + 48px);
-    padding-bottom: 48px;
-    border-radius: 0 0 24px 24px;
+    padding-top: calc(var(--mk-header-h) + 40px);
+    padding-bottom: 40px;
   }
 }
 
 /* ── Sections and surfaces ──────────────────────────────────────────────── */
 
-/* Alternate sections: a faint navy tint, for pacing without heavy colour */
+/* Alternate sections: a light grey band with a gently curved top, like the home page's apps */
 .mv .mk-section--alt {
-  background: color-mix(in srgb, var(--mv-navy) 4%, var(--mv-page))
-    url('/marketing/bg/mark-light.svg') center top / cover no-repeat;
+  border-radius: 50% 50% 0 0 / clamp(40px, 8vw, 128px) clamp(40px, 8vw, 128px) 0 0;
+  background: var(--mv-band-grey);
 }
 
-html.dark .mv .mk-section--alt {
-  background: var(--mv-band) url('/marketing/bg/mark-navy.svg') center top / cover no-repeat;
-}
-
-/* A tinted section right under the navy hero tucks up behind its curve, so no white strip shows */
-.mv .mk-hero--page:has(+ .mk-section--alt) {
-  position: relative;
-  z-index: 1;
-  margin-bottom: 0;
-}
-
-.mv .mk-hero--page + .mk-section--alt {
-  margin-top: -36px;
-  padding-top: calc(var(--mk-section-y, 96px) + 36px);
-}
-
-/* Cards: flat, hairlined, no cursor spotlight */
+/* Cards: white, softly lifted off the page, no cursor spotlight */
 .mv :is(.mk-card, .mk-contact-card) {
   border-radius: var(--mv-radius-l);
   background-color: var(--mv-surface);
   background-image: none;
-  box-shadow: 0 0 0 1px var(--mv-line);
+  box-shadow: 0 0 0 1px var(--mv-hair), 0 1px 2px rgb(11 18 32 / 0.04),
+    0 18px 36px -24px rgb(11 18 32 / 0.22);
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .mv :is(a.mk-card, .mk-card--hover):hover {
+    transform: translateY(-4px);
+  }
+}
+
+/* Card icons take turns through the home page's tile colours */
+.mv .mk-grid > li:nth-child(6n + 1) .mk-card__icon {
+  color: #3d63f2;
+}
+
+.mv .mk-grid > li:nth-child(6n + 2) .mk-card__icon {
+  color: #e11d48;
+}
+
+.mv .mk-grid > li:nth-child(6n + 3) .mk-card__icon {
+  color: #16a34a;
+}
+
+.mv .mk-grid > li:nth-child(6n + 4) .mk-card__icon {
+  color: #ea580c;
+}
+
+.mv .mk-grid > li:nth-child(6n + 5) .mk-card__icon {
+  color: #7c3aed;
+}
+
+.mv .mk-grid > li:nth-child(6n + 6) .mk-card__icon {
+  color: #0891b2;
 }
 
 .mv :is(.mk-card, .mk-plan, .mk-contact-card)::after {
@@ -472,38 +569,17 @@ html.dark .mv .mk-plan--featured {
   box-shadow: 0 0 0 1px rgb(142 162 255 / 0.22);
 }
 
-/* Secondary buttons on a navy hero: frosted glass with white text */
-.mv .mk-hero--page .s-btn--secondary {
-  background: rgb(255 255 255 / 0.1);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
-  color: #ffffff;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-
-.mv .mk-hero--page .s-btn--secondary:hover {
-  background: rgb(255 255 255 / 0.18);
-}
-
-/* Help search on the navy hero: a frosted field with readable white text */
+/* Help search on the light hero: a white field with a soft lift */
 .mv .mk-hero--page .mk-help-search__input {
-  border-color: rgb(255 255 255 / 0.24);
-  background: rgb(255 255 255 / 0.08);
-  box-shadow: none;
-  color: #ffffff;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-
-.mv .mk-hero--page .mk-help-search__input::placeholder,
-.mv .mk-hero--page .mk-help-search__icon {
-  color: rgb(243 246 252 / 0.62);
+  border-color: var(--mv-line);
+  background: var(--mv-surface);
+  box-shadow: 0 14px 30px -20px rgb(11 18 32 / 0.3);
+  color: var(--mv-ink);
 }
 
 .mv .mk-hero--page .mk-help-search__input:focus-visible {
-  border-color: var(--mv-accent-soft);
-  background: rgb(255 255 255 / 0.12);
-  box-shadow: 0 0 0 3px rgb(142 162 255 / 0.35);
+  border-color: var(--mv-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mv-accent) 25%, transparent);
 }
 
 /* Pricing page billing switch on phones: three equal options, the saving stacked under each name */

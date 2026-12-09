@@ -6,8 +6,8 @@
       <div class="mk-container">
         <div class="mk-hero__copy">
           <p class="mk-eyebrow">Pricing</p>
-          <h1 id="pricing-title" class="mk-h1">
-            Free for your first <span class="mk-accent">gadget store.</span>
+          <h1 id="pricing-title" class="mk-h1 mv-mark-host">
+            Free for your <MvMark class="mk-accent">first store.</MvMark>
           </h1>
         </div>
       </div>
@@ -274,6 +274,7 @@
 </template>
 
 <script setup lang="ts">
+import MvMark from '~/components/marketing/v2/MvMark.vue'
 import { breadcrumbJsonLd, faqJsonLd, softwareJsonLd } from '~/utils/marketing-seo'
 import { marketingSoftwareOffers } from '~/composables/useMarketingPricing'
 import { useMarketingSeo } from '~/composables/useMarketingSeo'

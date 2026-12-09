@@ -5,7 +5,7 @@
       <div class="mk-container">
         <div class="mk-hero__copy">
           <p class="mk-eyebrow">Guides</p>
-          <h1 id="guides-title" class="mk-h1">Run a tighter gadget shop.</h1>
+          <h1 id="guides-title" class="mk-h1">Run a tighter shop.</h1>
           <p class="mk-lede">
             Practical guides for phone, laptop and gadget dealers. Free to read, no sign up.
           </p>

@@ -13,7 +13,7 @@
     <div class="mk-container">
       <div class="mv-head">
         <div>
-          <h2 id="mku-title" class="mv-h2">Built for every counter.</h2>
+          <h2 id="mku-title" class="mv-h2">Built for <MvMark>every counter.</MvMark></h2>
         </div>
         <div class="mv-head__aside">
           <p class="mv-lede">
@@ -106,6 +106,7 @@
 </template>
 
 <script setup lang="ts">
+import MvMark from '~/components/marketing/v2/MvMark.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   BellRing,

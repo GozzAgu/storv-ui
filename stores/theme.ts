@@ -74,7 +74,8 @@ export const useThemeStore = defineStore('theme', {
       if (import.meta.client) {
         const html = document.documentElement
         const body = document.body
-        const isDark = this.actualTheme === 'dark'
+        // The marketing site is light only: its layout marks <html> while it is showing.
+        const isDark = this.actualTheme === 'dark' && html.dataset.lightOnly !== '1'
         const currentlyDark = html.classList.contains('dark')
         const currentScheme = html.style.colorScheme || (currentlyDark ? 'dark' : 'light')
 

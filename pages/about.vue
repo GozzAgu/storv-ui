@@ -5,8 +5,8 @@
       <div class="mk-container">
         <div class="mk-hero__copy">
           <p class="mk-eyebrow">About Storvv</p>
-          <h1 id="about-title" class="mk-h1">
-            Built for Nigeria's <span class="mk-accent">gadget stores.</span>
+          <h1 id="about-title" class="mk-h1 mv-mark-host">
+            Built for shops <MvMark class="mk-accent">across Nigeria.</MvMark>
           </h1>
           <p class="mk-lede">Priced in naira, with real people on WhatsApp.</p>
           <div class="mk-actions mk-actions--center">
@@ -101,6 +101,7 @@
 </template>
 
 <script setup lang="ts">
+import MvMark from '~/components/marketing/v2/MvMark.vue'
 import { computed } from 'vue'
 import {
   ArrowRight,

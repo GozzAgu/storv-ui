@@ -6,8 +6,8 @@
       <div class="mk-container">
         <div class="mk-hero__copy">
           <p class="mk-eyebrow">Features</p>
-          <h1 id="features-title" class="mk-h1">
-            Every tool a gadget store <span class="mk-accent">runs on.</span>
+          <h1 id="features-title" class="mk-h1 mv-mark-host">
+            Every tool your shop <MvMark class="mk-accent">runs on.</MvMark>
           </h1>
           <div class="mk-actions mk-actions--center">
             <NuxtLink :to="signupUrl" class="mk-cta-btn" data-mk-primary>
@@ -124,7 +124,7 @@
     </section>
 
     <MkCta
-      title="Run your gadget store"
+      title="Run your shop"
       accent="from one place."
       :primary="{ label: 'Create your free store', to: signupUrl }"
       :secondary="{ label: 'See pricing', to: '/pricing' }"
@@ -134,6 +134,7 @@
 </template>
 
 <script setup lang="ts">
+import MvMark from '~/components/marketing/v2/MvMark.vue'
 import { appShot } from '~/utils/marketing-shots'
 import { breadcrumbJsonLd } from '~/utils/marketing-seo'
 import { useMarketingSeo } from '~/composables/useMarketingSeo'

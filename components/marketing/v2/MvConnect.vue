@@ -2,94 +2,55 @@
   <section class="mv-section mvw" :class="{ 'is-still': still }" aria-labelledby="mvw-title">
     <div class="mk-container">
       <div class="mvw__head">
-        <h2 id="mvw-title" class="mv-h2">Every phone, payment and branch, in one place.</h2>
+        <h2 id="mvw-title" class="mv-h2">One app instead of <MvMark>ten notebooks.</MvMark></h2>
         <p class="mv-lede">
-          Offline sales, split payments, customer debts, trade-ins, stock loans and staff access all
-          come into the same Storvv workspace. Nothing copied across by hand.
+          Everything your shop juggles today, in one place. Flip the switch to see what Storvv
+          replaces.
         </p>
       </div>
 
-      <!-- The hub: each problem Storvv solves runs a line in to Storvv in the middle, and the
-           sparks travel inward: Storvv houses all of it -->
-      <div class="mvw__hub">
-        <svg class="mvw__lines" :viewBox="`0 0 ${W} ${H}`" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="mvw-fade-l" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stop-color="currentColor" stop-opacity="0.15" />
-              <stop offset="1" stop-color="currentColor" stop-opacity="0.6" />
-            </linearGradient>
-            <linearGradient id="mvw-fade-r" x1="1" x2="0" y1="0" y2="0">
-              <stop offset="0" stop-color="currentColor" stop-opacity="0.15" />
-              <stop offset="1" stop-color="currentColor" stop-opacity="0.6" />
-            </linearGradient>
-          </defs>
-          <path
-            v-for="node in nodes"
-            :key="node.label"
-            :d="node.d"
-            class="mvw__line"
-            :stroke="`url(#mvw-fade-${node.side === 'left' ? 'l' : 'r'})`"
-          />
-          <path
-            v-for="(node, i) in nodes"
-            :key="`p-${node.label}`"
-            :d="node.d"
-            pathLength="1"
-            class="mvw__pulse"
-            :style="{ '--delay': `${i * -0.55}s` }"
-          />
-        </svg>
-
-        <span class="mvw__core">
-          <!-- The looping logo GIF can't be paused, so the still logo stands in when motion is off.
-               Both are in the markup and CSS picks one, so server and browser render the same. -->
-          <img
-            src="/brand/storvv-symbol.svg"
-            alt="Storvv"
-            width="40"
-            height="40"
-            class="mvw__core-still"
-          />
-          <img
-            src="/brand/storvv-loader.gif"
-            alt="Storvv"
-            width="64"
-            height="64"
-            class="mvw__core-gif mvw__core-gif--light"
-          />
-          <img
-            src="/brand/storvv-loader-dark.gif"
-            alt=""
-            width="64"
-            height="64"
-            loading="lazy"
-            class="mvw__core-gif mvw__core-gif--dark"
-          />
-        </span>
-
-        <ul class="mvw__nodes" aria-label="What Storvv handles">
+      <!-- The apps: what Storvv does, one tile each. The hand-written notes are what a shop
+           uses for it without Storvv; the switch shows or hides them. Every tile is in the app. -->
+      <div class="mvh" :class="{ 'is-imagining': imagine, 'is-in': hubIn }">
+        <ul ref="hubEl" class="mvh__grid" aria-label="What Storvv handles">
           <li
-            v-for="node in nodes"
-            :key="node.label"
-            class="mvw__node"
-            :class="`mvw__node--${node.side}`"
-            :style="{ top: `${(node.y / H) * 100}%`, '--node': node.color }"
+            v-for="(app, i) in apps"
+            :key="app.label"
+            class="mvh__app"
+            :style="{ '--c1': app.c1, '--c2': app.c2, '--i': i }"
           >
-            <component :is="node.icon" :size="20" :stroke-width="2" aria-hidden="true" />
-            {{ node.label }}
+            <span class="mvh__tile" aria-hidden="true">
+              <span class="mvh__blob" />
+              <component :is="app.icon" class="mvh__glyph" :size="44" :stroke-width="2" />
+            </span>
+            <span class="mvh__label">{{ app.label }}</span>
+            <span class="mvh__note" :class="`is-${app.at}`">
+              <span class="ds-sr-only">Instead of </span>{{ app.note }}
+              <svg class="mvh__arrow" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+                <path pathLength="1" d="M4 5C18 6 31 15 33 33" />
+                <path pathLength="1" d="M25 28l8 7 4-10" />
+              </svg>
+            </span>
           </li>
         </ul>
 
-        <button
-          type="button"
-          class="mvw__pause"
-          :aria-pressed="paused"
-          :aria-label="paused ? 'Play animation' : 'Pause animation'"
-          @click="toggle"
-        >
-          <Play v-if="paused" :size="12" aria-hidden="true" />
-          <Pause v-else :size="12" aria-hidden="true" />
-        </button>
+        <div class="mvh__foot">
+          <button
+            type="button"
+            role="switch"
+            class="mvh__switch"
+            :aria-checked="imagine"
+            @click="imagine = !imagine"
+          >
+            <span class="mvh__spark" aria-hidden="true"><i /><i /><i /></span>
+            <span class="mvh__track" aria-hidden="true"><span /></span>
+            Imagine without Storvv
+          </button>
+          <NuxtLink to="/features" class="mv-link mvh__all">
+            See every feature
+            <ArrowRight :size="16" :stroke-width="2" aria-hidden="true" />
+          </NuxtLink>
+        </div>
       </div>
 
       <!-- The questions every dealer asks before switching, as the chat they come in on.
@@ -100,11 +61,9 @@
         :class="{ 'is-still': still, 'has-active': active !== null && shown === chat.length }"
       >
         <div class="mva__copy">
-          <h3 class="mva__title">What dealers ask before they switch.</h3>
-          <p class="mva__text">
-            Straight answers from the Storvv team, on WhatsApp. Point at a question to find it in
-            the chat.
-          </p>
+          <p class="mva__eyebrow">Before you switch</p>
+          <h3 class="mva__title mv-mark-host">What shop owners <MvMark>ask us first.</MvMark></h3>
+          <p class="mva__text">Tap a question for our answer, just like on WhatsApp.</p>
 
           <!-- One row per question in the chat; hovering or focusing one lights up that exchange -->
           <ol class="mva__topics" aria-label="Asked most">
@@ -113,21 +72,19 @@
                 type="button"
                 class="mva__topic"
                 :class="{ 'is-active': active === k }"
-                @mouseenter="active = k"
-                @mouseleave="active = null"
-                @focus="active = k"
-                @blur="active = null"
+                :aria-expanded="active === k"
+                @click="active = active === k ? null : k"
               >
-                <span class="mva__topic-num" aria-hidden="true">{{ `0${k + 1}` }}</span>
+                <span class="mva__topic-icon-wrap" aria-hidden="true">
+                  <component :is="topic.icon" :size="18" :stroke-width="1.9" />
+                </span>
                 <span>{{ topic.label }}</span>
-                <component
-                  :is="topic.icon"
-                  class="mva__topic-icon"
-                  :size="18"
-                  :stroke-width="1.75"
-                  aria-hidden="true"
-                />
+                <Plus class="mva__topic-plus" :size="18" :stroke-width="2" aria-hidden="true" />
               </button>
+              <!-- The answer from the chat, opened under its question -->
+              <div class="mva__answer" :class="{ 'is-open': active === k }">
+                <p>{{ chat[k * 2 + 1]!.text }}</p>
+              </div>
             </li>
           </ol>
 
@@ -141,7 +98,6 @@
               <ArrowRight :size="16" :stroke-width="2" aria-hidden="true" />
             </a>
           </div>
-          <p class="mva__note"><span class="mv-barcode" aria-hidden="true" />Same-day replies</p>
         </div>
 
         <figure class="mva__stage">
@@ -169,7 +125,11 @@
               </span>
             </div>
 
-            <ol class="mva__thread" aria-label="Questions dealers ask, with Storvv's answers">
+            <ol
+              ref="threadEl"
+              class="mva__thread"
+              aria-label="Questions shop owners ask, with Storvv's answers"
+            >
               <li class="mva__day" aria-hidden="true"><span>Today</span></li>
               <li
                 v-for="(msg, i) in chat"
@@ -179,6 +139,7 @@
                   `mva__msg--${msg.from}`,
                   {
                     'is-shown': i < shown,
+                    'is-next': typing && i === shown,
                     'is-active': active !== null && Math.floor(i / 2) === active,
                   },
                 ]"
@@ -201,7 +162,6 @@
               <span class="mva__send"><SendHorizontal :size="16" :stroke-width="2" /></span>
             </div>
           </div>
-          <figcaption class="mva__caption">A typical first chat, shortened.</figcaption>
         </figure>
       </div>
     </div>
@@ -209,6 +169,8 @@
 </template>
 
 <script setup lang="ts">
+import '@fontsource-variable/caveat'
+import MvMark from '~/components/marketing/v2/MvMark.vue'
 import {
   ArrowRight,
   Banknote,
@@ -219,65 +181,133 @@ import {
   HandCoins,
   Handshake,
   MessageCircle,
-  Pause,
-  Play,
+  Plus,
   Repeat,
   ScanBarcode,
   SendHorizontal,
+  Store,
+  Package,
+  Users,
+  ArrowLeftRight,
   ShieldCheck,
   UsersRound,
   WifiOff,
   Wallet,
 } from '~/icons'
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useMarketingMotion } from '~/composables/useMarketingMotion'
 import { storvvWhatsappLink } from '~/utils/storvv-whatsapp'
 
-const { paused, still, toggle } = useMarketingMotion()
+const { still } = useMarketingMotion()
 
-/* Canvas in viewBox units; nodes sit at fixed rows so the two columns line up */
-const W = 1200
-const H = 400
-const CX = W / 2
-const CY = H / 2
-const ANCHOR = 330
-const ROWS = [62, 154, 246, 338]
-
-/**
- * Drawn from the feature in to Storvv, so the sparks (which run along the path) travel inward.
- * Each line ends on the logo itself, inside the tile, so the sparks visibly go into it.
+/*
+ * One tile per thing Storvv does today. `note` is what a shop uses for it without Storvv;
+ * `at` is where that note sits around the tile (top row above it, bottom row below it).
  */
-const LOGO_EDGE = 18
+const apps = [
+  {
+    label: 'Point of sale',
+    icon: Store,
+    c1: '#3d63f2',
+    c2: '#a5b8ff',
+    note: 'Receipt booklet',
+    at: 'tl',
+  },
+  {
+    label: 'Inventory',
+    icon: Package,
+    c1: '#ea580c',
+    c2: '#fed7aa',
+    note: 'Counting shelves',
+    at: 'tl',
+  },
+  {
+    label: 'IMEI & serials',
+    icon: ScanBarcode,
+    c1: '#7c3aed',
+    c2: '#ddd6fe',
+    note: 'Marker on the box',
+    at: 'tl',
+  },
+  {
+    label: 'Offline sales',
+    icon: WifiOff,
+    c1: '#0891b2',
+    c2: '#a5f3fc',
+    note: 'Pen and paper',
+    at: 'tr',
+  },
+  { label: 'Payments', icon: Banknote, c1: '#16a34a', c2: '#bbf7d0', note: 'Calculator', at: 'tr' },
+  {
+    label: 'Debts',
+    icon: HandCoins,
+    c1: '#e11d48',
+    c2: '#fecdd3',
+    note: 'The debt book',
+    at: 'tr',
+  },
+  {
+    label: 'Trade-ins',
+    icon: Repeat,
+    c1: '#0d9488',
+    c2: '#99f6e4',
+    note: 'Maths in your head',
+    at: 'bl',
+  },
+  {
+    label: 'Stock lent out',
+    icon: Handshake,
+    c1: '#a16207',
+    c2: '#fde68a',
+    note: 'Phone calls',
+    at: 'bl',
+  },
+  {
+    label: 'Branches',
+    icon: ArrowLeftRight,
+    c1: '#2563eb',
+    c2: '#bfdbfe',
+    note: 'Driving between shops',
+    at: 'bl',
+  },
+  {
+    label: 'Staff roles',
+    icon: ShieldCheck,
+    c1: '#0f7b45',
+    c2: '#bbf7d0',
+    note: 'Hoping for the best',
+    at: 'br',
+  },
+  {
+    label: 'Customers',
+    icon: Users,
+    c1: '#db2777',
+    c2: '#fbcfe8',
+    note: 'Contacts in your phone',
+    at: 'br',
+  },
+  {
+    label: 'Reports',
+    icon: ChartColumn,
+    c1: '#4f46e5',
+    c2: '#c7d2fe',
+    note: 'Excel at midnight',
+    at: 'br',
+  },
+]
 
-function curve(side: 'left' | 'right', y: number) {
-  const dir = side === 'left' ? -1 : 1
-  const feature = CX + dir * ANCHOR
-  const core = CX + dir * LOGO_EDGE
-  return `M${feature} ${y} C${CX + dir * 200} ${y} ${CX + dir * 170} ${CY} ${core} ${CY}`
-}
-
-const nodes = [
-  // Each one is a problem dealers bring us, solved by something the app does today
-  { side: 'left', label: 'Sell with no network', icon: WifiOff, color: '#2563eb' },
-  { side: 'left', label: 'Cash, transfer & POS', icon: Banknote, color: '#16a34a' },
-  { side: 'left', label: 'Know who owes you', icon: HandCoins, color: '#f97316' },
-  { side: 'left', label: 'Track every IMEI', icon: ScanBarcode, color: '#7c3aed' },
-  { side: 'right', label: 'Trade-ins on the sale', icon: Repeat, color: '#0891b2' },
-  { side: 'right', label: 'Stock lent to dealers', icon: Handshake, color: '#475069' },
-  { side: 'right', label: 'Control staff access', icon: ShieldCheck, color: '#0f7b45' },
-  { side: 'right', label: 'Profit on every sale', icon: ChartColumn, color: '#e11d48' },
-].map((node, i) => {
-  const side = node.side as 'left' | 'right'
-  const y = ROWS[i % 4]!
-  return { ...node, side, y, d: curve(side, y) }
-})
+/* Notes start shown; their arrows draw in once the grid scrolls into view */
+const imagine = ref(true)
+const hubEl = ref<HTMLElement | null>(null)
+const hubIn = ref(false)
+let hubObserver: IntersectionObserver | null = null
 
 // One line per question in the chat below, in the same order
 const topics = [
-  { label: 'Selling when the network is down', icon: WifiOff },
-  { label: 'Cash, transfer, POS and part payments', icon: Wallet },
-  { label: 'What each staff member can see', icon: UsersRound },
-  { label: 'Bringing in your Excel stock', icon: FileSpreadsheet },
+  { label: 'Can I sell when the network is down?', icon: WifiOff },
+  { label: 'Can customers pay by cash, transfer, POS or bit by bit?', icon: Wallet },
+  { label: 'Can I control what my staff see?', icon: UsersRound },
+  { label: 'Can I bring in my stock from Excel?', icon: FileSpreadsheet },
 ]
 
 type Msg = { from: 'dealer' | 'storvv'; text: string; time: string }
@@ -286,7 +316,7 @@ const chat: Msg[] = [
   {
     from: 'dealer',
     time: '10:02',
-    text: 'Good morning. I run a phone shop in Ikeja. If light and network go, can I still sell?',
+    text: 'Good morning. I run a shop in Ikeja. If light and network go, can I still sell?',
   },
   {
     from: 'storvv',
@@ -318,7 +348,7 @@ const chat: Msg[] = [
   { from: 'dealer', time: '10:09', text: 'Okay. Let me try it 👍' },
 ]
 
-const askLink = storvvWhatsappLink('Hi Storvv, I have a question about my gadget store.')
+const askLink = storvvWhatsappLink('Hi Storvv, I have a question about my store.')
 
 /*
  * The chat plays once as it scrolls into view: each dealer message lands, Storvv "types", then
@@ -353,6 +383,18 @@ function play() {
 }
 
 onMounted(() => {
+  if (still.value || !hubEl.value || !('IntersectionObserver' in window)) hubIn.value = true
+  else {
+    hubObserver = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        hubObserver?.disconnect()
+        hubIn.value = true
+      },
+      { threshold: 0.3 }
+    )
+    hubObserver.observe(hubEl.value)
+  }
   if (still.value || !askEl.value || !('IntersectionObserver' in window)) return
   shown.value = 0
   askObserver = new IntersectionObserver(
@@ -374,7 +416,34 @@ watch(still, (now) => {
   shown.value = chat.length
 })
 
+/*
+ * The chat window has a fixed height: it follows the newest message while it plays, and
+ * scrolls to the exchange of the question that is open.
+ */
+const threadEl = ref<HTMLElement | null>(null)
+
+function scrollThread(to: number) {
+  const el = threadEl.value
+  if (!el) return
+  el.scrollTo({ top: to, behavior: still.value ? 'auto' : 'smooth' })
+}
+
+watch(shown, async () => {
+  if (active.value !== null) return
+  await nextTick()
+  if (threadEl.value) scrollThread(threadEl.value.scrollHeight)
+})
+
+watch(active, async (k) => {
+  await nextTick()
+  const el = threadEl.value
+  if (!el || k === null) return
+  const msg = el.querySelectorAll<HTMLElement>('.mva__msg')[k * 2]
+  if (msg) scrollThread(msg.offsetTop - 12)
+})
+
 onBeforeUnmount(() => {
+  hubObserver?.disconnect()
   askObserver?.disconnect()
   timers.forEach(clearTimeout)
 })
@@ -391,185 +460,355 @@ onBeforeUnmount(() => {
   margin-inline: auto;
 }
 
-/* ── Hub ───────────────────────────────────────────────────────────────── */
+/* ── Apps: one tile per feature, with hand-written notes of what it replaces ─ */
 
-.mv .mvw__hub {
+.mv .mvh {
+  --hand: 'Caveat Variable', 'Noteworthy', 'Bradley Hand', 'Segoe Print', 'Ink Free',
+    'Comic Sans MS', cursive;
+  --note: #6b3f6b;
   position: relative;
-  aspect-ratio: 1200 / 400;
-  margin-top: clamp(40px, 5vw, 64px);
-  color: var(--mv-accent);
+  isolation: isolate;
+  margin-top: clamp(40px, 6vw, 72px);
+  padding: clamp(56px, 7vw, 96px) 0 clamp(40px, 5vw, 64px);
 }
 
-.mv .mvw__lines {
+/* A full-width grey band with a gently curved top, setting the apps apart from the page */
+.mv .mvh::before {
   position: absolute;
-  z-index: 1;
-  inset: 0;
-  pointer-events: none;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.mv .mvw__line {
-  fill: none;
-  stroke-width: 1.25;
-}
-
-.mv .mvw__pulse {
-  fill: none;
-  stroke: var(--mv-accent);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 0.08 1;
-  stroke-dashoffset: 1.08;
-  animation: mvw-pulse 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  animation-delay: var(--delay);
-}
-
-/* Sparks run from each feature in to Storvv */
-@keyframes mvw-pulse {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.mv .mvw__core {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: grid;
-  width: 88px;
-  height: 88px;
-  place-items: center;
-  border-radius: 24px;
-  background: var(--mv-surface);
-  box-shadow: 0 0 0 1px var(--mv-line),
-    0 0 0 10px color-mix(in srgb, var(--mv-accent) 6%, transparent),
-    0 16px 32px -20px rgb(20 63 141 / 0.45);
-  transform: translate(-50%, -50%);
-}
-
-.mv .mvw__core::after {
-  position: absolute;
-  inset: -10px;
-  border-radius: 34px;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--mv-accent) 28%, transparent);
-  animation: mvw-ring 3.6s ease-out infinite;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  border-radius: 50% 50% 0 0 / clamp(48px, 9vw, 140px) clamp(48px, 9vw, 140px) 0 0;
+  background: var(--mv-band-grey);
   content: '';
 }
 
-/* The ring closes in on the logo, with the sparks */
-@keyframes mvw-ring {
-  from {
-    opacity: 0;
-    transform: scale(1.35);
-  }
-  to {
-    opacity: 0.9;
-    transform: scale(1);
-  }
+.mv .mvw {
+  overflow-x: clip;
 }
 
-.mv .mvw__core-gif {
-  display: block;
-}
-
-/* The light GIF sits on white; multiply drops the white into the tile. Dark mode swaps in the
-   GIF with a see-through background. */
-.mv .mvw__core-gif--light {
-  mix-blend-mode: multiply;
-}
-
-.mv .mvw__core-gif--dark,
-html.dark .mv .mvw__core-gif--light {
-  display: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html.dark .mv .mvw:not(.is-still) .mvw__core-gif--dark {
-    display: block;
-  }
-}
-
-.mv .mvw__core-still,
-.mv .mvw.is-still .mvw__core-gif {
-  display: none;
-}
-
-.mv .mvw.is-still .mvw__core-still {
-  display: block;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mv .mvw__core-gif {
-    display: none;
-  }
-
-  .mv .mvw__core-still {
-    display: block;
-  }
-}
-
-.mv .mvw__nodes {
-  margin: 0;
-  padding: 0;
+.mv .mvh__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  row-gap: 64px;
+  margin: 0 auto;
+  max-width: 1040px;
+  padding: 72px 0 104px;
   list-style: none;
 }
 
-.mv .mvw__node {
+.mv .mvh__app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* The tile: a white square with a two-tone glyph, like an app icon */
+.mv .mvh__tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--mv-surface);
+  box-shadow: 0 0 0 1px var(--mv-hair), 0 14px 28px -18px rgb(11 18 32 / 0.3);
+  transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.mv .mvh__blob {
   position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px 50% 50% 50%;
+  background: var(--c2);
+  opacity: 0.85;
+}
+
+.mv .mvh__glyph {
+  position: relative;
+  color: var(--c1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .mv .mvh__app:hover .mvh__tile {
+    transform: translateY(-5px) rotate(-3deg);
+  }
+}
+
+.mv .mvh__label {
+  color: var(--mv-ink);
+  font: 600 0.9375rem / 1.2 var(--s-font-sans);
+  text-align: center;
+}
+
+/* The note, in hand-writing, with a drawn arrow pointing at the tile */
+.mv .mvh__note {
+  position: absolute;
+  width: max-content;
+  max-width: 160px;
+  color: var(--note);
+  font: 500 1.5rem / 1 var(--hand);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, translate 0.35s ease;
+  translate: 0 6px;
+}
+
+.mv .mvh.is-imagining .mvh__note {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(var(--i) * 40ms);
+}
+
+.mv .mvh__note.is-tl,
+.mv .mvh__note.is-tr {
+  bottom: calc(100% + 34px);
+}
+
+.mv .mvh__note.is-bl,
+.mv .mvh__note.is-br {
+  top: calc(100% + 30px);
+}
+
+.mv .mvh__note.is-tl,
+.mv .mvh__note.is-bl {
+  right: 62%;
+  text-align: right;
+  rotate: -4deg;
+}
+
+.mv .mvh__note.is-tr,
+.mv .mvh__note.is-br {
+  left: 62%;
+  rotate: 3deg;
+}
+
+.mv .mvh__arrow {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: var(--note);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mv .mvh__note.is-tl .mvh__arrow {
+  top: calc(100% - 2px);
+  right: -30px;
+}
+
+.mv .mvh__note.is-tr .mvh__arrow {
+  top: calc(100% - 2px);
+  left: -30px;
+  transform: scaleX(-1);
+}
+
+.mv .mvh__note.is-bl .mvh__arrow {
+  bottom: calc(100% - 2px);
+  right: -30px;
+  transform: scaleY(-1);
+}
+
+.mv .mvh__note.is-br .mvh__arrow {
+  bottom: calc(100% - 2px);
+  left: -30px;
+  transform: scale(-1, -1);
+}
+
+/* The arrows draw themselves in once the grid is on screen */
+.mv .mvh__arrow path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.6s ease;
+}
+
+.mv .mvh.is-in.is-imagining .mvh__arrow path {
+  stroke-dashoffset: 0;
+  transition-delay: calc(0.2s + var(--i) * 70ms);
+}
+
+/* The switch and the link under the grid */
+.mv .mvh__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.mv .mvh__switch {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 14px;
-  border-radius: 999px;
-  background: var(--mv-surface);
-  box-shadow: 0 0 0 1px var(--mv-line);
-  color: var(--mv-ink);
-  font: 500 0.9375rem / 1 var(--s-font-sans);
-  white-space: nowrap;
-  transform: translateY(-50%);
-}
-
-.mv .mvw__node svg {
-  flex: none;
-  color: var(--node);
-}
-
-/* Left nodes end on their line; right nodes start on theirs */
-.mv .mvw__node--left {
-  right: calc(50% + (330 / 1200) * 100%);
-}
-
-.mv .mvw__node--right {
-  left: calc(50% + (330 / 1200) * 100%);
-}
-
-.mv .mvw__pause {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  padding: 0;
+  gap: 14px;
+  padding: 6px 0;
   border: 0;
-  border-radius: 999px;
   background: none;
-  box-shadow: inset 0 0 0 1px var(--mv-line);
-  color: var(--mv-ink-3);
+  color: var(--mv-ink-2);
+  font: 500 1.0625rem / 1 var(--s-font-sans);
   cursor: pointer;
 }
 
-.mv .mvw__pause:hover {
-  color: var(--mv-ink);
+.mv .mvh__track {
+  position: relative;
+  width: 60px;
+  height: 34px;
+  border-radius: 999px;
+  background: var(--mv-line);
+  box-shadow: inset 0 1px 3px rgb(11 18 32 / 0.15);
+  transition: background-color 0.25s ease;
 }
 
-.mv .mvw.is-still .mvw__pulse,
-.mv .mvw.is-still .mvw__core::after {
-  animation: none;
-  opacity: 0;
+.mv .mvh__track span {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgb(11 18 32 / 0.25);
+  transition: transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.mv .mvh__switch[aria-checked='true'] .mvh__track {
+  background: var(--mv-accent);
+}
+
+.mv .mvh__switch[aria-checked='true'] .mvh__track span {
+  transform: translateX(26px);
+}
+
+.mv .mvh__switch:focus-visible {
+  outline: 2px solid var(--mv-accent);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+/* Three little sparks by the switch, like a doodle */
+.mv .mvh__spark {
+  position: absolute;
+  top: -14px;
+  left: -22px;
+  width: 26px;
+  height: 26px;
+}
+
+.mv .mvh__spark i {
+  position: absolute;
+  width: 3px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--mv-marker);
+  transform-origin: 50% 100%;
+}
+
+.mv .mvh__spark i:nth-child(1) {
+  top: 14px;
+  left: 0;
+  rotate: -70deg;
+}
+
+.mv .mvh__spark i:nth-child(2) {
+  top: 4px;
+  left: 9px;
+  rotate: -25deg;
+}
+
+.mv .mvh__spark i:nth-child(3) {
+  top: 2px;
+  left: 20px;
+  rotate: 15deg;
+}
+
+.mv .mvh__all {
+  font-size: 1.0625rem;
+}
+
+/* Narrower screens: the notes sit quietly under each label, no arrows */
+@media (max-width: 1099px) {
+  .mv .mvh__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 32px;
+    padding: 24px 0 40px;
+  }
+
+  .mv .mvh__note {
+    position: static;
+    width: auto;
+    max-width: 100%;
+    margin-top: -6px;
+    text-align: center;
+    rotate: -2deg;
+    font-size: 1.3125rem;
+  }
+
+  .mv .mvh__note.is-tl,
+  .mv .mvh__note.is-tr,
+  .mv .mvh__note.is-bl,
+  .mv .mvh__note.is-br {
+    text-align: center;
+  }
+
+  .mv .mvh__arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .mv .mvh__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+
+  .mv .mvh__tile {
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+  }
+
+  .mv .mvh__glyph {
+    width: 32px;
+    height: 32px;
+  }
+
+  .mv .mvh__blob {
+    right: 11px;
+    bottom: 11px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .mv .mvh__label {
+    font-size: 0.8125rem;
+  }
+
+  .mv .mvh__note {
+    font-size: 1.125rem;
+  }
+
+  .mv .mvh__foot {
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv .mvh__note,
+  .mv .mvh__arrow path {
+    transition: none;
+  }
 }
 
 /* ── What dealers ask: a WhatsApp chat ──────────────────────────────────── */
@@ -589,74 +828,115 @@ html.dark .mv .mvw__core-gif--light {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(32px, 5vw, 72px);
+  padding: clamp(28px, 4vw, 56px);
+}
+
+.mv .mva__eyebrow {
+  margin: 0 0 12px;
+  color: var(--mv-accent);
+  font: 600 0.8125rem / 1 var(--s-font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .mv .mva__title {
-  max-width: 13ch;
+  max-width: 14ch;
   margin: 0;
   color: var(--mv-ink);
-  font: 700 clamp(2rem, 3.6vw, 3rem) / 1.02 var(--mv-font-display);
+  font: 700 clamp(2rem, 3.2vw, 2.75rem) / 1.05 var(--mv-font-display);
   letter-spacing: -0.035em;
 }
 
 .mv .mva__text {
   max-width: 40ch;
-  margin: 18px 0 0;
+  margin: 14px 0 0;
   color: var(--mv-ink-2);
   font: 400 1.0625rem / 1.6 var(--s-font-sans);
 }
 
 .mv .mva__topics {
-  margin: 36px 0 0;
+  display: grid;
+  gap: 10px;
+  margin: 24px 0 0;
   padding: 0;
-  border-top: 2px solid var(--mv-ink);
   list-style: none;
 }
 
 .mv .mva__topics li {
-  border-bottom: 1px solid var(--mv-hair);
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--mv-surface);
+  box-shadow: 0 0 0 1px var(--mv-line);
+  transition: box-shadow 0.25s ease;
+}
+
+.mv .mva__topics li:has(.is-active) {
+  box-shadow: 0 0 0 1.5px var(--mv-accent), 0 16px 32px -20px rgb(61 99 242 / 0.45);
 }
 
 .mv .mva__topic {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 14px;
   align-items: center;
   width: 100%;
-  padding: 16px 4px 16px 0;
+  padding: 14px 16px;
   border: 0;
   background: none;
   color: var(--mv-ink);
-  font: 500 1rem / 1.35 var(--s-font-sans);
+  font: 600 0.9844rem / 1.35 var(--s-font-sans);
   text-align: left;
-  cursor: default;
-  transition: color 0.2s ease, padding 0.25s ease;
+  cursor: pointer;
 }
 
-.mv .mva__topic-num {
+.mv .mva__topic-icon-wrap {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--mv-accent) 10%, transparent);
   color: var(--mv-accent);
-  font: 500 0.75rem / 1 var(--mv-font-mono);
-  font-variant-numeric: tabular-nums;
 }
 
-.mv .mva__topic-icon {
+.mv .mva__topic-plus {
   color: var(--mv-ink-3);
-  transition: color 0.2s ease, transform 0.25s ease;
+  transition: transform 0.25s ease, color 0.2s ease;
 }
 
-.mv .mva__topic.is-active {
-  padding-left: 6px;
-}
-
-.mv .mva__topic.is-active .mva__topic-icon {
-  color: #16a34a;
-  transform: translateX(-4px);
+.mv .mva__topic.is-active .mva__topic-plus {
+  color: var(--mv-accent);
+  transform: rotate(45deg);
 }
 
 .mv .mva__topic:focus-visible {
   outline: 2px solid var(--mv-accent);
-  outline-offset: 2px;
-  border-radius: 6px;
+  outline-offset: -2px;
+  border-radius: 14px;
+}
+
+/* The answer slides open under its question */
+.mv .mva__answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
+}
+
+.mv .mva__answer.is-open {
+  grid-template-rows: 1fr;
+}
+
+.mv .mva__answer p {
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  padding: 0 16px 0 66px;
+  color: var(--mv-ink-2);
+  font: 400 0.9375rem / 1.55 var(--s-font-sans);
+}
+
+.mv .mva__answer.is-open p {
+  padding-bottom: 16px;
 }
 
 .mv .mva__actions {
@@ -664,7 +944,7 @@ html.dark .mv .mvw__core-gif--light {
   flex-wrap: wrap;
   align-items: center;
   gap: 14px 24px;
-  margin-top: 32px;
+  margin-top: 24px;
 }
 
 .mv .mva__btn {
@@ -691,18 +971,6 @@ html.dark .mv .mvw__core-gif--light {
   outline-offset: 3px;
 }
 
-.mv .mva__note {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 22px 0 0;
-  color: var(--mv-ink-3);
-  font: 500 0.75rem / 1 var(--mv-font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-}
-
 /* The stage: a flat tinted half, the phone standing in the middle of it */
 .mv .mva__stage {
   display: flex;
@@ -710,23 +978,15 @@ html.dark .mv .mvw__core-gif--light {
   align-items: center;
   justify-content: center;
   margin: 0;
-  padding: clamp(32px, 5vw, 64px) clamp(20px, 4vw, 56px);
+  padding: clamp(24px, 3vw, 40px) clamp(20px, 4vw, 56px);
   border-left: 1px solid var(--mv-hair);
   background: var(--mv-inset);
-}
-
-.mv .mva__caption {
-  margin-top: 22px;
-  color: var(--mv-ink-3);
-  font: 500 0.75rem / 1 var(--mv-font-mono);
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
 }
 
 /* The phone: a dark frame around WhatsApp's own light chat colours */
 .mv .mva__phone {
   width: 100%;
-  max-width: 400px;
+  max-width: 360px;
   overflow: hidden;
   border: 10px solid #0b0f19;
   border-radius: 46px;
@@ -855,7 +1115,12 @@ html.dark .mv .mvw__core-gif--light {
   flex-direction: column;
   gap: 6px;
   margin: 0;
+  position: relative;
+  height: 380px;
   padding: 14px 12px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
   list-style: none;
   background-image: radial-gradient(rgb(17 27 33 / 0.05) 1px, transparent 1px);
   background-size: 18px 18px;
@@ -924,9 +1189,13 @@ html.dark .mv .mvw__core-gif--light {
   box-shadow: 0 1px 1px rgb(11 20 26 / 0.13), 0 0 0 2px #25d366;
 }
 
-/* Messages not yet landed keep their space, so the phone never grows while the chat plays */
+/* Messages not yet landed are left out; the one Storvv is typing keeps its space for the dots */
 .mv .mva:not(.is-still) .mva__msg:not(.is-shown) {
   visibility: hidden;
+}
+
+.mv .mva:not(.is-still) .mva__msg:not(.is-shown):not(.is-next) {
+  display: none;
 }
 
 .mv .mva__typing {
@@ -1110,72 +1379,6 @@ html.dark .mv .mva__input > span:first-child {
 
   .mv .mva__msg {
     max-width: 88%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mv .mvw__pulse,
-  .mv .mvw__core::after {
-    animation: none;
-    opacity: 0;
-  }
-}
-
-/* Mid widths: narrower chips so they stay clear of the edges */
-@media (max-width: 1099px) {
-  .mv .mvw__node {
-    padding: 7px 11px;
-    font-size: 0.8125rem;
-  }
-
-  .mv .mvw__node svg {
-    width: 16px;
-    height: 16px;
-  }
-}
-
-/* Phones and small tablets: Storvv on top, the tools as a tidy two-column list */
-@media (max-width: 859px) {
-  .mv .mvw__hub {
-    display: grid;
-    justify-items: center;
-    gap: 24px;
-    aspect-ratio: auto;
-  }
-
-  .mv .mvw__lines,
-  .mv .mvw__pause {
-    display: none;
-  }
-
-  .mv .mvw__core {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: 72px;
-    height: 72px;
-    border-radius: 20px;
-    transform: none;
-  }
-
-  .mv .mvw__core::after {
-    border-radius: 30px;
-  }
-
-  .mv .mvw__nodes {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    width: 100%;
-  }
-
-  .mv .mvw__node {
-    position: static;
-    min-width: 0;
-    padding: 10px 12px;
-    border-radius: var(--mv-radius-s);
-    white-space: normal;
-    transform: none;
   }
 }
 </style>

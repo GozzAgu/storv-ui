@@ -6,8 +6,13 @@
       <div class="mkt__divider" aria-hidden="true" />
       <h2 id="mkt-title" class="mv-eyebrow">From a customer</h2>
       <figure v-for="item in items" :key="item.business" class="mkt__item">
+        <!-- A hand-drawn opening quote in the marker colour, behind the words -->
+        <svg class="mkt__mark" viewBox="0 0 120 96" aria-hidden="true" focusable="false">
+          <path d="M50 14C26 22 12 40 14 62c2 14 12 22 24 20 12-2 18-12 16-22-2-12-14-18-26-14" />
+          <path d="M106 14C82 22 68 40 70 62c2 14 12 22 24 20 12-2 18-12 16-22-2-12-14-18-26-14" />
+        </svg>
         <blockquote class="mkt__quote">
-          <p>“{{ item.quote }}”</p>
+          <p>{{ item.quote }}</p>
         </blockquote>
         <figcaption class="mkt__who">
           <img
@@ -79,9 +84,38 @@ html.dark .mv .mkt__divider {
   background-image: url('/marketing/bg/divider-dark.svg');
 }
 
+/* The quote on a soft card, with marker strokes either side */
 .mv .mkt__item {
-  max-width: 980px;
+  position: relative;
+  max-width: 1040px;
   margin: 0;
+  margin-top: 8px;
+  padding: clamp(44px, 6vw, 72px) clamp(28px, 5vw, 72px) clamp(36px, 5vw, 56px)
+    clamp(64px, 11vw, 168px);
+  border-radius: var(--mv-radius-xl);
+  background: radial-gradient(60% 120% at 100% 0%, rgb(61 99 242 / 0.07), transparent 60%),
+    var(--mv-surface);
+  box-shadow: 0 0 0 1px var(--mv-hair), 0 1px 2px rgb(11 18 32 / 0.04),
+    0 24px 56px -28px rgb(11 18 32 / 0.2);
+  isolation: isolate;
+}
+
+.mv .mkt__mark {
+  position: absolute;
+  top: clamp(28px, 4vw, 48px);
+  left: clamp(16px, 3vw, 44px);
+  z-index: -1;
+  width: clamp(40px, 6vw, 84px);
+  opacity: 0.7;
+  height: auto;
+}
+
+.mv .mkt__mark path {
+  fill: none;
+  stroke: var(--mv-marker);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 9;
 }
 
 .mv .mkt__item + .mkt__item {

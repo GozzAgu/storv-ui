@@ -70,10 +70,27 @@
       class="mkw__toggle"
       :aria-expanded="open"
       :aria-controls="cardId"
-      :aria-label="open ? 'Close chat' : 'Chat with us on WhatsApp'"
+      :aria-label="open ? 'Close chat' : 'Chat with us'"
       @click="open = !open"
     >
-      <WhatsappGlyph v-if="!open" class="mkw__toggle-icon" />
+      <!-- A plain chat bubble on the button; WhatsApp is inside, once it opens -->
+      <svg
+        v-if="!open"
+        class="mkw__toggle-icon"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path
+          d="M12 3.5c-5 0-9 3.4-9 7.7 0 2.4 1.3 4.6 3.3 6l-.8 3.3 3.8-2c.9.3 1.8.4 2.7.4 5 0 9-3.4 9-7.7S17 3.5 12 3.5Z"
+          fill="currentColor"
+        />
+        <circle cx="8" cy="11.2" r="1.3" fill="#3d63f2" />
+        <circle cx="12" cy="11.2" r="1.3" fill="#3d63f2" />
+        <circle cx="16" cy="11.2" r="1.3" fill="#3d63f2" />
+      </svg>
       <X v-else :size="20" :stroke-width="2" aria-hidden="true" />
       <span v-if="!open" class="mkw__toggle-text">Chat with us</span>
     </button>
@@ -153,6 +170,8 @@ onBeforeUnmount(() => {
 .mkw {
   --mkw-green: #1fa855;
   --mkw-green-hover: #19924a;
+  --mkw-blue: #3d63f2;
+  --mkw-blue-hover: #2f52d9;
   position: fixed;
   right: var(--s-space-3);
   bottom: calc(var(--s-space-3) + env(safe-area-inset-bottom, 0px));
@@ -173,8 +192,8 @@ onBeforeUnmount(() => {
   padding: 0 16px;
   border: 0;
   border-radius: var(--s-radius-full);
-  background: var(--mkw-green);
-  box-shadow: 0 10px 24px -10px rgb(20 120 60 / 0.55), 0 2px 6px rgb(16 24 40 / 0.12);
+  background: var(--mkw-blue);
+  box-shadow: 0 10px 24px -10px rgb(61 99 242 / 0.6), 0 2px 6px rgb(16 24 40 / 0.12);
   color: #fff;
   font: 600 0.9375rem / 1 var(--s-font-sans);
   cursor: pointer;
@@ -183,7 +202,7 @@ onBeforeUnmount(() => {
 }
 
 .mkw__toggle:hover {
-  background: var(--mkw-green-hover);
+  background: var(--mkw-blue-hover);
   transform: translateY(-1px);
 }
 
@@ -192,7 +211,7 @@ onBeforeUnmount(() => {
 }
 
 .mkw__toggle:focus-visible {
-  outline: 2px solid var(--mkw-green);
+  outline: 2px solid var(--mkw-blue);
   outline-offset: 3px;
 }
 
