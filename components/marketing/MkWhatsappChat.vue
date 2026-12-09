@@ -252,8 +252,15 @@ onBeforeUnmount(() => {
 
 @media (max-width: 639px) {
   .mkw {
-    right: var(--s-space-2);
-    bottom: calc(var(--s-space-2) + env(safe-area-inset-bottom, 0px));
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Phones: a smaller button with a lighter shadow, so it covers less of the page */
+  .mkw__toggle {
+    height: 48px;
+    min-width: 48px;
+    box-shadow: 0 6px 16px -8px rgb(61 99 242 / 0.55);
   }
 
   .mkw__toggle-text {

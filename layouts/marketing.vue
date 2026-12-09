@@ -127,8 +127,19 @@
           <nav aria-label="Site menu">
             <ul class="mk-menu__list" role="list">
               <li class="mk-menu__item mk-menu__stagger" style="--i: 0">
-                <a href="/#product" class="mk-menu__link" @click.prevent="openSection('product')">
-                  <span>Product</span>
+                <a
+                  href="/#product"
+                  class="mk-menu__link"
+                  style="--c: #3d63f2"
+                  @click.prevent="openSection('product')"
+                >
+                  <span class="mk-menu__icon" aria-hidden="true">
+                    <Store :size="19" :stroke-width="2" />
+                  </span>
+                  <span class="mk-menu__label">
+                    Product
+                    <small class="mk-menu__hint">How Storvv runs your shop</small>
+                  </span>
                   <ChevronRight class="mk-menu__chevron" :size="18" aria-hidden="true" />
                 </a>
               </li>
@@ -142,9 +153,16 @@
                   :to="link.to"
                   class="mk-menu__link"
                   :aria-current="route.path === link.to ? 'page' : undefined"
+                  :style="{ '--c': link.color }"
                   @click="menuOpen = false"
                 >
-                  <span>{{ link.label }}</span>
+                  <span class="mk-menu__icon" aria-hidden="true">
+                    <component :is="link.icon" :size="19" :stroke-width="2" />
+                  </span>
+                  <span class="mk-menu__label">
+                    {{ link.label }}
+                    <small class="mk-menu__hint">{{ link.hint }}</small>
+                  </span>
                   <ChevronRight class="mk-menu__chevron" :size="18" aria-hidden="true" />
                 </NuxtLink>
               </li>
@@ -171,9 +189,16 @@
 
           <div class="mk-menu__foot mk-menu__stagger" :style="{ '--i': pageLinks.length + 2 }">
             <div class="mk-menu__actions">
-              <SButton variant="primary" class="mk-btn mk-menu__cta" :to="signupUrl"
-                >Start free</SButton
+              <SButton
+                variant="primary"
+                class="mk-btn mk-menu__cta mk-menu__cta--main"
+                :to="signupUrl"
               >
+                Start free
+                <span class="mk-menu__cta-arrow" aria-hidden="true">
+                  <ArrowRight :size="16" :stroke-width="2.25" />
+                </span>
+              </SButton>
               <SButton variant="secondary" class="mk-btn mk-menu__cta" :to="signinUrl"
                 >Sign in</SButton
               >
@@ -234,7 +259,17 @@ import '~/assets/css/marketing-future.css'
 // The current design system (tokens and shared parts), scoped under .mv on the root below
 import '~/assets/css/marketing-v2.css'
 import { computed, nextTick, onBeforeMount, onMounted, onUnmounted, ref, watch } from 'vue'
-import { ArrowRight, ArrowUp, CalendarDays, ChevronRight } from '~/icons'
+import {
+  ArrowRight,
+  ArrowUp,
+  CalendarDays,
+  ChevronRight,
+  LifeBuoy,
+  ShieldCheck,
+  Sparkles,
+  Store,
+  Tag,
+} from '~/icons'
 import SButton from '~/components/s/SButton.vue'
 import SIconButton from '~/components/s/SIconButton.vue'
 import MkFeatureMenu from '~/components/marketing/MkFeatureMenu.vue'
@@ -318,11 +353,30 @@ const smoothScroll = useSmoothScroll()
 useCardSpotlight()
 const primaryInView = usePagePrimaryInView()
 
+/* The icon, colour and hint show only in the phone menu */
 const pageLinks = [
-  { label: 'Features', to: '/features' },
-  { label: 'Pricing', to: '/pricing' },
-  { label: 'Security', to: '/security' },
-  { label: 'Help', to: '/help' },
+  {
+    label: 'Features',
+    to: '/features',
+    icon: Sparkles,
+    color: '#16a34a',
+    hint: 'Every tool, area by area',
+  },
+  {
+    label: 'Pricing',
+    to: '/pricing',
+    icon: Tag,
+    color: '#ea580c',
+    hint: 'Free for your first store',
+  },
+  {
+    label: 'Security',
+    to: '/security',
+    icon: ShieldCheck,
+    color: '#7c3aed',
+    hint: 'Roles, sign-in and your data',
+  },
+  { label: 'Help', to: '/help', icon: LifeBuoy, color: '#e11d48', hint: 'Guides and answers' },
 ]
 
 /** The marketing site is light only (see stores/theme.ts); the app keeps the visitor's choice. */

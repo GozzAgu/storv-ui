@@ -172,6 +172,21 @@ html.dark .mv {
   }
 }
 
+/* Wrapped onto two lines: a hand-drawn stroke under each line, as wide as that line's words */
+.mv .mv-mark.is-wrapped,
+.mv :is(h1, h2, .mk-h1, .mk-h2) .mk-accent.mv-mark.is-wrapped {
+  display: inline;
+  padding-bottom: 0.08em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 24' preserveAspectRatio='none'%3E%3Cpath d='M4 16C70 8 170 5 296 10' fill='none' stroke='%23f5b941' stroke-opacity='.85' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E")
+    0 100% / 100% 0.4em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.mv .mv-mark.is-wrapped svg {
+  display: none;
+}
+
 .mv .mv-section {
   padding-block: var(--mv-section-y);
 }
@@ -624,4 +639,323 @@ html.dark .mv .mkp__plan.is-featured:hover {
    Done in CSS, not a route check, so the server and the browser always render the same bar. */
 .mv:has(.mkh) .mk-topbar__link--demo {
   display: none;
+}
+
+/* ── Header links at the top of wide screens ─────────────────────────────
+   Stacked down the left beside a thin rail. Hover pops a coloured dot onto the rail and nudges
+   the link along; the page you are on gets the yellow marker under its name. */
+@media (min-width: 1024px) {
+  .mv .mk-header__nav {
+    position: relative;
+    gap: 4px;
+    padding-left: 18px;
+  }
+
+  .mv .mk-header__nav::before {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 0;
+    width: 2px;
+    border-radius: 2px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    color: var(--mv-ink);
+    content: '';
+  }
+
+  .mv .mk-header--overlay .mk-header__nav::before {
+    color: #ffffff;
+  }
+
+  .mv .mk-header__nav > :is(.mk-nav-link, .mkm) > .mk-nav-link,
+  .mv .mk-header__nav > .mk-nav-link {
+    position: relative;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    transition: color 0.2s ease, transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  .mv .mk-header__nav .mk-nav-link::before {
+    position: absolute;
+    top: 50%;
+    left: -23px;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border: 2px solid var(--mv-page, #ffffff);
+    border-radius: 50%;
+    background: var(--dot, var(--mv-accent));
+    content: '';
+    transform: scale(0);
+    transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .mv .mk-header--overlay .mk-header__nav .mk-nav-link::before {
+    border-color: transparent;
+  }
+
+  /* Each link its own colour, from the homepage set */
+  .mv .mk-header__nav > :nth-child(1) .mk-nav-link,
+  .mv .mk-header__nav > .mk-nav-link:nth-child(1) {
+    --dot: #3d63f2;
+  }
+
+  .mv .mk-header__nav > :nth-child(2) .mk-nav-link,
+  .mv .mk-header__nav > .mk-nav-link:nth-child(2) {
+    --dot: #16a34a;
+  }
+
+  .mv .mk-header__nav > .mk-nav-link:nth-child(3) {
+    --dot: #ea580c;
+  }
+
+  .mv .mk-header__nav > .mk-nav-link:nth-child(4) {
+    --dot: #7c3aed;
+  }
+
+  .mv .mk-header__nav > .mk-nav-link:nth-child(5) {
+    --dot: #e11d48;
+  }
+
+  .mv .mk-header__nav .mk-nav-link:is(:hover, :focus-visible, .is-open) {
+    transform: translateX(4px);
+  }
+
+  .mv .mk-header__nav .mk-nav-link:is(:hover, :focus-visible, .is-open)::before {
+    transform: scale(1);
+  }
+
+  /* The page you are on: its dot stays, and a marker stroke sits under the name */
+  .mv .mk-header__nav .mk-nav-link.router-link-active {
+    color: var(--mv-ink);
+    font-weight: 600;
+    background: linear-gradient(var(--mv-marker), var(--mv-marker)) 0 calc(100% - 2px) / 100% 5px
+      no-repeat;
+  }
+
+  .mv .mk-header--overlay .mk-header__nav .mk-nav-link.router-link-active {
+    color: #ffffff;
+  }
+
+  .mv .mk-header__nav .mk-nav-link.router-link-active::before {
+    transform: scale(1);
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+  .mv .mk-header__nav .mk-nav-link,
+  .mv .mk-header__nav .mk-nav-link::before {
+    transition: none;
+  }
+}
+
+/* ── Phone menu ──────────────────────────────────────────────────────────
+   A clean white sheet: each link a coloured two-tone tile, its name and a short line about it;
+   a blue walkthrough card; the sign-up buttons on a curved grey band at the foot. */
+.mv .mk-menu {
+  background: #ffffff;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.mv .mk-menu__body {
+  gap: 18px;
+  padding-top: 8px;
+  padding-bottom: 0;
+}
+
+.mv .mk-menu__list {
+  display: grid;
+  gap: 2px;
+}
+
+.mv .mk-menu__item + .mk-menu__item {
+  border-top: 0;
+}
+
+.mv .mk-menu__link {
+  --c: var(--mv-accent);
+
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 32px;
+  gap: 14px;
+  align-items: center;
+  min-height: 60px;
+  padding: 7px 8px 7px 10px;
+  border-radius: 18px;
+  color: var(--mv-ink);
+  font: 600 1.125rem / 1.2 var(--mv-font-display, var(--s-font-sans));
+  letter-spacing: -0.02em;
+  transition: background-color 0.2s ease;
+}
+
+.mv .mk-menu__link:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--c) 6%, #ffffff);
+}
+
+.mv .mk-menu__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c) 12%, #ffffff);
+  color: var(--c);
+}
+
+.mv .mk-menu__icon::before {
+  position: absolute;
+  right: -10px;
+  bottom: -12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+  content: '';
+}
+
+.mv .mk-menu__icon svg {
+  position: relative;
+}
+
+.mv .mk-menu__label {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mv .mk-menu__hint {
+  color: var(--mv-ink-3);
+  font: 400 0.8125rem / 1.3 var(--s-font-sans);
+  letter-spacing: 0;
+}
+
+.mv .mk-menu__chevron {
+  justify-self: center;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--mv-band-grey);
+  color: var(--mv-ink-2);
+}
+
+.mv .mk-menu__link:is(:hover, :focus-visible) .mk-menu__chevron {
+  background: var(--c);
+  color: #ffffff;
+  transform: none;
+}
+
+/* The page you are on: its name gets the yellow marker */
+.mv .mk-menu__link[aria-current='page'] {
+  background: color-mix(in srgb, var(--c) 6%, #ffffff);
+  color: var(--mv-ink);
+}
+
+.mv .mk-menu__link[aria-current='page'] .mk-menu__label {
+  background: linear-gradient(var(--mv-marker), var(--mv-marker)) 0 1.05em / 3.2em 5px no-repeat;
+}
+
+.mv .mk-menu__link[aria-current='page'] .mk-menu__chevron {
+  background: var(--c);
+  color: #ffffff;
+}
+
+.mv .mk-menu__link:active,
+.mv .mk-menu__demo:active {
+  opacity: 1;
+  transform: scale(0.985);
+}
+
+.mv .mk-menu__demo {
+  gap: 14px;
+  padding: 16px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--mv-accent);
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.mv .mk-menu__demo-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.16);
+  color: #ffffff;
+}
+
+.mv .mk-menu__demo-sub {
+  color: rgb(255 255 255 / 0.8);
+}
+
+.mv .mk-menu__demo-arrow {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--mv-accent);
+}
+
+/* The foot: a grey band with a curved top, running edge to edge */
+.mv .mk-menu__foot {
+  position: relative;
+  gap: 12px;
+  margin-inline: calc(var(--mk-gutter) * -1);
+  padding: 30px var(--mk-gutter) calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 0;
+  border-radius: 50% 50% 0 0 / 28px 28px 0 0;
+  background: var(--mv-band-grey);
+}
+
+.mv .mk-menu__actions {
+  gap: 10px;
+}
+
+.mv .mk .mk-menu__cta,
+.mv .mk-menu__cta {
+  height: 50px;
+  min-height: 50px;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.mv .mk-menu__cta--main {
+  justify-content: space-between;
+  padding: 0 7px 0 22px;
+  box-shadow: none;
+}
+
+.mv .mk-menu__cta--main > span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mv .mk-menu__cta-arrow {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--mv-accent);
+}
+
+.mv .mk-menu__note {
+  color: var(--mv-ink-3);
+  font-size: 0.8125rem;
+}
+
+/* Phones: the chat button is the only thing floating in the corner; back to top would stack a
+   second round button over the page's text */
+@media (max-width: 639px) {
+  .mv .mk-to-top {
+    display: none;
+  }
 }

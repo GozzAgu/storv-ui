@@ -36,8 +36,20 @@
   white-space: nowrap;
 }
 
+.mkh__of--phone {
+  display: none;
+}
+
 /* Phones: the longer endings ("what your staff do.") are wider than the screen, so they may wrap */
 @media (max-width: 559px) {
+  .mkh__of--phone {
+    display: inline;
+  }
+
+  .mkh__of--wide {
+    display: none;
+  }
+
   .mkh__title-line:last-child,
   .mkh__title-line:last-child .mkh__word-text {
     white-space: normal;

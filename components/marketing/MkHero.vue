@@ -15,9 +15,13 @@
         <div class="mkh__copy">
           <!-- One real word in the heading for search engines and screen readers; it changes for the eye -->
           <h1 id="home-title" class="mkh__title mkh-in" style="--i: 0">
-            <span class="mkh__title-line">Never lose track</span>
+            <!-- "of" ends the first line on phones, the second elsewhere: the hidden copy is
+                 display:none, so it is never read twice -->
+            <span class="mkh__title-line"
+              >Never lose track<span class="mkh__of mkh__of--phone"> of</span></span
+            >
             <span class="mkh__title-line">
-              of
+              <span class="mkh__of mkh__of--wide">of</span>
               <span
                 class="mkh__word"
                 :style="{ width: wordWidths[word] ? `${wordWidths[word]}px` : undefined }"
