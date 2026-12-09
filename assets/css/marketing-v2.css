@@ -952,10 +952,35 @@ html.dark .mv .mkp__plan.is-featured:hover {
   font-size: 0.8125rem;
 }
 
-/* Phones: the chat button is the only thing floating in the corner; back to top would stack a
-   second round button over the page's text */
+/* Phones: back to top is a smaller white button stacked just above the chat button
+   (56px wide, 48px tall, right 14px, bottom 14px), centred on it, so the corner stays light */
 @media (max-width: 639px) {
   .mv .mk-to-top {
-    display: none;
+    right: 22px;
+    bottom: calc(14px + 48px + 10px + env(safe-area-inset-bottom, 0px));
   }
+
+  .mv .mk-to-top .s-icon-btn {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    background: #fff;
+    color: var(--mv-ink);
+    box-shadow: 0 0 0 1px rgb(11 18 32 / 0.08), 0 6px 14px -8px rgb(16 24 40 / 0.3);
+  }
+
+  .mv .mk-to-top .s-icon-btn:hover,
+  .mv .mk-to-top .s-icon-btn:active {
+    background: var(--mv-band-grey);
+    color: var(--mv-ink);
+  }
+}
+
+/*
+ * The marketing site is light only. "only light" (with the meta tag in layouts/marketing.vue)
+ * tells phone browsers not to auto-darken it, and the page canvas is painted white.
+ */
+html[data-light-only] {
+  color-scheme: only light !important;
+  background: #fff;
 }
