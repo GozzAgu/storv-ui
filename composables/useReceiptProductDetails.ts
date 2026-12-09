@@ -184,6 +184,15 @@ function formatMoneyDetailSegment(
   return opts.formatMoney(n)
 }
 
+/** A captured detail as shown: yes/no fields read "Yes" / "No", not "true" / "false". */
+export function detailValueText(value: unknown): string {
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
+  const text = String(value).trim()
+  if (/^true$/i.test(text)) return 'Yes'
+  if (/^false$/i.test(text)) return 'No'
+  return text
+}
+
 export function getProductDetailLines(
   item: ReceiptItem,
   opts?: ReceiptDetailLinesOptions
@@ -203,7 +212,7 @@ export function getProductDetailLines(
     if (opts?.omitLineItemFields && LINE_ITEM_TABLE_HIDDEN_KEYS.has(key)) continue
     const value = raw[key]
     if (value === undefined || value === null) continue
-    const text = String(value).trim()
+    const text = detailValueText(value)
     if (!text) continue
     const label = DETAIL_LABELS[key] || key
     const normalized = `${label}:${text.toLowerCase()}`
@@ -217,7 +226,7 @@ export function getProductDetailLines(
     if (isHiddenDetailKey(key)) continue
     if (opts?.omitLineItemFields && LINE_ITEM_TABLE_HIDDEN_KEYS.has(key)) continue
     if (value === undefined || value === null) continue
-    const text = String(value).trim()
+    const text = detailValueText(value)
     if (!text) continue
     const label = DETAIL_LABELS[key] || humanizeDetailKey(key)
     const normalized = `${label}:${text.toLowerCase()}`
@@ -241,7 +250,7 @@ export function getInventoryItemDetailLines(
     if (opts?.omitLineItemFields && LINE_ITEM_TABLE_HIDDEN_KEYS.has(key)) continue
     const value = raw[key]
     if (value === undefined || value === null) continue
-    const text = String(value).trim()
+    const text = detailValueText(value)
     if (!text) continue
     const label = DETAIL_LABELS[key] || key
     const normalized = `${label}:${text.toLowerCase()}`
@@ -255,7 +264,7 @@ export function getInventoryItemDetailLines(
     if (isHiddenDetailKey(key) || INVENTORY_PRIMARY_NAME_KEYS.has(key)) continue
     if (opts?.omitLineItemFields && LINE_ITEM_TABLE_HIDDEN_KEYS.has(key)) continue
     if (value === undefined || value === null) continue
-    const text = String(value).trim()
+    const text = detailValueText(value)
     if (!text) continue
     const label = DETAIL_LABELS[key] || humanizeDetailKey(key)
     const normalized = `${label}:${text.toLowerCase()}`

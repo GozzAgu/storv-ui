@@ -33,6 +33,7 @@ import {
   receiptLineRevenue,
 } from '~/utils/inventory-item-cost'
 import { isStorefrontSourcedReceipt } from '~/utils/storefront-receipt'
+import { receiptHasRefund, receiptRefundedAmount } from '~/utils/receipt-refunds'
 
 export type AnalyticsPeriod = 'daily' | 'weekly' | 'monthly'
 
@@ -135,9 +136,8 @@ export function useAnalyticsFeatureInsights(
     filteredReceipts.value.filter((r) => r.status === 'pending')
   )
 
-  const refundedInPeriod = computed(() =>
-    filteredReceipts.value.filter((r) => r.status === 'refunded')
-  )
+  /** Sales with any refund, whole or partial (a partly refunded sale is still completed). */
+  const refundedInPeriod = computed(() => filteredReceipts.value.filter(receiptHasRefund))
 
   const balanceDueInPeriod = computed(() =>
     filteredReceipts.value.filter((r) => r.status === 'balance_due')
@@ -164,11 +164,13 @@ export function useAnalyticsFeatureInsights(
   })
 
   const refundAmountInPeriod = computed(() =>
-    refundedInPeriod.value.reduce((sum, r) => sum + (r.total || 0), 0)
+    refundedInPeriod.value.reduce((sum, r) => sum + receiptRefundedAmount(r), 0)
   )
 
   const refundRateInPeriod = computed(() => {
-    const total = completedInPeriod.value.length + refundedInPeriod.value.length
+    const total = filteredReceipts.value.filter(
+      (r) => r.status === 'completed' || r.status === 'refunded'
+    ).length
     return total > 0 ? (refundedInPeriod.value.length / total) * 100 : 0
   })
 

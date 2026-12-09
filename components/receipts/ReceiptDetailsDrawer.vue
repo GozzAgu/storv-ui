@@ -25,7 +25,17 @@
           Withdrawn<template v-if="receipt.withdrawnByName">
             by {{ receipt.withdrawnByName }}</template
           ><template v-if="receipt.withdrawnAt"> · {{ formatDate(receipt.withdrawnAt) }}</template
-          >. The items went back into stock and this sale is left out of reports.
+          >.
+          {{
+            isStockLoanSale
+              ? 'The items went back out on loan and this sale is left out of reports.'
+              : 'The items went back into stock and this sale is left out of reports.'
+          }}
+          <template v-if="receipt.withdrawReason"> Reason: {{ receipt.withdrawReason }}</template>
+        </p>
+        <p v-else-if="isStockLoanSale" class="s-form-meta" role="note">
+          Sold by {{ receipt.customerName || 'the borrower' }} through a stock loan. To reverse it,
+          use Undo sold on the loan in Stock lent out.
         </p>
 
         <section class="s-form-section">
@@ -60,6 +70,43 @@
             Taken off this sale because they were marked sold by mistake.
           </p>
           <ReceiptTableLineItems :items="receipt.withdrawnItems" />
+        </section>
+
+        <section
+          v-if="receipt.refundedItems?.length || receipt.refunds?.length"
+          class="s-form-section"
+        >
+          <h3 class="s-form-section__title">
+            Refunded
+            <span class="s-form-section__count">{{ formatCurrency(refundedTotal) }}</span>
+          </h3>
+          <ReceiptTableLineItems
+            v-if="receipt.refundedItems?.length"
+            :items="receipt.refundedItems"
+            hide-profit
+          />
+          <ul class="s-record-rows s-receipt-drawer__refunds">
+            <li
+              v-for="(refund, idx) in receipt.refunds ?? []"
+              :key="idx"
+              class="s-receipt-drawer__refund"
+            >
+              <span class="s-record-row">
+                <span>
+                  {{ refund.whole ? 'Rest of the sale' : refundItemsLine(refund.items) }}
+                </span>
+                <span class="s-record-row__value">{{ formatCurrency(refund.amount) }}</span>
+              </span>
+              <span class="s-form-meta">
+                {{ refund.method || 'Not recorded' }} · {{ formatDate(refund.at)
+                }}<template v-if="refund.byName"> · by {{ refund.byName }}</template>
+                <template v-if="refund.amount < refund.linesValue - 0.005">
+                  · shop kept {{ formatCurrency(refund.linesValue - refund.amount) }}</template
+                >
+              </span>
+              <span v-if="refund.reason" class="s-form-meta">Reason: {{ refund.reason }}</span>
+            </li>
+          </ul>
         </section>
 
         <template v-if="v2Sale">
@@ -203,6 +250,7 @@ import { isDemoModeActive } from '~/utils/demo-mode'
 import type { Receipt } from '~/stores/receipts'
 import { receiptAmountPaid, receiptBalanceDue } from '~/utils/receipt-balance'
 import { getReceiptDisplayStatus } from '~/utils/receipt-status'
+import { receiptRefundedAmount, type ReceiptRefundEntry } from '~/utils/receipt-refunds'
 import { usePermissions } from '~/composables/usePermissions'
 import { usePreferences } from '~/composables/usePreferences'
 import PaymentTimeline from '~/components/payments/PaymentTimeline.vue'
@@ -254,6 +302,14 @@ const showCommission = computed(
   () => canViewProfitAndCost.value && (props.receipt?.commissionAmount ?? 0) > 0
 )
 const { formatCurrency } = usePreferences()
+
+const isStockLoanSale = computed(() => props.receipt?.source === 'stock_loan')
+const refundedTotal = computed(() => (props.receipt ? receiptRefundedAmount(props.receipt) : 0))
+
+/** "Charger × 2, Case" for one refund. */
+function refundItemsLine(items: ReceiptRefundEntry['items']): string {
+  return items.map((i) => (i.quantity > 1 ? `${i.name} × ${i.quantity}` : i.name)).join(', ')
+}
 const { access: paymentsAccess } = usePaymentsV2()
 
 const v2Sale = computed(
@@ -304,6 +360,16 @@ function formatDate(d: Date | { toDate?: () => Date } | string | undefined) {
 
 .s-receipt-drawer__withdrawn-hint {
   margin: 0 0 var(--s-space-1);
+}
+
+.s-receipt-drawer__refunds {
+  margin-top: var(--s-space-1);
+}
+
+.s-receipt-drawer__refund {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-space-half);
 }
 
 .s-receipt-drawer__edited {

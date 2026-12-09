@@ -1,49 +1,23 @@
 /* Secondary modules: buybacks, stock loans, leads, activity, help, transfers, reports, settings */
 
 /* ── Stock loans ─────────────────────────────────────────── */
-.s-loan__toggle {
+.s-loan__badges {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-space-half);
-  min-height: 32px;
-  padding: 0 var(--s-space-1);
-  margin-right: calc(var(--s-space-1) * -1);
-  border: 0;
-  border-radius: var(--s-radius-sm);
-  background: transparent;
-  color: var(--s-accent);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
 }
 
-.s-loan__toggle:hover {
-  background: var(--s-surface-hover);
+.s-loan-sale__line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 180px);
+  align-items: end;
+  gap: var(--s-space-1-5);
 }
 
-.s-loan__toggle:focus-visible {
-  outline: none;
-  box-shadow: var(--s-focus-ring);
-}
-
-.s-loan__chevron {
-  transition: transform var(--s-duration-fast) var(--s-ease);
-}
-
-.s-loan__chevron--open {
-  transform: rotate(180deg);
-}
-
-.s-loan__lines {
-  margin: 0;
-  padding: 0 var(--s-space-2) var(--s-space-1-5);
-  list-style: none;
-  color: var(--s-text-2);
-  font: var(--s-text-small);
-}
-
-.s-loan__lines li + li {
-  margin-top: var(--s-space-half);
+.s-loan-sale__name {
+  min-width: 0;
+  padding-bottom: var(--s-space-1);
 }
 
 .s-loan__note {

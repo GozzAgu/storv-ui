@@ -261,6 +261,20 @@ export function demoReceiptToReceipt(r: DemoReceipt): Receipt {
     balanceDue: r.balanceDue,
     refundReason: r.refundReason,
     ...(r.inspectionPending && { inspectionPending: true }),
+    ...(r.refundedItems?.length && {
+      refundedItems: r.refundedItems.map((line) => ({
+        itemId: line.itemId,
+        itemName: line.itemName,
+        quantity: line.quantity,
+        price: line.price,
+        refundedAt: new Date(line.refundedAt),
+        refundReason: line.refundReason,
+      })),
+    }),
+    ...(r.refunds?.length && {
+      refunds: r.refunds.map((entry) => ({ ...entry, at: new Date(entry.at) })),
+    }),
+    ...(r.refundedAmount && { refundedAmount: r.refundedAmount }),
     folderId: r.folderId,
     itemIds: r.items.map((i) => i.itemId),
     storeId: r.storeId,
@@ -543,6 +557,21 @@ export async function applyDemoReceiptRefund(
   heldItemIds: readonly string[] = []
 ) {
   useDemoAppStore().refundReceipt(receiptId, heldItemIds)
+  await syncDemoToPinia()
+}
+
+/** Demo partial refund: some units come back, the sale keeps the rest. */
+export async function applyDemoPartialRefund(
+  receiptId: string,
+  input: {
+    picks: ReadonlyArray<{ index: number; quantity: number }>
+    amount: number
+    method: string
+    reason: string
+    heldItemIds?: readonly string[]
+  }
+) {
+  useDemoAppStore().partlyRefundReceipt(receiptId, input)
   await syncDemoToPinia()
 }
 

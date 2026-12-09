@@ -793,6 +793,7 @@ import CorrectPriceModal from '~/components/receipts/CorrectPriceModal.vue'
 import WithdrawSaleModal from '~/components/receipts/WithdrawSaleModal.vue'
 import { saleAllowsPriceCorrection, saleAllowsWithdrawal } from '~/utils/sale-corrections'
 import { isDemoModeActive } from '~/utils/demo-mode'
+import { syncStockLoanSales } from '~/composables/useStockLoanSalesSync'
 // @ts-ignore
 import DeleteReceiptModal from '~/components/receipts/DeleteReceiptModal.vue'
 // @ts-ignore
@@ -839,6 +840,12 @@ const toast = useAppToast()
 const { confirm: confirmSensitive } = useSensitiveAction()
 const paymentsV2 = usePaymentsV2()
 onMounted(() => void paymentsV2.loadAccess())
+// Loans marked sold before sales were recorded get theirs now; the live list picks them up.
+watch(
+  () => storesStore.currentStoreId,
+  (storeId) => void syncStockLoanSales(storeId),
+  { immediate: true }
+)
 const authStore = useAuthStore()
 const {
   canManage,

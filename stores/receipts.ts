@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import type { ReceiptRefundEntry } from '~/utils/receipt-refunds'
 import { assertPlanWritable } from '~/utils/plan-view-only'
 import { stripUndefinedDeep } from '~/utils/firestore-clean'
 import { assertReceiptConsistent } from '~/utils/receipt-consistency'
@@ -123,6 +124,26 @@ export function mapReceiptData(
     withdrawnByName: typeof data.withdrawnByName === 'string' ? data.withdrawnByName : undefined,
     withdrawReason: typeof data.withdrawReason === 'string' ? data.withdrawReason : undefined,
     withdrawnItems: Array.isArray(data.withdrawnItems) ? data.withdrawnItems : undefined,
+    refundedItems: Array.isArray(data.refundedItems) ? data.refundedItems : undefined,
+    refunds: Array.isArray(data.refunds)
+      ? (data.refunds as Array<Record<string, unknown>>).map((r) => {
+          const at = r.at as { toDate?: () => Date } | string | undefined
+          return {
+            ...r,
+            at:
+              typeof at === 'object' && at?.toDate
+                ? at.toDate()
+                : at
+                ? new Date(at as string)
+                : undefined,
+          } as ReceiptRefundEntry
+        })
+      : undefined,
+    refundedAmount:
+      typeof data.refundedAmount === 'number' && data.refundedAmount > 0
+        ? data.refundedAmount
+        : undefined,
+    refundReason: typeof data.refundReason === 'string' ? data.refundReason : undefined,
     tradeLoanId: typeof data.tradeLoanId === 'string' ? data.tradeLoanId : undefined,
   } as Receipt
 }
@@ -200,6 +221,12 @@ export interface ReceiptItem {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a Firestore Timestamp, like `date`
   withdrawnAt?: Date | any
   withdrawnReason?: string
+  /** On `refundedItems`: when it came back (a Firestore timestamp) and why. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- a Firestore Timestamp, like `date`
+  refundedAt?: Date | any
+  refundReason?: string
+  /** On `refundedItems`: came back for inspection instead of straight onto the shelf. */
+  heldForInspection?: boolean
 }
 
 export interface Receipt {
@@ -232,6 +259,15 @@ export interface Receipt {
   withdrawReason?: string
   /** Lines taken off the sale by a partial withdrawal; they went back into stock. */
   withdrawnItems?: ReceiptItem[]
+  /** Lines refunded while the rest of the sale stayed (partial refunds); server only. */
+  refundedItems?: ReceiptItem[]
+  /** Every refund on this sale, oldest first (server only). */
+  refunds?: ReceiptRefundEntry[]
+  /**
+   * Money refunded so far. A partly refunded sale stays `completed` with its total already net of
+   * this; see utils/receipt-refunds.ts.
+   */
+  refundedAmount?: number
   /** Sold through a partner (stock-loan) sale; withdraw and correct refuse these. */
   tradeLoanId?: string
   /** Amount collected so far (balance-due / layaway sales). */

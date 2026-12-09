@@ -144,8 +144,8 @@
                   <button
                     type="button"
                     class="s-list__main s-list__hit"
-                    :aria-expanded="expandedLoanIds.has(loan.id)"
-                    @click="toggleLoanLines(loan.id)"
+                    aria-haspopup="dialog"
+                    @click="openLoanDetails(loan)"
                   >
                     <span class="s-list__primary">{{ loan.partyName }}</span>
                     <span class="s-list__secondary s-loan__items">{{ loanItemNames(loan) }}</span>
@@ -160,9 +160,10 @@
                     <SBadge :tone="loanTone(loan.status)" size="sm">{{
                       formatSellerLoanStatusLabel(loan.status)
                     }}</SBadge>
+                    <SBadge v-if="loan.soldUndoneAt" tone="warning" size="sm">Sold undone</SBadge>
                   </span>
                   <SIconButton
-                    v-if="loanActions(loan).length"
+                    v-if="loanHasMenu(loan)"
                     :label="`Actions for loan to ${loan.partyName}`"
                     size="sm"
                     :data-stock-loan-actions-anchor="loan.id"
@@ -173,16 +174,6 @@
                   >
                     <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
                   </SIconButton>
-                </div>
-                <div v-if="expandedLoanIds.has(loan.id)" class="s-loan__lines">
-                  <StockItemDetailsList
-                    :items="loanItemRows(loan)"
-                    :label="`Units lent to ${loan.partyName}`"
-                    show-empty
-                  />
-                  <p v-if="loan.rejectionReason" class="s-loan__note">
-                    Rejected: {{ loan.rejectionReason }}
-                  </p>
                 </div>
               </li>
             </ul>
@@ -205,97 +196,68 @@
                 </tr>
               </thead>
               <tbody>
-                <template v-for="loan in paginatedLoans" :key="loan.id">
-                  <tr :class="{ 's-table__row--expanded': expandedLoanIds.has(loan.id) }">
-                    <td>
-                      <div class="s-table__inline">
-                        <SAvatar :name="loan.partyName" size="sm" />
-                        <span>
-                          <span class="s-table__primary">{{ loan.partyName }}</span>
-                          <span
-                            v-if="loan.partyPhone || loan.partyNotes"
-                            class="s-table__secondary"
-                          >
-                            {{ loan.partyPhone || loan.partyNotes }}
-                          </span>
+                <tr
+                  v-for="loan in paginatedLoans"
+                  :key="loan.id"
+                  class="s-table__row--interactive"
+                  tabindex="0"
+                  :aria-label="`Open loan to ${loan.partyName}`"
+                  @click="openLoanDetails(loan)"
+                  @keydown.enter.self="openLoanDetails(loan)"
+                >
+                  <td>
+                    <div class="s-table__inline">
+                      <SAvatar :name="loan.partyName" size="sm" />
+                      <span>
+                        <span class="s-table__primary">{{ loan.partyName }}</span>
+                        <span v-if="loan.partyPhone || loan.partyNotes" class="s-table__secondary">
+                          {{ loan.partyPhone || loan.partyNotes }}
                         </span>
-                      </div>
-                    </td>
-                    <td>
-                      <span class="s-table__secondary s-loan__items">{{
-                        loanItemNames(loan)
-                      }}</span>
-                    </td>
-                    <td class="s-table__num">
-                      <button
-                        type="button"
-                        class="s-loan__toggle"
-                        :aria-expanded="expandedLoanIds.has(loan.id)"
-                        :aria-label="`${
-                          expandedLoanIds.has(loan.id) ? 'Hide' : 'Show'
-                        } the ${unitLabel(loan)} lent to ${loan.partyName}`"
-                        @click="toggleLoanLines(loan.id)"
-                      >
-                        {{ loan.lines.length }}
-                        <ChevronDown
-                          :size="14"
-                          :stroke-width="2"
-                          class="s-loan__chevron"
-                          :class="{ 's-loan__chevron--open': expandedLoanIds.has(loan.id) }"
-                          aria-hidden="true"
-                        />
-                      </button>
-                    </td>
-                    <td class="s-table__nowrap" :title="formatSaleWhen(loan.createdAt).title">
-                      {{ formatSaleWhen(loan.createdAt).label }}
-                    </td>
-                    <td
-                      class="s-hide-md s-table__nowrap"
-                      :title="formatSaleWhen(loanClosedAt(loan)).title || undefined"
-                    >
-                      <span v-if="loanClosedAt(loan)">{{
-                        formatSaleWhen(loanClosedAt(loan)).label
-                      }}</span>
-                      <span v-else class="s-table__muted">{{ EMPTY_CELL }}</span>
-                    </td>
-                    <td>
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="s-table__secondary s-loan__items">{{ loanItemNames(loan) }}</span>
+                  </td>
+                  <td class="s-table__num">{{ loan.lines.length }}</td>
+                  <td class="s-table__nowrap" :title="formatSaleWhen(loan.createdAt).title">
+                    {{ formatSaleWhen(loan.createdAt).label }}
+                  </td>
+                  <td
+                    class="s-hide-md s-table__nowrap"
+                    :title="formatSaleWhen(loanClosedAt(loan)).title || undefined"
+                  >
+                    <span v-if="loanClosedAt(loan)">{{
+                      formatSaleWhen(loanClosedAt(loan)).label
+                    }}</span>
+                    <span v-else class="s-table__muted">{{ EMPTY_CELL }}</span>
+                  </td>
+                  <td>
+                    <span class="s-loan__badges">
                       <SBadge :tone="loanTone(loan.status)" dot>{{
                         formatSellerLoanStatusLabel(loan.status)
                       }}</SBadge>
-                      <span v-if="loanDecision(loan)" class="s-table__secondary">{{
-                        loanDecision(loan)
-                      }}</span>
-                    </td>
-                    <td class="s-table__actions">
-                      <SIconButton
-                        v-if="loanActions(loan).length"
-                        :label="`Actions for loan to ${loan.partyName}`"
-                        size="sm"
-                        :data-stock-loan-actions-anchor="loan.id"
-                        :disabled="loanActionBusyId === loan.id"
-                        aria-haspopup="menu"
-                        :aria-expanded="openLoanMenuId === loan.id"
-                        @click="toggleLoanMenu(loan.id)"
-                      >
-                        <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
-                      </SIconButton>
-                    </td>
-                  </tr>
-                  <tr v-if="expandedLoanIds.has(loan.id)">
-                    <td colspan="7" class="s-table__nested">
-                      <div class="s-loan__lines">
-                        <StockItemDetailsList
-                          :items="loanItemRows(loan)"
-                          :label="`Units lent to ${loan.partyName}`"
-                          show-empty
-                        />
-                        <p v-if="loan.rejectionReason" class="s-loan__note">
-                          Rejected: {{ loan.rejectionReason }}
-                        </p>
-                      </div>
-                    </td>
-                  </tr>
-                </template>
+                      <SBadge v-if="loan.soldUndoneAt" tone="warning" size="sm">Sold undone</SBadge>
+                    </span>
+                    <span v-if="loanDecision(loan)" class="s-table__secondary">{{
+                      loanDecision(loan)
+                    }}</span>
+                  </td>
+                  <td class="s-table__actions" @click.stop @keydown.stop>
+                    <SIconButton
+                      v-if="loanHasMenu(loan)"
+                      :label="`Actions for loan to ${loan.partyName}`"
+                      size="sm"
+                      :data-stock-loan-actions-anchor="loan.id"
+                      :disabled="loanActionBusyId === loan.id"
+                      aria-haspopup="menu"
+                      :aria-expanded="openLoanMenuId === loan.id"
+                      @click="toggleLoanMenu(loan.id)"
+                    >
+                      <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
+                    </SIconButton>
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -311,6 +273,26 @@
         </template>
       </section>
     </template>
+
+    <SellerLoanDetailsDrawer
+      v-model="showLoanDetails"
+      :loan="detailsLoan"
+      :item-rows="detailsLoan ? loanItemRows(detailsLoan) : []"
+      :actions="detailsLoan ? loanActions(detailsLoan) : []"
+      :can-undo-sold="detailsLoan ? canUndoSold(detailsLoan) : false"
+      :viewer-uid="loanActor.uid"
+      :sale-href="
+        detailsLoan?.soldReceiptId
+          ? dashPath(`/receipts?receipt=${encodeURIComponent(detailsLoan.soldReceiptId)}`)
+          : undefined
+      "
+      @approve="(loan) => runFromDrawer(() => decideLoan(loan, 'approve'))"
+      @cancel="(loan) => runFromDrawer(() => decideLoan(loan, 'cancel'))"
+      @reject="(loan) => runFromDrawer(() => startReject(loan))"
+      @return="(loan) => runFromDrawer(() => openReturnModal(loan))"
+      @mark-sold="(loan) => runFromDrawer(() => openSoldModal(loan))"
+      @undo-sold="(loan) => runFromDrawer(() => startUndoSold(loan))"
+    />
 
     <SMenu
       :open="Boolean(openLoanMenuId && loanForOpenMenu && loanMenuFixedStyle)"
@@ -387,23 +369,58 @@
     <SDialog
       v-model:open="showSoldModal"
       role="alertdialog"
-      size="sm"
+      size="md"
       title="Mark as sold by the borrower?"
       :description="
         loanPendingSold
           ? `${unitLabel(loanPendingSold)} from ${
               loanPendingSold.partyName
-            } will show as sold in your inventory.`
+            } leave your stock and are recorded as a sale to them, so it shows on the Sales page.`
           : undefined
       "
       :dismissible="!confirmSoldLoading"
     >
-      <p v-if="loanPendingSold?.partyNotes" class="s-loan__note">
-        Notes: {{ loanPendingSold.partyNotes }}
-      </p>
+      <form
+        v-if="loanPendingSold"
+        id="stock-loan-sold-form"
+        class="s-form"
+        @submit.prevent="confirmMarkSold"
+      >
+        <p v-if="loanPendingSold.partyNotes" class="s-loan__note">
+          Notes: {{ loanPendingSold.partyNotes }}
+        </p>
+        <ul class="s-record-rows">
+          <li
+            v-for="line in loanPendingSold.lines"
+            :key="line.inventoryItemId"
+            class="s-record-row s-loan-sale__line"
+          >
+            <span class="s-loan-sale__name">{{ line.itemSummary || 'Item' }}</span>
+            <SInput
+              :model-value="soldPrices[line.inventoryItemId] ?? null"
+              type="number"
+              inputmode="decimal"
+              :label="`Sold for`"
+              :placeholder="soldPricesLoading ? 'Loading price…' : 'Shelf price'"
+              @update:model-value="(v) => setSoldPrice(line.inventoryItemId, v)"
+            />
+          </li>
+        </ul>
+        <SSelect v-model="soldPaymentMethod" label="Paid by" :options="soldMethodOptions" />
+        <div class="s-record-row s-record-row--total">
+          <span>Sale total</span>
+          <span class="s-record-row__value">{{ formatCurrency(soldTotal) }}</span>
+        </div>
+        <p v-if="soldPriceError" class="s-field__error" role="alert">{{ soldPriceError }}</p>
+      </form>
       <template #footer>
         <SButton :disabled="confirmSoldLoading" @click="closeSoldModal">Cancel</SButton>
-        <SButton variant="primary" :loading="confirmSoldLoading" @click="confirmMarkSold"
+        <SButton
+          variant="primary"
+          type="submit"
+          form="stock-loan-sold-form"
+          :loading="confirmSoldLoading"
+          :disabled="Boolean(soldPriceError)"
           >Mark sold</SButton
         >
       </template>
@@ -461,7 +478,13 @@
         loanPendingUndo
           ? `For a loan marked sold by mistake. ${unitLabel(
               loanPendingUndo
-            )} go back out on loan with ${loanPendingUndo.partyName}, and the loan is active again.`
+            )} go back out on loan with ${
+              loanPendingUndo.partyName
+            }, and the loan is active again.${
+              loanPendingUndo.soldReceiptNumber
+                ? ` Sale #${loanPendingUndo.soldReceiptNumber} is withdrawn, so it leaves your sales totals.`
+                : ''
+            }`
           : undefined
       "
       :dismissible="!undoSoldLoading"
@@ -479,6 +502,9 @@
           :rows="2"
           placeholder="For example, marked the wrong loan sold"
         />
+        <p class="s-field__hint">
+          The loan keeps a "Sold undone" label with your name, the time and this reason.
+        </p>
       </form>
       <template #footer>
         <SButton :disabled="undoSoldLoading" @click="loanPendingUndo = null">Keep as sold</SButton>
@@ -502,7 +528,6 @@
 import { useTablePageSize } from '~/composables/useTablePageSize'
 import { computed, ref, watch, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import {
-  ChevronDown,
   CircleCheck,
   CircleX,
   EllipsisVertical,
@@ -527,9 +552,11 @@ import SPagination from '~/components/s/SPagination.vue'
 import SSkeleton from '~/components/s/SSkeleton.vue'
 import STabs from '~/components/s/STabs.vue'
 import STextarea from '~/components/s/STextarea.vue'
+import SInput from '~/components/s/SInput.vue'
+import SSelect from '~/components/s/SSelect.vue'
 import PlanGate from '~/components/subscription/PlanGate.vue'
 import CreateSellerLoanModal from '~/components/seller-loans/CreateSellerLoanModal.vue'
-import StockItemDetailsList from '~/components/inventory/StockItemDetailsList.vue'
+import SellerLoanDetailsDrawer from '~/components/seller-loans/SellerLoanDetailsDrawer.vue'
 import { useStockItemDetailsLookup } from '~/composables/useStockItemDetailsLookup'
 import { groupedItemNames, type StockItemRow } from '~/utils/stock-item-details'
 import { formatSellerLoanStatusLabel } from '~/utils/status-labels'
@@ -537,6 +564,11 @@ import { EMPTY_CELL } from '~/utils/ui-empty'
 import { formatSaleWhen } from '~/utils/sale-display'
 import { useSellerLoanOutsStore, type SellerLoanOut } from '~/stores/sellerLoanOuts'
 import { useStoresStore } from '~/stores/stores'
+import { useInventoryStore } from '~/stores/inventory'
+import { DEFAULT_PAYMENT_TENDERS } from '~/utils/payment-tenders'
+import { saleUnitPrice } from '~/utils/sale-pricing'
+import { syncStockLoanSales } from '~/composables/useStockLoanSalesSync'
+import { usePreferences } from '~/composables/usePreferences'
 import { usePermissions } from '~/composables/usePermissions'
 import { isDemoModeActive } from '~/utils/demo-mode'
 import { useSubscriptionFeatures } from '~/composables/useSubscriptionFeatures'
@@ -566,6 +598,8 @@ const { dashPath } = useDashboardPaths()
 
 const sellerLoansStore = useSellerLoanOutsStore()
 const storesStore = useStoresStore()
+const inventoryStore = useInventoryStore()
+const { formatCurrency } = usePreferences()
 const { can } = usePermissions()
 const { canUse: canUseSubscriptionFeature } = useSubscriptionFeatures()
 const toast = useAppToast()
@@ -613,7 +647,25 @@ const statusFilter = ref<LoanStatusFilter>(
     ? (requestedTab as LoanStatusFilter)
     : 'active'
 )
-const expandedLoanIds = ref<Set<string>>(new Set())
+
+/** The loan open in the side drawer, kept by id so it follows refreshes after an action. */
+const detailsLoanId = ref<string | null>(null)
+const showLoanDetails = ref(false)
+const detailsLoan = computed(
+  () => sellerLoansStore.loans.find((l) => l.id === detailsLoanId.value) ?? null
+)
+
+function openLoanDetails(loan: SellerLoanOut) {
+  openLoanMenuId.value = null
+  detailsLoanId.value = loan.id
+  showLoanDetails.value = true
+}
+
+/** Close the drawer, then open the confirm step, so two dialogs never stack. */
+function runFromDrawer(next: () => unknown) {
+  showLoanDetails.value = false
+  void next()
+}
 
 const loanCountByStatus = computed(() => {
   const rows = sellerLoansStore.loans
@@ -628,13 +680,6 @@ const loanCountByStatus = computed(() => {
   for (const loan of rows) counts[loan.status] += 1
   return counts
 })
-
-function toggleLoanLines(loanId: string) {
-  const next = new Set(expandedLoanIds.value)
-  if (next.has(loanId)) next.delete(loanId)
-  else next.add(loanId)
-  expandedLoanIds.value = next
-}
 
 const getInitialPage = (): number => {
   if (import.meta.client) {
@@ -746,7 +791,6 @@ function handlePageChange(page: number) {
 }
 
 watch(statusFilter, () => {
-  expandedLoanIds.value = new Set()
   currentPage.value = 1
   if (import.meta.client) {
     try {
@@ -781,6 +825,10 @@ watch(
 onMounted(() => {
   if (canAccessSellerLoansPlan.value && canAccessByRole.value && storesStore.currentStoreId) {
     sellerLoansStore.fetchSellerLoanOuts(false)
+    // Loans marked sold before sales were recorded get theirs now.
+    void syncStockLoanSales(storesStore.currentStoreId).then((n) => {
+      if (n > 0) void sellerLoansStore.fetchSellerLoanOuts(true)
+    })
   }
 })
 
@@ -792,7 +840,7 @@ const toggleLoanMenu = (loanId: string) => {
 const loanForOpenMenu = computed(() => {
   const id = openLoanMenuId.value
   if (!id) return null
-  return sellerLoansStore.loans.find((l) => l.id === id && loanActions(l).length > 0) ?? null
+  return sellerLoansStore.loans.find((l) => l.id === id && loanHasMenu(l)) ?? null
 })
 
 const loanMenuFixedStyle = ref<Record<string, string> | null>(null)
@@ -956,9 +1004,13 @@ function handleLoanMenuCancel() {
 const loanPendingReject = ref<SellerLoanOut | null>(null)
 const rejectReason = ref('')
 
-function handleLoanMenuReject() {
-  loanPendingReject.value = takeMenuLoan()
+function startReject(loan: SellerLoanOut | null) {
+  loanPendingReject.value = loan
   rejectReason.value = ''
+}
+
+function handleLoanMenuReject() {
+  startReject(takeMenuLoan())
 }
 
 async function confirmReject() {
@@ -1020,8 +1072,51 @@ async function confirmReturn() {
 
 function openSoldModal(loan: SellerLoanOut) {
   loanPendingSold.value = loan
+  soldPrices.value = {}
+  soldPaymentMethod.value = DEFAULT_PAYMENT_TENDERS[0] || 'Cash'
   showSoldModal.value = true
+  void prefillSoldPrices(loan)
 }
+
+/** Price each unit sold for, per inventory item id; prefilled with its shelf price. */
+const soldPrices = ref<Record<string, number | null>>({})
+const soldPricesLoading = ref(false)
+const soldPaymentMethod = ref('Cash')
+const soldMethodOptions = DEFAULT_PAYMENT_TENDERS.map((m) => ({ value: m, label: m }))
+
+function setSoldPrice(itemId: string, value: unknown) {
+  soldPrices.value = {
+    ...soldPrices.value,
+    [itemId]: typeof value === 'number' && Number.isFinite(value) ? value : null,
+  }
+}
+
+/** Looks each unit up once to show its shelf price; the server uses that price when left blank. */
+async function prefillSoldPrices(loan: SellerLoanOut) {
+  if (isDemoModeActive()) return
+  soldPricesLoading.value = true
+  try {
+    await Promise.all(
+      loan.lines.map(async (line) => {
+        const item = await inventoryStore
+          .fetchInventoryItemById(line.inventoryItemId, { storeId: loan.storeId })
+          .catch(() => null)
+        if (!item || loanPendingSold.value?.id !== loan.id) return
+        if (soldPrices.value[line.inventoryItemId] != null) return
+        setSoldPrice(line.inventoryItemId, saleUnitPrice(item))
+      })
+    )
+  } finally {
+    soldPricesLoading.value = false
+  }
+}
+
+const soldTotal = computed(() =>
+  Object.values(soldPrices.value).reduce<number>((sum, p) => sum + (p ?? 0), 0)
+)
+const soldPriceError = computed(() =>
+  Object.values(soldPrices.value).some((p) => p !== null && p < 0) ? 'Prices can’t be below 0.' : ''
+)
 
 function closeSoldModal() {
   showSoldModal.value = false
@@ -1039,9 +1134,18 @@ const loanPendingUndo = ref<SellerLoanOut | null>(null)
 const undoReason = ref('')
 const undoSoldLoading = ref(false)
 
-function handleLoanMenuUndoSold() {
-  loanPendingUndo.value = takeMenuLoan()
+function startUndoSold(loan: SellerLoanOut | null) {
+  loanPendingUndo.value = loan
   undoReason.value = ''
+}
+
+function handleLoanMenuUndoSold() {
+  startUndoSold(takeMenuLoan())
+}
+
+/** The row's ⋮ menu: any policy action, or Undo sold for those allowed to reverse it. */
+function loanHasMenu(loan: SellerLoanOut): boolean {
+  return loanActions(loan).length > 0 || canUndoSold(loan)
 }
 
 async function confirmUndoSold() {
@@ -1066,8 +1170,20 @@ async function confirmMarkSold() {
   markingSoldLoanId.value = loan.id
   confirmSoldLoading.value = true
   try {
-    await sellerLoansStore.markSellerLoanOutSold(loan.id)
-    toast.success('Items marked sold. They now show as sold in inventory.')
+    const prices = Object.fromEntries(
+      Object.entries(soldPrices.value).filter(
+        (entry): entry is [string, number] => entry[1] !== null
+      )
+    )
+    await sellerLoansStore.markSellerLoanOutSold(loan.id, {
+      prices,
+      paymentMethod: soldPaymentMethod.value,
+    })
+    toast.success(
+      isDemoModeActive()
+        ? 'Items marked sold.'
+        : 'Marked sold and recorded as a sale. You’ll find it on the Sales page.'
+    )
     showSoldModal.value = false
     loanPendingSold.value = null
   } catch (e: unknown) {

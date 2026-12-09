@@ -137,6 +137,18 @@ export async function withdrawSale(
     if (receipt.tradeLoanId) {
       conflict('This sale is part of a partner loan and can’t be withdrawn here.', 'PARTNER_LOAN')
     }
+    if (receipt.source === 'stock_loan') {
+      conflict(
+        'This sale was recorded from a stock loan. Use Undo sold on the loan in Stock lent out instead.',
+        'STOCK_LOAN_SALE'
+      )
+    }
+    if ((Number(receipt.refundedAmount) || 0) > 0) {
+      conflict(
+        'Some items on this sale were already refunded. Refund the rest instead.',
+        'HAS_REFUND'
+      )
+    }
     if (!actor.isOwner && now - saleTime(receipt) > WITHDRAW_WINDOW_MS) {
       forbid(
         'Sales older than 24 hours can only be withdrawn by the owner.',

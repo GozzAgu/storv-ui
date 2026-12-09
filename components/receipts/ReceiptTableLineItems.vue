@@ -14,6 +14,8 @@ const props = withDefaults(
     items: ReceiptItem[] | undefined | null
     itemsCountFallback?: number
     compact?: boolean
+    /** Lines no longer sold (refunded, withdrawn): no profit hint. */
+    hideProfit?: boolean
   }>(),
   { compact: false, itemsCountFallback: 0 }
 )
@@ -22,7 +24,7 @@ const { canViewProfitAndCost } = usePermissions()
 const inventoryStore = useInventoryStore()
 const { formatCurrency } = usePreferences()
 
-const showProfitHints = computed(() => canViewProfitAndCost.value)
+const showProfitHints = computed(() => canViewProfitAndCost.value && !props.hideProfit)
 
 function lookupInventoryItem(itemId: string): InventoryItem | null {
   for (const list of Object.values(inventoryStore.items)) {

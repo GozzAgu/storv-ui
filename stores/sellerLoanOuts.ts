@@ -15,6 +15,7 @@ import {
   type StockLoanStatus,
 } from '~/types/stock-loans'
 import { decideStockLoanAction } from '~/utils/stock-loan-policy'
+import type { StockLoanSaleInput } from '~/composables/useSalesApi'
 
 /** Max writes per Firestore batch (loan doc + item updates stay in one batch). */
 export const SELLER_LOAN_OUT_BATCH_CAP = 450
@@ -50,6 +51,17 @@ export interface SellerLoanOut {
   rejectedBy?: string
   rejectedByName?: string
   rejectionReason?: string
+  /**
+   * Set when someone undid "Mark sold" because it was pressed by mistake. Kept on the loan for
+   * good (even if it is marked sold again later), so the history shows the reversal.
+   */
+  soldUndoneAt?: Date
+  soldUndoneBy?: string
+  soldUndoneByName?: string
+  soldUndoneReason?: string
+  /** The sale "mark sold" recorded for the units (loans marked sold before that have none). */
+  soldReceiptId?: string
+  soldReceiptNumber?: string
   createdBy: string
 }
 
@@ -89,6 +101,12 @@ function mapLoanDoc(id: string, data: Record<string, unknown>): SellerLoanOut {
     autoApproved: data.autoApproved === true,
     rejectedAt: snapshotToDate(data.rejectedAt),
     rejectionReason: typeof data.rejectionReason === 'string' ? data.rejectionReason : undefined,
+    soldUndoneAt: snapshotToDate(data.soldUndoneAt),
+    soldUndoneBy: optionalString(data.soldUndoneBy),
+    soldUndoneByName: optionalString(data.soldUndoneByName),
+    soldUndoneReason: optionalString(data.soldUndoneReason),
+    soldReceiptId: optionalString(data.soldReceiptId),
+    soldReceiptNumber: optionalString(data.soldReceiptNumber),
     createdBy: (data.createdBy as string) || '',
   }
 }
@@ -224,7 +242,12 @@ export const useSellerLoanOutsStore = defineStore('sellerLoanOuts', {
      * Approve, reject, cancel, return or mark sold. The server decides (utils/stock-loan-policy.ts);
      * demo mode applies the same transition locally as the owner.
      */
-    async runLoanAction(loanId: string, action: StockLoanAction, reason?: string) {
+    async runLoanAction(
+      loanId: string,
+      action: StockLoanAction,
+      reason?: string,
+      sale?: StockLoanSaleInput
+    ) {
       assertPlanWritable()
       const loan = this.loans.find((l) => l.id === loanId)
       const { isDemoModeActive } = await import('~/utils/demo-mode')
@@ -265,7 +288,7 @@ export const useSellerLoanOutsStore = defineStore('sellerLoanOuts', {
         reject: () => api.rejectStockLoan(loanId, reason ?? ''),
         cancel: () => api.cancelStockLoan(loanId),
         return: () => api.returnStockLoan(loanId),
-        mark_sold: () => api.markStockLoanSold(loanId),
+        mark_sold: () => api.markStockLoanSold(loanId, sale),
       }
       await calls[action]()
       // Approving keeps the items reserved; every other move frees or removes them.
@@ -279,9 +302,24 @@ export const useSellerLoanOutsStore = defineStore('sellerLoanOuts', {
       return this.runLoanAction(loanId, 'return')
     },
 
-    /** Borrower sold all units off the till: they leave stock with no sale recorded here. */
-    markSellerLoanOutSold(loanId: string) {
-      return this.runLoanAction(loanId, 'mark_sold')
+    /**
+     * Borrower sold all units: they leave stock and a sale is recorded for them (the borrower as
+     * customer), so it shows on the Sales page. Demo mode only closes the loan.
+     */
+    markSellerLoanOutSold(loanId: string, sale?: StockLoanSaleInput) {
+      return this.runLoanAction(loanId, 'mark_sold', undefined, sale)
+    },
+
+    /**
+     * Records the sale for a loan marked sold before "mark sold" recorded one, so it shows on the
+     * Sales page. Server only; not offered in demo mode.
+     */
+    async recordSellerLoanOutSale(loanId: string, sale?: StockLoanSaleInput) {
+      assertPlanWritable()
+      const { useSalesApi } = await import('~/composables/useSalesApi')
+      const result = await useSalesApi().recordStockLoanSale(loanId, sale)
+      await this.fetchSellerLoanOuts(true)
+      return result
     },
 
     /**
