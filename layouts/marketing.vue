@@ -340,11 +340,13 @@ useMarketingReveal()
  * pages never flash light-then-dark or show a bar the visitor already closed.
  */
 useHead({
+  // "only light" also stops phone browsers (Chrome, Samsung Internet, Brave) from forcing dark
+  meta: [{ name: 'color-scheme', content: 'only light' }],
   script: [
     {
       key: 'mk-prepaint',
       tagPosition: 'head',
-      innerHTML: `(function(){try{var h=document.documentElement;h.dataset.lightOnly='1';h.classList.remove('dark');h.style.colorScheme='light';if(localStorage.getItem('${TOP_BAR_DISMISS_KEY}'))h.classList.add('mk-topbar-off')}catch(e){}})();`,
+      innerHTML: `(function(){try{var h=document.documentElement;h.dataset.lightOnly='1';h.classList.remove('dark');h.style.colorScheme='only light';if(localStorage.getItem('${TOP_BAR_DISMISS_KEY}'))h.classList.add('mk-topbar-off')}catch(e){}})();`,
     },
   ],
 })
@@ -389,7 +391,8 @@ function setLightOnly(on: boolean) {
 
 function syncThemeColor() {
   const meta = document.getElementById('theme-color-meta')
-  if (meta) meta.setAttribute('content', getComputedStyle(document.body).backgroundColor)
+  // The body is see-through, so its colour would read as black: the site is light only
+  if (meta) meta.setAttribute('content', '#ffffff')
 }
 
 const menuOpen = ref(false)

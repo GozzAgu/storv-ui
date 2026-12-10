@@ -21,7 +21,7 @@
       </SEmptyState>
     </SCard>
 
-    <SCard v-else-if="!storesStore.currentStoreId && !buybacksStore.loading">
+    <SCard v-else-if="!listPending && !storesStore.currentStoreId && !buybacksStore.loading">
       <SEmptyState
         title="Choose a branch"
         description="Trade-ins are kept per branch. Pick one from the branch switcher to see its trade-ins."
@@ -30,11 +30,7 @@
       </SEmptyState>
     </SCard>
 
-    <SCard
-      v-else-if="buybacksStore.loading && buybacksStore.buybacks.length === 0"
-      flush
-      aria-busy="true"
-    >
+    <SCard v-else-if="listPending" flush aria-busy="true">
       <ul class="s-list" aria-label="Loading trade-ins">
         <li v-for="i in 6" :key="i" class="s-list__item" aria-hidden="true">
           <div class="s-list__main">
@@ -214,6 +210,7 @@
 </template>
 
 <script setup lang="ts">
+import { useFirstLoad } from '~/composables/useFirstLoad'
 import { useTablePageSize } from '~/composables/useTablePageSize'
 import { computed, onMounted, ref, watch } from 'vue'
 import { Lock, Plus, SearchX, Store, TriangleAlert, Undo2 } from '~/icons'
@@ -298,7 +295,7 @@ watch([() => storesStore.currentStoreId, canAccess], ([storeId, allowed], [previ
     buybacksStore.clearForUiStoreSwitch()
     return
   }
-  if (allowed) buybacksStore.fetchCustomerBuybacks(storeId !== previousStoreId)
+  if (allowed) void trackFirstLoad(buybacksStore.fetchCustomerBuybacks(storeId !== previousStoreId))
 })
 
 onMounted(async () => {
@@ -307,7 +304,13 @@ onMounted(async () => {
     await inventoryStore.fetchFolders()
   }
   if (storesStore.currentStoreId) {
-    await buybacksStore.fetchCustomerBuybacks(false)
+    await trackFirstLoad(buybacksStore.fetchCustomerBuybacks(false))
   }
 })
+
+// Show the skeleton from the first frame until trade-ins have loaded once
+const { pending: listPending, track: trackFirstLoad } = useFirstLoad(
+  () => buybacksStore.loading,
+  () => buybacksStore.buybacks.length > 0
+)
 </script>

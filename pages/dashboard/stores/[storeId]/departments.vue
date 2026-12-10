@@ -49,7 +49,7 @@
       </SEmptyState>
     </SCard>
 
-    <SCard v-else-if="departmentsStore.loading || storesLoading" flush aria-busy="true">
+    <SCard v-else-if="listPending" flush aria-busy="true">
       <ul class="s-list" aria-label="Loading departments">
         <li v-for="i in 6" :key="i" class="s-list__item" aria-hidden="true">
           <SSkeleton width="32px" height="32px" />
@@ -386,6 +386,7 @@
 </template>
 
 <script setup lang="ts">
+import { useFirstLoad } from '~/composables/useFirstLoad'
 import { useTablePageSize } from '~/composables/useTablePageSize'
 import BulkDeleteConfirmModal from '~/components/dashboard/BulkDeleteConfirmModal.vue'
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
@@ -984,4 +985,10 @@ const handleDepartmentSuccess = async (action?: 'create' | 'update') => {
 const handleDepartmentError = (error: string) => {
   console.error('Department operation failed:', error)
 }
+
+// Show the skeleton from the first frame until departments have loaded once
+const { pending: listPending } = useFirstLoad(
+  () => departmentsStore.loading || storesLoading.value,
+  () => storeDepartments.value.length > 0
+)
 </script>

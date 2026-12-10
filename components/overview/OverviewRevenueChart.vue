@@ -142,7 +142,8 @@ onBeforeUnmount(() => {
 })
 
 const options = computed(() => {
-  const { ink: line, grid, muted: label, font } = palette.value
+  // Storvv blue, like the marketing site's charts and buttons
+  const { accent: line, grid, muted: label, font } = palette.value
   const axisLabel = { colors: label, fontSize: '11px', fontWeight: 400 }
   return {
     chart: {
@@ -156,7 +157,11 @@ const options = computed(() => {
     },
     dataLabels: { enabled: false },
     stroke: { curve: 'smooth', width: 2, colors: [line] },
-    fill: { type: 'solid', colors: [line], opacity: 0.08 },
+    fill: {
+      type: 'gradient',
+      colors: [line],
+      gradient: { shadeIntensity: 0, opacityFrom: 0.22, opacityTo: 0.02, stops: [0, 100] },
+    },
     xaxis: {
       categories: categories.value,
       labels: { style: axisLabel, rotate: 0, hideOverlappingLabels: true, offsetY: 4 },

@@ -303,7 +303,7 @@
 
           <!-- History -->
           <template v-else-if="activeTab === 'history'">
-            <SCard v-if="isLoadingHistory && transferHistory.length === 0" flush aria-busy="true">
+            <SCard v-if="historyPending" flush aria-busy="true">
               <ul class="s-list" aria-label="Loading transfers">
                 <li v-for="i in 5" :key="i" class="s-list__item" aria-hidden="true">
                   <div class="s-list__main">
@@ -611,11 +611,7 @@
                 </div>
               </div>
 
-              <SCard
-                v-if="isLoadingReports && consolidatedReport.storeBreakdown.length === 0"
-                flush
-                aria-busy="true"
-              >
+              <SCard v-if="reportsPending" flush aria-busy="true">
                 <ul class="s-list" aria-label="Loading branch sales">
                   <li v-for="i in 3" :key="i" class="s-list__item" aria-hidden="true">
                     <div class="s-list__main">
@@ -826,6 +822,7 @@
 </template>
 
 <script setup lang="ts">
+import { useFirstLoad } from '~/composables/useFirstLoad'
 import { ref, computed, nextTick, onMounted, watch } from 'vue'
 import {
   ArrowLeftRight,
@@ -2592,4 +2589,14 @@ watch(canAccess, (ok, wasOk) => {
 })
 
 useDashboardPageRefreshRegister(reloadMultiStorePage)
+
+// Show the skeletons from the first frame until history and reports have loaded once
+const { pending: historyPending } = useFirstLoad(
+  () => isLoadingHistory.value,
+  () => transferHistory.value.length > 0
+)
+const { pending: reportsPending } = useFirstLoad(
+  () => isLoadingReports.value,
+  () => consolidatedReport.value.storeBreakdown.length > 0
+)
 </script>

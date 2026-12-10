@@ -255,7 +255,7 @@ html.dark .s-auth__mobile-logo-dark {
     calc(var(--s-space-half) - var(--s-auth-card-pad));
   padding: var(--s-space-1-5) var(--s-space-2);
   border-radius: var(--s-radius-xl);
-  background: color-mix(in srgb, var(--s-text) 5%, var(--s-surface));
+  background: var(--s-fill);
 }
 
 .s-auth-body__footer {

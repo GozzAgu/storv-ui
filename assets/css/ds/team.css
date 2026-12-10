@@ -86,11 +86,7 @@
   margin-left: auto;
 }
 
-/* Departments and department staff tables: calmer rows, and the card ends with its last row */
-.s-page > .s-table-card.s-dept-table:not(:has(~ :is(.s-card, .s-table-card, .s-tab-panel))) {
-  flex: none;
-}
-
+/* Departments and department staff tables: calmer rows */
 .s-dept-table .s-toolbar {
   align-items: center;
 }

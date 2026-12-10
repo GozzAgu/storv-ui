@@ -59,7 +59,7 @@
         >.
       </p>
 
-      <SCard v-if="storesLoading && eligibleStores.length === 0" flush aria-busy="true">
+      <SCard v-if="listPending" flush aria-busy="true">
         <ul class="s-list" aria-label="Loading branches">
           <li v-for="i in 3" :key="i" class="s-list__item" aria-hidden="true">
             <SSkeleton width="32px" height="32px" />
@@ -380,6 +380,7 @@
 </template>
 
 <script setup lang="ts">
+import { useFirstLoad } from '~/composables/useFirstLoad'
 import { computed, nextTick, onMounted } from 'vue'
 import { ArrowLeftRight, EllipsisVertical, Pencil, Plus, Store, Trash2 } from '~/icons'
 import SBadge from '~/components/s/SBadge.vue'
@@ -527,4 +528,10 @@ onMounted(() => {
     void storesStore.fetchStores()
   }
 })
+
+// Show the skeleton from the first frame until branches have loaded once
+const { pending: listPending } = useFirstLoad(
+  () => storesLoading.value,
+  () => eligibleStores.value.length > 0
+)
 </script>

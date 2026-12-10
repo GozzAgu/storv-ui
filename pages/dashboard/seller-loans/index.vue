@@ -28,7 +28,7 @@
       description="Lend serial-numbered stock to resellers and track it until it's sold or returned."
     />
 
-    <SCard v-else-if="!storesStore.currentStoreId && !sellerLoansStore.loading">
+    <SCard v-else-if="!listPending && !storesStore.currentStoreId && !sellerLoansStore.loading">
       <SEmptyState
         title="Choose a branch"
         description="Stock loans are kept per branch. Pick one from the branch switcher to see its loans."
@@ -37,11 +37,7 @@
       </SEmptyState>
     </SCard>
 
-    <SCard
-      v-else-if="sellerLoansStore.loading && sellerLoansStore.loans.length === 0"
-      flush
-      aria-busy="true"
-    >
+    <SCard v-else-if="listPending" flush aria-busy="true">
       <ul class="s-list" aria-label="Loading stock loans">
         <li v-for="i in 6" :key="i" class="s-list__item" aria-hidden="true">
           <div class="s-list__main">
@@ -525,6 +521,7 @@
 </template>
 
 <script setup lang="ts">
+import { useFirstLoad } from '~/composables/useFirstLoad'
 import { useTablePageSize } from '~/composables/useTablePageSize'
 import { computed, ref, watch, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import {
@@ -815,7 +812,7 @@ watch(
   () => storesStore.currentStoreId,
   () => {
     if (storesStore.currentStoreId && canAccessSellerLoansPlan.value && canAccessByRole.value) {
-      sellerLoansStore.fetchSellerLoanOuts(true)
+      void trackFirstLoad(sellerLoansStore.fetchSellerLoanOuts(true))
     } else if (!storesStore.currentStoreId) {
       sellerLoansStore.clearForUiStoreSwitch()
     }
@@ -824,7 +821,7 @@ watch(
 
 onMounted(() => {
   if (canAccessSellerLoansPlan.value && canAccessByRole.value && storesStore.currentStoreId) {
-    sellerLoansStore.fetchSellerLoanOuts(false)
+    void trackFirstLoad(sellerLoansStore.fetchSellerLoanOuts(false))
     // Loans marked sold before sales were recorded get theirs now.
     void syncStockLoanSales(storesStore.currentStoreId).then((n) => {
       if (n > 0) void sellerLoansStore.fetchSellerLoanOuts(true)
@@ -1193,4 +1190,10 @@ async function confirmMarkSold() {
     markingSoldLoanId.value = null
   }
 }
+
+// Show the skeleton from the first frame until loans have loaded once
+const { pending: listPending, track: trackFirstLoad } = useFirstLoad(
+  () => sellerLoansStore.loading,
+  () => sellerLoansStore.loans.length > 0
+)
 </script>

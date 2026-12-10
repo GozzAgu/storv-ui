@@ -28,7 +28,7 @@
       </SEmptyState>
     </SCard>
 
-    <SCard v-else-if="!storesStore.currentStoreId && !salesLeadsStore.loading">
+    <SCard v-else-if="!listPending && !storesStore.currentStoreId && !salesLeadsStore.loading">
       <SEmptyState
         title="Choose a branch"
         description="Leads are kept per branch. Pick one from the branch switcher to see its leads."
@@ -37,11 +37,7 @@
       </SEmptyState>
     </SCard>
 
-    <SCard
-      v-else-if="salesLeadsStore.loading && salesLeadsStore.leads.length === 0"
-      flush
-      aria-busy="true"
-    >
+    <SCard v-else-if="listPending" flush aria-busy="true">
       <ul class="s-list" aria-label="Loading leads">
         <li v-for="i in 6" :key="i" class="s-list__item" aria-hidden="true">
           <div class="s-list__main">
@@ -233,6 +229,7 @@
 </template>
 
 <script setup lang="ts">
+import { useFirstLoad } from '~/composables/useFirstLoad'
 import { computed, onMounted, ref, watch } from 'vue'
 import { Inbox, Lock, Plus, SearchX, Store, TriangleAlert } from '~/icons'
 import SBadge from '~/components/s/SBadge.vue'
@@ -362,7 +359,7 @@ watch(
   () => storesStore.currentStoreId,
   () => {
     if (storesStore.currentStoreId && canAccessLeads.value) {
-      salesLeadsStore.fetchSalesLeads(true)
+      void trackFirstLoad(salesLeadsStore.fetchSalesLeads(true))
     } else if (!storesStore.currentStoreId) {
       salesLeadsStore.clearForUiStoreSwitch()
     }
@@ -371,7 +368,13 @@ watch(
 
 onMounted(async () => {
   if (canAccessLeads.value && storesStore.currentStoreId) {
-    await salesLeadsStore.fetchSalesLeads(false)
+    await trackFirstLoad(salesLeadsStore.fetchSalesLeads(false))
   }
 })
+
+// Show the skeleton from the first frame until leads have loaded once
+const { pending: listPending, track: trackFirstLoad } = useFirstLoad(
+  () => salesLeadsStore.loading,
+  () => salesLeadsStore.leads.length > 0
+)
 </script>

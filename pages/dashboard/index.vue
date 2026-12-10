@@ -8,6 +8,9 @@
     />
 
     <SPageHeader :title="formatGreeting(userName || 'there')" data-tutorial="dashboard">
+      <template #title>
+        {{ greeting }}, <span class="s-mark">{{ (userName || '').trim() || 'there' }}</span>
+      </template>
       <template #eyebrow>
         <p class="s-page-header__eyebrow">
           {{ currentStoreLabel }}<template v-if="userRoleLabel"> · {{ userRoleLabel }}</template>
@@ -105,26 +108,35 @@
       </div>
 
       <template v-else-if="!isQuietDashboard">
-        <div class="s-overview__stats" :class="{ 's-overview__stats--3': !canViewFinancials }">
+        <!-- Your day at a glance: today's money and what needs you, side by side -->
+        <div class="s-overview-day">
+          <OverviewToday
+            :receipts="receiptsStore.receipts"
+            :viewer-uid="authStore.currentUser?.uid ?? ''"
+            :can-view-store-totals="canViewFinancials"
+            :format-currency="formatCurrency"
+            today-href="/dashboard/receipts?tab=today"
+          />
+          <OverviewRepeatRate
+            :rate="repeatCustomers.rate"
+            :returning="repeatCustomers.returning"
+            :total="repeatCustomers.total"
+          />
+        </div>
+
+        <div
+          class="s-overview__stats"
+          :class="canViewFinancials ? 's-overview__stats--3' : 's-overview__stats--2'"
+        >
           <SStat
             v-if="canViewFinancials"
-            label="Revenue"
-            :value="formatCurrency(totalRevenue)"
+            label="This month"
+            :value="formatCurrency(monthSales)"
             :delta="revenueDelta"
-            :hint="revenueChangeText"
+            :hint="`${formatCurrency(totalRevenue)} all time`"
             to="/dashboard/analytics"
           >
             <template #icon><Banknote :size="16" :stroke-width="2" /></template>
-          </SStat>
-          <SStat
-            label="Sales today"
-            :value="todayReceiptsCount"
-            :hint="
-              canViewFinancials ? `${formatCurrency(todaySales)} revenue` : 'Sales recorded today'
-            "
-            to="/dashboard/receipts?tab=today"
-          >
-            <template #icon><ShoppingBag :size="16" :stroke-width="2" /></template>
           </SStat>
           <SStat
             label="Outstanding"
@@ -160,6 +172,10 @@
               :format-currency="formatCurrency"
               :show-revenue="canViewFinancials"
             />
+          </div>
+
+          <div class="s-overview__col">
+            <OverviewAttention :items="homeAttentionItems" />
             <SCard title="Recent sales" flush>
               <template #actions>
                 <SButton variant="ghost" size="sm" to="/dashboard/receipts">View all</SButton>
@@ -202,16 +218,6 @@
                 </li>
               </ul>
             </SCard>
-          </div>
-
-          <div class="s-overview__col">
-            <OverviewActiveDays :days="weekdayActivity" />
-            <OverviewRepeatRate
-              :rate="repeatCustomers.rate"
-              :returning="repeatCustomers.returning"
-              :total="repeatCustomers.total"
-            />
-            <OverviewAttention :items="homeAttentionItems" />
             <SCard v-if="swapInsNeedingPrice.length > 0" title="Needs a price" flush>
               <template #actions>
                 <SButton
@@ -313,7 +319,6 @@ import {
   Download,
   PackagePlus,
   Plus,
-  ShoppingBag,
   Store,
   TriangleAlert,
 } from '~/icons'
@@ -332,9 +337,9 @@ import SEmptyState from '~/components/s/SEmptyState.vue'
 import SPageHeader from '~/components/s/SPageHeader.vue'
 import SSkeleton from '~/components/s/SSkeleton.vue'
 import SStat from '~/components/s/SStat.vue'
-import OverviewActiveDays from '~/components/overview/OverviewActiveDays.vue'
 import OverviewAttention from '~/components/overview/OverviewAttention.vue'
 import OverviewRepeatRate from '~/components/overview/OverviewRepeatRate.vue'
+import OverviewToday from '~/components/overview/OverviewToday.vue'
 import OverviewTopProducts from '~/components/overview/OverviewTopProducts.vue'
 import OverviewRevenueChart from '~/components/overview/OverviewRevenueChart.vue'
 import InlineStorePicker from '~/components/dashboard/InlineStorePicker.vue'
@@ -475,7 +480,7 @@ const paymentLinksLive = computed(
 const { canManageBranches } = useBusinessCapabilities()
 const { canManageInventoryItems, canViewFinancials, hasAnyManageAccess } = usePermissions()
 const { isNativeApp } = useCapacitorNativeApp()
-const { formatGreeting } = useTimeGreeting()
+const { formatGreeting, greeting } = useTimeGreeting()
 useDashboardPageRefreshRegister(async () => {
   await loadDashboardData({ force: true })
 })
@@ -502,6 +507,7 @@ const {
   totalRevenue,
   todaySales,
   totalOrders,
+  monthSales,
   todayReceiptsCount,
   outstandingCount,
   outstandingBalanceTotal,
@@ -509,13 +515,11 @@ const {
   weeklyRevenueData,
   monthlyRevenueData,
   revenueChangePercent,
-  revenueChangeText,
   lowStockItems,
   recentReceipts,
   dayStory,
   attentionItems,
   topSellingItems,
-  weekdayActivity,
   repeatCustomers,
 } = insights
 

@@ -12,20 +12,16 @@
     @mouseleave="emit('untip')"
     @blur="emit('untip')"
   >
-    <component
-      :is="icon"
-      class="s-nav-item__icon"
-      :size="20"
-      :stroke-width="1.85"
-      aria-hidden="true"
-    />
+    <span class="s-nav-item__tile" :style="{ '--c': color }" aria-hidden="true">
+      <component :is="icon" class="s-nav-item__icon" :size="16" :stroke-width="2" />
+    </span>
     <span v-if="!collapsed" class="s-nav-item__label">{{ item.label }}</span>
   </NuxtLink>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { DASHBOARD_NAV_ICONS } from '~/utils/dashboard-nav-icons'
+import { DASHBOARD_NAV_COLORS, DASHBOARD_NAV_ICONS } from '~/utils/dashboard-nav-icons'
 import type { ShellNavItem } from '~/utils/shell-nav'
 
 const props = defineProps<{
@@ -40,4 +36,5 @@ const emit = defineEmits<{
 }>()
 
 const icon = computed(() => DASHBOARD_NAV_ICONS[props.item.iconKey])
+const color = computed(() => DASHBOARD_NAV_COLORS[props.item.iconKey])
 </script>

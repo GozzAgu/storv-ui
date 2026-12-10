@@ -580,3 +580,333 @@
 .s-overview .s-card__title {
   font-size: 0.8125rem;
 }
+
+/* ── Your day ─────────────────────────────────────────────── */
+/* The first thing on the Overview: today's money in one large card (big figure, change on
+   yesterday, the week as bars, collected vs still owed, four small tiles) and what needs the
+   owner beside it. Same shapes as the Reports spotlight and the marketing site's sample cards. */
+.s-overview-day {
+  display: grid;
+  gap: var(--s-space-2);
+}
+
+@media (min-width: 1280px) {
+  .s-overview-day {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+.s-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-space-2);
+  min-width: 0;
+  padding: var(--s-space-3);
+  border-radius: var(--s-radius-lg);
+  background: var(--s-surface);
+  box-shadow: var(--s-card-shadow);
+  font-family: var(--s-font-sans);
+}
+
+.s-day__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-space-1);
+}
+
+.s-day__label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--s-text);
+  font: 600 0.875rem / 1.25rem var(--s-font-sans);
+}
+
+.s-day__date {
+  color: var(--s-text-muted);
+  font-weight: 400;
+}
+
+/* A small live dot: this card is about right now */
+.s-day__pulse {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--s-success);
+}
+
+.s-day__pulse::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: var(--s-success);
+  opacity: 0.25;
+  animation: s-day-pulse 2.4s var(--s-ease) infinite;
+}
+
+@keyframes s-day-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.35;
+  }
+
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-day__pulse::after {
+    animation: none;
+  }
+}
+
+.s-day__more {
+  font: 500 0.8125rem / 1.25rem var(--s-font-sans);
+}
+
+.s-day__top {
+  display: grid;
+  align-items: end;
+  gap: var(--s-space-2);
+}
+
+@media (min-width: 640px) {
+  .s-day__top {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.s-day__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-space-1);
+  min-width: 0;
+}
+
+.s-day__value {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--s-text);
+  font: 700 2.5rem / 3rem var(--s-font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s-day__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--s-radius-full);
+  font: 600 0.75rem / 1rem var(--s-font-sans);
+}
+
+.s-day__delta--up {
+  background: color-mix(in srgb, var(--s-success) 12%, transparent);
+  color: var(--s-success);
+}
+
+.s-day__delta--down {
+  background: color-mix(in srgb, var(--s-error) 12%, transparent);
+  color: var(--s-error);
+}
+
+.s-day__delta--flat {
+  background: var(--s-fill);
+  color: var(--s-text-2);
+}
+
+.s-day__sub {
+  color: var(--s-text-muted);
+  font: var(--s-text-small);
+}
+
+/* The week as seven bars, today in full blue */
+.s-day__week {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.s-day__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.s-day__track {
+  display: flex;
+  align-items: flex-end;
+  width: 22px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--s-fill);
+}
+
+.s-day__bar {
+  width: 100%;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--s-accent) 32%, var(--s-fill));
+}
+
+.s-day__col--today .s-day__bar {
+  background: var(--s-accent);
+}
+
+.s-day__weekday {
+  color: var(--s-text-muted);
+  font: 500 0.6875rem / 1rem var(--s-font-sans);
+}
+
+.s-day__col--today .s-day__weekday {
+  color: var(--s-text);
+  font-weight: 600;
+}
+
+/* Collected vs still owed, like the marketing site's sales bar */
+.s-day__split {
+  display: flex;
+  gap: 3px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--s-radius-full);
+  background: var(--s-fill);
+}
+
+.s-day__seg {
+  flex-basis: 0;
+  min-width: 6px;
+  border-radius: var(--s-radius-full);
+}
+
+.s-day__seg--paid,
+.s-day__dot--paid {
+  background: var(--s-success);
+}
+
+.s-day__seg--owed,
+.s-day__dot--owed {
+  background: var(--s-warning);
+}
+
+.s-day__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-space-half) var(--s-space-2);
+  margin: calc(var(--s-space-1) * -1) 0 0;
+  padding: 0;
+  color: var(--s-text-2);
+  font: var(--s-text-small);
+  list-style: none;
+}
+
+.s-day__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.s-day__legend strong {
+  color: var(--s-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.s-day__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.s-day__minis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-space-1);
+  margin: auto 0 0;
+}
+
+@media (min-width: 640px) {
+  .s-day__minis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.s-day__mini {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--s-radius);
+  background: var(--s-fill);
+}
+
+.s-day__mini dt {
+  color: var(--s-text-muted);
+  font: var(--s-text-small);
+}
+
+.s-day__mini dd {
+  overflow: hidden;
+  margin: 2px 0 0;
+  color: var(--s-text);
+  font: 700 1rem / 1.5rem var(--s-font-sans);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s-day__mini dd.s-day__mini--bad {
+  color: var(--s-error);
+}
+
+/* Repeat customer rate sits beside the day card at the same height */
+.s-overview-day > :last-child {
+  min-width: 0;
+}
+
+@media (max-width: 639px) {
+  .s-day {
+    padding: var(--s-space-2);
+  }
+
+  .s-day__value {
+    font-size: 2rem;
+    line-height: 2.5rem;
+  }
+
+  .s-day__week {
+    justify-content: space-between;
+  }
+
+  .s-day__track {
+    width: 100%;
+    min-width: 22px;
+    height: 56px;
+  }
+
+  .s-day__col {
+    flex: 1;
+  }
+}
+
+@media (min-width: 720px) {
+  .s-overview__stats--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Three cards on a two-column phone grid: the month's figure takes the full first row */
+@media (max-width: 719px) {
+  .s-overview__stats--3 > :first-child {
+    grid-column: 1 / -1;
+  }
+}

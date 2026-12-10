@@ -34,7 +34,7 @@ const CAPTURES = [
   {
     file: 'branches',
     path: '/demo/dashboard/multi-store-sync',
-    ready: /Branch transfers/,
+    ready: /Move stock between branches/,
     tab: /History/,
   },
   { file: 'team', path: STAFF_PATH, ready: /Departments|Staff/ },
@@ -56,7 +56,7 @@ async function captureScreen(page, capture) {
   await page.goto(capture.path, { waitUntil: 'load', timeout: 90_000 })
   await skipTour(page)
   const main = page.locator('#main-content').first()
-  await main.getByText(capture.ready).first().waitFor({ timeout: 60_000 })
+  await main.getByText(capture.ready).filter({ visible: true }).first().waitFor({ timeout: 60_000 })
   if (capture.tab) {
     await main.getByRole('tab', { name: capture.tab }).first().click()
   }
@@ -131,6 +131,11 @@ async function main() {
     await context.addInitScript(() => {
       localStorage.setItem('sidebarCollapsed', 'false')
     })
+    // Shoot at 3pm today, whatever the real time is: the demo's sample sales are dated relative to
+    // now, so an early-morning run would show an empty Today card on the overview.
+    const afternoon = new Date()
+    afternoon.setHours(15, 0, 0, 0)
+    await context.clock.setFixedTime(afternoon)
     const page = await context.newPage()
 
     // Enter the full demo once; the session lives in this browser context after that
