@@ -18,7 +18,7 @@ function syncThemeColorMeta(isDark: boolean) {
   if (!import.meta.client) return
   const el = document.getElementById('theme-color-meta')
   if (el) {
-    el.setAttribute('content', isDark ? '#080808' : '#f4f1ea')
+    el.setAttribute('content', isDark ? '#0b0c10' : '#f3f4f7')
   }
 }
 
@@ -106,7 +106,7 @@ export const useThemeStore = defineStore('theme', {
           html.style.colorScheme = isDark ? 'dark' : 'light'
           syncThemeColorMeta(isDark)
           if (html.classList.contains('capacitor-native')) {
-            body.style.backgroundColor = isDark ? '#050505' : '#f3f4f6'
+            body.style.backgroundColor = isDark ? '#0b0c10' : '#f3f4f7'
           } else {
             body.style.backgroundColor = ''
           }

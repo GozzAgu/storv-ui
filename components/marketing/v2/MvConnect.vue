@@ -4,35 +4,53 @@
       <div class="mvw__head">
         <h2 id="mvw-title" class="mv-h2">One app instead of <MvMark>ten notebooks.</MvMark></h2>
         <p class="mv-lede">
-          Everything your shop juggles today, in one place. Flip the switch to see what Storvv
-          replaces.
+          Everything your shop juggles today, brought together in one connected system. Flip the
+          switch to see what Storvv replaces.
         </p>
       </div>
 
       <!-- The apps: what Storvv does, one tile each. The hand-written notes are what a shop
            uses for it without Storvv; the switch shows or hides them. Every tile is in the app. -->
       <div class="mvh" :class="{ 'is-imagining': imagine, 'is-in': hubIn }">
-        <ul ref="hubEl" class="mvh__grid" aria-label="What Storvv handles">
-          <li
-            v-for="(app, i) in apps"
-            :key="app.label"
-            class="mvh__app"
-            :style="{ '--c1': app.c1, '--c2': app.c2, '--i': i }"
-          >
-            <span class="mvh__tile" aria-hidden="true">
-              <span class="mvh__blob" />
-              <component :is="app.icon" class="mvh__glyph" :size="44" :stroke-width="2" />
+        <!-- A badge above the tiles says it's all one system; without Storvv it counts the
+             separate tools instead. -->
+        <div class="mvh__system">
+          <p class="mvh__badge" aria-live="polite">
+            <img src="/brand/storvv-symbol-small.svg" alt="" width="22" height="22" />
+            <span v-if="!imagine">All in <b>one Storvv system</b></span>
+            <span v-else
+              ><b>{{ apps.length }} separate</b> things to juggle</span
+            >
+          </p>
+          <ul ref="hubEl" class="mvh__grid" aria-label="What Storvv handles">
+            <li
+              v-for="(app, i) in apps"
+              :key="app.label"
+              class="mvh__app"
+              :style="{ '--c1': app.c1, '--c2': app.c2, '--i': i }"
+            >
+              <span class="mvh__tile" aria-hidden="true">
+                <span class="mvh__blob" />
+                <component :is="app.icon" class="mvh__glyph" :size="44" :stroke-width="2" />
+              </span>
+              <span class="mvh__label">{{ app.label }}</span>
+              <span class="mvh__note" :class="`is-${app.at}`">
+                <span class="ds-sr-only">Instead of </span>{{ app.note }}
+                <svg class="mvh__arrow" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+                  <path pathLength="1" d="M4 5C18 6 31 15 33 33" />
+                  <path pathLength="1" d="M25 28l8 7 4-10" />
+                </svg>
+              </span>
+            </li>
+          </ul>
+          <p class="mvh__together">
+            <span v-if="!imagine">
+              One login, one stock count, one set of books. Every sale, debt and branch updates the
+              rest.
             </span>
-            <span class="mvh__label">{{ app.label }}</span>
-            <span class="mvh__note" :class="`is-${app.at}`">
-              <span class="ds-sr-only">Instead of </span>{{ app.note }}
-              <svg class="mvh__arrow" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-                <path pathLength="1" d="M4 5C18 6 31 15 33 33" />
-                <path pathLength="1" d="M25 28l8 7 4-10" />
-              </svg>
-            </span>
-          </li>
-        </ul>
+            <span v-else>Nothing talks to anything else. You keep it all in sync, by hand.</span>
+          </p>
+        </div>
 
         <div class="mvh__foot">
           <button
@@ -637,6 +655,52 @@ onBeforeUnmount(() => {
   transition-delay: calc(0.2s + var(--i) * 70ms);
 }
 
+/* The system: no box around the tiles, just a badge above them and a line under them */
+.mv .mvh__system {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 auto 40px;
+}
+
+.mv .mvh__system > .mvh__grid {
+  width: 100%;
+}
+
+.mv .mvh__badge {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 9px 18px 9px 10px;
+  border-radius: 999px;
+  background: var(--mv-surface);
+  box-shadow: 0 0 0 1px var(--mv-hair), 0 10px 24px -14px rgb(11 18 32 / 0.35);
+  color: var(--mv-ink-2);
+  font: 500 0.9375rem / 1.2 var(--s-font-sans);
+  white-space: nowrap;
+}
+
+.mv .mvh__badge b {
+  color: var(--mv-ink);
+  font-weight: 650;
+}
+
+.mv .mvh__together {
+  max-width: 560px;
+  margin: 0 auto;
+  color: var(--mv-ink-2);
+  font: 500 0.9375rem / 1.5 var(--s-font-sans);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.mv .mvh.is-imagining .mvh__badge {
+  color: var(--mv-ink-2);
+}
+
 /* The switch and the link under the grid */
 .mv .mvh__foot {
   display: flex;
@@ -771,6 +835,10 @@ onBeforeUnmount(() => {
   .mv .mvh__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 8px;
+  }
+
+  .mv .mvh__badge {
+    font-size: 0.8125rem;
   }
 
   .mv .mvh__tile {

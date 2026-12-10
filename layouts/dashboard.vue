@@ -68,7 +68,8 @@
           <ClientOnly>
             <OfflineStatusBanner />
           </ClientOnly>
-          <slot />
+          <slot v-if="accountReady" />
+          <ShellPageSkeleton v-else />
         </div>
       </main>
     </div>
@@ -132,6 +133,7 @@ import ShellNotifications from '~/components/shell/ShellNotifications.vue'
 import ShellUserMenu from '~/components/shell/ShellUserMenu.vue'
 import ShellBottomNav from '~/components/shell/ShellBottomNav.vue'
 import ShellPullToRefresh from '~/components/shell/ShellPullToRefresh.vue'
+import ShellPageSkeleton from '~/components/shell/ShellPageSkeleton.vue'
 import {
   SHELL_BRANCHES_NAV_NAME,
   SHELL_CUSTOMERS_NAV_NAME,
@@ -996,5 +998,20 @@ onUnmounted(() => {
       window.removeEventListener('keydown', handleGlobalSearchShortcut)
     }
   }
+})
+
+// Pages read permissions from the account, so until it has loaded they would flash "no access"
+// cards or empty lists. Show a page skeleton until then (with a fallback if it never arrives).
+const accountWaitExpired = ref(false)
+const accountReady = computed(
+  () => !!userStore.userData || !!userStore.error || accountWaitExpired.value
+)
+let accountWaitTimer: ReturnType<typeof setTimeout> | null = null
+onMounted(() => {
+  if (!accountReady.value)
+    accountWaitTimer = setTimeout(() => (accountWaitExpired.value = true), 8000)
+})
+onUnmounted(() => {
+  if (accountWaitTimer) clearTimeout(accountWaitTimer)
 })
 </script>

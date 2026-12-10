@@ -21,7 +21,9 @@
         >
           <ArrowLeft :size="16" :stroke-width="2" aria-hidden="true" />
         </NuxtLink>
-        <h2 class="s-page-header__title">{{ title }}</h2>
+        <h2 class="s-page-header__title">
+          <slot name="title">{{ title }}</slot>
+        </h2>
       </div>
       <p v-if="description || $slots.description" class="s-page-header__description">
         <slot name="description">{{ description }}</slot>

@@ -269,8 +269,8 @@ const bars = [38, 52, 44, 66, 58, 74, 92]
   position: absolute;
   border-radius: var(--mv-radius-l);
   background: var(--mv-surface);
-  box-shadow: 0 0 0 1px var(--mv-hair), 0 1px 2px rgb(11 18 32 / 0.04),
-    0 18px 40px -12px rgb(11 18 32 / 0.16);
+  /* No outline: a soft, wide shadow lifts each card off the page */
+  box-shadow: 0 1px 3px rgb(11 18 32 / 0.04), 0 14px 36px -16px rgb(11 18 32 / 0.14);
   color: var(--mv-ink);
   font: 400 0.875rem / 1.35 var(--s-font-sans);
   transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -613,7 +613,6 @@ const bars = [38, 52, 44, 66, 58, 74, 92]
   padding: 3px 7px;
   border-radius: 6px;
   background: var(--mv-inset);
-  box-shadow: inset 0 0 0 1px var(--mv-line);
   color: var(--mv-ink-2);
   font: 600 0.75rem / 1 var(--s-font-sans);
 }

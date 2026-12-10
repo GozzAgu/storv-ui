@@ -59,32 +59,149 @@
         <div class="s-tab-panel__body">
           <!-- Overview -->
           <template v-if="activeAnalyticsTab === 'overview'">
-            <div class="s-overview__stats">
+            <!-- Spotlight: the period's money in one large card, and the best seller beside it -->
+            <div class="s-report-spot">
+              <section class="s-c s-report-hero" aria-labelledby="report-hero-title">
+                <div class="s-report-hero__head">
+                  <span id="report-hero-title" class="s-report-hero__label">
+                    <BanknotesIcon class="s-report-hero__icon" aria-hidden="true" />
+                    Revenue
+                  </span>
+                  <span class="s-report-hero__period">{{ periodLabel }}</span>
+                </div>
+                <div class="s-report-hero__figure">
+                  <span class="s-report-hero__value" data-figure>{{
+                    formatCurrency(totalRevenue)
+                  }}</span>
+                  <span
+                    v-if="revenueChangeBadge"
+                    class="s-report-hero__delta"
+                    :class="
+                      revenueChangePositive
+                        ? 's-report-hero__delta--up'
+                        : 's-report-hero__delta--down'
+                    "
+                  >
+                    <span aria-hidden="true">{{ revenueChangePositive ? '↑' : '↓' }}</span>
+                    {{ revenueChangeBadge.replace(/^[+-]/, '') }} on the {{ previousPeriodLabel }}
+                  </span>
+                </div>
+
+                <template v-if="paymentMethodBreakdown.length">
+                  <div class="s-report-hero__bar" role="img" :aria-label="paymentSplitLabel">
+                    <span
+                      v-for="(method, i) in paymentMethodBreakdown.slice(0, 5)"
+                      :key="method.label"
+                      class="s-report-hero__seg"
+                      :style="{ flexGrow: method.revenue, background: seriesRamp[i % 5] }"
+                    />
+                  </div>
+                  <ul class="s-report-hero__legend">
+                    <li
+                      v-for="(method, i) in paymentMethodBreakdown.slice(0, 5)"
+                      :key="method.label"
+                    >
+                      <span
+                        class="s-report-hero__dot"
+                        :style="{ background: seriesRamp[i % 5] }"
+                        aria-hidden="true"
+                      />
+                      {{ method.label }}
+                      <span class="s-report-hero__share">{{ method.share }}%</span>
+                    </li>
+                  </ul>
+                </template>
+                <p v-else class="s-report-hero__note">
+                  How customers paid shows here once a sale is completed.
+                </p>
+
+                <span
+                  v-if="totalRevenue > 0 && revenueTrend.length > 1"
+                  class="s-report-hero__trend"
+                >
+                  <SSparkline
+                    :values="revenueTrend"
+                    :label="`Revenue trend, ${periodLabel.toLowerCase()}`"
+                  />
+                </span>
+
+                <dl class="s-report-minis">
+                  <div class="s-report-mini">
+                    <dt>Orders</dt>
+                    <dd data-figure>{{ totalOrders }}</dd>
+                  </div>
+                  <div class="s-report-mini">
+                    <dt>Avg. order</dt>
+                    <dd data-figure>{{ formatCurrency(averageOrderValue) }}</dd>
+                  </div>
+                  <div class="s-report-mini">
+                    <dt>Customers</dt>
+                    <dd data-figure>{{ uniqueCustomersInPeriod }}</dd>
+                  </div>
+                </dl>
+              </section>
+
+              <section class="s-c s-report-hero s-report-best" aria-labelledby="report-best-title">
+                <div class="s-report-hero__head">
+                  <span id="report-best-title" class="s-report-hero__label">
+                    <ChartBarIcon class="s-report-hero__icon" aria-hidden="true" />
+                    Best seller
+                  </span>
+                  <button
+                    type="button"
+                    class="s-link s-report-hero__more"
+                    @click="activeAnalyticsTab = 'reports'"
+                  >
+                    Top lists
+                  </button>
+                </div>
+                <template v-if="bestSeller">
+                  <p class="s-report-best__name">{{ bestSeller.name }}</p>
+                  <dl class="s-report-minis">
+                    <div class="s-report-mini">
+                      <dt>Sold</dt>
+                      <dd data-figure>{{ bestSeller.quantity }}</dd>
+                    </div>
+                    <div class="s-report-mini">
+                      <dt>Revenue</dt>
+                      <dd data-figure :title="formatCurrency(bestSeller.revenue)">
+                        {{ formatCompactMoney(bestSeller.revenue) }}
+                      </dd>
+                    </div>
+                    <div class="s-report-mini">
+                      <dt>Of sales</dt>
+                      <dd data-figure>{{ bestSellerShare }}%</dd>
+                    </div>
+                  </dl>
+                  <ol v-if="runnersUp.length" class="s-report-best__list" start="2">
+                    <li v-for="(product, i) in runnersUp" :key="product.id">
+                      <span class="s-report-best__rank" aria-hidden="true">{{ i + 2 }}</span>
+                      <span class="s-report-best__item">{{ product.name }}</span>
+                      <span class="s-report-best__amount" data-figure data-figure-align="end">{{
+                        formatCurrency(product.revenue)
+                      }}</span>
+                    </li>
+                  </ol>
+                </template>
+                <p v-else class="s-report-hero__note">No product sales in this period.</p>
+              </section>
+            </div>
+
+            <!-- Every other headline figure as its own card -->
+            <div class="s-report__stats" :data-count="statCards.length">
               <SStat
-                v-for="card in heroKpiCards"
+                v-for="card in statCards"
                 :key="card.key"
+                :class="`s-report__stat s-report__stat--${card.colour}`"
                 :label="card.label"
                 :value="card.value"
-                :delta="
-                  card.key === 'revenue' &&
-                  Number.isFinite(revenueChange) &&
-                  Math.round(revenueChange) !== 0
-                    ? revenueChange
-                    : undefined
-                "
-                :hint="card.sparkline || card.progress != null ? undefined : card.secondary"
+                :hint="card.progress != null ? undefined : card.secondary"
                 :tone="kpiTone(card.tone)"
               >
                 <template #icon
                   ><component :is="card.icon" :size="16" :stroke-width="2"
                 /></template>
-                <template v-if="card.sparkline && card.sparkline.length > 1" #visual>
-                  <SSparkline
-                    :values="card.sparkline"
-                    :label="`${card.label} trend, ${periodLabel.toLowerCase()}`"
-                  />
-                </template>
-                <template v-else-if="card.progress != null" #visual>
+                <template v-if="card.progress != null" #visual>
                   <span
                     class="s-report__meter-wrap"
                     :class="`s-report__meter-wrap--${card.tone ?? 'default'}`"
@@ -100,20 +217,6 @@
                 </template>
               </SStat>
             </div>
-
-            <dl class="s-metrics s-report__metrics">
-              <div v-for="card in secondaryKpiCards" :key="card.key" class="s-metrics__item">
-                <dt class="s-metrics__label">{{ card.label }}</dt>
-                <dd
-                  class="s-metrics__value"
-                  :class="
-                    kpiTone(card.tone) ? `s-metrics__value--${kpiTone(card.tone)}` : undefined
-                  "
-                >
-                  {{ card.value }}
-                </dd>
-              </div>
-            </dl>
 
             <SCard title="Revenue" :description="periodLabel">
               <template #actions>
@@ -323,19 +426,19 @@
                 <dl class="s-report__cells">
                   <div>
                     <dt>Store views</dt>
-                    <dd>{{ storefrontStore.analyticsSummary.storeViews }}</dd>
+                    <dd data-figure>{{ storefrontStore.analyticsSummary.storeViews }}</dd>
                   </div>
                   <div>
                     <dt>Product views</dt>
-                    <dd>{{ storefrontStore.analyticsSummary.productViews }}</dd>
+                    <dd data-figure>{{ storefrontStore.analyticsSummary.productViews }}</dd>
                   </div>
                   <div>
                     <dt>Views, last 7 days</dt>
-                    <dd>{{ storefrontStore.viewsLast7Days }}</dd>
+                    <dd data-figure>{{ storefrontStore.viewsLast7Days }}</dd>
                   </div>
                   <div>
                     <dt>Waiting requests</dt>
-                    <dd>{{ storefrontStore.pendingInquiryCount }}</dd>
+                    <dd data-figure>{{ storefrontStore.pendingInquiryCount }}</dd>
                   </div>
                 </dl>
               </SCard>
@@ -617,13 +720,18 @@ const LazyApexChart = defineAsyncComponent(
 )
 import {
   ArrowUturnLeftIcon,
+  ArrowPathIcon,
   BanknotesIcon,
+  CalendarIcon,
   ChartBarIcon,
   CheckCircleIcon,
+  ClockIcon,
+  CreditCardIcon,
   CubeIcon,
-  ExclamationTriangleIcon,
+  PackageIcon,
   ReceiptPercentIcon,
   ShoppingBagIcon,
+  ExclamationTriangleIcon,
   TagIcon,
   UsersIcon,
 } from '~/utils/app-icons'
@@ -786,18 +894,18 @@ function kpiTone(tone: AnalyticsKpiCardData['tone']): 'success' | 'warning' | 'e
 
 const chartPalette = ref<DsChartPalette>(DS_CHART_PALETTE_FALLBACK)
 
-/** Ink to light grey, darkest first: series colours for the black-and-grey Reports page. */
-const monoRamp = computed<[string, string, string, string, string]>(() =>
+/** Series colours for Reports, from the marketing site's palette: blue, green, orange, purple, teal. */
+const seriesRamp = computed<[string, string, string, string, string]>(() =>
   chartIsDark.value
-    ? ['#fafafa', '#d4d4d8', '#a1a1aa', '#71717a', '#52525b']
-    : ['#18181b', '#52525b', '#a1a1aa', '#d4d4d8', '#e4e4e7']
+    ? ['#8ea2ff', '#4ade80', '#fb923c', '#a78bfa', '#2dd4bf']
+    : ['#3d63f2', '#16a34a', '#ea580c', '#7c3aed', '#0d9488']
 )
 
-/** Design-system chart colours with the accent, success and warning series turned to greys. */
-function monoChartPalette(): DsChartPalette {
+/** Design-system chart colours, with Storvv blue as the main series. */
+function reportChartPalette(): DsChartPalette {
   const base = readDsChartPalette()
-  const [ink, dark, mid] = monoRamp.value
-  return { ...base, accent: ink, info: dark, success: dark, warning: mid }
+  const [blue, green, orange] = seriesRamp.value
+  return { ...base, accent: blue, info: blue, success: green, warning: orange }
 }
 
 function dsChart<T extends Record<string, unknown>>(options: T): T {
@@ -1348,7 +1456,11 @@ interface AnalyticsKpiCardData {
   sparkline?: number[] | null
   progress?: number | null
   progressLabel?: string
+  /** Icon colour on the Reports stat cards */
+  colour?: StatColour
 }
+
+type StatColour = 'blue' | 'green' | 'orange' | 'violet' | 'teal' | 'rose' | 'amber' | 'slate'
 
 /** Visual KPI row: icon + real trend/sparkline/progress per metric, instead of bare numbers. */
 const analyticsKpiCards = computed(() => {
@@ -1459,22 +1571,116 @@ const analyticsKpiCards = computed(() => {
   return cards
 })
 
-const HERO_KPI_KEYS = ['revenue', 'orders', 'profit', 'customers', 'low-stock']
+/**
+ * The stat cards under the spotlight. Revenue, orders, average order and customers live in the
+ * spotlight card, so they are left out here. Cost figures only show to roles that can see cost.
+ * Eight cards for everyone (four to a row), ten with cost figures (five to a row), so rows fill.
+ */
+const STAT_ORDER: Array<{
+  key: string
+  colour: StatColour
+  costOnly?: boolean
+  hideWithCost?: boolean
+}> = [
+  { key: 'profit', colour: 'green', costOnly: true },
+  { key: 'cogs', colour: 'orange', costOnly: true },
+  { key: 'discounts', colour: 'violet', costOnly: true },
+  { key: 'completed', colour: 'green', hideWithCost: true },
+  { key: 'items', colour: 'blue' },
+  { key: 'repeat', colour: 'teal' },
+  { key: 'refunds', colour: 'rose' },
+  { key: 'low-stock', colour: 'amber' },
+  { key: 'busiest-day', colour: 'blue' },
+  { key: 'peak-hour', colour: 'violet' },
+  { key: 'top-payment', colour: 'teal' },
+]
 
-/** Four headline tiles; profit replaces customers for roles that can see cost. */
-const heroKpiCards = computed(() => {
-  const keys = HERO_KPI_KEYS.filter((key) =>
-    canViewProfitAndCost.value ? key !== 'customers' : key !== 'profit'
-  )
-  return keys
-    .map((key) => analyticsKpiCards.value.find((card) => card.key === key))
-    .filter((card): card is AnalyticsKpiCardData => Boolean(card))
+const extraStatCards = computed<AnalyticsKpiCardData[]>(() => {
+  const topMethod = paymentMethodBreakdown.value[0]
+  return [
+    {
+      key: 'items',
+      icon: PackageIcon,
+      label: 'Items sold',
+      value: String(itemsSoldInPeriod.value),
+      secondary: `In ${completedReceiptsInPeriod.value.length} completed sale${
+        completedReceiptsInPeriod.value.length === 1 ? '' : 's'
+      }`,
+    },
+    {
+      key: 'repeat',
+      icon: ArrowPathIcon,
+      label: 'Repeat buyers',
+      value: `${Math.round(repeatPurchaseRate.value)}%`,
+      secondary: 'Bought more than once',
+    },
+    {
+      key: 'busiest-day',
+      icon: CalendarIcon,
+      label: 'Busiest day',
+      value: busiestDayName.value ?? EMPTY_CELL,
+      secondary: busiestDayName.value
+        ? `${formatCurrency(peakDayRevenue.value)} in sales`
+        : 'No sales yet',
+    },
+    {
+      key: 'peak-hour',
+      icon: ClockIcon,
+      label: 'Peak hour',
+      value: busiestHourLabel.value ?? EMPTY_CELL,
+      secondary: busiestHourLabel.value
+        ? `${formatCurrency(peakHourRevenue.value)} in sales`
+        : 'No sales yet',
+    },
+    {
+      key: 'top-payment',
+      icon: CreditCardIcon,
+      label: 'Top payment',
+      value: topMethod?.label ?? EMPTY_CELL,
+      secondary: topMethod ? `${topMethod.share}% of sales` : 'No sales yet',
+    },
+  ]
 })
 
-const secondaryKpiCards = computed(() => {
-  const hero = new Set(heroKpiCards.value.map((card) => card.key))
-  return analyticsKpiCards.value.filter((card) => !hero.has(card.key))
+const statCards = computed(() => {
+  const all = [...analyticsKpiCards.value, ...extraStatCards.value]
+  const canSeeCost = canViewProfitAndCost.value
+  return STAT_ORDER.filter((s) => (s.costOnly ? canSeeCost : !(s.hideWithCost && canSeeCost)))
+    .map((s) => {
+      const card = all.find((c) => c.key === s.key)
+      return card ? { ...card, colour: s.colour } : null
+    })
+    .filter((card): card is AnalyticsKpiCardData & { colour: StatColour } => Boolean(card))
 })
+
+const previousPeriodLabel = computed(() => {
+  if (selectedPeriod.value === 'daily') return 'previous 30 days'
+  if (selectedPeriod.value === 'weekly') return 'previous 12 weeks'
+  return 'previous 12 months'
+})
+
+const paymentSplitLabel = computed(
+  () =>
+    'How customers paid: ' +
+    paymentMethodBreakdown.value
+      .slice(0, 5)
+      .map((m) => `${m.label} ${m.share}%`)
+      .join(', ')
+)
+
+const revenueTrend = computed<number[]>(() => revenueChartSeries.value[0]?.data ?? [])
+
+const bestSeller = computed(() => topProducts.value[0] ?? null)
+const runnersUp = computed(() => topProducts.value.slice(1, 4))
+const bestSellerShare = computed(() => {
+  const best = bestSeller.value
+  if (!best || totalRevenue.value <= 0) return 0
+  return Math.min(100, Math.round((best.revenue / totalRevenue.value) * 100))
+})
+
+function formatCompactMoney(value: number) {
+  return formatAxisMoney(value, preferences.value.currencySymbol || '$')
+}
 
 const insightTiles = computed(() =>
   featureInsights.value
@@ -1589,7 +1795,7 @@ const inventoryHealthChartOptions = computed(() => {
   void displayCurrencyDeps.value
   return donutChartOptions({
     labels: ['Available', 'Low stock', 'Sold'],
-    colors: [monoRamp.value[0], monoRamp.value[2], monoRamp.value[3]],
+    colors: [seriesRamp.value[0], seriesRamp.value[2], seriesRamp.value[3]],
     totalLabel: 'Stock value',
     totalValue: chartCurrency(featureInventoryTotalValue.value),
     formatValue: (val) => `${Math.round(val)}%`,
@@ -1605,7 +1811,7 @@ const paymentMethodsChartOptions = computed(() => {
   const rows = paymentMethodBreakdown.value.slice(0, 5)
   return donutChartOptions({
     labels: rows.map((row) => row.label),
-    colors: monoRamp.value,
+    colors: seriesRamp.value,
     totalLabel: `${completedReceiptsInPeriod.value.length} sales`,
     totalValue: chartCurrency(rows.reduce((sum, row) => sum + row.revenue, 0)),
     formatValue: chartCurrency,
@@ -1617,7 +1823,7 @@ const overviewTopProductsChartOptions = computed(() => {
   void displayCurrencyDeps.value
   return donutChartOptions({
     labels: topProducts.value.slice(0, 5).map((p) => truncateChartLabel(p.name, 18)),
-    colors: monoRamp.value,
+    colors: seriesRamp.value,
     totalLabel: 'Top 5',
     totalValue: chartCurrency(topProductsChartSeries.value.reduce((sum, v) => sum + v, 0)),
     formatValue: chartCurrency,
@@ -1734,7 +1940,7 @@ const peakHoursChartOptions = computed(() => {
   const axisFmt = chartCurrencyAxis.value
   return {
     chart: { type: 'bar', toolbar: { show: false }, background: 'transparent' },
-    colors: [isDark ? '#e4e4e7' : '#111827'],
+    colors: [isDark ? '#8ea2ff' : '#3d63f2'],
     plotOptions: {
       bar: { borderRadius: 3, columnWidth: '70%', dataLabels: { position: 'top' } },
     },
@@ -1840,12 +2046,17 @@ const heatmapChartOptions = computed(() => {
   const q3 = max * 0.75
   const ranges = [
     { from: 0, to: 0, color: isDark ? '#374151' : '#E5E7EB' },
-    { from: 0.01, to: max > 0 ? q1 : scaleMax, color: isDark ? '#52525b' : '#d4d4d8' },
+    // Storvv blue, deepening with revenue
+    {
+      from: 0.01,
+      to: max > 0 ? q1 : scaleMax,
+      color: isDark ? 'rgb(142 162 255 / 0.3)' : 'rgb(61 99 242 / 0.2)',
+    },
     ...(max > 0
       ? [
-          { from: q1, to: q2, color: isDark ? '#71717a' : '#a1a1aa' },
-          { from: q2, to: q3, color: isDark ? '#a1a1aa' : '#71717a' },
-          { from: q3, to: max + 1, color: isDark ? '#e4e4e7' : '#3f3f46' },
+          { from: q1, to: q2, color: isDark ? 'rgb(142 162 255 / 0.5)' : 'rgb(61 99 242 / 0.45)' },
+          { from: q2, to: q3, color: isDark ? 'rgb(142 162 255 / 0.75)' : 'rgb(61 99 242 / 0.7)' },
+          { from: q3, to: max + 1, color: isDark ? '#8ea2ff' : '#3d63f2' },
         ]
       : []),
   ]
@@ -1985,7 +2196,7 @@ const revenueChartOptions = computed(() => {
       zoom: { enabled: false },
       background: 'transparent',
     },
-    colors: [isDark ? '#e4e4e7' : '#111827'],
+    colors: [isDark ? '#8ea2ff' : '#3d63f2'],
     stroke: {
       curve: 'smooth',
       width: 2,
@@ -2189,13 +2400,7 @@ const topProductsChartOptions = computed(() => {
       background: 'transparent',
     },
     labels: topProducts.value.slice(0, 5).map((p) => truncateChartLabel(p.name, 20)),
-    colors: [
-      isDark ? '#e4e4e7' : '#d4d0c8',
-      isDark ? '#a1a1aa' : '#a8a29e',
-      isDark ? '#ffffff' : '#57534e',
-      isDark ? '#71717a' : '#78716c',
-      '#34d399',
-    ],
+    colors: seriesRamp.value,
     legend: {
       position: 'bottom',
       labels: {
@@ -2231,7 +2436,7 @@ const categorySalesChartOptions = computed(() => {
 
   return {
     chart: { type: 'bar', toolbar: { show: false }, background: 'transparent' },
-    colors: [isDark ? '#e4e4e7' : '#111827'],
+    colors: [isDark ? '#8ea2ff' : '#3d63f2'],
     plotOptions: {
       bar: {
         horizontal: true,
@@ -2452,12 +2657,12 @@ const exportReport = async (format: 'pdf' | 'excel' = 'pdf') => {
   }
 }
 
-watch(chartIsDark, () => nextTick(() => (chartPalette.value = monoChartPalette())), {
+watch(chartIsDark, () => nextTick(() => (chartPalette.value = reportChartPalette())), {
   flush: 'post',
 })
 
 onMounted(() => {
-  chartPalette.value = monoChartPalette()
+  chartPalette.value = reportChartPalette()
   const authStore = useAuthStore()
   if (!authStore.currentUser) {
     navigateTo('/signin')

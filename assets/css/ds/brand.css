@@ -1,0 +1,689 @@
+/*
+ * Brand layer for the Storvv app.
+ *
+ * Loaded last in ds/index.css. It carries the marketing site's look (assets/css/marketing-v2.css)
+ * into the shared building blocks: pill tabs and badges, two-tone icon tiles, light overlay
+ * shadows and rounder dialogs. It changes how things look, never what they show, so removing
+ * this file puts the app back to the lively layer underneath.
+ */
+
+/* ── Tabs: a pill track with a pill highlight, like the pricing period switch ── */
+
+.s-tabs {
+  border-radius: var(--s-radius-full);
+}
+
+.s-tabs__tab,
+.s-tabs__indicator {
+  border-radius: var(--s-radius-full);
+}
+
+.s-tabs__tab:is([aria-selected='true'], [aria-checked='true']),
+.s-tabs__indicator {
+  box-shadow: 0 1px 2px rgb(11 18 32 / 0.08), 0 2px 6px -2px rgb(16 24 40 / 0.08);
+}
+
+.s-tabs--sliding .s-tabs__tab:is([aria-selected='true'], [aria-checked='true']) {
+  box-shadow: none;
+}
+
+html.dark .s-tabs__tab:is([aria-selected='true'], [aria-checked='true']),
+html.dark .s-tabs__indicator {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+html.dark .s-tabs--sliding .s-tabs__tab:is([aria-selected='true'], [aria-checked='true']) {
+  box-shadow: none;
+}
+
+/* The selected tab is the raised colour in light mode (white on the fill track). In dark mode the
+   raised colour is darker than the track, so the selected tab takes the next step up instead. */
+html.dark .s-tabs__tab:is([aria-selected='true'], [aria-checked='true']),
+html.dark .s-tabs__indicator {
+  background: var(--s-fill-2);
+}
+
+html.dark .s-tabs--sliding .s-tabs__tab:is([aria-selected='true'], [aria-checked='true']) {
+  background: transparent;
+}
+
+/* ── Badges: pills, as on the site ("Soon", "Most popular") ── */
+
+.s-badge {
+  border-radius: var(--s-radius-full);
+}
+
+/* ── Icons: a plain glyph in its tone, no tile behind it ── */
+
+.s-empty__icon,
+.s-stat__icon {
+  --tile: var(--s-accent);
+  background: none;
+  color: var(--tile);
+}
+
+.s-stat__icon--success {
+  --tile: var(--s-success);
+}
+
+.s-stat__icon--warning {
+  --tile: var(--s-warning);
+}
+
+.s-stat__icon--error {
+  --tile: var(--s-error);
+}
+
+/* ── Empty states: a larger icon, a firmer title ── */
+
+.s-empty__icon {
+  width: 44px;
+  height: 44px;
+}
+
+.s-empty__icon svg {
+  width: 36px;
+  height: 36px;
+  stroke-width: 1.6;
+}
+
+.s-empty__title {
+  font: 600 1rem/1.5rem var(--s-font-sans);
+  letter-spacing: -0.01em;
+}
+
+/* ── Menus and popovers: the site's dropdown panel, with a lighter shadow ── */
+
+.s-popover {
+  border-radius: var(--s-radius-xl);
+  box-shadow: 0 0 0 1px rgb(11 18 32 / 0.07), 0 18px 40px -20px rgb(16 24 40 / 0.22);
+}
+
+html.dark .s-popover {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 18px 40px -20px rgb(0 0 0 / 0.7);
+}
+
+.s-menu-row {
+  border-radius: 12px;
+}
+
+.s-menu-row:hover,
+.s-menu-row:focus-visible {
+  background: color-mix(in srgb, var(--s-accent) 6%, transparent);
+}
+
+/* The selected row: a soft blue tint and a blue icon, like the site's current-page link */
+.s-menu-row--active,
+.s-menu-row[aria-selected='true'] {
+  background: color-mix(in srgb, var(--s-accent) 9%, transparent);
+}
+
+.s-menu-row--active .s-menu-row__icon,
+.s-menu-row[aria-selected='true'] .s-menu-row__icon {
+  color: var(--s-accent);
+}
+
+.s-menu-row--danger:hover,
+.s-menu-row--danger:focus-visible {
+  background: var(--s-error-soft);
+}
+
+/* ── Dialogs: rounder on wider screens, like the site's walkthrough form ── */
+
+@media (min-width: 640px) {
+  .s-dialog-layer:not(.s-dialog-layer--right, .s-dialog-layer--bottom) .s-dialog {
+    border-radius: var(--s-radius-2xl);
+  }
+}
+
+/* ── Fields: the focused field gets the site's soft blue ring ── */
+
+.s-control:focus-within:not(.s-control--invalid, .s-control--disabled) {
+  box-shadow: 0 0 0 1px rgb(61 99 242 / 0.5), var(--s-focus-ring);
+}
+
+/* ── Side menu: each area's icon in its own colour, no tile ── */
+
+.s-nav-item__tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  color: var(--c);
+}
+
+.s-nav-item__tile .s-nav-item__icon {
+  width: 19px;
+  height: 19px;
+}
+
+.s-nav-item {
+  gap: var(--s-space-1-5);
+  padding-inline: 6px var(--s-space-1-5);
+  border-radius: 12px;
+}
+
+.s-nav-item:hover {
+  background: var(--s-fill);
+}
+
+/* The current page: a soft grey pill (as the site's menu side panel) and the label underlined
+   with the site's yellow marker */
+.s-sidebar__lens {
+  border-radius: 12px;
+  background: var(--s-fill);
+  box-shadow: none;
+}
+
+.s-nav-item--active,
+.s-nav-item--active:hover,
+.s-sidebar--lens .s-nav-item--lensed,
+.s-sidebar--lens .s-nav-item--lensed:hover {
+  color: var(--s-text);
+  font-weight: 600;
+}
+
+.s-nav-item--active,
+.s-nav-item--active:hover {
+  background: var(--s-fill);
+  box-shadow: none;
+}
+
+.s-sidebar--lens .s-nav-item--active,
+.s-sidebar--lens .s-nav-item--active:hover {
+  font-weight: 500;
+}
+
+.s-sidebar--lens .s-nav-item--active:not(.s-nav-item--lensed),
+.s-sidebar--lens .s-nav-item--active:not(.s-nav-item--lensed):hover {
+  color: var(--s-text-2);
+}
+
+:is(.s-nav-item--active, .s-sidebar--lens .s-nav-item--lensed) .s-nav-item__label {
+  text-decoration: underline 0.38em rgb(245 185 65 / 0.6);
+  text-decoration-skip-ink: none;
+  text-underline-offset: -0.22em;
+}
+
+.s-sidebar--lens .s-nav-item--active:not(.s-nav-item--lensed) .s-nav-item__label {
+  text-decoration: none;
+}
+
+/* ── Phone tab bar: the current tab takes its area's colour ── */
+
+.s-bottomnav__item--active {
+  color: var(--c, var(--s-bottomnav-tint));
+}
+
+.s-bottomnav__item--active .s-bottomnav__label {
+  color: var(--s-text);
+  font-weight: 600;
+}
+
+/* The "more" button is the site's blue pill */
+.s-bottomnav__toggle {
+  background: var(--s-btn-primary);
+  color: var(--s-on-btn-primary);
+  box-shadow: 0 6px 16px -8px rgb(61 99 242 / 0.55);
+}
+
+.s-bottomnav__toggle--dot {
+  color: var(--s-on-btn-primary);
+}
+
+.s-bottomnav__toggle--dot::after {
+  background: #f5b941;
+}
+
+/* The "more" sheet: near-solid white, every destination a plain icon in its area's colour */
+.s-bottomnav {
+  --s-bottomnav-panel: rgb(255 255 255 / 0.96);
+}
+
+html.dark .s-bottomnav {
+  --s-bottomnav-panel: rgb(23 25 31 / 0.96);
+}
+
+.s-bottomnav__tile-icon {
+  border-radius: 16px;
+  background: none;
+  box-shadow: none;
+  color: var(--c, var(--s-accent));
+}
+
+.s-bottomnav__tile-icon svg {
+  width: 29px;
+  height: 29px;
+}
+
+.s-bottomnav__tile--active .s-bottomnav__tile-icon {
+  background: var(--s-fill);
+  box-shadow: none;
+}
+
+.s-bottomnav__tile--active .s-bottomnav__tile-label {
+  color: var(--s-text);
+  font-weight: 600;
+}
+
+/* ── Screens: data marks and selected states in Storvv blue, not black ── */
+
+/* Overview: best-seller share bars and the repeat-customer gauge */
+.s-overview-top__meter > span {
+  background: var(--s-accent);
+}
+
+.s-overview-repeat__tick--on {
+  stroke: var(--s-accent);
+}
+
+/* Selected choices (product type, payment method, picked rows, storefront chips) match the
+   selected choice cards in lively.css: a blue edge and a faint blue fill */
+:is(.s-kind[aria-checked='true'], .s-qs-tender[aria-pressed='true']) {
+  border-color: var(--s-btn-primary);
+  background: color-mix(in srgb, var(--s-btn-primary) 5%, var(--s-surface));
+  box-shadow: 0 0 0 1px var(--s-btn-primary);
+}
+
+.s-kind[aria-checked='true'] .s-kind__icon {
+  background: none;
+  color: var(--s-btn-primary);
+}
+
+/* New sale: a picked category or product row gets the same blue edge */
+.s-new-sale .s-pick__row--selected,
+.s-new-sale .s-pick__row--selected:hover {
+  background: color-mix(in srgb, var(--s-btn-primary) 5%, var(--s-surface));
+  box-shadow: inset 0 0 0 1.5px var(--s-btn-primary);
+}
+
+/* The folder and product marks in the new-sale list: a plain blue icon, no tile */
+.s-new-sale__mark {
+  background: none;
+  color: var(--s-accent);
+}
+
+.s-sf-chip[aria-pressed='true'] {
+  background: var(--s-btn-primary);
+  color: var(--s-on-btn-primary);
+}
+
+/* The site's yellow marker under a word in a page title (the Overview greeting's name) */
+.s-mark {
+  text-decoration: underline 0.32em rgb(245 185 65 / 0.65);
+  text-decoration-skip-ink: none;
+  text-underline-offset: -0.16em;
+}
+
+/* Summary cards on every page: a plain icon in its colour (overview.css made these bare grey).
+   A card flagging something keeps its warning or error colour. */
+.s-page .s-stat .s-stat__icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 0;
+  background: none;
+  color: var(--tile);
+}
+
+.s-page .s-stat .s-stat__icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+/* Overview: the four cards take the site's palette in order (blue, green, orange, purple) */
+.s-overview__stats > :nth-child(2) .s-stat__icon:not([class*='s-stat__icon--']) {
+  --tile: #16a34a;
+}
+
+.s-overview__stats > :nth-child(3) .s-stat__icon:not([class*='s-stat__icon--']) {
+  --tile: #ea580c;
+}
+
+.s-overview__stats > :nth-child(4) .s-stat__icon:not([class*='s-stat__icon--']) {
+  --tile: #7c3aed;
+}
+
+/* Inventory category cards: a plain blue icon, no tile */
+.s-category-card__mark {
+  justify-content: flex-start;
+  width: auto;
+  height: 30px;
+  background: none;
+}
+
+.s-category-card__mark svg {
+  width: 26px;
+  height: 26px;
+}
+
+.s-category-card--empty .s-category-card__mark,
+.s-category-card--locked .s-category-card__mark {
+  background: none;
+}
+
+/* Reports: modules.css made this page black and grey (.s-report-mono). It now uses Storvv blue like
+   the rest of the app; status colours (success, warning, error) still mark real signals. */
+.s-report-mono {
+  --s-accent: #3d63f2;
+  --s-accent-hover: #3156e0;
+  --s-accent-active: #2849c4;
+  --s-accent-soft: #eef1fe;
+  --s-accent-soft-text: #2849c4;
+  --s-info: #175cd3;
+  --s-info-soft: #eff8ff;
+}
+
+html.dark .s-report-mono {
+  --s-accent: #8ea2ff;
+  --s-accent-hover: #a3b3ff;
+  --s-accent-active: #7a91fb;
+  --s-accent-soft: rgb(142 162 255 / 0.14);
+  --s-accent-soft-text: #a3b3ff;
+  --s-info: #84caff;
+  --s-info-soft: rgb(132 202 255 / 0.12);
+}
+
+.s-report__meter-wrap--default {
+  color: var(--s-accent);
+}
+
+/* ── Dark mode: icons ──
+   The deep icon colours sink into the near-black surface, so in dark mode each one is lifted
+   towards white. */
+
+html.dark .s-nav-item__tile,
+html.dark .s-bottomnav__tile-icon,
+html.dark .s-bottomnav__item--active {
+  color: color-mix(in srgb, var(--c, var(--s-accent)) 60%, #ffffff);
+}
+
+html.dark :is(.s-empty__icon, .s-stat__icon, .s-page .s-stat .s-stat__icon) {
+  color: color-mix(in srgb, var(--tile) 60%, #ffffff);
+}
+
+/* The blue primary is light in dark mode (with dark ink), so the "more" button matches it */
+html.dark .s-bottomnav__toggle {
+  box-shadow: none;
+}
+
+/* ── App frame (desktop) ──────────────────────────────────────────────── */
+/* The side menu and the top bar are one surface: same colour, no line between them or along
+   their inner edges, so they read as a single L-shaped frame. The page sits inside it on the
+   canvas, its top-left corner rounded. The corner is a fixed patch painted in the frame colour,
+   so it stays put while the page scrolls under the bar. */
+@media (min-width: 1024px) {
+  .s-shell {
+    --s-frame: var(--s-raised);
+    --s-frame-radius: 20px;
+  }
+
+  .s-shell .s-sidebar,
+  .s-shell .s-topbar {
+    border-width: 0;
+    box-shadow: none;
+  }
+
+  .s-shell .s-sidebar::before,
+  .s-shell .s-topbar::before {
+    background: var(--s-frame);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .s-shell__main::after {
+    content: '';
+    position: fixed;
+    top: var(--s-topbar-h);
+    left: var(--s-rail-w);
+    z-index: var(--s-z-nav);
+    width: var(--s-frame-radius);
+    height: var(--s-frame-radius);
+    background: radial-gradient(
+      circle at 100% 100%,
+      transparent calc(var(--s-frame-radius) - 0.5px),
+      var(--s-frame) var(--s-frame-radius)
+    );
+    pointer-events: none;
+    transition: left var(--s-duration-slow) var(--s-ease);
+  }
+
+  .s-shell--collapsed .s-shell__main::after {
+    left: var(--s-rail-w-collapsed);
+  }
+}
+
+/* ── Dialogs and side drawers: one solid sheet ────────────────────────── */
+/* Solid, not frosted, so nothing from the page behind tints the sheet. The title sits on the
+   sheet with a hairline under it, the footer is plain, and every fill inside is the same grey. */
+.s-dialog {
+  --s-surface-2: var(--s-fill);
+  --s-surface-hover: var(--s-fill-2);
+  background: var(--s-raised);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.s-dialog-layer--right .s-dialog {
+  border-radius: 20px;
+}
+
+.s-dialog__head {
+  align-items: center;
+  padding: 18px var(--s-space-3) 16px;
+  border-bottom: 1px solid var(--s-fill);
+}
+
+.s-dialog__title {
+  font-size: 1.0625rem;
+}
+
+.s-dialog__close.s-icon-btn {
+  width: 32px;
+  height: 32px;
+  margin: 0 -6px 0 0;
+  border-radius: var(--s-radius-full);
+  background: var(--s-fill);
+  box-shadow: none;
+  color: var(--s-text-2);
+}
+
+.s-dialog__close.s-icon-btn:hover:not(:disabled) {
+  background: var(--s-fill-2);
+  box-shadow: none;
+  color: var(--s-text);
+}
+
+.s-dialog__body {
+  padding: 24px var(--s-space-3) var(--s-space-3);
+}
+
+.s-dialog__foot {
+  padding: 14px var(--s-space-3) 16px;
+  border-top: 1px solid var(--s-fill);
+  background: none;
+}
+
+/* Secondary buttons in the footer and sheet: a grey pill, no white-on-grey edge */
+.s-dialog :is(.s-btn--secondary, .s-icon-btn--secondary),
+.s-dialog .s-dialog__foot :is(.s-btn--secondary, .s-icon-btn--secondary) {
+  background: var(--s-fill);
+  box-shadow: none;
+}
+
+.s-dialog
+  :is(.s-btn--secondary, .s-icon-btn--secondary):hover:not(:disabled, [aria-disabled='true']),
+.s-dialog
+  .s-dialog__foot
+  :is(.s-btn--secondary, .s-icon-btn--secondary):hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--s-fill-2);
+  box-shadow: none;
+}
+
+/* ── Guided steps: always clear which step you're on ─────────────────────
+   Waiting steps show a grey number; the next one to fill in shows a blue ring and blue number;
+   finished steps turn solid blue with a tick. Steps part on a full-width hairline. */
+.s-step {
+  padding: 28px 0;
+  background: none;
+  border-top: 1px solid var(--s-fill);
+}
+
+.s-step:first-child,
+:not(.s-step) + .s-step {
+  border-top: 0;
+}
+
+.s-step__head {
+  column-gap: 14px;
+}
+
+.s-step__num {
+  width: 30px;
+  height: 30px;
+  background: var(--s-fill);
+  background-image: none;
+  color: var(--s-text-muted);
+}
+
+.s-step__title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.s-step__hint {
+  line-height: 1.45;
+}
+
+/* The step to do next: the first unfinished one */
+.s-step:not(.s-step--done):first-of-type .s-step__num,
+.s-step--done + .s-step:not(.s-step--done) .s-step__num {
+  background: color-mix(in srgb, var(--s-accent) 10%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--s-accent);
+  color: var(--s-accent);
+}
+
+.s-step--done .s-step__num {
+  background: var(--s-accent);
+  background-image: none;
+  box-shadow: none;
+  color: #fff;
+}
+
+.s-step__optional {
+  background: var(--s-fill);
+}
+
+/* What's left / what will happen, right above the buttons */
+.s-step-summary {
+  margin: 0 0 6px;
+  color: var(--s-text-2);
+}
+
+/* ── Pick lists in sheets (departments, staff, products) ─────────────────
+   A grey card with white hairlines between rows: no outline, same grey as every other fill. */
+.s-dialog .s-pick {
+  border: 0;
+  border-radius: 14px;
+  background: var(--s-fill);
+}
+
+.s-dialog .s-pick__row {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--s-raised);
+}
+
+.s-dialog .s-pick__row:hover {
+  background: var(--s-fill-2);
+}
+
+.s-dialog .s-inv-pick .s-pick__row:hover {
+  background: transparent;
+}
+
+/* ── Staff permissions: one card per area ────────────────────────────────
+   Name and what the current level means on top, the level picker across the full width under it,
+   and any extra switches listed one per line below a hairline. */
+.s-perm {
+  gap: 10px;
+  margin-top: var(--s-space-2);
+}
+
+.s-perm__module {
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+  background: var(--s-fill);
+}
+
+.s-perm__module + .s-perm__module {
+  border-top: 0;
+}
+
+.s-perm__row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.s-perm__text {
+  flex: none;
+}
+
+.s-perm__title {
+  font: var(--s-text-body);
+  font-weight: 600;
+}
+
+.s-perm__hint {
+  margin-top: 3px;
+  color: var(--s-text-2);
+  font: var(--s-text-small);
+}
+
+.s-perm__levels.s-tabs {
+  width: 100%;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--s-fill-2);
+  box-shadow: none;
+}
+
+.s-perm__levels .s-tabs__tab {
+  height: 32px;
+  border-radius: 8px;
+  color: var(--s-text-2);
+  font: var(--s-text-small);
+  font-weight: 500;
+}
+
+.s-perm__levels .s-tabs__tab[aria-checked='true'] {
+  background: var(--s-raised);
+  box-shadow: 0 1px 2px rgb(16 18 24 / 0.08);
+  color: var(--s-text);
+  font-weight: 600;
+}
+
+html.dark .s-perm__levels .s-tabs__tab[aria-checked='true'] {
+  background: var(--s-fill);
+  box-shadow: none;
+}
+
+/* "Always on" sits under the name like the pickers do */
+.s-perm__row > .s-badge {
+  align-self: flex-start;
+}
+
+.s-perm__actions {
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--s-raised);
+  border-radius: 0;
+  background: none;
+}
+
+.s-perm__actions > .s-check {
+  padding: 0;
+  min-height: 0;
+}

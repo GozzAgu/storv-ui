@@ -14,7 +14,7 @@ const config: CapacitorConfig = {
      */
     contentInset: 'never',
     /** Light canvas; AppBridgeViewController switches it for dark mode. */
-    backgroundColor: '#f6f6f7',
+    backgroundColor: '#f3f4f7',
   },
   plugins: {
     Keyboard: {

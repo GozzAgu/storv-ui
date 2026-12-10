@@ -47,7 +47,7 @@ export function markCapacitorDocument(): void {
   // Match WebView chrome to dashboard canvas (reduces black letterboxing in light mode)
   try {
     const isDark = html.classList.contains('dark')
-    document.body.style.backgroundColor = isDark ? '#0c0c0c' : '#f6f6f7'
+    document.body.style.backgroundColor = isDark ? '#0b0c10' : '#f3f4f7'
   } catch {
     /* ignore */
   }

@@ -179,29 +179,27 @@
    page like a table panel (data.css) */
 .s-page > .s-table-card.s-inventory__section:has(> .s-category-grid) {
   flex: none;
-  overflow: hidden;
+  overflow: visible;
 }
 
-/* The well behind the cards: page tone with a soft inner top edge */
-.s-table-card > :is(.s-category-grid, .s-product-grid) {
-  flex: 1;
-  padding: 20px;
-  background-color: var(--s-bg);
-  box-shadow: inset 0 1px 0 var(--s-divider), inset 0 8px 16px -12px rgb(16 18 24 / 0.08);
+/* A panel holding a card grid opens up: no white panel and no well behind the cards. The toolbar
+   and the cards sit straight on the page, their edges in line with the summary strip above, so
+   the cards are the only surfaces. (The list view keeps its white table panel.) */
+.s-table-card:has(> :is(.s-category-grid, .s-product-grid)) {
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
-html.dark .s-table-card > :is(.s-category-grid, .s-product-grid) {
-  background-color: color-mix(in srgb, var(--s-bg) 70%, var(--s-surface));
-  box-shadow: inset 0 1px 0 var(--s-divider), inset 0 8px 16px -12px rgb(0 0 0 / 0.5);
-}
-
-/* The head's own rule would double the well's top edge */
-.s-table-card__head:has(+ :is(.s-category-grid, .s-product-grid)) {
+.s-table-card:has(> :is(.s-category-grid, .s-product-grid)) > .s-table-card__head {
+  padding: 0 0 var(--s-space-2);
   border-bottom-color: transparent;
 }
 
-.s-table-card > :is(.s-category-grid, .s-product-grid):last-child {
-  border-radius: 0 0 var(--s-radius-lg) var(--s-radius-lg);
+.s-table-card > :is(.s-category-grid, .s-product-grid) {
+  flex: 1;
+  padding: 0;
 }
 
 .s-category-card {
@@ -212,20 +210,19 @@ html.dark .s-table-card > :is(.s-category-grid, .s-product-grid) {
   padding: var(--s-space-2);
   border-radius: 14px;
   background: var(--s-surface);
-  box-shadow: 0 0 0 1px var(--s-divider), 0 1px 2px rgb(16 18 24 / 0.04),
-    0 8px 20px -14px rgb(16 18 24 / 0.16);
+  box-shadow: 0 1px 2px rgb(16 18 24 / 0.04), 0 8px 20px -14px rgb(16 18 24 / 0.16);
 }
 
 html.dark .s-category-card {
-  box-shadow: 0 0 0 1px var(--s-divider), 0 10px 28px -18px rgb(0 0 0 / 0.8);
+  box-shadow: 0 10px 28px -18px rgb(0 0 0 / 0.8);
 }
 
 .s-category-card:hover {
-  box-shadow: 0 0 0 1px var(--s-divider), 0 14px 30px -14px rgb(16 18 24 / 0.22);
+  box-shadow: 0 14px 30px -14px rgb(16 18 24 / 0.22);
 }
 
 html.dark .s-category-card:hover {
-  box-shadow: 0 0 0 1px var(--s-divider), 0 14px 32px -16px rgb(0 0 0 / 0.85);
+  box-shadow: 0 14px 32px -16px rgb(0 0 0 / 0.85);
 }
 
 .s-category-card--selected,
@@ -596,10 +593,6 @@ html.dark .s-category-card:hover {
 
 /* Two columns on phones: tighter padding so naira totals fit */
 @media (max-width: 639px) {
-  .s-table-card > :is(.s-category-grid, .s-product-grid) {
-    padding: var(--s-space-1-5);
-  }
-
   .s-category-card {
     padding: var(--s-space-1-5);
   }

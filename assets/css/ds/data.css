@@ -187,11 +187,7 @@
   gap: var(--s-space-1);
   min-width: 0;
   padding: var(--s-space-2) calc(var(--s-space-2) + var(--s-space-half));
-  background: linear-gradient(
-    180deg,
-    var(--s-surface) 0%,
-    color-mix(in srgb, var(--s-text) 1.5%, var(--s-surface)) 100%
-  );
+  background: var(--s-surface);
 }
 
 .s-metrics:not(.s-metrics--inline) .s-metrics__item:has(.s-metrics__value--warning) {

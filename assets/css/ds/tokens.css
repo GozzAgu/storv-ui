@@ -5,25 +5,37 @@
  */
 
 :root {
-  /* Color: neutrals (pure greys, no blue cast; blue is reserved for the accent) */
-  /* Close to the white cards so the page and cards blend; a faint ring keeps card edges */
-  --s-bg: #f6f6f7;
-  --s-surface: #ffffff;
-  --s-surface-2: #f4f4f5;
-  --s-surface-hover: #efeff0;
+  /*
+   * Color: neutrals. ONE scale per theme, with a faint cool cast like the marketing site. Every grey
+   * (or, in dark mode, every black) in the app is one of these four steps, so the same role always
+   * has the same colour wherever it appears:
+   *   canvas  the page, the side menu and the top bar
+   *   raised  cards, menus, dialogs, white buttons, the selected tab
+   *   fill    fields, chips, tab tracks, the current page in the menu, hover on raised things
+   *   fill-2  hover on a fill, lines and rules
+   */
+  --s-canvas: #f3f4f7;
+  --s-raised: #ffffff;
+  --s-fill: #eceef2;
+  --s-fill-2: #e3e6eb;
+
+  --s-bg: var(--s-canvas);
+  --s-surface: var(--s-raised);
+  --s-surface-2: var(--s-fill);
+  --s-surface-hover: var(--s-fill);
   /* Surfaces separate by tone, not outlines: boxes have no visible border. */
   --s-border: transparent;
   /* Lines that carry meaning (timeline rails, progress tracks) */
-  --s-line: #e5e5e7;
+  --s-line: var(--s-fill-2);
   /* The faintest rule, for dense table rows and section breaks */
-  --s-divider: rgb(0 0 0 / 0.06);
+  --s-divider: var(--s-fill);
   /* Edges of small controls that must stay findable (checkboxes, dashed drop zones) */
-  --s-border-strong: #d4d4d8;
+  --s-border-strong: #cfd5e1;
 
   /* Color: text */
-  --s-text: #0a0a0a;
-  --s-text-2: #4a4a4f;
-  --s-text-muted: #6b6b72;
+  --s-text: #0b1220;
+  --s-text-2: #475069;
+  --s-text-muted: #636c82;
   --s-text-on-accent: #ffffff;
 
   /* Color: accent (Storvv logo blue) */
@@ -44,9 +56,9 @@
   --s-info-soft: #eff8ff;
 
   /* Fields: filled and borderless at rest; the border only appears on focus or error */
-  --s-field-bg: rgb(0 0 0 / 0.04);
-  --s-field-bg-hover: rgb(0 0 0 / 0.065);
-  --s-field-bg-focus: #ffffff;
+  --s-field-bg: var(--s-fill);
+  --s-field-bg-hover: var(--s-fill-2);
+  --s-field-bg-focus: var(--s-raised);
   --s-field-border: transparent;
   --s-field-border-focus: transparent;
 
@@ -59,24 +71,23 @@
   /* Logo blue for brand marks (branch avatar, folder badge), the same in both themes */
   --s-brand-fill: #3d63f2;
 
-  /* Primary buttons are monochrome: ink on light, white on dark. Blue is kept for brand marks,
-     links, selection and focus so it still means something. */
-  --s-btn-primary: #111111;
-  --s-btn-primary-hover: #2a2a2a;
-  --s-btn-primary-active: #000000;
+  /* Primary buttons are Storvv blue pills, as on the marketing site */
+  --s-btn-primary: #3d63f2;
+  --s-btn-primary-hover: #3156e0;
+  --s-btn-primary-active: #2849c4;
   --s-on-btn-primary: #ffffff;
   --s-btn-primary-glow: none;
   /* Secondary buttons: a grey tint that reads on the canvas, on cards and inside sheets */
-  --s-btn-secondary: rgb(0 0 0 / 0.055);
-  --s-btn-secondary-hover: rgb(0 0 0 / 0.09);
+  --s-btn-secondary: var(--s-fill);
+  --s-btn-secondary-hover: var(--s-fill-2);
 
-  /* Resting cards: solid white with a whisper of a ring and a soft, low shadow */
-  --s-card-shadow: 0 0 0 1px rgb(16 18 24 / 0.035), 0 1px 2px rgb(16 18 24 / 0.03),
-    0 4px 12px -8px rgb(16 18 24 / 0.06);
+  /* Resting cards: solid white, no border, lifted only by a soft, low shadow */
+  --s-card-shadow: 0 1px 2px rgb(11 18 32 / 0.06), 0 8px 24px -12px rgb(16 24 40 / 0.16);
 
   /* Glass (glass.css): cards are solid in light mode; only chrome and overlays are frosted */
-  --s-glass: #ffffff;
-  --s-glass-strong: rgb(255 255 255 / 0.74);
+  --s-glass: var(--s-raised);
+  /* Side menu and top bar: the canvas colour, frosted so content scrolling under shows faintly */
+  --s-glass-strong: rgb(243 244 247 / 0.9);
   --s-glass-hairline: transparent;
   --s-glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.9);
   --s-glass-frost: saturate(1.8) blur(24px);
@@ -86,20 +97,20 @@
     0 24px 56px -16px rgb(0 0 0 / 0.22), 0 6px 14px -6px rgb(0 0 0 / 0.08);
 
   /* Overlays (menus, dialogs, drawers): a near-solid panel, a hairline ring and a deep soft shadow */
-  --s-overlay-bg: rgb(255 255 255 / 0.92);
-  --s-overlay-ring: 0 0 0 1px rgb(0 0 0 / 0.07);
+  --s-overlay-bg: rgb(255 255 255 / 0.96);
+  --s-overlay-ring: 0 0 0 1px rgb(11 18 32 / 0.07);
   --s-overlay-shadow: var(--s-overlay-ring), 0 1px 1px rgb(0 0 0 / 0.02),
     0 12px 28px -10px rgb(0 0 0 / 0.16), 0 32px 72px -24px rgb(0 0 0 / 0.22);
-  --s-overlay-band: rgb(0 0 0 / 0.025);
-  --s-overlay-tint: rgb(0 0 0 / 0.04);
+  --s-overlay-band: var(--s-fill);
+  --s-overlay-tint: var(--s-fill);
   --s-overlay-thumb: #ffffff;
 
   /* Focus */
   --s-focus-ring: 0 0 0 3px rgb(61 99 242 / 0.28);
 
   /* Typography */
-  --s-font-sans: 'Albert Sans Variable', 'Albert Sans', -apple-system,
-    BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --s-font-sans: 'Albert Sans Variable', 'Albert Sans', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --s-font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
 
   --s-text-display: 600 1.5rem/2rem var(--s-font-sans);
@@ -128,10 +139,11 @@
   --s-space-8: 64px;
 
   /* Radius */
+  /* Rounder than before, to match the marketing site's cards and fields */
   --s-radius-sm: 6px;
-  --s-radius: 8px;
-  --s-radius-lg: 12px;
-  --s-radius-xl: 16px;
+  --s-radius: 10px;
+  --s-radius-lg: 16px;
+  --s-radius-xl: 20px;
   --s-radius-2xl: 24px;
   --s-radius-full: 9999px;
 
@@ -188,39 +200,43 @@
 }
 
 html.dark {
-  /* Neutral greys, no blue cast; the accent is the only colour */
-  --s-bg: #0c0c0c;
-  /* Lifted further from the canvas than in light mode so borderless cards still read */
-  --s-surface: #171717;
-  --s-surface-2: #222222;
-  --s-surface-hover: #2a2a2a;
-  --s-border: transparent;
-  --s-line: #333333;
-  --s-divider: rgb(255 255 255 / 0.09);
-  --s-border-strong: #4d4d4d;
+  /* The same four steps, near-black with the same faint cool cast */
+  --s-canvas: #0b0c10;
+  --s-raised: #17191f;
+  --s-fill: #20232b;
+  --s-fill-2: #2a2e37;
 
-  --s-glass: rgb(24 24 24 / 0.62);
-  --s-glass-strong: rgb(20 20 20 / 0.8);
+  --s-bg: var(--s-canvas);
+  --s-surface: var(--s-raised);
+  --s-surface-2: var(--s-fill);
+  --s-surface-hover: var(--s-fill);
+  --s-border: transparent;
+  --s-line: var(--s-fill-2);
+  --s-divider: var(--s-fill);
+  --s-border-strong: #454a56;
+
+  --s-glass: var(--s-raised);
+  --s-glass-strong: rgb(11 12 16 / 0.9);
   /* Tone alone barely separates dark surfaces, so chrome and cards carry a faint light edge */
   --s-glass-hairline: rgb(255 255 255 / 0.09);
   --s-glass-highlight: inset 0 0 0 transparent;
-  --s-glass-shadow: var(--s-glass-highlight), 0 0 0 1px var(--s-glass-hairline),
-    0 10px 28px -14px rgb(0 0 0 / 0.6);
+  /* Cards: no edge, only a soft shadow (menus and dialogs keep theirs, below) */
+  --s-glass-shadow: var(--s-glass-highlight), 0 10px 28px -14px rgb(0 0 0 / 0.6);
   --s-glass-shadow-float: var(--s-glass-highlight), 0 0 0 1px var(--s-glass-hairline),
     0 24px 56px -16px rgb(0 0 0 / 0.7), 0 6px 14px -6px rgb(0 0 0 / 0.4);
   --s-btn-primary-glow: none;
 
-  --s-overlay-bg: rgb(22 22 22 / 0.94);
+  --s-overlay-bg: rgb(23 25 31 / 0.97);
   --s-overlay-ring: 0 0 0 1px rgb(255 255 255 / 0.08);
   --s-overlay-shadow: var(--s-overlay-ring), inset 0 1px 0 rgb(255 255 255 / 0.04),
     0 12px 28px -10px rgb(0 0 0 / 0.6), 0 32px 72px -24px rgb(0 0 0 / 0.75);
-  --s-overlay-band: rgb(255 255 255 / 0.025);
-  --s-overlay-tint: rgb(255 255 255 / 0.05);
+  --s-overlay-band: var(--s-fill);
+  --s-overlay-tint: var(--s-fill);
   --s-overlay-thumb: rgb(255 255 255 / 0.1);
 
-  --s-text: #f5f5f5;
-  --s-text-2: #c8c8c8;
-  --s-text-muted: #a3a3a3;
+  --s-text: #f3f5f9;
+  --s-text-2: #c7ccd8;
+  --s-text-muted: #a0a7b8;
   --s-text-on-accent: #0a0a0a;
 
   --s-accent: #8ea2ff;
@@ -229,12 +245,13 @@ html.dark {
   --s-accent-soft: rgb(142 162 255 / 0.14);
   --s-accent-soft-text: #a3b3ff;
 
-  --s-btn-primary: #f2f2f2;
-  --s-btn-primary-hover: #ffffff;
-  --s-btn-primary-active: #d9d9d9;
-  --s-on-btn-primary: #0a0a0a;
-  --s-btn-secondary: rgb(255 255 255 / 0.08);
-  --s-btn-secondary-hover: rgb(255 255 255 / 0.13);
+  /* The lighter logo blue with dark ink (lively.css sets the same) */
+  --s-btn-primary: #8ea2ff;
+  --s-btn-primary-hover: #a3b3ff;
+  --s-btn-primary-active: #7a91fb;
+  --s-on-btn-primary: #0b1033;
+  --s-btn-secondary: var(--s-fill);
+  --s-btn-secondary-hover: var(--s-fill-2);
 
   --s-success: #47cd89;
   --s-success-soft: rgb(71 205 137 / 0.12);
@@ -247,13 +264,13 @@ html.dark {
 
   --s-focus-ring: 0 0 0 3px rgb(142 162 255 / 0.35);
 
-  --s-field-bg: rgb(255 255 255 / 0.07);
-  --s-field-bg-hover: rgb(255 255 255 / 0.1);
-  --s-field-bg-focus: #171717;
+  --s-field-bg: var(--s-fill);
+  --s-field-bg-hover: var(--s-fill-2);
+  --s-field-bg-focus: var(--s-raised);
   --s-field-border: rgb(255 255 255 / 0.22);
   --s-field-border-focus: rgb(255 255 255 / 0.36);
 
-  --s-card-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.25);
+  --s-card-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
   --s-shadow-sm: var(--s-card-shadow);
   --s-shadow-md: 0 4px 12px -4px rgb(0 0 0 / 0.35);
   --s-shadow-lg: 0 12px 32px -10px rgb(0 0 0 / 0.5);

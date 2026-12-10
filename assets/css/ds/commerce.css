@@ -534,7 +534,7 @@
 }
 
 .s-notify__mark:hover:not(:disabled) {
-  background: var(--s-surface-2);
+  background: var(--s-fill);
   color: var(--s-text);
 }
 
@@ -545,8 +545,7 @@
 
 .s-notify__tabs {
   display: flex;
-  gap: var(--s-space-2);
-  border-bottom: 1px solid var(--s-border);
+  gap: 4px;
 }
 
 .s-notify__tab {
@@ -554,8 +553,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 0;
+  min-height: 30px;
+  padding: 0 12px;
   border: 0;
+  border-radius: var(--s-radius-full);
   background: none;
   color: var(--s-text-muted);
   font: var(--s-text-small);
@@ -568,18 +569,8 @@
 }
 
 .s-notify__tab[aria-selected='true'] {
+  background: var(--s-fill);
   color: var(--s-text);
-}
-
-.s-notify__tab[aria-selected='true']::after {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  left: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--s-accent);
-  content: '';
 }
 
 .s-notify__tab-count {
@@ -636,15 +627,7 @@
 }
 
 .s-notify__item:hover {
-  background: var(--s-surface-2);
-}
-
-.s-notify__item--unread {
-  background: color-mix(in srgb, var(--s-accent) 5%, transparent);
-}
-
-.s-notify__item--unread:hover {
-  background: color-mix(in srgb, var(--s-accent) 9%, transparent);
+  background: var(--s-fill);
 }
 
 /* Plain black icons, no coloured tile, to match the rest of the app */
@@ -654,7 +637,11 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  color: var(--s-text);
+  color: var(--s-text-muted);
+}
+
+.s-notify__item--unread .s-notify__icon {
+  color: var(--s-accent);
 }
 
 .s-notify__content {
@@ -706,7 +693,7 @@
   flex-shrink: 0;
   width: 8px;
   height: 8px;
-  margin-top: 14px;
+  margin-top: 7px;
   border-radius: var(--s-radius-full);
   background: var(--s-accent);
 }
@@ -726,7 +713,7 @@
   height: 44px;
   margin-bottom: 6px;
   border-radius: var(--s-radius-full);
-  background: var(--s-surface-2);
+  background: var(--s-fill);
   color: var(--s-text-muted);
 }
 
@@ -752,9 +739,9 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 44px;
-  border-top: 1px solid var(--s-border);
-  background: var(--s-surface-2);
+  min-height: 46px;
+  border-top: 1px solid var(--s-fill);
+  background: none;
   color: var(--s-accent);
   font: var(--s-text-small);
   font-weight: 600;
@@ -782,7 +769,7 @@
 }
 
 .s-notify--page .s-notify__tabs {
-  padding: 0 var(--s-space-2);
+  padding: 0 var(--s-space-2) var(--s-space-1);
 }
 
 .s-notify--page .s-notify__body {
@@ -792,19 +779,23 @@
 /* Dropdown: a self-contained panel under the bell */
 .s-notify--dropdown {
   overflow: hidden;
-  border: 1px solid var(--s-border);
-  border-radius: var(--s-radius-xl);
-  background: var(--s-surface);
-  box-shadow: var(--s-shadow-lg);
+  border: 0;
+  border-radius: 18px;
+  background: var(--s-overlay-bg);
+  box-shadow: 0 0 0 1px rgb(11 18 32 / 0.07), 0 18px 40px -20px rgb(16 24 40 / 0.22);
   color: var(--s-text);
 }
 
+html.dark .s-notify--dropdown {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 18px 40px -20px rgb(0 0 0 / 0.7);
+}
+
 .s-notify--dropdown .s-notify__head {
-  padding: var(--s-space-1-5) var(--s-space-2) 4px;
+  padding: 14px 16px 8px;
 }
 
 .s-notify--dropdown .s-notify__tabs {
-  padding: 0 var(--s-space-2);
+  padding: 0 12px 6px;
 }
 
 .s-notify--dropdown .s-notify__body {

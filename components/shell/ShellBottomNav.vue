@@ -38,6 +38,7 @@
                 :to="item.href"
                 class="s-bottomnav__tile"
                 :class="{ 's-bottomnav__tile--active': isActive(item) }"
+                :style="{ '--c': DASHBOARD_NAV_COLORS[item.iconKey] }"
                 :aria-current="isActive(item) ? 'page' : undefined"
                 @click="expanded = false"
               >
@@ -76,6 +77,7 @@
             :to="item.href"
             class="s-bottomnav__item"
             :class="{ 's-bottomnav__item--active': shownIndex === index }"
+            :style="{ '--c': DASHBOARD_NAV_COLORS[item.iconKey] }"
             :aria-current="isActive(item) ? 'page' : undefined"
             @click="onTabClick($event, index)"
           >
@@ -115,7 +117,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Plus } from '~/icons'
 import { useHaptics } from '~/composables/useHaptics'
-import { DASHBOARD_NAV_ICONS } from '~/utils/dashboard-nav-icons'
+import { DASHBOARD_NAV_COLORS, DASHBOARD_NAV_ICONS } from '~/utils/dashboard-nav-icons'
 import StorvvMark from '~/components/shell/StorvvMark.vue'
 import type { ShellNavItem, ShellNavSection } from '~/utils/shell-nav'
 

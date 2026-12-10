@@ -22,7 +22,7 @@
       </SEmptyState>
     </SCard>
 
-    <SCard v-else-if="!storesStore.currentStoreId && !store.loading">
+    <SCard v-else-if="!listPending && !storesStore.currentStoreId && !store.loading">
       <SEmptyState
         title="Choose a branch"
         description="Returns are kept per branch. Pick one from the branch switcher."
@@ -34,7 +34,7 @@
       <STabs v-model="pageTab" :tabs="pageTabs" label="Returns sections" class="s-sr-page-tabs" />
 
       <template v-if="pageTab === 'returns'">
-        <SCard v-if="store.loading && store.returns.length === 0" flush aria-busy="true">
+        <SCard v-if="listPending" flush aria-busy="true">
           <ul class="s-list" aria-label="Loading returns">
             <li v-for="i in 5" :key="i" class="s-list__item" aria-hidden="true">
               <div class="s-list__main">
@@ -664,6 +664,7 @@
 </template>
 
 <script setup lang="ts">
+import { useFirstLoad } from '~/composables/useFirstLoad'
 import { computed, reactive, ref, watch } from 'vue'
 import { Lock, PackageX, Plus, SearchX, Store, TriangleAlert } from '~/icons'
 import SBadge from '~/components/s/SBadge.vue'
@@ -1116,6 +1117,12 @@ function formatDay(iso: string | null) {
 }
 
 // ── Loading ──
+// Show the skeleton from the first frame until returns have loaded once
+const { pending: listPending, track: trackFirstLoad } = useFirstLoad(
+  () => store.loading,
+  () => store.returns.length > 0
+)
+
 // Permissions and the branch both arrive after mount, so load once both are known (and again on
 // a branch switch).
 watch(
@@ -1128,7 +1135,7 @@ watch(
     }
     if (allowed) {
       const switched = id !== prevId && prevId !== undefined
-      void store.fetchReturns(switched)
+      void trackFirstLoad(store.fetchReturns(switched))
       void holdsStore.fetchHolds(switched)
     }
   },

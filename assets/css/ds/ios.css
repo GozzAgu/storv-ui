@@ -7,13 +7,8 @@
 
 @media (max-width: 639px) {
   :root {
-    --s-bg: #f6f6f7;
-    --s-surface-2: #f4f4f5;
-    --s-surface-hover: #ebebec;
     --s-border: transparent;
-    --s-line: rgb(0 0 0 / 0.08);
-    --s-divider: rgb(0 0 0 / 0.06);
-    --s-border-strong: rgb(0 0 0 / 0.14);
+    --s-border-strong: rgb(11 18 32 / 0.14);
 
     --s-btn-h: var(--s-space-5);
     --s-btn-h-sm: calc(var(--s-space-3) + var(--s-space-half));
@@ -27,13 +22,7 @@
   }
 
   html.dark {
-    --s-bg: #0c0c0c;
-    --s-surface: #161616;
-    --s-surface-2: #1e1e1e;
-    --s-surface-hover: #232323;
     --s-border: transparent;
-    --s-line: rgb(255 255 255 / 0.08);
-    --s-divider: rgb(255 255 255 / 0.05);
     --s-border-strong: rgb(255 255 255 / 0.14);
 
     --s-ios-hairline: transparent;
@@ -79,12 +68,12 @@
     flex: 1 1 0;
   }
 
-  /* ── Cards: 16pt corners and a hairline instead of a heavy shadow ── */
+  /* ── Cards: 16pt corners and a soft shadow, no border ── */
 
   .s-card,
   .s-stat {
     border-radius: var(--s-radius-xl);
-    box-shadow: 0 0 0 1px var(--s-ios-hairline), var(--s-shadow-sm);
+    box-shadow: var(--s-shadow-sm);
   }
 
   .s-card__head {
@@ -166,12 +155,8 @@
   }
 
   .s-btn {
-    border-radius: var(--s-radius-lg);
+    border-radius: var(--s-radius-full);
     font-weight: 600;
-  }
-
-  .s-btn--sm {
-    border-radius: var(--s-radius);
   }
 
   /* ── Money and counts always line up ── */

@@ -34,11 +34,7 @@
       </template>
     </SPageHeader>
 
-    <div
-      v-if="inventoryStore.loading && folders.length === 0"
-      class="s-metrics s-metrics--line"
-      aria-hidden="true"
-    >
+    <div v-if="listPending" class="s-metrics s-metrics--line" aria-hidden="true">
       <div v-for="i in 4" :key="i" class="s-metrics__item">
         <SSkeleton width="96px" height="14px" />
       </div>
@@ -56,7 +52,7 @@
       </div>
     </dl>
 
-    <template v-if="inventoryStore.loading && folders.length === 0">
+    <template v-if="listPending">
       <div class="s-category-grid" role="status" aria-label="Loading categories">
         <div
           v-for="i in 8"
@@ -425,7 +421,7 @@
     </section>
 
     <!-- Empty state (no categories at all) -->
-    <SCard v-if="!inventoryStore.loading && folders.length === 0">
+    <SCard v-if="!listPending && folders.length === 0">
       <SEmptyState :title="noCategoriesTitle" :description="noCategoriesDescription">
         <template #icon><FolderPlus :size="24" :stroke-width="1.75" /></template>
         <template
@@ -654,41 +650,48 @@
             @change="handleImportFolderTemplateExcel"
           />
 
-          <div v-if="selectedTemplate && editableFields.length > 0" class="s-inv-fields">
-            <div class="s-inv-fields__head" aria-hidden="true">
-              <span>Label</span>
-              <span>Type</span>
-            </div>
-            <div v-for="(field, index) in editableFields" :key="field.id" class="s-inv-fields__row">
-              <SInput
-                v-model="field.label"
-                required
-                placeholder="Column title"
-                :aria-label="`Column ${index + 1} label`"
-                @input="syncTemplateFieldNameFromLabel(field)"
-              />
-              <SSelect
-                v-model="field.type"
-                required
-                :aria-label="`Column ${index + 1} type`"
-                :options="templateFieldTypeOptions"
-              />
-              <div class="s-inv-fields__end">
-                <div class="s-inv-fields__flags">
-                  <SCheckbox v-model="field.required" label="Required" />
-                  <SCheckbox v-if="canFieldBeUnique(field)" v-model="field.unique" label="Unique" />
-                </div>
+          <ol v-if="selectedTemplate && editableFields.length > 0" class="s-inv-fields">
+            <li v-for="(field, index) in editableFields" :key="field.id" class="s-inv-field">
+              <div class="s-inv-field__top">
+                <span class="s-inv-field__num">Column {{ index + 1 }}</span>
+                <span
+                  v-if="isLockedTemplateField(field)"
+                  class="s-inv-field__locked"
+                  title="Every category has this column"
+                >
+                  <Lock :size="13" :stroke-width="2" aria-hidden="true" />
+                  Built-in
+                </span>
                 <SIconButton
-                  v-if="!isLockedTemplateField(field)"
+                  v-else
+                  size="sm"
                   :label="`Remove column ${field.label || index + 1}`"
                   @click="handleRemoveField(index)"
                 >
                   <Trash2 :size="16" :stroke-width="1.75" aria-hidden="true" />
                 </SIconButton>
-                <SBadge v-else title="Built-in column">Default</SBadge>
               </div>
-            </div>
-          </div>
+              <div class="s-inv-field__inputs">
+                <SInput
+                  v-model="field.label"
+                  required
+                  placeholder="Column name, e.g. Colour"
+                  :aria-label="`Column ${index + 1} name`"
+                  @input="syncTemplateFieldNameFromLabel(field)"
+                />
+                <SSelect
+                  v-model="field.type"
+                  required
+                  :aria-label="`Column ${index + 1} type`"
+                  :options="templateFieldTypeOptions"
+                />
+              </div>
+              <div class="s-inv-field__flags">
+                <SCheckbox v-model="field.required" label="Required" />
+                <SCheckbox v-if="canFieldBeUnique(field)" v-model="field.unique" label="Unique" />
+              </div>
+            </li>
+          </ol>
           <div v-else-if="selectedTemplate" :class="emptyStateClass">
             <LayoutGrid :size="24" :stroke-width="1.75" aria-hidden="true" />
             <p class="s-inv-empty__title">No fields yet</p>
@@ -1146,6 +1149,7 @@
 </template>
 
 <script setup lang="ts">
+import { useFirstLoad } from '~/composables/useFirstLoad'
 import { useTablePageSize } from '~/composables/useTablePageSize'
 import SDialog from '~/components/s/SDialog.vue'
 import SDialogActions from '~/components/s/SDialogActions.vue'
@@ -3220,5 +3224,12 @@ watch(
     }
   },
   { immediate: false }
+)
+
+// Show the skeleton from the first frame until categories have loaded once, rather than a blank
+// page or a flash of the empty state
+const { pending: listPending } = useFirstLoad(
+  () => inventoryStore.loading,
+  () => folders.value.length > 0
 )
 </script>

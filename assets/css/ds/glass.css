@@ -117,7 +117,7 @@ html:has(.s-shell.ds-root) body,
   :root,
   html.dark {
     --s-glass: var(--s-surface);
-    --s-glass-strong: var(--s-surface);
+    --s-glass-strong: var(--s-canvas);
     --s-overlay-bg: var(--s-surface);
     --s-glass-frost: none;
     --s-glass-frost-heavy: none;

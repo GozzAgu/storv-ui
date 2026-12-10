@@ -181,7 +181,7 @@
           </div>
         </div>
 
-        <SCard v-if="loading && links.length === 0" flush aria-busy="true">
+        <SCard v-if="listPending" flush aria-busy="true">
           <ul class="s-list" aria-label="Loading payment links">
             <li v-for="i in 6" :key="i" class="s-list__item" aria-hidden="true">
               <div class="s-list__main">
@@ -372,6 +372,7 @@
 </template>
 
 <script setup lang="ts">
+import { useFirstLoad } from '~/composables/useFirstLoad'
 import { useTablePageSize } from '~/composables/useTablePageSize'
 import { friendlyDisplayMessage } from '~/utils/friendly-error'
 import { ref, computed, onMounted, watch, defineAsyncComponent } from 'vue'
@@ -674,4 +675,10 @@ onMounted(async () => {
     showCreate.value = true
   }
 })
+
+// Show the skeleton from the first frame until payment links have loaded once
+const { pending: listPending } = useFirstLoad(
+  () => loading.value,
+  () => links.value.length > 0
+)
 </script>

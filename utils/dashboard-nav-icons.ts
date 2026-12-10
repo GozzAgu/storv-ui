@@ -85,3 +85,34 @@ export const DASHBOARD_NAV_ICONS: Record<DashboardNavIconKey, Component> = {
   branch: Store,
   'sign-out': LogOut,
 }
+
+/**
+ * Each area's colour, from the marketing site's palette (blue, green, orange, purple, teal, rose
+ * first). The side menu and phone bar draw the icon on a two-tone tile in this colour.
+ */
+export const DASHBOARD_NAV_COLORS: Record<DashboardNavIconKey, string> = {
+  dashboard: '#3d63f2',
+  inventory: '#16a34a',
+  receipts: '#ea580c',
+  customers: '#7c3aed',
+  buybacks: '#0d9488',
+  loans: '#e11d48',
+  'supplier-returns': '#d97706',
+  'payment-links': '#0284c7',
+  'payments-awaiting': '#ca8a04',
+  partners: '#db2777',
+  storefront: '#0891b2',
+  'sales-leads': '#c026d3',
+  departments: '#4f46e5',
+  analytics: '#059669',
+  activity: '#64748b',
+  sync: '#0ea5e9',
+  help: '#e11d48',
+  settings: '#475569',
+  profile: '#3d63f2',
+  more: '#64748b',
+  folder: '#d97706',
+  'folder-open': '#d97706',
+  branch: '#7c3aed',
+  'sign-out': '#64748b',
+}

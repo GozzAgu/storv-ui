@@ -22,23 +22,23 @@
   --s-btn-primary-hover: #3359ec;
   --s-btn-primary-active: #2849c4;
   --s-on-btn-primary: #ffffff;
-  --s-btn-primary-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 60%);
-  --s-btn-primary-edge: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -1px 0 rgb(0 0 0 / 0.08);
-  --s-btn-primary-lift: 0 1px 2px rgb(40 73 196 / 0.24), 0 4px 10px -6px rgb(61 99 242 / 0.5);
+  /* Flat, like the marketing site's buttons: no sheen and no glow */
+  --s-btn-primary-sheen: none;
+  --s-btn-primary-edge: inset 0 0 0 transparent;
+  --s-btn-primary-lift: 0 0 0 transparent;
 
-  /* Secondary: white with a hairline edge */
-  /* Secondary on the grey page: white, lifted only by the same soft shadow cards use */
-  --s-btn-sec-bg: #ffffff;
-  --s-btn-sec-bg-hover: #fbfbfb;
-  --s-btn-sec-bg-active: #f4f4f5;
-  --s-btn-sec-edge: 0 0 0 1px rgb(16 18 24 / 0.03), 0 1px 2px rgb(16 18 24 / 0.06);
-  --s-btn-sec-edge-hover: 0 0 0 1px rgb(16 18 24 / 0.04), 0 2px 6px -2px rgb(16 18 24 / 0.1);
+  /* Secondary on the grey page: white, no border, lifted only by a soft shadow */
+  --s-btn-sec-bg: var(--s-raised);
+  --s-btn-sec-bg-hover: var(--s-fill);
+  --s-btn-sec-bg-active: var(--s-fill-2);
+  --s-btn-sec-edge: 0 1px 2px rgb(11 18 32 / 0.06), 0 2px 8px -4px rgb(16 24 40 / 0.1);
+  --s-btn-sec-edge-hover: 0 1px 2px rgb(11 18 32 / 0.08), 0 4px 12px -6px rgb(16 24 40 / 0.14);
   /* Secondary inside white panels (cards, drawers, menus): a soft grey fill, no edge at all */
-  --s-btn-sec-in-panel: #f2f2f3;
-  --s-btn-sec-in-panel-hover: #e9e9eb;
-  --s-btn-sec-in-panel-active: #e2e2e4;
+  --s-btn-sec-in-panel: var(--s-fill);
+  --s-btn-sec-in-panel-hover: var(--s-fill-2);
+  --s-btn-sec-in-panel-active: var(--s-fill-2);
   /* Neutral chip fill for badges and spec chips */
-  --s-chip-bg: rgb(16 18 24 / 0.05);
+  --s-chip-bg: var(--s-fill);
 }
 
 html.dark {
@@ -47,23 +47,23 @@ html.dark {
   --s-btn-primary-hover: #a3b3ff;
   --s-btn-primary-active: #7a91fb;
   --s-on-btn-primary: #0b1033;
-  --s-btn-primary-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 60%);
-  --s-btn-primary-edge: inset 0 1px 0 rgb(255 255 255 / 0.28);
-  --s-btn-primary-lift: 0 1px 2px rgb(0 0 0 / 0.4);
+  --s-btn-primary-sheen: none;
+  --s-btn-primary-edge: inset 0 0 0 transparent;
+  --s-btn-primary-lift: 0 0 0 transparent;
 
-  --s-btn-sec-bg: rgb(255 255 255 / 0.07);
-  --s-btn-sec-bg-hover: rgb(255 255 255 / 0.11);
-  --s-btn-sec-bg-active: rgb(255 255 255 / 0.14);
+  --s-btn-sec-bg: var(--s-raised);
+  --s-btn-sec-bg-hover: var(--s-fill);
+  --s-btn-sec-bg-active: var(--s-fill-2);
   --s-btn-sec-edge: none;
   --s-btn-sec-edge-hover: none;
   /* Fields: filled by tone at rest, like light mode; the edge appears only on focus */
   --s-field-border: transparent;
-  --s-field-bg: rgb(255 255 255 / 0.08);
-  --s-field-bg-hover: rgb(255 255 255 / 0.11);
-  --s-btn-sec-in-panel: rgb(255 255 255 / 0.07);
-  --s-chip-bg: rgb(255 255 255 / 0.075);
-  --s-btn-sec-in-panel-hover: rgb(255 255 255 / 0.11);
-  --s-btn-sec-in-panel-active: rgb(255 255 255 / 0.14);
+  --s-field-bg: var(--s-fill);
+  --s-field-bg-hover: var(--s-fill-2);
+  --s-btn-sec-in-panel: var(--s-fill);
+  --s-chip-bg: var(--s-fill);
+  --s-btn-sec-in-panel-hover: var(--s-fill-2);
+  --s-btn-sec-in-panel-active: var(--s-fill-2);
 }
 
 /* ── Buttons ────────────────────────────────────────────────────────────── */
@@ -561,11 +561,6 @@ html.dark {
   );
 }
 
-html.dark {
-  /* The table card is translucent glass over the canvas; this is the colour it settles to */
-  --s-table-sticky-bg: #141414;
-}
-
 @media (min-width: 1024px) {
   :root {
     --s-table-sticky-bottom: 0px;
@@ -613,132 +608,136 @@ html.dark {
   box-shadow: var(--s-focus-ring);
 }
 
-/* ── Profile menu: tone instead of outlines, icon tiles, brand accents ─── */
+/* ── Profile menu: flat and quiet. No washes, no icon tiles, no rings ──── */
 
 .s-user-menu {
-  width: 304px;
-  border-radius: 16px;
+  width: 300px;
+  padding: 8px;
+  border-radius: 18px;
 }
 
-/* Identity card: a soft panel with a faint brand wash, no ring */
+/* Identity: plain text beside the avatar, on the panel itself */
 .s-user-menu__head {
-  border-radius: 12px;
-  background: radial-gradient(
-      120% 140% at 0% 0%,
-      color-mix(in srgb, var(--s-accent) 9%, transparent),
-      transparent 60%
-    ),
-    var(--s-overlay-tint);
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 12px;
+  border-radius: 0;
+  background: none;
   box-shadow: none;
 }
 
 .s-user-menu__head .s-avatar {
-  box-shadow: 0 0 0 2px var(--s-surface),
-    0 0 0 3.5px color-mix(in srgb, var(--s-accent) 45%, transparent);
+  box-shadow: none;
 }
 
 .s-user-menu__name {
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
+.s-user-menu__email {
+  margin-top: 1px;
+}
+
+.s-user-menu__tags {
+  gap: 4px;
+  margin-top: 8px;
+}
+
 .s-user-menu__tags .s-badge {
-  background: var(--s-chip-bg);
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--s-fill);
   box-shadow: none;
   color: var(--s-text-2);
-}
-
-/* Groups separate with a hairline that fades out, not a full rule */
-.s-user-menu :is(.s-popover__group, .s-popover__foot) {
-  border-top: 0;
-  background: linear-gradient(90deg, var(--s-divider), transparent 90%) top left / 100% 1px
-    no-repeat;
-}
-
-/* Rows: each icon sits in a small soft tile */
-.s-user-menu .s-menu-row {
-  gap: 12px;
-  min-height: 38px;
-  padding: 5px 8px;
-}
-
-.s-user-menu .s-menu-row__icon {
-  box-sizing: content-box;
-  padding: 5px;
-  border-radius: 8px;
-  background: var(--s-chip-bg);
-  color: var(--s-text-2);
-}
-
-.s-user-menu .s-menu-row:is(:hover, :focus-visible) {
-  background: var(--s-btn-sec-in-panel);
-}
-
-.s-user-menu .s-menu-row:is(:hover, :focus-visible) .s-menu-row__icon {
-  background: color-mix(in srgb, var(--s-accent) 14%, transparent);
-  color: var(--s-accent);
-}
-
-/* The page you're on: a blue tile, no grey band */
-.s-user-menu .s-menu-row--active {
-  background: transparent;
+  font-size: 0.6875rem;
   font-weight: 500;
 }
 
-.s-user-menu .s-menu-row--active .s-menu-row__icon {
-  background: var(--s-btn-primary);
-  background-image: var(--s-btn-primary-sheen);
-  color: var(--s-on-btn-primary);
+/* Groups part on a full-width hairline in the panel's own grey */
+.s-user-menu :is(.s-popover__group, .s-popover__foot) {
+  margin: 4px -8px 0;
+  padding: 4px 8px 0;
+  border-top: 1px solid var(--s-fill);
+  background: none;
 }
 
+.s-user-menu .s-popover__label {
+  padding: 8px 10px 6px;
+}
+
+/* Rows: a plain icon and label; hover fills the row, nothing else moves */
+.s-user-menu .s-menu-row {
+  gap: 12px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-weight: 400;
+}
+
+.s-user-menu .s-menu-row__icon {
+  padding: 0;
+  background: none;
+  color: var(--s-text-muted);
+}
+
+.s-user-menu .s-menu-row:is(:hover, :focus-visible),
+.s-user-menu .s-menu-row--active,
 .s-user-menu .s-menu-row--active:is(:hover, :focus-visible) {
-  background: var(--s-btn-sec-in-panel);
+  background: var(--s-fill);
 }
 
-/* Appearance: the selected option lifts on a soft shadow instead of an outline */
+.s-user-menu .s-menu-row:is(:hover, :focus-visible) .s-menu-row__icon {
+  background: none;
+  color: var(--s-text);
+}
+
+.s-user-menu .s-menu-row--active .s-menu-row__icon {
+  background: none;
+  color: var(--s-accent);
+}
+
+.s-user-menu .s-count {
+  margin-left: auto;
+}
+
+/* Appearance: one grey track, the chosen option a raised white pill */
 .s-user-menu__theme.s-tabs {
+  width: 100%;
+  margin: 0 0 4px;
+  padding: 3px;
   border-radius: 12px;
-  background: var(--s-chip-bg);
+  background: var(--s-fill);
+  box-shadow: none;
 }
 
 .s-user-menu__theme .s-tabs__tab {
+  min-height: 30px;
   border-radius: 9px;
+  color: var(--s-text-2);
 }
 
 .s-user-menu__theme .s-tabs__tab[aria-checked='true'] {
-  background: var(--s-overlay-thumb);
-  box-shadow: 0 1px 2px rgb(16 18 24 / 0.08), 0 2px 8px -4px rgb(16 18 24 / 0.16);
+  background: var(--s-raised);
+  box-shadow: 0 1px 2px rgb(16 18 24 / 0.08);
+  color: var(--s-text);
 }
 
 html.dark .s-user-menu__theme .s-tabs__tab[aria-checked='true'] {
-  background: rgb(255 255 255 / 0.12);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  background: var(--s-fill-2);
+  box-shadow: none;
 }
 
-/* Sign out: quiet until hovered, then red with a red-tinted tile */
+/* Sign out: ordinary until hovered, then red text on a red tint */
 .s-user-menu .s-menu-row--danger:is(:hover, :focus-visible) {
   background: var(--s-error-soft);
   color: var(--s-error);
 }
 
 .s-user-menu .s-menu-row--danger:is(:hover, :focus-visible) .s-menu-row__icon {
-  background: color-mix(in srgb, var(--s-error) 14%, transparent);
+  background: none;
   color: var(--s-error);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .s-user-menu .s-menu-row__icon {
-    transition: background-color var(--s-duration-fast) var(--s-ease),
-      color var(--s-duration-fast) var(--s-ease), scale 280ms var(--s-spring);
-  }
-
-  .s-user-menu .s-menu-row:hover .s-menu-row__icon {
-    scale: 1.06;
-  }
-
-  .s-user-menu .s-user-menu__theme .s-tabs__tab {
-    transition: background-color 200ms var(--s-ease-emph), box-shadow 200ms var(--s-ease-emph),
-      color var(--s-duration-fast) var(--s-ease);
-  }
 }
 
 /* ── Transfers: a guided, clean flow ───────────────────────────────────── */
@@ -1035,7 +1034,8 @@ html.dark .s-user-menu__theme .s-tabs__tab[aria-checked='true'] {
 /* ── Toasts: compact ink capsules ──────────────────────────────────────── */
 
 :root {
-  --s-toast-bg: #17181c;
+  /* Toasts are dark in both themes: the dark raised colour, lifted one step in dark mode */
+  --s-toast-bg: #17191f;
   --s-toast-text: #f4f4f6;
   --s-toast-muted: rgb(255 255 255 / 0.5);
   --s-toast-ring: rgb(255 255 255 / 0.06);
@@ -1043,7 +1043,7 @@ html.dark .s-user-menu__theme .s-tabs__tab[aria-checked='true'] {
 }
 
 html.dark {
-  --s-toast-bg: #26272c;
+  --s-toast-bg: #2a2e37;
   --s-toast-ring: rgb(255 255 255 / 0.09);
   --s-toast-shadow: 0 14px 36px -12px rgb(0 0 0 / 0.75), 0 3px 8px -2px rgb(0 0 0 / 0.4);
 }

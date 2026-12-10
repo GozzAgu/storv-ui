@@ -575,74 +575,84 @@
   font-weight: 500;
 }
 
-/* Category template column builder */
+/* Category template column builder: one card per column. The top line names it ("Column 2") and
+   shows whether it's built in or can be removed; then name and type; then its options. */
 .s-inv-fields {
-  overflow: hidden;
-  border: 1px solid var(--s-border);
-  border-radius: var(--s-radius);
-  background: var(--s-field-bg);
-}
-
-.s-inv-fields__head {
-  display: none;
-  grid-template-columns: minmax(0, 1fr) 9.5rem;
-  gap: var(--s-space-1);
-  padding: var(--s-space-1) var(--s-space-2);
-  border-bottom: 1px solid var(--s-border);
-  background: var(--s-surface-2);
-  color: var(--s-text-muted);
-  font: var(--s-text-caption);
-  font-weight: 600;
-}
-
-.s-inv-fields__row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: var(--s-space-1);
-  padding: var(--s-space-1) var(--s-space-2);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.s-inv-fields__row + .s-inv-fields__row {
-  border-top: 1px solid var(--s-divider);
+.s-inv-field {
+  --s-field-bg: var(--s-raised);
+  --s-field-bg-hover: var(--s-raised);
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-radius: 14px;
+  background: var(--s-fill);
 }
 
-.s-inv-fields__end {
+.s-inv-field__top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s-space-1);
+  min-height: 28px;
 }
 
-.s-inv-fields__flags {
+.s-inv-field__num {
+  color: var(--s-text-2);
+  font: var(--s-text-small);
+  font-weight: 600;
+}
+
+.s-inv-field__locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--s-text-muted);
+  font: var(--s-text-caption);
+  font-weight: 500;
+}
+
+.s-inv-field__top .s-icon-btn {
+  margin-right: -6px;
+  color: var(--s-text-muted);
+}
+
+.s-inv-field__top .s-icon-btn:hover:not(:disabled) {
+  background: var(--s-error-soft);
+  color: var(--s-error);
+}
+
+.s-inv-field__inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9rem;
+  gap: 8px;
+}
+
+.s-inv-field__flags {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-space-1) var(--s-space-2);
+  gap: 6px 20px;
 }
 
-.s-inv-fields__flags > .s-check {
+.s-inv-field__flags > .s-check {
   align-items: center;
   padding: 0;
+  min-height: 0;
 }
 
-.s-inv-fields__flags > .s-check .s-check__box {
+.s-inv-field__flags > .s-check .s-check__box {
   margin-top: 0;
 }
 
-/* The drawer is too narrow for label, type and options side by side: options get their own line. */
-@media (min-width: 640px) {
-  .s-inv-fields__head,
-  .s-inv-fields__row {
-    grid-template-columns: minmax(0, 1fr) 9.5rem;
-  }
-
-  .s-inv-fields__head {
-    display: grid;
-  }
-
-  .s-inv-fields__end {
-    grid-column: 1 / -1;
+@media (max-width: 379px) {
+  .s-inv-field__inputs {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

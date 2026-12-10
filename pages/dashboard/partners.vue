@@ -18,7 +18,7 @@
       </template>
     </SPageHeader>
 
-    <SCard v-if="!loaded && loading">
+    <SCard v-if="listPending">
       <SSkeleton :lines="3" />
     </SCard>
 
@@ -472,6 +472,7 @@
 </template>
 
 <script setup lang="ts">
+import { useFirstLoad } from '~/composables/useFirstLoad'
 import { computed, onMounted, ref, watch } from 'vue'
 import QRCode from 'qrcode'
 import { BadgeCheck, ChevronRight, Copy, Handshake, Network, QrCode } from '~/icons'
@@ -777,4 +778,10 @@ onMounted(async () => {
   await reload()
   await findInviteFromLink()
 })
+
+// Show the skeleton from the first frame until partners have loaded once
+const { pending: listPending } = useFirstLoad(
+  () => loading.value,
+  () => loaded.value
+)
 </script>
