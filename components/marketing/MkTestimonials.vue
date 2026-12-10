@@ -15,6 +15,25 @@
           <p>{{ item.quote }}</p>
         </blockquote>
         <figcaption class="mkt__who">
+          <!-- With a logo, the logo is the credit and the link -->
+          <component
+            :is="item.url ? 'a' : 'span'"
+            v-if="item.logo"
+            class="mkt__logo-link"
+            v-bind="
+              item.url ? { href: item.url, target: '_blank', rel: 'noopener noreferrer' } : {}
+            "
+          >
+            <img
+              :src="item.logo.src"
+              :alt="item.business"
+              class="mkt__logo"
+              :width="item.logo.width"
+              :height="item.logo.height"
+              loading="lazy"
+            />
+            <span v-if="item.url" class="ds-sr-only"> (opens in a new tab)</span>
+          </component>
           <img
             v-if="item.photo"
             :src="item.photo"
@@ -26,7 +45,7 @@
           />
           <span v-if="item.name" class="mkt__name">{{ item.name }}</span>
           <a
-            v-if="item.url"
+            v-if="item.url && !item.logo"
             :href="item.url"
             class="mkt__name mkt__link"
             target="_blank"
@@ -34,7 +53,7 @@
             >{{ item.business }}<span class="mkt__ext" aria-hidden="true">↗</span
             ><span class="ds-sr-only"> (opens in a new tab)</span></a
           >
-          <span v-else-if="!item.name" class="mkt__name">{{ item.business }}</span>
+          <span v-else-if="!item.name && !item.logo" class="mkt__name">{{ item.business }}</span>
           <span v-if="item.name" class="mkt__role"
             >{{ item.role ? `${item.role}, ` : '' }}{{ item.business }}</span
           >
@@ -93,8 +112,7 @@ html.dark .mv .mkt__divider {
   padding: clamp(44px, 6vw, 72px) clamp(28px, 5vw, 72px) clamp(36px, 5vw, 56px)
     clamp(64px, 11vw, 168px);
   border-radius: var(--mv-radius-xl);
-  background: radial-gradient(60% 120% at 100% 0%, rgb(61 99 242 / 0.07), transparent 60%),
-    var(--mv-surface);
+  background: var(--mv-surface);
   box-shadow: 0 0 0 1px var(--mv-hair), 0 1px 2px rgb(11 18 32 / 0.04),
     0 24px 56px -28px rgb(11 18 32 / 0.2);
   isolation: isolate;
@@ -140,6 +158,51 @@ html.dark .mv .mkt__divider {
   align-items: center;
   gap: 6px 14px;
   margin-top: clamp(24px, 3vw, 36px);
+}
+
+.mv .mkt__logo-link {
+  display: inline-flex;
+  flex: none;
+  border-radius: 14px;
+  transition: opacity 0.2s ease;
+}
+
+.mv a.mkt__logo-link:hover {
+  opacity: 0.8;
+}
+
+.mv a.mkt__logo-link:focus-visible {
+  outline: 2px solid var(--mv-accent);
+  outline-offset: 6px;
+}
+
+.mv .mkt__logo {
+  display: block;
+  width: auto;
+  height: 56px;
+}
+
+/* Wide screens: the logo signs the card from its top-right corner, level with the quote mark,
+   and the quote keeps clear of it */
+@media (min-width: 720px) {
+  .mv .mkt__logo-link {
+    position: absolute;
+    top: clamp(28px, 4vw, 48px);
+    right: clamp(28px, 4vw, 48px);
+  }
+
+  .mv .mkt__logo {
+    height: 64px;
+  }
+
+  .mv .mkt__item:has(.mkt__logo-link) .mkt__quote {
+    padding-right: 120px;
+  }
+
+  /* Nothing else in the credit: drop its empty row */
+  .mv .mkt__who:not(:has(> :not(.mkt__logo-link))) {
+    margin-top: 0;
+  }
 }
 
 .mv .mkt__photo {
