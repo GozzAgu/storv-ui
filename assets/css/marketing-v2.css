@@ -777,12 +777,12 @@ html.dark .mv .mkp__plan.is-featured:hover {
   --c: var(--mv-accent);
 
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 32px;
-  gap: 14px;
+  grid-template-columns: 28px minmax(0, 1fr) 20px;
+  gap: 16px;
   align-items: center;
   min-height: 60px;
-  padding: 7px 8px 7px 10px;
-  border-radius: 18px;
+  padding: 8px 12px 8px 14px;
+  border-radius: 16px;
   color: var(--mv-ink);
   font: 600 1.125rem / 1.2 var(--mv-font-display, var(--s-font-sans));
   letter-spacing: -0.02em;
@@ -793,31 +793,18 @@ html.dark .mv .mkp__plan.is-featured:hover {
   background: color-mix(in srgb, var(--c) 6%, #ffffff);
 }
 
+/* Plain coloured icons, as in the app: no tile behind them */
 .mv .mk-menu__icon {
-  position: relative;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  overflow: hidden;
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--c) 12%, #ffffff);
+  width: 28px;
+  height: 28px;
   color: var(--c);
 }
 
-.mv .mk-menu__icon::before {
-  position: absolute;
-  right: -10px;
-  bottom: -12px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--c) 22%, transparent);
-  content: '';
-}
-
 .mv .mk-menu__icon svg {
-  position: relative;
+  width: 24px;
+  height: 24px;
 }
 
 .mv .mk-menu__label {
@@ -834,17 +821,17 @@ html.dark .mv .mkp__plan.is-featured:hover {
 
 .mv .mk-menu__chevron {
   justify-self: center;
-  width: 32px;
-  height: 32px;
-  padding: 7px;
-  border-radius: 50%;
-  background: var(--mv-band-grey);
-  color: var(--mv-ink-2);
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--mv-ink-3);
 }
 
 .mv .mk-menu__link:is(:hover, :focus-visible) .mk-menu__chevron {
-  background: var(--c);
-  color: #ffffff;
+  background: none;
+  color: var(--c);
   transform: none;
 }
 
@@ -859,8 +846,8 @@ html.dark .mv .mkp__plan.is-featured:hover {
 }
 
 .mv .mk-menu__link[aria-current='page'] .mk-menu__chevron {
-  background: var(--c);
-  color: #ffffff;
+  background: none;
+  color: var(--c);
 }
 
 .mv .mk-menu__link:active,
@@ -880,11 +867,16 @@ html.dark .mv .mkp__plan.is-featured:hover {
 }
 
 .mv .mk-menu__demo-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  background: rgb(255 255 255 / 0.16);
+  width: 28px;
+  height: 28px;
+  border-radius: 0;
+  background: none;
   color: #ffffff;
+}
+
+.mv .mk-menu__demo-icon svg {
+  width: 24px;
+  height: 24px;
 }
 
 .mv .mk-menu__demo-sub {

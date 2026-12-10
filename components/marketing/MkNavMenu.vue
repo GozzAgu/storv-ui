@@ -337,7 +337,7 @@ onBeforeUnmount(() => {
 
 .mk .mkm__item {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: 28px minmax(0, 1fr);
   gap: 3px 14px;
   align-content: start;
   height: 100%;
@@ -352,38 +352,19 @@ onBeforeUnmount(() => {
   background: color-mix(in srgb, var(--c) 6%, #ffffff);
 }
 
-/* A two-tone tile: a soft wash of the area's colour with a brighter blob in one corner */
+/* Plain coloured icons, as in the app: no tile behind them */
 .mk .mkm__icon {
-  position: relative;
   display: grid;
   grid-row: span 2;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  overflow: hidden;
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--c) 12%, #ffffff);
+  place-items: start center;
+  width: 28px;
+  padding-top: 1px;
   color: var(--c);
-  transition: transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-.mk .mkm__icon::before {
-  position: absolute;
-  right: -10px;
-  bottom: -12px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--c) 22%, transparent);
-  content: '';
 }
 
 .mk .mkm__icon svg {
-  position: relative;
-}
-
-.mk .mkm__item:hover .mkm__icon {
-  transform: rotate(-6deg) scale(1.06);
+  width: 24px;
+  height: 24px;
 }
 
 .mk .mkm__title {
@@ -459,12 +440,15 @@ onBeforeUnmount(() => {
   display: grid;
   flex: none;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: #ffffff;
+  width: 24px;
+  height: 24px;
   color: var(--mkm-ink-2);
-  transition: color 150ms ease, background-color 150ms ease;
+  transition: color 150ms ease;
+}
+
+.mk .mkm__list-icon svg {
+  width: 18px;
+  height: 18px;
 }
 
 .mk .mkm__list-label {
@@ -481,8 +465,7 @@ onBeforeUnmount(() => {
 }
 
 .mk .mkm__list-link:hover .mkm__list-icon {
-  background: var(--mkm-blue);
-  color: #ffffff;
+  color: var(--mkm-blue);
 }
 
 /* Coming soon: the site's yellow marker */

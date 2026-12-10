@@ -430,12 +430,33 @@ html.dark .mk-section--alt {
   box-shadow: inset 0 -1px 0 var(--s-line);
 }
 
+/* Menu open: the page's scrolling is locked, which un-sticks the header and leaves it wherever
+   the page's top is (off screen if you had scrolled). Pin it to the screen instead. */
+.mk-header--open {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
 /* Home page, at the top: the bar is see-through over the hero */
 .mk-header--overlay {
   background: transparent;
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+}
+
+/* Once the page moves, the hero's headline slides up under the bar: give the see-through bar a
+   dark frosted backing so its white logo and links stay readable over it (phones and tablets;
+   wide screens use the floating pill instead) */
+@media (max-width: 1023px) {
+  .mk-header--overlay.mk-header--scrolled {
+    background: rgb(8 12 24 / 0.62);
+    box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.08);
+    backdrop-filter: saturate(1.6) blur(18px);
+    -webkit-backdrop-filter: saturate(1.6) blur(18px);
+  }
 }
 
 .mk-header--overlay .mk-nav-link:hover {
