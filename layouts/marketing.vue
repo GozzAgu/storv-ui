@@ -340,8 +340,13 @@ useMarketingReveal()
  * pages never flash light-then-dark or show a bar the visitor already closed.
  */
 useHead({
-  // "only light" also stops phone browsers (Chrome, Samsung Internet, Brave) from forcing dark
-  meta: [{ name: 'color-scheme', content: 'only light' }],
+  // "only light" stops Chrome and Samsung Internet from forcing dark. Brave's Night Mode on
+  // iOS (built on Dark Reader) ignores that and recolours the page (dark logo text, empty
+  // cards), so opt out of Dark Reader too.
+  meta: [
+    { name: 'color-scheme', content: 'only light' },
+    { name: 'darkreader-lock', content: 'true' },
+  ],
   script: [
     {
       key: 'mk-prepaint',
