@@ -3984,7 +3984,7 @@ const handleViewTimeline = async (item: InventoryItem) => {
   showTimelineModal.value = true
   // Fetch receipts if empty so timeline can show sold/returned info
   if (receiptsStore.receipts.length === 0) {
-    await receiptsStore.fetchReceipts()
+    await receiptsStore.fetchReceipts({ scope: 'all' })
   }
 }
 
@@ -5446,7 +5446,7 @@ const loadItems = async (options?: { force?: boolean }) => {
     })
 
     const warmReceipts = () => {
-      void receiptsStore.fetchReceipts()
+      void receiptsStore.fetchReceipts({ scope: 'all' })
     }
     const refreshFolderCounts = async () => {
       await inventoryStore.fetchFolders(options)
@@ -5462,7 +5462,7 @@ const loadItems = async (options?: { force?: boolean }) => {
         void refreshFolderCounts()
       }, 900)
     } else {
-      await Promise.all([receiptsStore.fetchReceipts(options), refreshFolderCounts()])
+      await Promise.all([receiptsStore.fetchReceipts({ ...options, scope: 'all' }), refreshFolderCounts()])
     }
   } catch (error: any) {
     console.error('Error loading items:', error)

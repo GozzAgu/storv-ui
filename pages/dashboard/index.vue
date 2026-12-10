@@ -758,6 +758,7 @@ const loadDashboardData = async (options?: { force?: boolean }) => {
 
     await Promise.all([
       receiptsStore.fetchReceipts(options),
+      insights.loadSalesHistory(options).catch(() => undefined),
       canAccessLeadsPlan.value
         ? salesLeadsStore.fetchSalesLeads(options?.force === true)
         : Promise.resolve(),
@@ -782,6 +783,7 @@ const refreshDashboardAfterStoreSwitch = async () => {
   try {
     await Promise.all([
       receiptsStore.fetchReceipts({ force: true }),
+      insights.loadSalesHistory({ force: true }).catch(() => undefined),
       canAccessLeadsPlan.value ? salesLeadsStore.fetchSalesLeads(true) : Promise.resolve(),
       storefrontStore.fetchAnalytics({ force: true }).catch(() => undefined),
     ])

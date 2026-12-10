@@ -16,6 +16,7 @@ import {
   orderBy,
   onSnapshot,
   serverTimestamp,
+  Timestamp,
   type QueryDocumentSnapshot,
   type Unsubscribe,
 } from 'firebase/firestore'
@@ -148,8 +149,36 @@ export function mapReceiptData(
   } as Receipt
 }
 
+/**
+ * How much sales history the app keeps live. Most screens only need recent sales: anything older
+ * comes from the server's daily summaries (utils/sales-rollups.ts), so a shop's whole history is
+ * no longer streamed into every session.
+ * - `recent`: the last RECENT_RECEIPTS_DAYS days, plus every sale with a balance still owed
+ * - `year`: the last 13 months, plus open balances (Reports)
+ * - `all`: everything (screens that list or search old sales)
+ * A wider scope already loaded satisfies a narrower request.
+ */
+export type ReceiptsScope = 'recent' | 'year' | 'all'
+
+const SCOPE_RANK: Record<ReceiptsScope, number> = { recent: 0, year: 1, all: 2 }
+
+/** Comfortably more than the 35 days the dashboard reads live (see useSalesHistory). */
+export const RECENT_RECEIPTS_DAYS = 40
+
+/** Earliest recording time a scope loads, or null for everything. */
+export function receiptsScopeStart(scope: ReceiptsScope, now = new Date()): Date | null {
+  if (scope === 'all') return null
+  const start = new Date(now)
+  if (scope === 'recent') start.setDate(start.getDate() - RECENT_RECEIPTS_DAYS)
+  else start.setMonth(start.getMonth() - 13, 1)
+  start.setHours(0, 0, 0, 0)
+  return start
+}
+
+const widerScope = (a: ReceiptsScope, b: ReceiptsScope) => (SCOPE_RANK[a] >= SCOPE_RANK[b] ? a : b)
+
 /** Avoid duplicate concurrent fetchReceipts() (layout + dashboard home + watchers). */
-let fetchReceiptsInflight: Promise<void> | null = null
+let fetchReceiptsInflight: { promise: Promise<void>; scope: ReceiptsScope } | null = null
 
 /**
  * One live listener per store keeps `receipts` current for the whole session. Firestore bills
@@ -160,12 +189,18 @@ let fetchReceiptsInflight: Promise<void> | null = null
 let liveReceipts: {
   /** `${signed-in uid}/${owner uid}/${store id}` */
   key: string
+  scope: ReceiptsScope
   stop: Unsubscribe
   /** Resolves with the first snapshot. */
   ready: Promise<void>
   /** The listener's latest list, to restore if something clears `receipts` (a store refresh). */
   latest: Receipt[] | null
 } | null = null
+
+/** The history the live listener covers, or null when none is running. */
+export function loadedReceiptsScope(): ReceiptsScope | null {
+  return liveReceipts?.scope ?? null
+}
 
 /** Stops the live receipts listener (store switch, sign-out). The next fetch starts a new one. */
 export function stopLiveReceipts(): void {
@@ -366,13 +401,20 @@ export const useReceiptsStore = defineStore('receipts', {
   },
 
   actions: {
-    // Fetch all receipts
-    async fetchReceipts(options?: { force?: boolean }) {
+    /**
+     * Keeps `receipts` live for the current store. Loads recent sales unless a wider `scope` is
+     * asked for (see ReceiptsScope); once a wider scope is live it stays for the session.
+     */
+    async fetchReceipts(options?: { force?: boolean; scope?: ReceiptsScope }) {
+      const requested = options?.scope ?? 'recent'
       if (options?.force) {
         fetchReceiptsInflight = null
       }
-      if (!options?.force && fetchReceiptsInflight) {
-        return fetchReceiptsInflight
+      const inflight = fetchReceiptsInflight
+      if (inflight && !options?.force) {
+        if (SCOPE_RANK[inflight.scope] >= SCOPE_RANK[requested]) return inflight.promise
+        // A narrower load is running: let it finish, then widen.
+        await inflight.promise.catch(() => undefined)
       }
 
       const run = (async () => {
@@ -420,7 +462,7 @@ export const useReceiptsStore = defineStore('receipts', {
         }
 
         const key = `${authStore.currentUser.uid}/${userId}/${storeId}`
-        if (liveReceipts?.key === key) {
+        if (liveReceipts?.key === key && SCOPE_RANK[liveReceipts.scope] >= SCOPE_RANK[requested]) {
           // The listener already has every change; `force` has nothing left to fetch.
           await liveReceipts.ready
           if (this.receipts.length === 0 && liveReceipts?.latest?.length) {
@@ -429,6 +471,8 @@ export const useReceiptsStore = defineStore('receipts', {
           this.loading = false
           return
         }
+        const scope =
+          liveReceipts?.key === key ? widerScope(liveReceipts.scope, requested) : requested
         stopLiveReceipts()
 
         if (this.receipts.length === 0) {
@@ -437,21 +481,51 @@ export const useReceiptsStore = defineStore('receipts', {
         this.error = null
 
         const receiptsRef = getReceiptsCollection(db, userId, storeId)
-        const listen = (ordered: boolean) =>
+        const since = receiptsScopeStart(scope)
+        const sinceMs = since?.getTime() ?? 0
+        const mine = where('createdBy', '==', userId)
+
+        // Two live lists merged into one: sales in the window, and older sales still owed.
+        let windowed: Receipt[] = []
+        let open: Receipt[] = []
+        const publish = () => {
+          if (liveReceipts?.key !== key) return
+          const byId = new Map<string, Receipt>()
+          for (const r of open) byId.set(r.id, r)
+          for (const r of windowed) byId.set(r.id, r)
+          const receipts = sortByDateDesc([...byId.values()])
+          liveReceipts.latest = receipts
+          this.receipts = [...receipts]
+          this.loading = false
+        }
+        const stops: Unsubscribe[] = []
+
+        const listenWindow = (ordered: boolean) =>
           new Promise<void>((resolve) => {
             let first = true
-            const stop = onSnapshot(
-              ordered
-                ? query(receiptsRef, where('createdBy', '==', userId), orderBy('createdAt', 'desc'))
-                : query(receiptsRef, where('createdBy', '==', userId)),
-              (snapshot) => {
-                if (liveReceipts?.key !== key) return
-                const receipts = sortByDateDesc(
-                  snapshot.docs.map((doc) => mapReceiptDoc(doc, userId))
+            const q = !ordered
+              ? query(receiptsRef, mine)
+              : since
+              ? query(
+                  receiptsRef,
+                  mine,
+                  where('createdAt', '>=', Timestamp.fromDate(since)),
+                  orderBy('createdAt', 'desc')
                 )
-                liveReceipts.latest = receipts
-                this.receipts = [...receipts]
-                this.loading = false
+              : query(receiptsRef, mine, orderBy('createdAt', 'desc'))
+            const stop = onSnapshot(
+              q,
+              (snapshot) => {
+                let docs = snapshot.docs.map((doc) => mapReceiptDoc(doc, userId))
+                if (!ordered && since) {
+                  // Fallback query has no time filter: keep the same window here.
+                  docs = docs.filter((r) => {
+                    const at = r.createdAt instanceof Date ? r.createdAt : r.createdAt?.toDate?.()
+                    return !at || at.getTime() >= sinceMs
+                  })
+                }
+                windowed = docs
+                publish()
                 if (first) {
                   first = false
                   resolve()
@@ -461,12 +535,9 @@ export const useReceiptsStore = defineStore('receipts', {
                 const missingIndex =
                   ordered &&
                   (error.code === 'failed-precondition' || error.message?.includes('index'))
-                if (liveReceipts?.key === key) liveReceipts = null
                 if (missingIndex) {
                   // No composite index yet: listen without the order and sort here instead.
-                  const fallback = listen(false)
-                  if (liveReceipts?.key === key) liveReceipts.ready = fallback
-                  void fallback.then(resolve)
+                  void listenWindow(false).then(resolve)
                   return
                 }
                 console.error('Error listening to receipts:', error)
@@ -475,21 +546,53 @@ export const useReceiptsStore = defineStore('receipts', {
                 resolve()
               }
             )
-            liveReceipts = { key, stop, ready: Promise.resolve(), latest: null }
+            stops.push(stop)
           })
 
-        const ready = listen(true)
-        if (liveReceipts) liveReceipts.ready = ready
+        // Balances can be owed on sales of any age; they're few, so keep them all live.
+        const listenOpen = () =>
+          new Promise<void>((resolve) => {
+            let first = true
+            const stop = onSnapshot(
+              query(receiptsRef, mine, where('status', '==', 'balance_due')),
+              (snapshot) => {
+                open = snapshot.docs.map((doc) => mapReceiptDoc(doc, userId))
+                publish()
+                if (first) {
+                  first = false
+                  resolve()
+                }
+              },
+              (error) => {
+                console.error('Error listening to open balances:', error)
+                resolve()
+              }
+            )
+            stops.push(stop)
+          })
+
+        liveReceipts = {
+          key,
+          scope,
+          stop: () => stops.forEach((stop) => stop()),
+          ready: Promise.resolve(),
+          latest: null,
+        }
+        const ready = Promise.all([listenWindow(true), since ? listenOpen() : undefined]).then(
+          () => undefined
+        )
+        liveReceipts.ready = ready
         await ready
       })()
 
-      // Compare against the tracked promise itself, or the slot never clears and a later call
+      // Compare against the tracked entry itself, or the slot never clears and a later call
       // (e.g. after a store switch) would get this finished run back
-      const tracked: Promise<void> = run.finally(() => {
+      const tracked = { promise: run, scope: requested }
+      tracked.promise = run.finally(() => {
         if (fetchReceiptsInflight === tracked) fetchReceiptsInflight = null
       })
       fetchReceiptsInflight = tracked
-      return tracked
+      return tracked.promise
     },
 
     /**

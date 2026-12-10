@@ -68,7 +68,7 @@ export function useStoreDataExport() {
   }
 
   async function exportReceiptsExcel() {
-    await receiptsStore.fetchReceipts({ force: true })
+    await receiptsStore.fetchReceipts({ force: true, scope: 'all' })
     const meta = getExportMeta()
     return downloadReceiptsExport(receiptsStore.receipts, meta)
   }

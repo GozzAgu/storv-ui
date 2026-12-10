@@ -11,6 +11,7 @@ import {
 import { syncLoyaltyBestEffort } from '~/server/utils/loyalty/sync'
 import { resolveBulkStockFieldAndValueFromMap } from '~/utils/inventory-bulk-quantity'
 import { clearSoldPriceStamp } from '~/server/utils/sales/sold-price'
+import { markSalesDaysDirty } from '~/server/utils/sales/rollups'
 
 interface DeleteReceiptBody {
   ownerUserId?: string
@@ -203,6 +204,8 @@ export default defineEventHandler(async (event) => {
     }
 
     tx.delete(receiptRef)
+    // A deleted sale can't be found by time, so tell the sales summaries its day changed
+    markSalesDaysDirty(tx, receiptRef.parent.parent!, [receiptSnap.get('date')])
 
     return { deleted: true, itemCount: itemIds.length }
   })

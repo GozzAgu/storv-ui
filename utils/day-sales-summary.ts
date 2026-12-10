@@ -88,16 +88,17 @@ export function receiptCreatorUid(receipt: Pick<Receipt, 'actualCreator' | 'crea
   return receipt.actualCreator || receipt.createdBy || ''
 }
 
-function isSale(receipt: Receipt): boolean {
+/** Completed and part-paid sales count as sales; refunded, cancelled and pending ones don't. */
+export function isSale(receipt: Receipt): boolean {
   return receipt.status === 'completed' || receipt.status === 'balance_due'
 }
 
-function collectedOn(receipt: Receipt): number {
+export function collectedOn(receipt: Receipt): number {
   return receipt.status === 'completed' ? receipt.total || 0 : receiptAmountPaid(receipt)
 }
 
 /** How a sale's collected money splits across payment methods, after any partial refunds. */
-function tendersOf(receipt: Receipt): DaySalesTender[] {
+export function tendersOf(receipt: Receipt): DaySalesTender[] {
   return tendersAfterRefunds(grossTendersOf(receipt), receipt.refunds)
 }
 

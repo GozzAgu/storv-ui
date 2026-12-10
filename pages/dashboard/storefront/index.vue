@@ -781,7 +781,7 @@ async function updateStatus(
       const { invalidateFolderItemCaches } = await import('~/utils/inventory-items-firestore')
       resetInventoryFetchStamps()
       if (res.folderId) invalidateFolderItemCaches(res.folderId)
-      await useReceiptsStore().fetchReceipts()
+      await useReceiptsStore().fetchReceipts({ scope: 'all' })
     }
     await load()
     return true

@@ -2555,7 +2555,7 @@ const loadAnalytics = async (options?: { force?: boolean }) => {
   }
   try {
     const tasks: Promise<unknown>[] = [
-      receiptsStore.fetchReceipts(options),
+      receiptsStore.fetchReceipts({ ...options, scope: 'year' }),
       inventoryStore.fetchFolders(options),
       departmentsStore.fetchDepartments(options),
     ]

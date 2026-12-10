@@ -264,7 +264,7 @@ export const useSearchStore = defineStore('search', {
         if (entityTypes.includes('receipts')) {
           const receiptsStore = useReceiptsStore()
           if (receiptsStore.receipts.length === 0) {
-            await receiptsStore.fetchReceipts()
+            await receiptsStore.fetchReceipts({ scope: 'all' })
           }
 
           receiptsStore.receipts.forEach((receipt) => {

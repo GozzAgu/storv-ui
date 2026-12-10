@@ -54,7 +54,7 @@
             </template>
           </SPageHeader>
 
-          <OfflineSalesCard @recorded="receiptsStore.fetchReceipts({ force: true })" />
+          <OfflineSalesCard @recorded="receiptsStore.fetchReceipts({ force: true, scope: 'all' })" />
 
           <dl v-if="!receiptsStore.loading" class="s-metrics" aria-label="Sales summary">
             <div v-for="metric in receiptsHeaderMetrics" :key="metric.key" class="s-metrics__item">
@@ -1406,7 +1406,7 @@ async function cancelOutstandingReceipt(receipt: Receipt) {
 }
 
 async function onBalancePaymentCompleted(receiptId: string) {
-  await receiptsStore.fetchReceipts({ force: true })
+  await receiptsStore.fetchReceipts({ force: true, scope: 'all' })
   const completed = receiptsStore.receipts.find((r) => r.id === receiptId)
   if (completed?.status === 'completed') {
     activeTab.value = 'receipts'
@@ -1780,7 +1780,7 @@ const openQuickSaleModal = () => {
 
 const handleQuickSaleCompleted = async () => {
   showQuickSaleModal.value = false
-  await receiptsStore.fetchReceipts()
+  await receiptsStore.fetchReceipts({ scope: 'all' })
   await loadCreatorNames()
 }
 
@@ -1788,7 +1788,7 @@ const handleReceiptCreated = async (receipt: Receipt) => {
   // Receipt is already added to store by the modal, but we need to refresh to ensure it appears
   showCreateReceiptModal.value = false
   // Refresh receipts list to ensure staff-created receipts appear
-  await receiptsStore.fetchReceipts()
+  await receiptsStore.fetchReceipts({ scope: 'all' })
   // Reload creator names after receipts are refreshed
   await loadCreatorNames()
 }
@@ -1830,7 +1830,7 @@ const handleConfirmBulkDeleteReceipts = async () => {
     selectedReceiptsForBulk.value = []
     showBulkDeleteReceiptsModal.value = false
     bulkDeleteReceiptsConfirmed.value = false
-    await receiptsStore.fetchReceipts()
+    await receiptsStore.fetchReceipts({ scope: 'all' })
     await loadCreatorNames()
     toast.success(`${count} sale${count !== 1 ? 's' : ''} deleted`)
   } catch (error: any) {
@@ -1871,7 +1871,7 @@ const handleReceiptReturned = async (receipt: Receipt) => {
   showReturnReceiptModal.value = false
   selectedReceipt.value = null
   // Refresh receipts list
-  await receiptsStore.fetchReceipts()
+  await receiptsStore.fetchReceipts({ scope: 'all' })
 }
 
 const handleDeleteReceipt = (receipt: Receipt) => {
@@ -2028,7 +2028,7 @@ const loadCreatorNames = async () => {
 
 async function reloadReceiptsPage() {
   if (!authStore.currentUser) return
-  await receiptsStore.fetchReceipts({ force: true })
+  await receiptsStore.fetchReceipts({ force: true, scope: 'all' })
   await loadCreatorNames()
 }
 
@@ -2084,6 +2084,7 @@ onMounted(async () => {
     try {
       await receiptsStore.fetchReceipts({
         force: Boolean(highlightFromRoute.value),
+        scope: 'all',
       })
       await loadCreatorNames()
     } catch (error: any) {
@@ -2112,7 +2113,7 @@ watch(
   async (user) => {
     if (user && receiptsStore.receipts.length === 0) {
       try {
-        await receiptsStore.fetchReceipts()
+        await receiptsStore.fetchReceipts({ scope: 'all' })
         // Load creator names after receipts are loaded
         await loadCreatorNames()
       } catch (error: any) {
@@ -2131,7 +2132,7 @@ watch(
     if (newStoreId && newStoreId !== oldStoreId && authStore.currentUser) {
       // console.log('[ReceiptsPage] Store changed, refetching receipts...')
       try {
-        await receiptsStore.fetchReceipts()
+        await receiptsStore.fetchReceipts({ scope: 'all' })
         // console.log('[ReceiptsPage] Receipts refetched after store change:', receiptsStore.receipts.length)
       } catch (error: any) {
         console.error(
