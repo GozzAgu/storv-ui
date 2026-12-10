@@ -881,6 +881,13 @@ service cloud.firestore {
           allow delete: if false;
         }
 
+        // Daily and monthly sales summaries, kept by POST /api/sales/rollups/refresh from the
+        // receipts above. Readable by whoever can read those receipts; only the server writes.
+        match /salesRollups/{rollupId} {
+          allow read: if canAccessStoreData(userId, storeId);
+          allow write: if false;
+        }
+
         // Sales leads: manual enquiry tracking (no external messaging APIs).
         match /salesLeads/{leadId} {
           allow read: if planAtLeastMedium(userId) &&

@@ -1379,7 +1379,7 @@ const loadStatsData = async () => {
   try {
     // Fetch data in parallel
     await Promise.all([
-      receiptsStore.fetchReceipts(),
+      receiptsStore.fetchReceipts({ scope: 'all' }),
       inventoryStore.fetchFolders(),
       customersStore.fetchCustomers().catch(() => {
         // If customers store fetch fails, we'll use receipts-based calculation

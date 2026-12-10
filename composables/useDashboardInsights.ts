@@ -11,6 +11,15 @@ import { summarizeDaySales } from '~/utils/day-sales-summary'
 import type { InventoryItem } from '~/stores/inventory'
 import type { Receipt } from '~/stores/receipts'
 import { receiptHasRefund, receiptRefundedAmount } from '~/utils/receipt-refunds'
+import { useSalesHistory } from '~/composables/useSalesHistory'
+import {
+  addDaysToKey,
+  historyAllTime,
+  historyDays,
+  historyMonth,
+  monthOfDay,
+  salesDayKey,
+} from '~/utils/sales-rollups'
 
 export type DashboardAlertLevel = 'critical' | 'warning' | 'info'
 
@@ -133,18 +142,26 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
   const { canViewFinancials } = usePermissions()
   const formatCurrency = formatCurrencyFromPrefs
 
+  // `receipts` holds recent sales (and open balances); anything reaching further back comes from
+  // the store's sales summaries. Until those load, figures fall back to the sales on hand.
+  const { history: salesHistory, load: loadSalesHistory } = useSalesHistory()
+  const allTime = computed(() => (salesHistory.value ? historyAllTime(salesHistory.value) : null))
+
   const completedReceipts = computed(() =>
     receiptsStore.receipts.filter((r) => r.status === 'completed')
   )
 
-  const totalRevenue = computed(() => receiptsStore.totalSales)
+  const totalRevenue = computed(() => allTime.value?.completedRevenue ?? receiptsStore.totalSales)
   const todaySales = computed(() => receiptsStore.todaySales)
-  const monthSales = computed(() => receiptsStore.monthSales)
+  const monthSales = computed(() => {
+    if (!salesHistory.value) return receiptsStore.monthSales
+    return historyMonth(salesHistory.value, monthOfDay(salesDayKey(new Date())!)).completedRevenue
+  })
 
-  const totalOrders = computed(() => receiptsStore.receipts.length)
+  const totalOrders = computed(() => allTime.value?.receiptCount ?? receiptsStore.receipts.length)
 
   const averageOrderValue = computed(() => {
-    const n = completedReceipts.value.length
+    const n = allTime.value?.completedCount ?? completedReceipts.value.length
     if (n === 0) return 0
     return totalRevenue.value / n
   })
@@ -161,20 +178,24 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
     }).count
   })
 
-  const completedReceiptsCount = computed(() => completedReceipts.value.length)
+  const completedReceiptsCount = computed(
+    () => allTime.value?.completedCount ?? completedReceipts.value.length
+  )
   const pendingReceiptsCount = computed(
     () => receiptsStore.receipts.filter((r) => r.status === 'pending').length
   )
   /** Sales with any refund, whole or partial. */
   const refundedReceiptsCount = computed(
-    () => receiptsStore.receipts.filter(receiptHasRefund).length
+    () => allTime.value?.refundCount ?? receiptsStore.receipts.filter(receiptHasRefund).length
   )
   const balanceDueReceiptsCount = computed(
     () => receiptsStore.receipts.filter((r) => r.status === 'balance_due').length
   )
 
-  const refundAmount = computed(() =>
-    receiptsStore.receipts.reduce((sum, r) => sum + receiptRefundedAmount(r), 0)
+  const refundAmount = computed(
+    () =>
+      allTime.value?.refundAmount ??
+      receiptsStore.receipts.reduce((sum, r) => sum + receiptRefundedAmount(r), 0)
   )
 
   const outstandingReceipts = computed(() =>
@@ -193,6 +214,7 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
   )
 
   const itemsSoldCount = computed(() => {
+    if (allTime.value) return allTime.value.itemsSold
     let count = 0
     completedReceipts.value.forEach((receipt) => {
       receipt.items?.forEach((item) => {
@@ -220,7 +242,9 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
     return Array.from(customersMap.values())
   })
 
-  const totalCustomers = computed(() => uniqueCustomers.value.length)
+  const totalCustomers = computed(() =>
+    allTime.value ? Object.keys(allTime.value.customers).length : uniqueCustomers.value.length
+  )
 
   /** Sales that went through (refunds and cancellations don't count as activity). */
   const activeReceipts = computed(() =>
@@ -242,6 +266,12 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
 
   /** Share of identified customers (email or phone) with two or more sales. */
   const repeatCustomers = computed(() => {
+    if (allTime.value) {
+      const counts = Object.values(allTime.value.customers)
+      const total = counts.length
+      const returning = counts.filter((n) => n > 1).length
+      return { total, returning, rate: total > 0 ? Math.round((returning / total) * 100) : null }
+    }
     const perCustomer = new Map<string, number>()
     activeReceipts.value.forEach((receipt) => {
       const key = receipt.customerEmail?.trim() || receipt.customerPhone?.trim()
@@ -376,20 +406,27 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
       })
     }
 
-    receiptsStore.receipts.forEach((receipt) => {
-      if (receipt.status !== 'completed') return
-      const d = receiptDate(receipt)
-      d.setHours(0, 0, 0, 0)
-      if (d >= startOfWeek) {
-        const daysDiff = Math.floor((d.getTime() - startOfWeek.getTime()) / (1000 * 60 * 60 * 24))
-        const weekIndex = Math.floor(daysDiff / 7)
-        if (weekIndex >= 0 && weekIndex < 12) {
-          const weekKey = `Week ${weekIndex + 1}`
-          const weekData = weeklyTotals.get(weekKey)
-          if (weekData) weekData.revenue += receipt.total
-        }
+    if (salesHistory.value) {
+      const history = salesHistory.value
+      for (const week of weeklyTotals.values()) {
+        const from = salesDayKey(week.startDate)!
+        week.revenue = historyDays(history, from, addDaysToKey(from, 7)).completedRevenue
       }
-    })
+    } else
+      receiptsStore.receipts.forEach((receipt) => {
+        if (receipt.status !== 'completed') return
+        const d = receiptDate(receipt)
+        d.setHours(0, 0, 0, 0)
+        if (d >= startOfWeek) {
+          const daysDiff = Math.floor((d.getTime() - startOfWeek.getTime()) / (1000 * 60 * 60 * 24))
+          const weekIndex = Math.floor(daysDiff / 7)
+          if (weekIndex >= 0 && weekIndex < 12) {
+            const weekKey = `Week ${weekIndex + 1}`
+            const weekData = weeklyTotals.get(weekKey)
+            if (weekData) weekData.revenue += receipt.total
+          }
+        }
+      })
 
     return Array.from(weeklyTotals.values())
       .map((week, index) => ({
@@ -415,6 +452,18 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
         date: new Date(monthDate),
         dateKey: monthDate.toLocaleDateString('en-US', { month: 'short' }),
       })
+    }
+
+    if (salesHistory.value) {
+      const history = salesHistory.value
+      for (const month of monthlyTotals) {
+        const key = `${month.date.getFullYear()}-${String(month.date.getMonth() + 1).padStart(
+          2,
+          '0'
+        )}`
+        month.revenue = historyMonth(history, key).completedRevenue
+      }
+      return monthlyTotals
     }
 
     receiptsStore.receipts.forEach((receipt) => {
@@ -461,18 +510,23 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
 
   const topSellingItems = computed((): DashboardTopProduct[] => {
     const itemSales = new Map<string, { name: string; sales: number; revenue: number }>()
-    completedReceipts.value.forEach((receipt) => {
-      receipt.items?.forEach((item) => {
-        const existing = itemSales.get(item.itemName) || {
-          name: item.itemName,
-          sales: 0,
-          revenue: 0,
-        }
-        existing.sales += item.quantity
-        existing.revenue += item.price * item.quantity
-        itemSales.set(item.itemName, existing)
+    if (allTime.value) {
+      for (const [key, p] of Object.entries(allTime.value.products)) {
+        itemSales.set(key, { name: p.name, sales: p.quantity, revenue: p.revenue })
+      }
+    } else
+      completedReceipts.value.forEach((receipt) => {
+        receipt.items?.forEach((item) => {
+          const existing = itemSales.get(item.itemName) || {
+            name: item.itemName,
+            sales: 0,
+            revenue: 0,
+          }
+          existing.sales += item.quantity
+          existing.revenue += item.price * item.quantity
+          itemSales.set(item.itemName, existing)
+        })
       })
-    })
     const totalRev = Array.from(itemSales.values()).reduce((s, i) => s + i.revenue, 0) || 1
     return Array.from(itemSales.values())
       .sort((a, b) => b.revenue - a.revenue)
@@ -813,6 +867,7 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
   ])
 
   return {
+    loadSalesHistory,
     formatCurrency,
     totalRevenue,
     todaySales,

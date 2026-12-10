@@ -443,7 +443,7 @@ const isLoading = ref(receiptsStore.receipts.length === 0)
 
 async function loadCustomers(force = false) {
   try {
-    await receiptsStore.fetchReceipts(force ? { force: true } : undefined)
+    await receiptsStore.fetchReceipts({ force, scope: 'all' })
   } catch (error) {
     console.error('Error loading customers:', error)
   } finally {

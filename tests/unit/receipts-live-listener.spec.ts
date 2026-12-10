@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 
 type Listener = {
-  query: { path: string; ordered: boolean }
+  query: { path: string; ordered: boolean; filters: string[] }
   onNext: (snap: unknown) => void
   onError: (error: { code?: string; message?: string }) => void
   unsubscribe: ReturnType<typeof vi.fn>
@@ -20,13 +20,15 @@ vi.mock('firebase/firestore', () => ({
   getDocs,
   updateDoc: vi.fn(),
   deleteDoc: vi.fn(),
-  where: vi.fn(),
+  where: vi.fn((field: string) => `where:${field}`),
   orderBy: vi.fn(() => 'orderBy'),
   query: vi.fn((ref: { path: string }, ...constraints: unknown[]) => ({
     path: ref.path,
     ordered: constraints.includes('orderBy'),
+    filters: constraints.filter((c) => String(c).startsWith('where:')),
   })),
   serverTimestamp: vi.fn(),
+  Timestamp: { fromDate: (d: Date) => d },
   onSnapshot: vi.fn((q: Listener['query'], onNext, onError) => {
     const unsubscribe = vi.fn()
     listeners.push({ query: q, onNext, onError, unsubscribe })
@@ -54,14 +56,22 @@ vi.mock('~/composables/usePreferences', () => ({ usePreferences: () => ({}) }))
 vi.mock('~/composables/useLoyalty', () => ({ useLoyalty: () => ({}) }))
 vi.mock('~/utils/demo-mode', () => ({ isDemoModeActive: () => false }))
 
-function snapshot(ids: string[]) {
+function snapshot(ids: string[], extra: Record<string, unknown> = {}) {
   return {
     docs: ids.map((id, i) => ({
       id,
-      data: () => ({ createdBy: 'owner', items: [], total: 100, date: new Date(2026, 0, i + 1) }),
+      data: () => ({
+        createdBy: 'owner',
+        items: [],
+        total: 100,
+        date: new Date(2026, 0, i + 1),
+        ...extra,
+      }),
     })),
   }
 }
+
+const all = { scope: 'all' } as const
 
 async function receiptsStore() {
   const { useReceiptsStore, stopLiveReceipts } = await import('~/stores/receipts')
@@ -85,20 +95,21 @@ describe('receipts live listener', () => {
 
   it('opens one listener and serves later fetches, forced or not, from it', async () => {
     const { store, stopLiveReceipts } = await receiptsStore()
-    const first = store.fetchReceipts()
+    const first = store.fetchReceipts(all)
     await settle()
     expect(listeners).toHaveLength(1)
     expect(listeners[0]!.query).toEqual({
       path: 'users/owner/stores/store1/receipts',
       ordered: true,
+      filters: ['where:createdBy'],
     })
 
     listeners[0]!.onNext(snapshot(['a', 'b']))
     await first
     expect(store.receipts.map((r) => r.id)).toEqual(['b', 'a'])
 
-    await store.fetchReceipts()
-    await store.fetchReceipts({ force: true })
+    await store.fetchReceipts(all)
+    await store.fetchReceipts({ force: true, scope: 'all' })
     expect(listeners).toHaveLength(1)
     expect(getDocs).not.toHaveBeenCalled()
     stopLiveReceipts()
@@ -106,7 +117,7 @@ describe('receipts live listener', () => {
 
   it('pushes later changes into the list without another fetch', async () => {
     const { store, stopLiveReceipts } = await receiptsStore()
-    const first = store.fetchReceipts()
+    const first = store.fetchReceipts(all)
     await settle()
     listeners[0]!.onNext(snapshot(['a']))
     await first
@@ -118,13 +129,13 @@ describe('receipts live listener', () => {
 
   it('restores the list from the listener when something cleared it', async () => {
     const { store, stopLiveReceipts } = await receiptsStore()
-    const first = store.fetchReceipts()
+    const first = store.fetchReceipts(all)
     await settle()
     listeners[0]!.onNext(snapshot(['a', 'b']))
     await first
 
     store.receipts = []
-    await store.fetchReceipts()
+    await store.fetchReceipts(all)
     expect(store.receipts).toHaveLength(2)
     expect(listeners).toHaveLength(1)
     stopLiveReceipts()
@@ -132,13 +143,13 @@ describe('receipts live listener', () => {
 
   it('moves the listener when the store changes', async () => {
     const { store, stopLiveReceipts } = await receiptsStore()
-    const first = store.fetchReceipts()
+    const first = store.fetchReceipts(all)
     await settle()
     listeners[0]!.onNext(snapshot(['a']))
     await first
 
     storeId = 'store2'
-    const second = store.fetchReceipts()
+    const second = store.fetchReceipts(all)
     await settle()
     expect(listeners).toHaveLength(2)
     expect(listeners[0]!.unsubscribe).toHaveBeenCalledOnce()
@@ -155,7 +166,7 @@ describe('receipts live listener', () => {
 
   it('falls back to an unordered listener when the index is missing', async () => {
     const { store, stopLiveReceipts } = await receiptsStore()
-    const first = store.fetchReceipts()
+    const first = store.fetchReceipts(all)
     await settle()
     listeners[0]!.onError({ code: 'failed-precondition', message: 'needs an index' })
     expect(listeners).toHaveLength(2)
@@ -170,7 +181,7 @@ describe('receipts live listener', () => {
 
   it('stops listening on sign-out and listens afresh next time', async () => {
     const { store, stopLiveReceipts } = await receiptsStore()
-    const first = store.fetchReceipts()
+    const first = store.fetchReceipts(all)
     await settle()
     listeners[0]!.onNext(snapshot(['a']))
     await first
@@ -178,11 +189,55 @@ describe('receipts live listener', () => {
     stopLiveReceipts()
     expect(listeners[0]!.unsubscribe).toHaveBeenCalledOnce()
 
-    const again = store.fetchReceipts()
+    const again = store.fetchReceipts(all)
     await settle()
     expect(listeners).toHaveLength(2)
     listeners[1]!.onNext(snapshot(['a']))
     await again
+    stopLiveReceipts()
+  })
+
+  it('loads recent sales plus open balances by default, and merges them', async () => {
+    const { store, stopLiveReceipts } = await receiptsStore()
+    const first = store.fetchReceipts()
+    await settle()
+    expect(listeners).toHaveLength(2)
+    expect(listeners[0]!.query.filters).toEqual(['where:createdBy', 'where:createdAt'])
+    expect(listeners[1]!.query.filters).toEqual(['where:createdBy', 'where:status'])
+
+    listeners[0]!.onNext(snapshot(['a', 'b']))
+    listeners[1]!.onNext(snapshot(['old', 'b'], { status: 'balance_due' }))
+    await first
+    expect(store.receipts.map((r) => r.id).sort()).toEqual(['a', 'b', 'old'])
+    // The windowed copy wins for a sale in both lists
+    expect(store.receipts.find((r) => r.id === 'b')!.status).toBe('completed')
+    stopLiveReceipts()
+  })
+
+  it('widens to the whole history when a screen asks for it, then keeps it', async () => {
+    const { loadedReceiptsScope } = await import('~/stores/receipts')
+    const { store, stopLiveReceipts } = await receiptsStore()
+    const first = store.fetchReceipts()
+    await settle()
+    listeners[0]!.onNext(snapshot(['a']))
+    listeners[1]!.onNext(snapshot([]))
+    await first
+    expect(loadedReceiptsScope()).toBe('recent')
+
+    const wide = store.fetchReceipts(all)
+    await settle()
+    expect(listeners).toHaveLength(3)
+    expect(listeners[0]!.unsubscribe).toHaveBeenCalledOnce()
+    expect(listeners[1]!.unsubscribe).toHaveBeenCalledOnce()
+    expect(listeners[2]!.query.filters).toEqual(['where:createdBy'])
+    listeners[2]!.onNext(snapshot(['a', 'z']))
+    await wide
+    expect(loadedReceiptsScope()).toBe('all')
+
+    // A later narrow request is served by the wider listener
+    await store.fetchReceipts()
+    expect(listeners).toHaveLength(3)
+    expect(store.receipts).toHaveLength(2)
     stopLiveReceipts()
   })
 })
