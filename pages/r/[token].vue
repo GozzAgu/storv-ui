@@ -59,7 +59,16 @@
 
         <footer class="s-receipt-doc__footer">
           <p>Thank you for your business</p>
-          <p class="s-receipt-doc__fine">Powered by Storvv</p>
+          <p class="s-receipt-doc__fine">
+            Receipt by
+            <a
+              class="s-receipt-doc__credit"
+              href="https://storvv.com/?utm_source=receipt&utm_medium=whatsapp"
+              target="_blank"
+              rel="noopener"
+              >Storvv</a
+            >. Run your shop's stock and sales from your phone.
+          </p>
         </footer>
       </article>
     </div>

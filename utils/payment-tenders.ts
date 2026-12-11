@@ -1,15 +1,5 @@
-/** Default checkout tenders for Nigerian retail (customizable in Settings). */
-export const DEFAULT_PAYMENT_TENDERS: string[] = [
-  'Cash',
-  'Card (POS)',
-  'Bank Transfer',
-  'OPay',
-  'Moniepoint',
-  'Palmpay',
-  'Kuda',
-  'USSD',
-  'Mobile Money',
-]
+/** Default checkout tenders (customizable in Settings → Checkout payments). */
+export const DEFAULT_PAYMENT_TENDERS: string[] = ['Cash', 'Bank Transfer', 'Card', 'Crypto']
 
 export function normalizePaymentTenderList(input: unknown): string[] {
   if (!Array.isArray(input)) return [...DEFAULT_PAYMENT_TENDERS]

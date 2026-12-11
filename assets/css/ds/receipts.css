@@ -773,3 +773,11 @@
   font: var(--s-text-small);
   text-align: center;
 }
+
+/* Public receipt (/r/<token>): the Storvv credit links to the site */
+.s-receipt-doc__credit {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

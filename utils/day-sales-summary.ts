@@ -10,6 +10,7 @@ import {
   receiptRefundedAmount,
   tendersAfterRefunds,
 } from '~/utils/receipt-refunds'
+import { salesDayKey, salesDayStart } from '~/utils/sales-rollups'
 
 export type DaySalesMode = 'everyone' | 'mine'
 
@@ -22,6 +23,11 @@ export interface DaySalesOptions {
   mode: DaySalesMode
   /** Owner, or staff with the Financial figures grant. Without it the summary is always "mine". */
   canViewStoreTotals: boolean
+  /**
+   * Count days in this time zone (e.g. 'Africa/Lagos') instead of the device's. The server runs
+   * on UTC, so the evening summary email sets it.
+   */
+  timeZone?: string
 }
 
 export interface DaySalesTender {
@@ -77,13 +83,21 @@ function toDate(value: unknown): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed
 }
 
-function startOfDay(date: Date): Date {
+function startOfDay(date: Date, timeZone?: string): Date {
+  if (timeZone) {
+    const key = salesDayKey(date, timeZone)
+    if (key) return salesDayStart(key, timeZone)
+  }
   const d = new Date(date)
   d.setHours(0, 0, 0, 0)
   return d
 }
 
-function addDays(date: Date, days: number): Date {
+function addDays(date: Date, days: number, timeZone?: string): Date {
+  if (timeZone) {
+    // Noon of the neighbouring day, then back to its start: safe across clock changes
+    return startOfDay(new Date(date.getTime() + days * 86_400_000 + 12 * 3_600_000), timeZone)
+  }
   const d = new Date(date)
   d.setDate(d.getDate() + days)
   return d
@@ -159,8 +173,9 @@ export function summarizeDaySales(receipts: Receipt[], options: DaySalesOptions)
   const scoped =
     mode === 'mine' ? receipts.filter((r) => receiptCreatorUid(r) === options.viewerUid) : receipts
 
-  const dayStart = startOfDay(options.day)
-  const dayEnd = addDays(dayStart, 1)
+  const tz = options.timeZone
+  const dayStart = startOfDay(options.day, tz)
+  const dayEnd = addDays(dayStart, 1, tz)
   const onDay = scoped.filter((r) => {
     const at = toDate(r.date)
     return at !== null && at >= dayStart && at < dayEnd
@@ -215,8 +230,8 @@ export function summarizeDaySales(receipts: Receipt[], options: DaySalesOptions)
       .map((row) => ({ ...row, amount: roundMoney(row.amount) }))
       .sort((a, b) => b.amount - a.amount)
 
-  const isToday = dayStart.getTime() === startOfDay(options.now).getTime()
-  const yesterday = addDays(dayStart, -1)
+  const isToday = dayStart.getTime() === startOfDay(options.now, tz).getTime()
+  const yesterday = addDays(dayStart, -1, tz)
   const cutoff = isToday
     ? new Date(yesterday.getTime() + (options.now.getTime() - dayStart.getTime()))
     : null
