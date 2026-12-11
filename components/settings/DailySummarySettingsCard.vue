@@ -46,6 +46,7 @@ import { useAuthenticatedFetch } from '~/composables/useAuthenticatedFetch'
 import { useAppToast } from '~/composables/useAppToast'
 import { isDemoModeActive } from '~/utils/demo-mode'
 import { friendlyDisplayMessage } from '~/utils/friendly-error'
+import { useSendDailySummary } from '~/composables/useSendDailySummary'
 
 const userStore = useUserStore()
 const toast = useAppToast()
@@ -62,7 +63,6 @@ watch(
 const email = computed(() => userStore.userData?.email || '')
 const lastError = computed(() => userStore.userData?.dailySummary?.lastError || '')
 const saving = ref(false)
-const testing = ref(false)
 
 function errorText(error: unknown, fallback: string): string {
   const err = error as { data?: { message?: string }; message?: string }
@@ -97,19 +97,5 @@ async function toggle(value: boolean) {
   }
 }
 
-async function sendTest() {
-  if (isDemo || testing.value) return
-  testing.value = true
-  try {
-    const res = await authFetch<{ testSentTo?: string }>('/api/notifications/daily-summary', {
-      method: 'POST',
-      body: { test: true },
-    })
-    toast.success(`Today's summary was sent to ${res.testSentTo || 'your email'}.`)
-  } catch (error) {
-    toast.error(errorText(error, 'Could not send the summary. Try again.'))
-  } finally {
-    testing.value = false
-  }
-}
+const { sending: testing, sendTodaysSummary: sendTest } = useSendDailySummary()
 </script>

@@ -21,11 +21,11 @@
       </template>
       <template v-if="!needsStoreSelection" #actions>
         <HideFiguresToggle v-if="!isQuietDashboard" />
-        <SButton v-if="canManageInventoryItems" to="/dashboard/inventory">
+        <SButton v-if="userStore.isSuperAdmin" :loading="sendingSummary" @click="sendTodaysSummary">
           <template #leading>
-            <PackagePlus :size="16" :stroke-width="1.75" aria-hidden="true" />
+            <Mail v-if="!sendingSummary" :size="16" :stroke-width="1.75" aria-hidden="true" />
           </template>
-          Add product
+          Send today's summary
         </SButton>
         <SButton v-if="canCreate" variant="primary" to="/dashboard/receipts?new=1">
           <template #leading>
@@ -312,16 +312,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, defineAsyncComponent, nextTick } from 'vue'
-import {
-  Banknote,
-  ChevronRight,
-  Clock,
-  Download,
-  PackagePlus,
-  Plus,
-  Store,
-  TriangleAlert,
-} from '~/icons'
+import { Banknote, ChevronRight, Clock, Download, Mail, Plus, Store, TriangleAlert } from '~/icons'
 
 const Tutorial = defineAsyncComponent(() => import('~/components/Tutorial.vue'))
 const GettingStartedChecklist = defineAsyncComponent(
@@ -351,6 +342,7 @@ import type { Receipt } from '~/stores/receipts'
 import type { DashboardAlert } from '~/composables/useDashboardInsights'
 import { captureReceiptElementAsPdf } from '~/composables/useReceiptImageCapture'
 import { usePaymentLinks } from '~/composables/usePaymentLinks'
+import { useSendDailySummary } from '~/composables/useSendDailySummary'
 import { runDashboardShellBootstrap } from '~/composables/useDashboardShellBootstrap'
 import { scheduleNativeIdleWork } from '~/utils/capacitor-native-perf'
 import { useReceiptsStore } from '~/stores/receipts'
@@ -462,6 +454,7 @@ const receiptsStore = useReceiptsStore()
 const inventoryStore = useInventoryStore()
 const authStore = useAuthStore()
 const userStore = useUserStore()
+const { sending: sendingSummary, sendTodaysSummary } = useSendDailySummary()
 const storesStore = useStoresStore()
 const salesLeadsStore = useSalesLeadsStore()
 const storefrontStore = useStorefrontStore()
