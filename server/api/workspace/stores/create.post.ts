@@ -23,8 +23,16 @@ const text = (value: unknown, max: number) =>
  */
 export default defineEventHandler(async (event) => {
   const auth = await requireAuth(event)
-  await assertRateLimit(event, { id: 'workspace:stores:create', limit: 10, windowMs: 60_000, uid: auth.uid })
-  const body = ((await readBody<Record<string, unknown>>(event).catch(() => null)) ?? {}) as Record<string, unknown>
+  await assertRateLimit(event, {
+    id: 'workspace:stores:create',
+    limit: 10,
+    windowMs: 60_000,
+    uid: auth.uid,
+  })
+  const body = ((await readBody<Record<string, unknown>>(event).catch(() => null)) ?? {}) as Record<
+    string,
+    unknown
+  >
   const db = getAdminFirestore()
   const ownerRef = db.collection('users').doc(auth.uid)
   const owner = (await ownerRef.get()).data()

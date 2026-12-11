@@ -148,10 +148,7 @@ export default {
     { d: receipt, tone: 'soft', outline: true },
     { d: 'M8.5 7.5h7M8.5 11h7M8.5 14.5h4' },
   ],
-  Tag: [
-    { d: tagPath(4, 4, 7.5, 8.5), tone: 'fill', outline: true },
-    { d: circle(8.4, 8.4, 1.3) },
-  ],
+  Tag: [{ d: tagPath(4, 4, 7.5, 8.5), tone: 'fill', outline: true }, { d: circle(8.4, 8.4, 1.3) }],
   Tags: [
     { d: tagPath(3.2, 4.5, 7, 7.5), tone: 'fill', outline: true },
     { d: circle(7.4, 8.7, 1.2) },
@@ -181,7 +178,11 @@ export default {
     { d: 'M9 11a3 3 0 0 0 6 0' },
   ],
   ShoppingBasket: [
-    { d: 'M4.2 10h15.6l-1.5 8.4a2 2 0 0 1-2 1.6H7.7a2 2 0 0 1-2-1.6Z', tone: 'soft', outline: true },
+    {
+      d: 'M4.2 10h15.6l-1.5 8.4a2 2 0 0 1-2 1.6H7.7a2 2 0 0 1-2-1.6Z',
+      tone: 'soft',
+      outline: true,
+    },
     { d: 'M3 10h18M8.4 10 11 4.4M15.6 10 13 4.4' },
     { d: 'M9.5 13.5v3M14.5 13.5v3' },
   ],
@@ -202,16 +203,27 @@ export default {
   // Stacked cartons, each with a lid line.
   Boxes: [
     { d: leaf(7.75, 3, 8.5, 8, 2.8, 1.2), tone: 'fill', outline: true },
-    { d: `${leaf(2.75, 13, 8.5, 8, 2.8, 1.2)}${leaf(12.75, 13, 8.5, 8, 2.8, 1.2)}`, tone: 'soft', outline: true },
+    {
+      d: `${leaf(2.75, 13, 8.5, 8, 2.8, 1.2)}${leaf(12.75, 13, 8.5, 8, 2.8, 1.2)}`,
+      tone: 'soft',
+      outline: true,
+    },
     { d: 'M7.75 6h8.5M2.75 16h8.5M12.75 16h8.5' },
   ],
   Archive: [
     { d: rrect(3, 3.5, 18, 5, 1.6), tone: 'fill', outline: true },
-    { d: 'M4.5 8.5v10.4a1.6 1.6 0 0 0 1.6 1.6H16a3.5 3.5 0 0 0 3.5-3.5V8.5', tone: 'soft', outline: true },
+    {
+      d: 'M4.5 8.5v10.4a1.6 1.6 0 0 0 1.6 1.6H16a3.5 3.5 0 0 0 3.5-3.5V8.5',
+      tone: 'soft',
+      outline: true,
+    },
     { d: 'M10 12.5h4' },
   ],
   Truck: [
-    { d: 'M2.5 8A3.5 3.5 0 0 1 6 4.5h6.5A1.5 1.5 0 0 1 14 6v11.5H4A1.5 1.5 0 0 1 2.5 16Z', tone: 'soft' },
+    {
+      d: 'M2.5 8A3.5 3.5 0 0 1 6 4.5h6.5A1.5 1.5 0 0 1 14 6v11.5H4A1.5 1.5 0 0 1 2.5 16Z',
+      tone: 'soft',
+    },
     { d: `${circle(7, 17.5, 2)}${circle(17, 17.5, 2)}`, tone: 'fill', outline: true },
     {
       d: 'M5 17.5H4A1.5 1.5 0 0 1 2.5 16V8A3.5 3.5 0 0 1 6 4.5h6.5A1.5 1.5 0 0 1 14 6v11.5M9 17.5h6M14 8.5h3.4a1.5 1.5 0 0 1 1.2.6l2.6 3.4a1.5 1.5 0 0 1 .3.9V16a1.5 1.5 0 0 1-1.5 1.5H19',
@@ -232,7 +244,10 @@ export default {
     },
   ],
   Inbox: [
-    { d: 'M3 13h4.5L9 15.5h6l1.5-2.5H21v2a4.5 4.5 0 0 1-4.5 4.5H4.6A1.6 1.6 0 0 1 3 17.9Z', tone: 'fill' },
+    {
+      d: 'M3 13h4.5L9 15.5h6l1.5-2.5H21v2a4.5 4.5 0 0 1-4.5 4.5H4.6A1.6 1.6 0 0 1 3 17.9Z',
+      tone: 'fill',
+    },
     { d: leaf(3, 4.5, 18, 15) },
     { d: 'M3 13h4.5L9 15.5h6l1.5-2.5H21' },
   ],
@@ -241,7 +256,9 @@ export default {
   Clipboard: [
     { d: leaf(4.5, 4.5, 15, 17, 4, 1.6), tone: 'soft' },
     { d: rrect(8.5, 2.5, 7, 4, 1.2), tone: 'fill', outline: true },
-    { d: 'M15.5 4.5h2.4a1.6 1.6 0 0 1 1.6 1.6v11.4a4 4 0 0 1-4 4H6.1a1.6 1.6 0 0 1-1.6-1.6V8.5a4 4 0 0 1 4-4' },
+    {
+      d: 'M15.5 4.5h2.4a1.6 1.6 0 0 1 1.6 1.6v11.4a4 4 0 0 1-4 4H6.1a1.6 1.6 0 0 1-1.6-1.6V8.5a4 4 0 0 1 4-4',
+    },
   ],
   ClipboardList: [
     { d: leaf(4.5, 4.5, 15, 17, 4, 1.6), tone: 'soft' },
@@ -265,14 +282,13 @@ export default {
   CalendarClock: [
     { d: calHeader, tone: 'fill' },
     { d: circle(17, 17, 4.5), tone: 'soft', outline: true },
-    { d: `M21 10.5V6.1a1.6 1.6 0 0 0-1.6-1.6H7.5A4.5 4.5 0 0 0 3 9v10.4A1.6 1.6 0 0 0 4.6 21h5.9${calRings}M3 9.5h18` },
+    {
+      d: `M21 10.5V6.1a1.6 1.6 0 0 0-1.6-1.6H7.5A4.5 4.5 0 0 0 3 9v10.4A1.6 1.6 0 0 0 4.6 21h5.9${calRings}M3 9.5h18`,
+    },
     { d: 'M17 15v2l1.4 1' },
   ],
   CalendarDays: calendar('M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01M16 17h.01'),
-  Clock: [
-    { d: face, tone: 'soft', outline: true },
-    { d: hands },
-  ],
+  Clock: [{ d: face, tone: 'soft', outline: true }, { d: hands }],
   History: [
     { d: face, tone: 'soft' },
     { d: 'M3 12a9 9 0 1 0 2.64-6.36M5.64 2.5v3.14h3.14' },

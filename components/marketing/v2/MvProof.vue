@@ -25,7 +25,9 @@
                 <span class="mvpf__beam" />
               </span>
               <span class="mvpf__code">{{ sale.codeKind }} {{ sale.code }}</span>
-              <span class="mvpf__ok"><Check :size="12" :stroke-width="3" /> Saved, no duplicates</span>
+              <span class="mvpf__ok"
+                ><Check :size="12" :stroke-width="3" /> Saved, no duplicates</span
+              >
             </template>
 
             <template v-else-if="tile.id === 'trade'">

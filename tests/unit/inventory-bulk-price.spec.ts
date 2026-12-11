@@ -133,7 +133,12 @@ describe('planItemPriceChange', () => {
 describe('planBulkPriceChange', () => {
   it('counts what changes and why the rest was skipped', () => {
     const summary = planBulkPriceChange(
-      [acura('1', { dateOut: '2026-10-19' }), acura('2'), acura('3'), acura('4', { sellerLoanOutId: 'L' })],
+      [
+        acura('1', { dateOut: '2026-10-19' }),
+        acura('2'),
+        acura('3'),
+        acura('4', { sellerLoanOutId: 'L' }),
+      ],
       { unitPrice: { mode: 'set', value: 16_000_000 } }
     )
     expect(summary.toUpdate.map((p) => p.id)).toEqual(['2', '3'])

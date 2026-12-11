@@ -20,7 +20,7 @@
         </div>
       </template>
 
-    <template v-else-if="isInitialLoading">
+      <template v-else-if="isInitialLoading">
         <div class="s-page s-sales" aria-busy="true">
           <SPageHeader :title="branchPageTitle('Sales')">
             <template #eyebrow>
@@ -255,7 +255,8 @@
                             <span
                               class="s-list__value"
                               :class="{ 's-amount--void': receipt.status === 'refunded' }"
-                              >{{ formatCurrency(receiptSaleTotal(receipt)) }}</span>
+                              >{{ formatCurrency(receiptSaleTotal(receipt)) }}</span
+                            >
                             >
                             <SBadge
                               v-if="receipt.status !== 'completed'"
@@ -582,7 +583,9 @@
                           </span>
                           <span v-else class="s-table__secondary">{{ EMPTY_CELL }}</span>
                         </td>
-                        <td class="s-table__num s-hide-sm">{{ formatCurrency(receiptSaleTotal(row)) }}</td>
+                        <td class="s-table__num s-hide-sm">
+                          {{ formatCurrency(receiptSaleTotal(row)) }}
+                        </td>
                         <td class="s-table__num s-hide-sm">
                           {{ formatCurrency(outstandingAmountPaid(row)) }}
                         </td>

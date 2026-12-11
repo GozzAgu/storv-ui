@@ -52,7 +52,8 @@ export function receiptSaleLines(receipt: Record<string, unknown>): SaleLine[] {
   }
   if (out.length === 0 && Array.isArray(receipt.itemIds)) {
     for (const id of receipt.itemIds) {
-      if (typeof id === 'string' && ID.test(id)) out.push({ itemId: id, folderId: fallback, quantity: 1 })
+      if (typeof id === 'string' && ID.test(id))
+        out.push({ itemId: id, folderId: fallback, quantity: 1 })
     }
   }
   return out

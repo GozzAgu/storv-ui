@@ -41,10 +41,18 @@ const rows = []
 for (const name of names) {
   const parts = set[name]
   const mine = parts
-    ? `<span class="c">${svg(parts, 48)}</span><span class="c">${svg(parts, 24)}</span><span class="c">${svg(parts, 16)}</span><span class="c dk">${svg(parts, 24)}</span><span class="c bl">${svg(parts, 24)}</span>`
+    ? `<span class="c">${svg(parts, 48)}</span><span class="c">${svg(
+        parts,
+        24
+      )}</span><span class="c">${svg(parts, 16)}</span><span class="c dk">${svg(
+        parts,
+        24
+      )}</span><span class="c bl">${svg(parts, 24)}</span>`
     : '<span class="c" style="color:red">missing</span>'
   rows.push(
-    `<div class="r"><code>${name}</code><span class="c lu">${await lucide(name)}</span>${mine}</div>`
+    `<div class="r"><code>${name}</code><span class="c lu">${await lucide(
+      name
+    )}</span>${mine}</div>`
   )
 }
 

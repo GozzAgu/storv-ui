@@ -352,12 +352,9 @@ export function renderReceiptPdf(pdf: jsPDF, data: ReceiptPdfData, fonts: Receip
   const laid = cols.map((col) => ({
     title: col.title,
     rows: col.lines.flatMap((line) =>
-      wrap(
-        line.value,
-        colW - 11,
-        line.strong ? 10 : 9,
-        line.strong ? 'semibold' : 'regular'
-      ).map((part) => ({ part, strong: !!line.strong }))
+      wrap(line.value, colW - 11, line.strong ? 10 : 9, line.strong ? 'semibold' : 'regular').map(
+        (part) => ({ part, strong: !!line.strong })
+      )
     ),
   }))
   const tallest = Math.max(

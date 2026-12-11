@@ -37,7 +37,9 @@ function gear(cx: number, cy: number, teeth: number, rO: number, rI: number) {
     const p3 = pt(cx, cy, rO, a + tip / 2)
     const p4 = pt(cx, cy, rI, a + base / 2)
     const p5 = pt(cx, cy, rI, a + pitch - base / 2)
-    d += `${i ? 'L' : 'M'}${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}A${rO} ${rO} 0 0 1 ${p3[0]} ${p3[1]}L${p4[0]} ${p4[1]}A${rI} ${rI} 0 0 1 ${p5[0]} ${p5[1]}`
+    d += `${i ? 'L' : 'M'}${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}A${rO} ${rO} 0 0 1 ${p3[0]} ${p3[1]}L${
+      p4[0]
+    } ${p4[1]}A${rI} ${rI} 0 0 1 ${p5[0]} ${p5[1]}`
   }
   return d + 'Z'
 }
@@ -67,7 +69,8 @@ const shieldBody: StorvvIconPart = {
 }
 
 // ── Eye ───────────────────────────────────────────────────────────────────
-const eyeShape = 'M2.5 12C4.5 7.8 8 5.5 12 5.5s7.5 2.3 9.5 6.5c-2 4.2-5.5 6.5-9.5 6.5S4.5 16.2 2.5 12Z'
+const eyeShape =
+  'M2.5 12C4.5 7.8 8 5.5 12 5.5s7.5 2.3 9.5 6.5c-2 4.2-5.5 6.5-9.5 6.5S4.5 16.2 2.5 12Z'
 
 // ── Bell ──────────────────────────────────────────────────────────────────
 const bellBody: StorvvIconPart = {
@@ -175,7 +178,9 @@ export default {
       d: 'M3 18.4V8.5A4.5 4.5 0 0 1 7.5 4H10q.9 0 1.4.75l.9 1.5Q12.8 7 13.7 7h5.7a1.6 1.6 0 0 1 1.6 1.6v2.9h-6.5a2 2 0 0 0-2 2V20H4.6A1.6 1.6 0 0 1 3 18.4Z',
       tone: 'soft',
     },
-    { d: 'M11 20H4.6A1.6 1.6 0 0 1 3 18.4V8.5A4.5 4.5 0 0 1 7.5 4H10q.9 0 1.4.75l.9 1.5Q12.8 7 13.7 7h5.7a1.6 1.6 0 0 1 1.6 1.6V11' },
+    {
+      d: 'M11 20H4.6A1.6 1.6 0 0 1 3 18.4V8.5A4.5 4.5 0 0 1 7.5 4H10q.9 0 1.4.75l.9 1.5Q12.8 7 13.7 7h5.7a1.6 1.6 0 0 1 1.6 1.6V11',
+    },
     { d: rrect(13.8, 15.8, 7.4, 5.4, 1.3), tone: 'fill', outline: true },
     { d: 'M15.5 15.8v-1.4a2 2 0 0 1 4 0v1.4' },
   ],
@@ -186,14 +191,20 @@ export default {
   EyeOff: [
     { d: eyeShape, tone: 'soft' },
     // Outline broken where the slash crosses.
-    { d: 'M2.5 12C3.4 10.1 4.6 8.6 6 7.5M9.4 5.9c.8-.3 1.7-.4 2.6-.4 4 0 7.5 2.3 9.5 6.5-.6 1.3-1.4 2.4-2.3 3.4M16.6 17.4c-1.4.7-3 1.1-4.6 1.1-4 0-7.5-2.3-9.5-6.5' },
+    {
+      d: 'M2.5 12C3.4 10.1 4.6 8.6 6 7.5M9.4 5.9c.8-.3 1.7-.4 2.6-.4 4 0 7.5 2.3 9.5 6.5-.6 1.3-1.4 2.4-2.3 3.4M16.6 17.4c-1.4.7-3 1.1-4.6 1.1-4 0-7.5-2.3-9.5-6.5',
+    },
     { d: 'M9.9 9.9a3 3 0 0 0 4.2 4.2' },
     { d: 'M3.5 3.5l17 17' },
   ],
 
   // Notifications
   Bell: [bellBody, bellClapper],
-  BellRing: [bellBody, bellClapper, { d: 'M2.8 8.5c0-1.9.7-3.7 1.8-5M21.2 8.5c0-1.9-.7-3.7-1.8-5' }],
+  BellRing: [
+    bellBody,
+    bellClapper,
+    { d: 'M2.8 8.5c0-1.9.7-3.7 1.8-5M21.2 8.5c0-1.9-.7-3.7-1.8-5' },
+  ],
 
   // Settings
   Settings,
@@ -204,14 +215,8 @@ export default {
   ],
 
   // Theme
-  Sun: [
-    { d: circle(12, 12, 4), tone: 'fill', outline: true },
-    { d: rays(6.8, 9, eight) },
-  ],
-  SunMedium: [
-    { d: circle(12, 12, 4), tone: 'fill', outline: true },
-    { d: rays(7, 8.6, eight) },
-  ],
+  Sun: [{ d: circle(12, 12, 4), tone: 'fill', outline: true }, { d: rays(6.8, 9, eight) }],
+  SunMedium: [{ d: circle(12, 12, 4), tone: 'fill', outline: true }, { d: rays(7, 8.6, eight) }],
   Moon: [
     {
       d: 'M20 14.4A8.3 8.3 0 1 1 9.6 4a6.6 6.6 0 0 0 10.4 10.4Z',
@@ -244,7 +249,9 @@ export default {
   ],
   Globe: [
     { d: circle(12, 12, 9), tone: 'soft', outline: true },
-    { d: 'M12 3c-2.4 2.5-3.7 5.5-3.7 9s1.3 6.5 3.7 9c2.4-2.5 3.7-5.5 3.7-9S14.4 5.5 12 3ZM3 12h18' },
+    {
+      d: 'M12 3c-2.4 2.5-3.7 5.5-3.7 9s1.3 6.5 3.7 9c2.4-2.5 3.7-5.5 3.7-9S14.4 5.5 12 3ZM3 12h18',
+    },
   ],
   Languages: [
     { d: 'M3 5.5h9M7.5 3.5v2M5 5.5c.8 3 2.7 5.3 5.6 6.8M10 5.5c-.8 3.6-3 6.3-6.5 8' },
@@ -259,14 +266,16 @@ export default {
     { d: `${circle(12, 12, 9)}${circle(12, 12, 4)}` },
   ],
   Headset: [
-    { d: `${rrect(3.5, 12.5, 4, 6.5, 1.6)}${rrect(16.5, 12.5, 4, 6.5, 1.6)}`, tone: 'fill', outline: true },
+    {
+      d: `${rrect(3.5, 12.5, 4, 6.5, 1.6)}${rrect(16.5, 12.5, 4, 6.5, 1.6)}`,
+      tone: 'fill',
+      outline: true,
+    },
     { d: 'M3.5 14.5V12a8.5 8.5 0 0 1 17 0v2.5M18.5 19v.5a2 2 0 0 1-2 2h-3' },
   ],
 
   // Communication
-  MessageCircle: [
-    { d: 'M7.9 19.9A8.8 8.8 0 1 0 4.1 16.1L3 21Z', tone: 'soft', outline: true },
-  ],
+  MessageCircle: [{ d: 'M7.9 19.9A8.8 8.8 0 1 0 4.1 16.1L3 21Z', tone: 'soft', outline: true }],
   MessagesSquare: [
     {
       d: 'M12.5 9H20a1.5 1.5 0 0 1 1.5 1.5V21l-3.2-3.2h-7.8A1.5 1.5 0 0 1 9 16.3v-3.8A3.5 3.5 0 0 1 12.5 9Z',
@@ -301,11 +310,7 @@ export default {
   UserPlus: withBadge({ d: 'M17.5 15v5M15 17.5h5' }),
   UserMinus: withBadge({ d: 'M15 17.5h5' }),
   UserRoundCheck: withBadge(checkBadge),
-  UserCog: [
-    bShoulders,
-    bHead,
-    { d: gear(17.5, 17.5, 6, 3.6, 2.6) },
-  ],
+  UserCog: [bShoulders, bHead, { d: gear(17.5, 17.5, 6, 3.6, 2.6) }],
   Users,
   UsersRound: Users,
   CircleUser,

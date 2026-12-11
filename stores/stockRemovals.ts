@@ -95,10 +95,10 @@ export const useStockRemovalsStore = defineStore('stockRemovals', {
       this.loading = true
       this.error = null
       try {
-        this.removals = await fetchAllOrdered(
-          getStockRemovalsCollection(db, userId, storeId),
-          { orderField: 'createdAt', map: (id, data) => mapStockRemovalDoc(id, data) }
-        )
+        this.removals = await fetchAllOrdered(getStockRemovalsCollection(db, userId, storeId), {
+          orderField: 'createdAt',
+          map: (id, data) => mapStockRemovalDoc(id, data),
+        })
         this.lastFetchedStoreId = storeId
       } catch (err) {
         console.error('[stockRemovals] fetch failed', err)

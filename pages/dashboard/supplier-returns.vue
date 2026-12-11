@@ -324,10 +324,7 @@
           </template>
         </template>
 
-        <StockOutLog
-          v-else
-          :full-history="planHasStockOutHistory"
-        />
+        <StockOutLog v-else :full-history="planHasStockOutHistory" />
       </template>
 
       <!-- Detail -->

@@ -354,7 +354,8 @@
                         's-amount--void':
                           receipt.status === 'refunded' || receipt.status === 'cancelled',
                       }"
-                      >{{ formatCurrency(receiptSaleTotal(receipt)) }}</span>
+                      >{{ formatCurrency(receiptSaleTotal(receipt)) }}</span
+                    >
                     >
                     <SBadge :tone="getReceiptStatusTone(receipt.status)">
                       {{ getReceiptStatusLabel(receipt.status) }}

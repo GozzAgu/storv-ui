@@ -307,9 +307,9 @@ export const useSearchStore = defineStore('search', {
                 type: 'receipts',
                 title: `Receipt #${receipt.receiptNumber}`,
                 subtitle: receipt.customerName,
-                description: `${receipt.itemsCount} items • $${receiptSaleTotal(receipt).toFixed(2)} • ${
-                  receipt.status
-                }`,
+                description: `${receipt.itemsCount} items • $${receiptSaleTotal(receipt).toFixed(
+                  2
+                )} • ${receipt.status}`,
                 icon: 'ReceiptPercentIcon',
                 url: `/dashboard/receipts?receipt=${receipt.id}`,
                 metadata: {

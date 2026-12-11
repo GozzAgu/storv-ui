@@ -641,7 +641,9 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
           statusLabel: statusLabel(receipt.status),
           paymentMethod: formatPaymentMethod(receipt.paymentMethod),
           time: getTimeAgo(receiptDate(receipt)),
-          amount: isRefund ? `-${formatCurrency(receiptSaleTotal(receipt))}` : formatCurrency(receiptSaleTotal(receipt)),
+          amount: isRefund
+            ? `-${formatCurrency(receiptSaleTotal(receipt))}`
+            : formatCurrency(receiptSaleTotal(receipt)),
           amountClass: isRefund
             ? 'text-red-600 dark:text-red-400'
             : 'text-gray-900 dark:text-gray-100',
