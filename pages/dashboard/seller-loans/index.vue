@@ -1,245 +1,164 @@
 <template>
   <div class="ds-root s-c s-page">
-    <SPageHeader title="Stock lent out">
-      <template #description>
-        Serial-numbered stock you've lent to resellers. Mark each loan sold or returned when they're
-        done.
-      </template>
-      <template v-if="canStartLoan" #actions>
-        <SButton variant="primary" @click="showLendDialog = true">
-          <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
-          Lend stock
-        </SButton>
-      </template>
-    </SPageHeader>
-
-    <SCard v-if="!canAccessByRole">
-      <SEmptyState
-        title="You don't have access to stock loans"
-        description="Ask the account owner to give you access to stock loans."
-      >
-        <template #icon><Lock :size="24" :stroke-width="1.75" /></template>
-      </SEmptyState>
-    </SCard>
-
-    <PlanGate
-      v-else-if="!canAccessSellerLoansPlan"
-      feature="seller_loans"
-      description="Lend serial-numbered stock to resellers and track it until it's sold or returned."
-    />
-
-    <SCard v-else-if="!listPending && !storesStore.currentStoreId && !sellerLoansStore.loading">
-      <SEmptyState
-        title="Choose a branch"
-        description="Stock loans are kept per branch. Pick one from the branch switcher to see its loans."
-      >
-        <template #icon><Store :size="24" :stroke-width="1.75" /></template>
-      </SEmptyState>
-    </SCard>
-
-    <SCard v-else-if="listPending" flush aria-busy="true">
-      <ul class="s-list" aria-label="Loading stock loans">
-        <li v-for="i in 6" :key="i" class="s-list__item" aria-hidden="true">
-          <div class="s-list__main">
-            <SSkeleton width="40%" height="14px" />
-            <SSkeleton width="25%" height="12px" />
-          </div>
-          <SSkeleton width="64px" height="20px" />
-        </li>
-      </ul>
-    </SCard>
-
-    <SCard v-else-if="sellerLoansStore.error">
-      <SEmptyState title="Couldn't load stock loans" :description="sellerLoansStore.error">
-        <template #icon><TriangleAlert :size="24" :stroke-width="1.75" /></template>
-        <template #actions>
-          <SButton @click="sellerLoansStore.fetchSellerLoanOuts(true)">Try again</SButton>
+    <template v-if="!isFormPage">
+      <SPageHeader title="Stock lent out">
+        <template #description>
+          Serial-numbered stock you've lent to resellers. Mark each loan sold or returned when
+          they're done.
         </template>
-      </SEmptyState>
-    </SCard>
-
-    <SCard v-else-if="sellerLoansStore.loans.length === 0">
-      <SEmptyState
-        title="No stock loans yet"
-        description="Lend serial-numbered stock to a reseller and track it here until it's sold or returned. You can also tick items in Inventory and choose Stock loan."
-      >
-        <template #icon><Handshake :size="24" :stroke-width="1.75" /></template>
-        <template #actions>
-          <SButton v-if="canStartLoan" variant="primary" @click="showLendDialog = true">
+        <template v-if="canStartLoan" #actions>
+          <SButton variant="primary" @click="showLendDialog = true">
+            <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
             Lend stock
           </SButton>
-          <SButton :variant="canStartLoan ? 'secondary' : 'primary'" :to="dashPath('/inventory')">
-            Go to Inventory
-          </SButton>
         </template>
-      </SEmptyState>
-    </SCard>
+      </SPageHeader>
 
-    <template v-else>
-      <dl class="s-metrics">
-        <div class="s-metrics__item">
-          <dt class="s-metrics__label">Awaiting approval</dt>
-          <dd class="s-metrics__value">{{ loanCountByStatus.pending_approval }}</dd>
-        </div>
-        <div class="s-metrics__item">
-          <dt class="s-metrics__label">On loan</dt>
-          <dd class="s-metrics__value">{{ loanCountByStatus.active }}</dd>
-        </div>
-        <div class="s-metrics__item">
-          <dt class="s-metrics__label">Units out</dt>
-          <dd class="s-metrics__value">{{ unitsOnLoan }}</dd>
-        </div>
-        <div class="s-metrics__item">
-          <dt class="s-metrics__label">Sold by borrower</dt>
-          <dd class="s-metrics__value">{{ loanCountByStatus.sold }}</dd>
-        </div>
-      </dl>
+      <SCard v-if="!canAccessByRole">
+        <SEmptyState
+          title="You don't have access to stock loans"
+          description="Ask the account owner to give you access to stock loans."
+        >
+          <template #icon><Lock :size="24" :stroke-width="1.75" /></template>
+        </SEmptyState>
+      </SCard>
 
-      <p v-if="loansAwaitingMe.length" class="s-notice" role="status">
-        {{
-          loansAwaitingMe.length === 1
-            ? '1 stock loan is waiting for your approval.'
-            : `${loansAwaitingMe.length} stock loans are waiting for your approval.`
-        }}
-        The goods stay in stock until you approve.
-      </p>
+      <PlanGate
+        v-else-if="!canAccessSellerLoansPlan"
+        feature="seller_loans"
+        description="Lend serial-numbered stock to resellers and track it until it's sold or returned."
+      />
 
-      <section class="s-table-card" aria-label="Stock loans">
-        <div class="s-table-card__head">
-          <STabs v-model="statusFilter" :tabs="webLoanTabs" label="Loan status" />
-        </div>
+      <SCard v-else-if="!listPending && !storesStore.currentStoreId && !sellerLoansStore.loading">
+        <SEmptyState
+          title="Choose a branch"
+          description="Stock loans are kept per branch. Pick one from the branch switcher to see its loans."
+        >
+          <template #icon><Store :size="24" :stroke-width="1.75" /></template>
+        </SEmptyState>
+      </SCard>
 
-        <SCard v-if="filteredLoans.length === 0">
-          <SEmptyState
-            :title="emptyTitle"
-            description="Loans move between these tabs as they are approved, sold or returned."
-          >
-            <template #icon><Handshake :size="24" :stroke-width="1.75" /></template>
-            <template #actions>
-              <SButton
-                v-if="canStartLoan && (statusFilter === 'active' || statusFilter === 'all')"
-                variant="primary"
-                @click="showLendDialog = true"
-              >
-                Lend stock
-              </SButton>
-              <SButton v-if="statusFilter !== 'all'" @click="statusFilter = 'all'">
-                Show all loans
-              </SButton>
-            </template>
-          </SEmptyState>
-        </SCard>
+      <SCard v-else-if="listPending" flush aria-busy="true">
+        <ul class="s-list" aria-label="Loading stock loans">
+          <li v-for="i in 6" :key="i" class="s-list__item" aria-hidden="true">
+            <div class="s-list__main">
+              <SSkeleton width="40%" height="14px" />
+              <SSkeleton width="25%" height="12px" />
+            </div>
+            <SSkeleton width="64px" height="20px" />
+          </li>
+        </ul>
+      </SCard>
 
-        <template v-else>
-          <!-- Phone -->
-          <SCard flush class="s-only-sm">
-            <ul class="s-list">
-              <li v-for="loan in paginatedLoans" :key="loan.id">
-                <div class="s-list__item">
-                  <SAvatar :name="loan.partyName" size="sm" />
-                  <button
-                    type="button"
-                    class="s-list__main s-list__hit"
-                    aria-haspopup="dialog"
-                    @click="openLoanDetails(loan)"
-                  >
-                    <span class="s-list__primary">{{ loan.partyName }}</span>
-                    <span class="s-list__secondary s-loan__items">{{ loanItemNames(loan) }}</span>
-                    <span class="s-list__secondary" :title="formatSaleWhen(loan.createdAt).title"
-                      >{{ unitLabel(loan) }} · {{ formatSaleWhen(loan.createdAt).label }}</span
-                    >
-                    <span v-if="loanDecision(loan)" class="s-list__secondary">{{
-                      loanDecision(loan)
-                    }}</span>
-                  </button>
-                  <span class="s-list__end">
-                    <SBadge :tone="loanTone(loan.status)" size="sm">{{
-                      formatSellerLoanStatusLabel(loan.status)
-                    }}</SBadge>
-                    <SBadge v-if="loan.soldUndoneAt" tone="warning" size="sm">Sold undone</SBadge>
-                  </span>
-                  <SIconButton
-                    v-if="loanHasMenu(loan)"
-                    :label="`Actions for loan to ${loan.partyName}`"
-                    size="sm"
-                    :data-stock-loan-actions-anchor="loan.id"
-                    :disabled="loanActionBusyId === loan.id"
-                    aria-haspopup="menu"
-                    :aria-expanded="openLoanMenuId === loan.id"
-                    @click="toggleLoanMenu(loan.id)"
-                  >
-                    <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
-                  </SIconButton>
-                </div>
-              </li>
-            </ul>
+      <SCard v-else-if="sellerLoansStore.error">
+        <SEmptyState title="Couldn't load stock loans" :description="sellerLoansStore.error">
+          <template #icon><TriangleAlert :size="24" :stroke-width="1.75" /></template>
+          <template #actions>
+            <SButton @click="sellerLoansStore.fetchSellerLoanOuts(true)">Try again</SButton>
+          </template>
+        </SEmptyState>
+      </SCard>
+
+      <SCard v-else-if="sellerLoansStore.loans.length === 0">
+        <SEmptyState
+          title="No stock loans yet"
+          description="Lend serial-numbered stock to a reseller and track it here until it's sold or returned. You can also tick items in Inventory and choose Stock loan."
+        >
+          <template #icon><Handshake :size="24" :stroke-width="1.75" /></template>
+          <template #actions>
+            <SButton v-if="canStartLoan" variant="primary" @click="showLendDialog = true">
+              Lend stock
+            </SButton>
+            <SButton :variant="canStartLoan ? 'secondary' : 'primary'" :to="dashPath('/inventory')">
+              Go to Inventory
+            </SButton>
+          </template>
+        </SEmptyState>
+      </SCard>
+
+      <template v-else>
+        <dl class="s-metrics">
+          <div class="s-metrics__item">
+            <dt class="s-metrics__label">Awaiting approval</dt>
+            <dd class="s-metrics__value">{{ loanCountByStatus.pending_approval }}</dd>
+          </div>
+          <div class="s-metrics__item">
+            <dt class="s-metrics__label">On loan</dt>
+            <dd class="s-metrics__value">{{ loanCountByStatus.active }}</dd>
+          </div>
+          <div class="s-metrics__item">
+            <dt class="s-metrics__label">Units out</dt>
+            <dd class="s-metrics__value">{{ unitsOnLoan }}</dd>
+          </div>
+          <div class="s-metrics__item">
+            <dt class="s-metrics__label">Sold by borrower</dt>
+            <dd class="s-metrics__value">{{ loanCountByStatus.sold }}</dd>
+          </div>
+        </dl>
+
+        <p v-if="loansAwaitingMe.length" class="s-notice" role="status">
+          {{
+            loansAwaitingMe.length === 1
+              ? '1 stock loan is waiting for your approval.'
+              : `${loansAwaitingMe.length} stock loans are waiting for your approval.`
+          }}
+          The goods stay in stock until you approve.
+        </p>
+
+        <section class="s-table-card" aria-label="Stock loans">
+          <div class="s-table-card__head">
+            <STabs v-model="statusFilter" :tabs="webLoanTabs" label="Loan status" />
+          </div>
+
+          <SCard v-if="filteredLoans.length === 0">
+            <SEmptyState
+              :title="emptyTitle"
+              description="Loans move between these tabs as they are approved, sold or returned."
+            >
+              <template #icon><Handshake :size="24" :stroke-width="1.75" /></template>
+              <template #actions>
+                <SButton
+                  v-if="canStartLoan && (statusFilter === 'active' || statusFilter === 'all')"
+                  variant="primary"
+                  @click="showLendDialog = true"
+                >
+                  Lend stock
+                </SButton>
+                <SButton v-if="statusFilter !== 'all'" @click="statusFilter = 'all'">
+                  Show all loans
+                </SButton>
+              </template>
+            </SEmptyState>
           </SCard>
 
-          <!-- Tablet and desktop -->
-          <div class="s-table-wrap s-hide-sm">
-            <table class="s-table">
-              <thead>
-                <tr>
-                  <th scope="col">Borrower</th>
-                  <th scope="col">Items</th>
-                  <th scope="col" class="s-table__num">Units</th>
-                  <th scope="col">Lent</th>
-                  <th scope="col" class="s-hide-md">Closed</th>
-                  <th scope="col">Status</th>
-                  <th scope="col" class="s-table__actions">
-                    <span class="ds-sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="loan in paginatedLoans"
-                  :key="loan.id"
-                  class="s-table__row--interactive"
-                  tabindex="0"
-                  :aria-label="`Open loan to ${loan.partyName}`"
-                  @click="openLoanDetails(loan)"
-                  @keydown.enter.self="openLoanDetails(loan)"
-                >
-                  <td>
-                    <div class="s-table__inline">
-                      <SAvatar :name="loan.partyName" size="sm" />
-                      <span>
-                        <span class="s-table__primary">{{ loan.partyName }}</span>
-                        <span v-if="loan.partyPhone || loan.partyNotes" class="s-table__secondary">
-                          {{ loan.partyPhone || loan.partyNotes }}
-                        </span>
-                      </span>
-                    </div>
-                  </td>
-                  <td>
-                    <span class="s-table__secondary s-loan__items">{{ loanItemNames(loan) }}</span>
-                  </td>
-                  <td class="s-table__num">{{ loan.lines.length }}</td>
-                  <td class="s-table__nowrap" :title="formatSaleWhen(loan.createdAt).title">
-                    {{ formatSaleWhen(loan.createdAt).label }}
-                  </td>
-                  <td
-                    class="s-hide-md s-table__nowrap"
-                    :title="formatSaleWhen(loanClosedAt(loan)).title || undefined"
-                  >
-                    <span v-if="loanClosedAt(loan)">{{
-                      formatSaleWhen(loanClosedAt(loan)).label
-                    }}</span>
-                    <span v-else class="s-table__muted">{{ EMPTY_CELL }}</span>
-                  </td>
-                  <td>
-                    <span class="s-loan__badges">
-                      <SBadge :tone="loanTone(loan.status)" dot>{{
+          <template v-else>
+            <!-- Phone -->
+            <SCard flush class="s-only-sm">
+              <ul class="s-list">
+                <li v-for="loan in paginatedLoans" :key="loan.id">
+                  <div class="s-list__item">
+                    <SAvatar :name="loan.partyName" size="sm" />
+                    <button
+                      type="button"
+                      class="s-list__main s-list__hit"
+                      aria-haspopup="dialog"
+                      @click="openLoanDetails(loan)"
+                    >
+                      <span class="s-list__primary">{{ loan.partyName }}</span>
+                      <span class="s-list__secondary s-loan__items">{{ loanItemNames(loan) }}</span>
+                      <span class="s-list__secondary" :title="formatSaleWhen(loan.createdAt).title"
+                        >{{ unitLabel(loan) }} · {{ formatSaleWhen(loan.createdAt).label }}</span
+                      >
+                      <span v-if="loanDecision(loan)" class="s-list__secondary">{{
+                        loanDecision(loan)
+                      }}</span>
+                    </button>
+                    <span class="s-list__end">
+                      <SBadge :tone="loanTone(loan.status)" size="sm">{{
                         formatSellerLoanStatusLabel(loan.status)
                       }}</SBadge>
                       <SBadge v-if="loan.soldUndoneAt" tone="warning" size="sm">Sold undone</SBadge>
                     </span>
-                    <span v-if="loanDecision(loan)" class="s-table__secondary">{{
-                      loanDecision(loan)
-                    }}</span>
-                  </td>
-                  <td class="s-table__actions" @click.stop @keydown.stop>
                     <SIconButton
                       v-if="loanHasMenu(loan)"
                       :label="`Actions for loan to ${loan.partyName}`"
@@ -252,24 +171,113 @@
                     >
                       <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
                     </SIconButton>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                  </div>
+                </li>
+              </ul>
+            </SCard>
 
-          <SPagination
-            :current-page="currentPage"
-            v-model:page-size="itemsPerPage"
-            :page-size-options="pageSizeOptions"
-            :total="filteredLoans.length"
-            label="Stock loans pagination"
-            @page-change="handlePageChange"
-          />
-        </template>
-      </section>
+            <!-- Tablet and desktop -->
+            <div class="s-table-wrap s-hide-sm">
+              <table class="s-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Borrower</th>
+                    <th scope="col">Items</th>
+                    <th scope="col" class="s-table__num">Units</th>
+                    <th scope="col">Lent</th>
+                    <th scope="col" class="s-hide-md">Closed</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="s-table__actions">
+                      <span class="ds-sr-only">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="loan in paginatedLoans"
+                    :key="loan.id"
+                    class="s-table__row--interactive"
+                    tabindex="0"
+                    :aria-label="`Open loan to ${loan.partyName}`"
+                    @click="openLoanDetails(loan)"
+                    @keydown.enter.self="openLoanDetails(loan)"
+                  >
+                    <td>
+                      <div class="s-table__inline">
+                        <SAvatar :name="loan.partyName" size="sm" />
+                        <span>
+                          <span class="s-table__primary">{{ loan.partyName }}</span>
+                          <span
+                            v-if="loan.partyPhone || loan.partyNotes"
+                            class="s-table__secondary"
+                          >
+                            {{ loan.partyPhone || loan.partyNotes }}
+                          </span>
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="s-table__secondary s-loan__items">{{
+                        loanItemNames(loan)
+                      }}</span>
+                    </td>
+                    <td class="s-table__num">{{ loan.lines.length }}</td>
+                    <td class="s-table__nowrap" :title="formatSaleWhen(loan.createdAt).title">
+                      {{ formatSaleWhen(loan.createdAt).label }}
+                    </td>
+                    <td
+                      class="s-hide-md s-table__nowrap"
+                      :title="formatSaleWhen(loanClosedAt(loan)).title || undefined"
+                    >
+                      <span v-if="loanClosedAt(loan)">{{
+                        formatSaleWhen(loanClosedAt(loan)).label
+                      }}</span>
+                      <span v-else class="s-table__muted">{{ EMPTY_CELL }}</span>
+                    </td>
+                    <td>
+                      <span class="s-loan__badges">
+                        <SBadge :tone="loanTone(loan.status)" dot>{{
+                          formatSellerLoanStatusLabel(loan.status)
+                        }}</SBadge>
+                        <SBadge v-if="loan.soldUndoneAt" tone="warning" size="sm"
+                          >Sold undone</SBadge
+                        >
+                      </span>
+                      <span v-if="loanDecision(loan)" class="s-table__secondary">{{
+                        loanDecision(loan)
+                      }}</span>
+                    </td>
+                    <td class="s-table__actions" @click.stop @keydown.stop>
+                      <SIconButton
+                        v-if="loanHasMenu(loan)"
+                        :label="`Actions for loan to ${loan.partyName}`"
+                        size="sm"
+                        :data-stock-loan-actions-anchor="loan.id"
+                        :disabled="loanActionBusyId === loan.id"
+                        aria-haspopup="menu"
+                        :aria-expanded="openLoanMenuId === loan.id"
+                        @click="toggleLoanMenu(loan.id)"
+                      >
+                        <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
+                      </SIconButton>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <SPagination
+              :current-page="currentPage"
+              v-model:page-size="itemsPerPage"
+              :page-size-options="pageSizeOptions"
+              :total="filteredLoans.length"
+              label="Stock loans pagination"
+              @page-change="handlePageChange"
+            />
+          </template>
+        </section>
+      </template>
     </template>
-
     <SellerLoanDetailsDrawer
       v-model="showLoanDetails"
       :loan="detailsLoan"
@@ -516,7 +524,12 @@
     </SDialog>
 
     <!-- Start a loan here: the form opens on "Pick the items to lend" -->
-    <CreateSellerLoanModal v-model="showLendDialog" @success="onLoanCreated" />
+    <CreateSellerLoanModal
+      v-model="showLendDialog"
+      :variant="isFormPage ? 'page' : 'drawer'"
+      :back="{ to: formPageBack, label: 'Stock lent out' }"
+      @success="onLoanCreated"
+    />
   </div>
 </template>
 
@@ -610,6 +623,8 @@ const canStartLoan = computed(
     can('sellerLoans', 'create') && canAccessSellerLoansPlan.value && !!storesStore.currentStoreId
 )
 const showLendDialog = ref(false)
+/** Desktop shows the new-entry form as a full page (?view=new). */
+const { isPage: isFormPage, back: formPageBack } = useRoutedFormPage(showLendDialog)
 
 async function onLoanCreated() {
   await sellerLoansStore.fetchSellerLoanOuts(true)

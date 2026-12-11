@@ -64,13 +64,24 @@ export const regions = [
 const PREFERENCES_KEY = 'userPreferences'
 const BASE_CURRENCY_KEY = 'baseCurrency'
 
-/** Always the full amount (₦7,000,000.00): money is never shortened or rounded. */
-function formatCurrencyIntl(amount: number, locale: string, currency: string): string {
+/**
+ * Always the full amount (₦7,000,000.00): money is never shortened or rounded. `wholeNoDecimals`
+ * (summary figures) leaves off ".00" when the amount has no kobo/cents, so ₦7,000,000 reads at a
+ * glance; any amount with a fraction still shows both decimals.
+ */
+function formatCurrencyIntl(
+  amount: number,
+  locale: string,
+  currency: string,
+  wholeNoDecimals = false
+): string {
+  const isWhole = Math.round(amount * 100) % 100 === 0
+  const digits = wholeNoDecimals && isWhole ? 0 : 2
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   }).format(amount)
 }
 
@@ -272,6 +283,8 @@ export const usePreferences = () => {
     options?: {
       showSymbol?: boolean
       fromCurrency?: string
+      /** Summary figures: drop ".00" on whole amounts (never rounds). */
+      wholeNoDecimals?: boolean
     }
   ) => {
     if (!import.meta.client) {
@@ -285,7 +298,7 @@ export const usePreferences = () => {
           ? 'de-DE'
           : 'en-US'
 
-      return formatCurrencyIntl(value, locale, preferences.value.currency)
+      return formatCurrencyIntl(value, locale, preferences.value.currency, options?.wholeNoDecimals)
     }
 
     const { showSymbol = true, fromCurrency } = options || {}
@@ -325,7 +338,7 @@ export const usePreferences = () => {
         ? 'de-DE'
         : 'en-US'
 
-    return formatCurrencyIntl(convertedValue, locale, targetCurrency)
+    return formatCurrencyIntl(convertedValue, locale, targetCurrency, options?.wholeNoDecimals)
   }
 
   // Format date

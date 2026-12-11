@@ -10,7 +10,7 @@
       <SStep
         :number="1"
         title="Who is paying?"
-        hint="The link is made out to them. Add their WhatsApp number to send it straight to their phone."
+        hint="Add a WhatsApp number to send the link straight to them."
         :done="customerName.trim().length > 0"
       >
         <div class="s-form-pair">
@@ -26,7 +26,7 @@
       <SStep
         :number="2"
         title="Choose a category"
-        hint="Items in stock from it will be listed next. You can switch categories to add more."
+        hint="Its items in stock are listed next."
         :done="!!selectedFolderId || cartCount > 0"
       >
         <SField label="Category">

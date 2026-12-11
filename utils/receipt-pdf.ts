@@ -75,6 +75,8 @@ const FAMILY_SEMI = 'StorvvSansSemi'
 
 type RGB = [number, number, number]
 const INK: RGB = [17, 17, 19]
+/** Deep navy for the top bar, table head and total band. */
+const NAVY: RGB = [16, 38, 84]
 const TEXT: RGB = [55, 55, 60]
 const MUTED: RGB = [113, 113, 122]
 const FAINT: RGB = [161, 161, 170]
@@ -247,14 +249,28 @@ export function renderReceiptPdf(pdf: jsPDF, data: ReceiptPdfData, fonts: Receip
     pdf.setLineWidth(width)
     pdf.line(x1, yy, x2, yy)
   }
-  const label = (value: string, x: number, yy: number, align: 'left' | 'right' = 'left') =>
+  const label = (
+    value: string,
+    x: number,
+    yy: number,
+    align: 'left' | 'right' = 'left',
+    ink: RGB = MUTED
+  ) =>
     text(value.toUpperCase(), x, yy, {
       size: 7,
       weight: 'semibold',
-      ink: MUTED,
+      ink,
       align,
       spacing: 0.25,
     })
+
+  // A navy bar across the top of every page
+  const topBar = () => {
+    pdf.setFillColor(NAVY[0], NAVY[1], NAVY[2])
+    pdf.rect(0, 0, W, 4, 'F')
+  }
+  topBar()
+  y = M + 4
 
   // ── Letterhead ─────────────────────────────────────────────────────────
   let leftX = M
@@ -282,7 +298,7 @@ export function renderReceiptPdf(pdf: jsPDF, data: ReceiptPdfData, fonts: Receip
     }
   }
 
-  text('RECEIPT', R, y + 5.5, { size: 22, weight: 'bold', ink: INK, align: 'right', spacing: 0.6 })
+  text('RECEIPT', R, y + 5.5, { size: 22, weight: 'bold', ink: NAVY, align: 'right', spacing: 0.6 })
   const status = STATUS_STYLE[data.status] ?? STATUS_STYLE.completed
   font('semibold')
   pdf.setFontSize(7.5)
@@ -298,8 +314,8 @@ export function renderReceiptPdf(pdf: jsPDF, data: ReceiptPdfData, fonts: Receip
   })
 
   y = Math.max(sy, y + 22) + 4
-  rule(y, INK, 0.6)
-  y += 8
+  rule(y, NAVY, 0.6)
+  y += 7
 
   // ── Receipt facts and who it's for ─────────────────────────────────────
   const when = formatDateTime(data.date)
@@ -332,47 +348,62 @@ export function renderReceiptPdf(pdf: jsPDF, data: ReceiptPdfData, fonts: Receip
         : [{ value: data.payment.method || 'Cash', strong: true }],
     },
   ]
-  let colBottom = y
-  cols.forEach((col, i) => {
-    const x = M + colW * i
-    label(col.title, x, y)
-    let cy = y + 5.5
-    for (const line of col.lines) {
-      for (const part of wrap(
+  // Lay the columns out first, so the panel behind them fits the tallest one
+  const laid = cols.map((col) => ({
+    title: col.title,
+    rows: col.lines.flatMap((line) =>
+      wrap(
         line.value,
-        colW - 6,
+        colW - 11,
         line.strong ? 10 : 9,
         line.strong ? 'semibold' : 'regular'
-      )) {
-        text(part, x, cy, {
-          size: line.strong ? 10 : 9,
-          weight: line.strong ? 'semibold' : 'regular',
-          ink: line.strong ? INK : TEXT,
-        })
-        cy += line.strong ? 5 : 4.4
-      }
+      ).map((part) => ({ part, strong: !!line.strong }))
+    ),
+  }))
+  const tallest = Math.max(
+    ...laid.map((col) => col.rows.reduce((sum, row) => sum + (row.strong ? 5 : 4.4), 0))
+  )
+  const panelH = 13 + tallest
+  pdf.setFillColor(BAND[0], BAND[1], BAND[2])
+  pdf.roundedRect(M, y, CW, panelH, 2.5, 2.5, 'F')
+  laid.forEach((col, i) => {
+    const x = M + colW * i + 6
+    if (i > 0) {
+      pdf.setDrawColor(RULE[0], RULE[1], RULE[2])
+      pdf.setLineWidth(0.3)
+      pdf.line(M + colW * i, y + 5, M + colW * i, y + panelH - 5)
     }
-    colBottom = Math.max(colBottom, cy)
+    label(col.title, x, y + 7, 'left', NAVY)
+    let cy = y + 12.5
+    for (const row of col.rows) {
+      text(row.part, x, cy, {
+        size: row.strong ? 10 : 9,
+        weight: row.strong ? 'semibold' : 'regular',
+        ink: row.strong ? INK : TEXT,
+      })
+      cy += row.strong ? 5 : 4.4
+    }
   })
-  y = colBottom + 6
+  y += panelH + 8
 
   // ── Items ──────────────────────────────────────────────────────────────
   const qtyX = M + CW * 0.55
   const unitX = M + CW * 0.765
   const nameW = CW * 0.47
   const tableHead = () => {
-    pdf.setFillColor(BAND[0], BAND[1], BAND[2])
-    pdf.roundedRect(M, y, CW, 8.5, 1.5, 1.5, 'F')
-    label('Item', M + 4, y + 5.5)
-    label('Qty', qtyX, y + 5.5, 'right')
-    label('Unit price', unitX, y + 5.5, 'right')
-    label('Amount', R - 4, y + 5.5, 'right')
-    y += 14.5
+    pdf.setFillColor(NAVY[0], NAVY[1], NAVY[2])
+    pdf.roundedRect(M, y, CW, 9, 1.5, 1.5, 'F')
+    const white: RGB = [255, 255, 255]
+    label('Item', M + 4, y + 5.8, 'left', white)
+    label('Qty', qtyX, y + 5.8, 'right', white)
+    label('Unit price', unitX, y + 5.8, 'right', white)
+    label('Amount', R - 4, y + 5.8, 'right', white)
+    y += 15.5
   }
   const footer = (page: number, pages: number) => {
     const fy = H - 14
-    rule(fy - 5)
-    text('Thank you for your business.', M, fy, { size: 8.5, weight: 'semibold', ink: INK })
+    rule(fy - 5, NAVY, 0.4)
+    text('Thank you for your business.', M, fy, { size: 8.5, weight: 'semibold', ink: NAVY })
     text(`Page ${page} of ${pages}`, R, fy, { size: 7.5, ink: FAINT, align: 'right' })
     const stamp = (data.generatedAt ?? new Date()).toLocaleDateString('en-GB', {
       day: 'numeric',
@@ -396,7 +427,8 @@ export function renderReceiptPdf(pdf: jsPDF, data: ReceiptPdfData, fonts: Receip
   const ensure = (needed: number, repeatHead = false) => {
     if (y + needed <= H - FOOTER_SPACE) return
     pdf.addPage()
-    y = M
+    topBar()
+    y = M + 4
     if (repeatHead) tableHead()
   }
 
@@ -473,8 +505,8 @@ export function renderReceiptPdf(pdf: jsPDF, data: ReceiptPdfData, fonts: Receip
     })
     ty += 6
   }
-  ty += 1
-  pdf.setFillColor(INK[0], INK[1], INK[2])
+  ty += 2.5
+  pdf.setFillColor(NAVY[0], NAVY[1], NAVY[2])
   pdf.roundedRect(totalsX, ty - 5.5, R - totalsX, 11, 2, 2, 'F')
   text(data.totals.totalLabel, totalsX + 4, ty + 1.6, {
     size: 10.5,
@@ -502,16 +534,25 @@ export function renderReceiptPdf(pdf: jsPDF, data: ReceiptPdfData, fonts: Receip
     ty += 6
   }
 
-  // Amount in words, beside the totals
+  // Amount in words, in a shaded card beside the totals
+  let wordsBottom = top + 20
   if (words) {
-    label('Amount in words', M, top + 3)
-    let wy = top + 8.5
-    for (const line of wrap(words, CW * 0.46, 9, 'semibold')) {
-      text(line, M, wy, { size: 9, weight: 'semibold', ink: INK })
+    const wordLines = wrap(words, CW * 0.46 - 14, 9, 'semibold')
+    const cardTop = top - 2
+    const cardH = 14 + (wordLines.length - 1) * 4.6
+    pdf.setFillColor(BAND[0], BAND[1], BAND[2])
+    pdf.roundedRect(M, cardTop, CW * 0.46, cardH, 2, 2, 'F')
+    pdf.setFillColor(NAVY[0], NAVY[1], NAVY[2])
+    pdf.roundedRect(M, cardTop, 1.4, cardH, 0.7, 0.7, 'F')
+    label('Amount in words', M + 6, top + 3.5, 'left', NAVY)
+    let wy = top + 9
+    for (const line of wordLines) {
+      text(line, M + 6, wy, { size: 9, weight: 'semibold', ink: INK })
       wy += 4.6
     }
+    wordsBottom = cardTop + cardH
   }
-  y = Math.max(ty, top + 20) + 6
+  y = Math.max(ty, wordsBottom) + 6
 
   // ── Trade-in received ─────────────────────────────────────────────────
   if (data.tradeIn) {
@@ -525,7 +566,9 @@ export function renderReceiptPdf(pdf: jsPDF, data: ReceiptPdfData, fonts: Receip
     label(
       `Trade-in received${data.tradeIn.category ? `  ·  ${data.tradeIn.category}` : ''}`,
       M + 6,
-      y + 6.5
+      y + 6.5,
+      'left',
+      NAVY
     )
     text(data.tradeIn.name, M + 6, y + 12, { size: 10.5, weight: 'semibold', ink: INK })
     let dy = y + 16.5
@@ -553,7 +596,7 @@ export function renderReceiptPdf(pdf: jsPDF, data: ReceiptPdfData, fonts: Receip
   for (const block of blocks) {
     const lines = wrap(block.text, CW, 8.5)
     ensure(8 + Math.min(lines.length, 3) * 4)
-    label(block.title, M, y)
+    label(block.title, M, y, 'left', NAVY)
     y += 5
     for (const line of lines) {
       ensure(4.5)

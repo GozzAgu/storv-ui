@@ -682,6 +682,7 @@
 
 <script setup lang="ts">
 import { receiptHasRefund, receiptRefundedAmount } from '~/utils/receipt-refunds'
+import { receiptSaleTotal } from '~/utils/receipt-balance'
 import {
   ref,
   computed,
@@ -969,7 +970,7 @@ const filteredReceipts = computed(() => {
 })
 
 const totalRevenue = computed(() => {
-  return filteredReceipts.value.reduce((sum, r) => sum + (r.total || 0), 0)
+  return filteredReceipts.value.reduce((sum, r) => sum + (receiptSaleTotal(r)), 0)
 })
 
 const totalSales = computed(() => {
@@ -1014,14 +1015,14 @@ const revenueChange = computed(() => {
       const receiptDate = r.date?.toDate ? r.date.toDate() : new Date(r.date)
       return receiptDate >= currentPeriodStart
     })
-    .reduce((sum, r) => sum + (r.total || 0), 0)
+    .reduce((sum, r) => sum + (receiptSaleTotal(r)), 0)
 
   const previousPeriodRevenue = receipts.value
     .filter((r) => {
       const receiptDate = r.date?.toDate ? r.date.toDate() : new Date(r.date)
       return receiptDate >= previousPeriodStart && receiptDate < previousPeriodEnd
     })
-    .reduce((sum, r) => sum + (r.total || 0), 0)
+    .reduce((sum, r) => sum + (receiptSaleTotal(r)), 0)
 
   if (previousPeriodRevenue === 0) return 0
   return ((currentPeriodRevenue - previousPeriodRevenue) / previousPeriodRevenue) * 100
@@ -1081,7 +1082,7 @@ const topCustomers = computed(() => {
         totalSpent: 0,
       }
       existing.orders += 1
-      existing.totalSpent += receipt.total || 0
+      existing.totalSpent += receiptSaleTotal(receipt)
       customerMap.set(receipt.customerEmail, existing)
     }
   })
@@ -1240,7 +1241,7 @@ const paymentMethodBreakdown = computed(() => {
     const label = raw ? raw.charAt(0).toUpperCase() + raw.slice(1) : 'Other'
     const row = map.get(raw) || { label, count: 0, revenue: 0 }
     row.count += 1
-    row.revenue += r.total || 0
+    row.revenue += receiptSaleTotal(r)
     map.set(raw, row)
   })
   const total = completedReceiptsInPeriod.value.length || 1
@@ -1296,7 +1297,7 @@ const topFoldersBySales = computed(() => {
 })
 
 const totalPeriodSales = computed(() =>
-  completedReceiptsInPeriod.value.reduce((s, r) => s + (r.total || 0), 0)
+  completedReceiptsInPeriod.value.reduce((s, r) => s + (receiptSaleTotal(r)), 0)
 )
 
 const peakHourRevenue = computed(() => {
@@ -1333,7 +1334,7 @@ const recentReturns = computed(() =>
         id: r.id,
         receiptNumber: r.receiptNumber,
         date: d,
-        amount: r.total || 0,
+        amount: receiptSaleTotal(r),
         reason: getRefundReason(r),
       }
     })
@@ -1846,7 +1847,7 @@ const salesByHour = computed(() => {
     const h = d.getHours()
     const slot = byHour[h]
     if (slot) {
-      slot.revenue += r.total || 0
+      slot.revenue += receiptSaleTotal(r)
       slot.count += 1
     }
   })
@@ -1861,7 +1862,7 @@ const salesByDayOfWeek = computed(() => {
     const dayIndex = d.getDay()
     const slot = byDay[dayIndex]
     if (slot) {
-      slot.revenue += r.total || 0
+      slot.revenue += receiptSaleTotal(r)
       slot.count += 1
     }
   })
@@ -1905,7 +1906,7 @@ const heatmapSeries = computed(() => {
     const dayIndex = d.getDay()
     const hour = d.getHours()
     const row = dayHourRevenue[dayIndex]
-    if (row && row[hour] !== undefined) row[hour] += r.total || 0
+    if (row && row[hour] !== undefined) row[hour] += receiptSaleTotal(r)
   })
   return DAY_NAMES.map((name, dayIndex) => {
     const row = dayHourRevenue[dayIndex]
@@ -2140,7 +2141,7 @@ const revenueChartSeries = computed(() => {
           const receiptDate = r.date?.toDate ? r.date.toDate() : new Date(r.date)
           return receiptDate.toDateString() === date.toDateString()
         })
-        .reduce((sum, r) => sum + (r.total || 0), 0)
+        .reduce((sum, r) => sum + (receiptSaleTotal(r)), 0)
       data.push(dayRevenue)
     }
   } else if (selectedPeriod.value === 'weekly') {
@@ -2156,7 +2157,7 @@ const revenueChartSeries = computed(() => {
           const receiptDate = r.date?.toDate ? r.date.toDate() : new Date(r.date)
           return receiptDate >= weekStart && receiptDate < date
         })
-        .reduce((sum, r) => sum + (r.total || 0), 0)
+        .reduce((sum, r) => sum + (receiptSaleTotal(r)), 0)
       data.push(weekRevenue)
     }
   } else {
@@ -2172,7 +2173,7 @@ const revenueChartSeries = computed(() => {
           const receiptDate = r.date?.toDate ? r.date.toDate() : new Date(r.date)
           return receiptDate >= monthStart && receiptDate <= monthEnd
         })
-        .reduce((sum, r) => sum + (r.total || 0), 0)
+        .reduce((sum, r) => sum + (receiptSaleTotal(r)), 0)
       data.push(monthRevenue)
     }
   }

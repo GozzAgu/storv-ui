@@ -7,6 +7,7 @@
   <div v-else :class="['ds-root s-shell', effectiveSidebarCollapsed ? 's-shell--collapsed' : '']">
     <a class="s-skip-link" href="#main-content">Skip to content</a>
     <ShellSidebar
+      :inert="!isLgUp && !mobileNavOpen"
       :sections="shellNavSections"
       :footer-items="shellFooterNav"
       :is-active="isShellNavActive"
@@ -15,7 +16,9 @@
       :home-to="dashPath('')"
       :logo-src="sidebarLogoSrc"
       :version="appVersion"
+      :mobile-open="mobileNavOpen"
       @toggle-collapse="toggleSidebar"
+      @navigate="mobileNavOpen = false"
     >
       <template v-if="showBranchSwitcher || currentStore" #branch>
         <ShellBranchSwitcher
@@ -27,7 +30,12 @@
     </ShellSidebar>
 
     <div class="s-shell__main">
-      <ShellTopBar :title="shellPageTitle" @search="openGlobalSearch()">
+      <ShellTopBar
+        :title="shellPageTitle"
+        :menu-open="mobileNavOpen"
+        @search="openGlobalSearch()"
+        @menu="mobileNavOpen = !mobileNavOpen"
+      >
         <template v-if="showBranchSwitcher || currentStore" #lead>
           <ShellBranchSwitcher
             :interactive="showBranchSwitcher"
@@ -74,11 +82,15 @@
       </main>
     </div>
 
-    <ShellBottomNav
-      :items="shellBottomNav"
-      :more-sections="shellMoreSections"
-      :is-active="isShellNavActive"
-    />
+    <!-- Phones and tablets: the sidebar slides in over the page instead of a bottom bar -->
+    <Transition name="s-scrim">
+      <div
+        v-if="mobileNavOpen && !isLgUp"
+        class="s-shell__scrim"
+        aria-hidden="true"
+        @click="mobileNavOpen = false"
+      />
+    </Transition>
 
     <ClientOnly>
       <GrowthPromptsHost />
@@ -131,14 +143,11 @@ import ShellTopBar from '~/components/shell/ShellTopBar.vue'
 import ShellBranchSwitcher from '~/components/shell/ShellBranchSwitcher.vue'
 import ShellNotifications from '~/components/shell/ShellNotifications.vue'
 import ShellUserMenu from '~/components/shell/ShellUserMenu.vue'
-import ShellBottomNav from '~/components/shell/ShellBottomNav.vue'
 import ShellPullToRefresh from '~/components/shell/ShellPullToRefresh.vue'
 import ShellPageSkeleton from '~/components/shell/ShellPageSkeleton.vue'
 import {
   SHELL_BRANCHES_NAV_NAME,
   SHELL_CUSTOMERS_NAV_NAME,
-  buildShellBottomNav,
-  buildShellMoreSections,
   buildShellFooterNav,
   buildShellNavSections,
   SHELL_PAGE_TITLE_KEY,
@@ -363,10 +372,25 @@ const shellNavSource = computed<ShellNavSourceItem[]>(() => {
 
 const shellNavSections = computed(() => buildShellNavSections(shellNavSource.value))
 const shellFooterNav = computed(() => buildShellFooterNav(shellNavSource.value))
-const shellBottomNav = computed(() => buildShellBottomNav(shellNavSource.value))
-const shellMoreSections = computed(() => buildShellMoreSections(shellNavSource.value))
 
 const route = useRoute()
+
+/** Below lg the sidebar is a slide-in menu, opened from the top bar. */
+const mobileNavOpen = ref(false)
+watch(
+  () => route.fullPath,
+  () => {
+    mobileNavOpen.value = false
+  }
+)
+watch(isLgUp, (wide) => {
+  if (wide) mobileNavOpen.value = false
+})
+function closeMobileNavOnEscape(event: KeyboardEvent) {
+  if (event.key === 'Escape' && mobileNavOpen.value) mobileNavOpen.value = false
+}
+onMounted(() => window.addEventListener('keydown', closeMobileNavOnEscape))
+onUnmounted(() => window.removeEventListener('keydown', closeMobileNavOnEscape))
 const { basePath, dashPath, isDemoDashboard, matchesDashboardPath } = useDashboardPaths()
 useDemoConversionNudge()
 
@@ -383,6 +407,8 @@ const onCustomersTab = computed(
 )
 
 function isShellNavActive(item: ShellNavItem | ShellNavSourceItem) {
+  // The New sale page (/sales/new) belongs to Sales
+  if (matchesDashboardPath(route.path, '/sales')) return item.name === 'Sales'
   if (item.name === SHELL_CUSTOMERS_NAV_NAME) {
     return onCustomersTab.value || matchesDashboardPath(route.path, '/customers')
   }

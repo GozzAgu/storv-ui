@@ -62,7 +62,7 @@
       <SStep
         :number="2"
         title="What are they looking for?"
-        hint="Link an item from your stock if you have it, so you can see it when you follow up."
+        hint="Optional: link an item from your stock."
         :done="productStepDone"
       >
         <SField label="Product interest" required>
@@ -96,7 +96,7 @@
       <SStep
         :number="3"
         title="Add the details"
-        hint="Where the lead came from, what it could be worth, and anything to remember."
+        hint="Source, value and notes."
       >
         <div class="s-form-pair">
           <SField label="Estimated value" hint="Optional">

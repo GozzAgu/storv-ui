@@ -1,5 +1,5 @@
 <template>
-  <div class="s-c s-kind-picker">
+  <div ref="rootEl" class="s-c s-kind-picker">
     <div class="s-kind-picker__current" aria-live="polite">
       <span class="s-kind-picker__current-icon" aria-hidden="true">
         <component :is="categoryKindIcon(selected?.id)" :size="20" :stroke-width="1.75" />
@@ -10,21 +10,79 @@
           {{
             selected
               ? suggested
-                ? 'Suggested from the name. Pick another if it is wrong.'
+                ? 'Suggested from the name. Change it if it is wrong.'
                 : selected.group
               : 'The icon shows on this category and on your storefront.'
           }}
         </span>
       </span>
+      <SButton
+        v-if="selected && !choosing"
+        ref="changeBtn"
+        size="sm"
+        class="s-kind-picker__change"
+        @click="openChooser"
+      >
+        Change
+      </SButton>
+      <SButton
+        v-else-if="selected && choosing"
+        size="sm"
+        variant="ghost"
+        class="s-kind-picker__change"
+        @click="closeChooser"
+      >
+        Done
+      </SButton>
     </div>
 
     <SSearch
+      v-if="choosing"
       v-model="query"
       placeholder="Search, e.g. perfumes, cement, phones"
       label="Search category types"
     />
 
+    <!-- The usual picks first; the full grid is one tap away -->
     <div
+      v-if="quickMode"
+      class="s-kind-picker__quick"
+      role="radiogroup"
+      :aria-label="`${ariaLabel}: common types`"
+    >
+      <button
+        v-for="kind in quickKinds"
+        :key="kind.id"
+        type="button"
+        role="radio"
+        class="s-kind s-kind--chip"
+        :data-kind="kind.id"
+        :aria-checked="kind.id === modelValue"
+        @click="choose(kind.id)"
+      >
+        <span class="s-kind__icon" aria-hidden="true">
+          <component :is="categoryKindIcon(kind.id)" :size="18" :stroke-width="1.75" />
+        </span>
+        <span class="s-kind__label">{{ kind.short }}</span>
+      </button>
+      <button type="button" class="s-kind s-kind--chip s-kind--more" @click="showAllTypes">
+        <span class="s-kind__label">More types</span>
+        <ChevronDown :size="16" :stroke-width="2" aria-hidden="true" />
+      </button>
+    </div>
+
+    <button
+      v-if="choosing && showAll && !query.trim()"
+      type="button"
+      class="s-kind-picker__less"
+      @click="showFewerTypes"
+    >
+      Fewer types
+      <ChevronUp :size="16" :stroke-width="2" aria-hidden="true" />
+    </button>
+
+    <div
+      v-if="choosing && !quickMode"
       ref="listEl"
       class="s-kind-picker__list"
       role="radiogroup"
@@ -68,9 +126,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { Check } from '~/icons'
+import { computed, nextTick, ref, watch } from 'vue'
+import { Check, ChevronDown, ChevronUp } from '~/icons'
 import SSearch from '~/components/s/SSearch.vue'
+import SButton from '~/components/s/SButton.vue'
 import {
   CATEGORY_KIND_GROUPS,
   getCategoryKind,
@@ -93,6 +152,58 @@ const emit = defineEmits<{ 'update:modelValue': [string] }>()
 
 const query = ref('')
 const listEl = ref<HTMLElement | null>(null)
+const changeBtn = ref<{ $el?: HTMLElement } | null>(null)
+
+/**
+ * The full grid shows only while choosing. Once a type is set (picked, or suggested from the
+ * name) it folds to the chosen type with a Change button, so the long list never needs its
+ * own scroll area inside the drawer or page.
+ */
+const choosing = ref(!props.modelValue)
+const rootEl = ref<HTMLElement | null>(null)
+
+/** Common shop types shown as quick picks before the full list. Short labels fit one line. */
+const QUICK_KINDS: Array<{ id: string; short: string }> = [
+  { id: 'phones', short: 'Phones' },
+  { id: 'clothing', short: 'Clothing' },
+  { id: 'food', short: 'Groceries' },
+  { id: 'beauty', short: 'Beauty' },
+  { id: 'electronics', short: 'Electronics' },
+  { id: 'building', short: 'Building materials' },
+]
+const quickKinds = QUICK_KINDS.filter((k) => getCategoryKind(k.id))
+const showAll = ref(false)
+/** Quick picks while choosing with an empty search; typing searches the full list. */
+const quickMode = computed(() => choosing.value && !showAll.value && !query.value.trim())
+
+/** Back to the quick picks from the full list, keeping focus on the More types chip. */
+async function showFewerTypes() {
+  showAll.value = false
+  await nextTick()
+  rootEl.value?.querySelector<HTMLElement>('.s-kind--more')?.focus()
+}
+
+async function showAllTypes() {
+  showAll.value = true
+  await nextTick()
+  focusKind(focusId.value)
+}
+
+async function openChooser() {
+  // Changing away from a less common type starts on the full list, where it is
+  showAll.value = !!props.modelValue && !QUICK_KINDS.some((k) => k.id === props.modelValue)
+  choosing.value = true
+  await nextTick()
+  focusKind(focusId.value)
+}
+
+async function closeChooser() {
+  query.value = ''
+  showAll.value = false
+  choosing.value = false
+  await nextTick()
+  changeBtn.value?.$el?.focus()
+}
 
 const selected = computed(() => getCategoryKind(props.modelValue))
 
@@ -114,6 +225,7 @@ const focusId = computed(() => {
 
 function choose(id: string) {
   emit('update:modelValue', id)
+  void closeChooser()
 }
 
 function clearAndChoose(id: string) {
@@ -123,7 +235,7 @@ function clearAndChoose(id: string) {
 
 function focusKind(id: string | undefined) {
   if (!id) return
-  listEl.value?.querySelector<HTMLElement>(`[data-kind="${id}"]`)?.focus()
+  rootEl.value?.querySelector<HTMLElement>(`[data-kind="${id}"]`)?.focus()
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -142,18 +254,14 @@ function onKeydown(event: KeyboardEvent) {
   focusKind(next)
 }
 
-/** Scroll only the list (not the drawer) when the choice is out of view, e.g. a suggestion. */
-async function revealSelected() {
-  await nextTick()
-  const list = listEl.value
-  const tile = list?.querySelector<HTMLElement>(`[data-kind="${props.modelValue}"]`)
-  if (!list || !tile) return
-  const listBox = list.getBoundingClientRect()
-  const tileBox = tile.getBoundingClientRect()
-  if (tileBox.top >= listBox.top && tileBox.bottom <= listBox.bottom) return
-  list.scrollTop += tileBox.top - listBox.top - list.clientHeight / 2 + tile.clientHeight / 2
-}
-
-onMounted(revealSelected)
-watch(() => props.modelValue, revealSelected)
+// A type suggested from the name folds the list too; clearing the type opens it again
+watch(
+  () => props.modelValue,
+  (value) => {
+    if (!value) choosing.value = true
+    else if (!query.value && !listEl.value?.contains(document.activeElement)) {
+      choosing.value = false
+    }
+  }
+)
 </script>

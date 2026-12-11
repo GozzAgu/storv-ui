@@ -1,9 +1,16 @@
 <template>
-  <SDialog
-    :open="modelValue"
-    title="Inventory timeline"
-    :description="itemDisplayName"
-    size="md"
+  <component
+    :is="inline ? 'div' : SDialog"
+    v-bind="
+      inline
+        ? { class: 's-item-history' }
+        : {
+            open: modelValue,
+            title: 'Inventory timeline',
+            description: itemDisplayName,
+            size: 'md',
+          }
+    "
     @update:open="(v: boolean) => emit('update:modelValue', v)"
   >
     <SEmptyState
@@ -45,7 +52,7 @@
         </div>
       </li>
     </ol>
-  </SDialog>
+  </component>
 </template>
 
 <script setup lang="ts">
@@ -71,6 +78,8 @@ import { usePreferences } from '~/composables/usePreferences'
 
 const props = defineProps<{
   modelValue: boolean
+  /** Render just the timeline, without the dialog (the Product details page). */
+  inline?: boolean
   item: InventoryItem | null
   /** Folder (e.g. warehouse) name for "Assigned to [name]" timeline entry */
   folderName?: string | null

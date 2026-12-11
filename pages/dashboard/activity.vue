@@ -97,7 +97,11 @@
           <SCard flush class="s-only-sm">
             <ul class="s-list">
               <li v-for="log in paginatedLogs" :key="log.id">
-                <SHoverCard :label="`Details: ${displayEntityName(log)}`" :width="440">
+                <SHoverCard
+                  :label="`Details: ${displayEntityName(log)}`"
+                  :width="440"
+                  open-on="click"
+                >
                   <template #trigger>
                     <span class="s-list__item s-activity__row">
                       <SAvatar :name="log.userDisplayName" size="sm" />
@@ -124,7 +128,7 @@
             </ul>
           </SCard>
 
-          <!-- Tablet and desktop: grouped by day; point at an event for the details card -->
+          <!-- Tablet and desktop: grouped by day; click an event for its details card -->
           <div class="s-table-wrap s-hide-sm">
             <table class="s-table s-activity-table">
               <thead>
@@ -140,7 +144,7 @@
                 </tr>
                 <tr v-for="log in group.logs" :key="log.id">
                   <td>
-                    <SHoverCard :label="`Details: ${displayEntityName(log)}`">
+                    <SHoverCard :label="`Details: ${displayEntityName(log)}`" open-on="click">
                       <template #trigger>
                         <span class="s-activity-table__event">
                           <span class="s-activity-table__icon" aria-hidden="true">

@@ -1,5 +1,5 @@
 <template>
-  <div class="ds-root s-c s-page s-profile">
+  <div v-if="!isProfilePage" class="ds-root s-c s-page s-profile">
     <SPageHeader
       title="Profile"
       description="Your photo, business details, preferences, and security."
@@ -254,7 +254,9 @@
             </div>
             <div>
               <dt>Warranty policy</dt>
-              <dd class="s-profile__wrap">{{ receiptPoliciesForm.warrantyPolicy || 'Not set' }}</dd>
+              <dd class="s-profile__wrap">
+                {{ receiptPoliciesForm.warrantyPolicy || 'Not set' }}
+              </dd>
             </div>
           </dl>
         </SCard>
@@ -456,95 +458,103 @@
     </div>
   </div>
 
-  <SDialog
-    v-model:open="showEditProfileModal"
-    :title="isStaff ? 'Staff profile' : 'Business profile'"
-    size="lg"
-    @update:open="(open: boolean) => !open && cancelEditing('personal')"
+  <!-- Business profile: its own page on desktop; the dialog teleports, so the wrapper only lays out the page -->
+  <div
+    :class="{ 'ds-root s-c s-page': isProfilePage }"
+    :style="isProfilePage ? undefined : 'display: contents'"
   >
-    <form id="profile-edit-form" class="s-form" @submit.prevent="savePersonalInfoAndCloseModal">
-      <template v-if="!isStaff">
-        <SInput
-          v-model="profileData.businessName"
-          label="Business name"
-          :disabled="!isEditingPersonalInfo"
-          placeholder="Your business or store name"
-        />
-        <div class="s-form-pair">
+    <component
+      :is="isProfilePage ? SPageFlow : SDialog"
+      :back="isProfilePage ? { to: profilePageBack, label: 'Profile' } : undefined"
+      v-model:open="showEditProfileModal"
+      :title="isStaff ? 'Staff profile' : 'Business profile'"
+      size="lg"
+      @update:open="(open: boolean) => !open && cancelEditing('personal')"
+    >
+      <form id="profile-edit-form" class="s-form" @submit.prevent="savePersonalInfoAndCloseModal">
+        <template v-if="!isStaff">
           <SInput
-            v-model="profileData.email"
-            type="email"
-            label="Email"
-            autocomplete="email"
+            v-model="profileData.businessName"
+            label="Business name"
             :disabled="!isEditingPersonalInfo"
-            placeholder="Enter email"
+            placeholder="Your business or store name"
           />
-          <SInput
-            v-model="profileData.phone"
-            type="tel"
-            label="Phone"
-            autocomplete="tel"
+          <div class="s-form-pair">
+            <SInput
+              v-model="profileData.email"
+              type="email"
+              label="Email"
+              autocomplete="email"
+              :disabled="!isEditingPersonalInfo"
+              placeholder="Enter email"
+            />
+            <SInput
+              v-model="profileData.phone"
+              type="tel"
+              label="Phone"
+              autocomplete="tel"
+              :disabled="!isEditingPersonalInfo"
+              placeholder="Business phone"
+            />
+          </div>
+          <STextarea
+            v-model="profileData.bio"
+            label="Bio"
+            :rows="3"
             :disabled="!isEditingPersonalInfo"
-            placeholder="Business phone"
+            placeholder="Tell customers about your business"
           />
-        </div>
-        <STextarea
-          v-model="profileData.bio"
-          label="Bio"
-          :rows="3"
-          :disabled="!isEditingPersonalInfo"
-          placeholder="Tell customers about your business"
-        />
+        </template>
+        <template v-else>
+          <div class="s-form-pair">
+            <SInput
+              v-model="profileData.firstName"
+              label="First name"
+              autocomplete="given-name"
+              :disabled="!isEditingPersonalInfo"
+              placeholder="First name"
+            />
+            <SInput
+              v-model="profileData.lastName"
+              label="Last name"
+              autocomplete="family-name"
+              :disabled="!isEditingPersonalInfo"
+              placeholder="Last name"
+            />
+          </div>
+          <div class="s-form-pair">
+            <SInput
+              v-model="profileData.email"
+              type="email"
+              label="Email"
+              autocomplete="email"
+              :disabled="!isEditingPersonalInfo"
+              placeholder="Work email"
+            />
+            <SInput
+              v-model="profileData.phone"
+              type="tel"
+              label="Phone"
+              autocomplete="tel"
+              :disabled="!isEditingPersonalInfo"
+              placeholder="Phone"
+            />
+          </div>
+          <STextarea
+            v-model="profileData.bio"
+            label="Bio"
+            :rows="3"
+            :disabled="!isEditingPersonalInfo"
+            placeholder="Optional note"
+          />
+        </template>
+      </form>
+      <template #footer>
+        <SButton @click="cancelEditProfileModal">Cancel</SButton>
+        <SButton variant="primary" type="submit" form="profile-edit-form">Save</SButton>
       </template>
-      <template v-else>
-        <div class="s-form-pair">
-          <SInput
-            v-model="profileData.firstName"
-            label="First name"
-            autocomplete="given-name"
-            :disabled="!isEditingPersonalInfo"
-            placeholder="First name"
-          />
-          <SInput
-            v-model="profileData.lastName"
-            label="Last name"
-            autocomplete="family-name"
-            :disabled="!isEditingPersonalInfo"
-            placeholder="Last name"
-          />
-        </div>
-        <div class="s-form-pair">
-          <SInput
-            v-model="profileData.email"
-            type="email"
-            label="Email"
-            autocomplete="email"
-            :disabled="!isEditingPersonalInfo"
-            placeholder="Work email"
-          />
-          <SInput
-            v-model="profileData.phone"
-            type="tel"
-            label="Phone"
-            autocomplete="tel"
-            :disabled="!isEditingPersonalInfo"
-            placeholder="Phone"
-          />
-        </div>
-        <STextarea
-          v-model="profileData.bio"
-          label="Bio"
-          :rows="3"
-          :disabled="!isEditingPersonalInfo"
-          placeholder="Optional note"
-        />
-      </template>
-    </form>
-    <template #footer>
-      <SButton @click="cancelEditProfileModal">Cancel</SButton>
-      <SButton variant="primary" type="submit" form="profile-edit-form">Save</SButton>
-    </template>
-  </SDialog>
+    </component>
+  </div>
 
   <SDialog
     v-model:open="showReceiptPoliciesModal"
@@ -1028,6 +1038,7 @@
 <script setup lang="ts">
 import { friendlyDisplayMessage } from '~/utils/friendly-error'
 import SDialog from '~/components/s/SDialog.vue'
+import SPageFlow from '~/components/s/SPageFlow.vue'
 import { ref, reactive, watch, onMounted, computed } from 'vue'
 import type { Component } from 'vue'
 import {
@@ -1117,6 +1128,16 @@ useHead({
 })
 
 const showEditProfileModal = ref(false)
+/** Desktop edits the business profile on its own page (?view=profile). */
+const { isPage: isProfilePage, back: profilePageBack } = useRoutedFormPage(
+  showEditProfileModal,
+  'profile',
+  { fromUrl: false }
+)
+// Leaving the page by its back link or browser Back drops unsaved edits, like closing the dialog
+watch(showEditProfileModal, (open) => {
+  if (!open && isEditingPersonalInfo.value) cancelEditing('personal')
+})
 const showReceiptPoliciesModal = ref(false)
 const showRolesModal = ref(false)
 

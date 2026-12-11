@@ -50,7 +50,7 @@
       <div class="s-receipt-doc__totals">
         <div class="s-receipt-doc__grand s-receipt-doc__grand--plain">
           <span>Total</span>
-          <span>{{ formatCurrency(receipt.total) }}</span>
+          <span>{{ formatCurrency(receiptSaleTotal(receipt)) }}</span>
         </div>
       </div>
     </section>
@@ -65,6 +65,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { Receipt } from '~/stores/receipts'
+import { receiptSaleTotal } from '~/utils/receipt-balance'
 import { maskPhone } from '~/utils/mask-phone'
 
 const props = defineProps<{

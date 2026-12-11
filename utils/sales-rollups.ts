@@ -13,7 +13,7 @@
  * shop's time zone, so a summary never depends on the time zone of whichever phone reads it.
  */
 import type { Receipt } from '~/stores/receipts'
-import { receiptBalanceDue, roundMoney } from '~/utils/receipt-balance'
+import { receiptBalanceDue, receiptSaleTotal, roundMoney } from '~/utils/receipt-balance'
 import { receiptHasRefund, receiptRefundedAmount } from '~/utils/receipt-refunds'
 import { collectedOn, isSale, tendersOf } from '~/utils/day-sales-summary'
 
@@ -21,7 +21,7 @@ import { collectedOn, isSale, tendersOf } from '~/utils/day-sales-summary'
 export const SALES_TIME_ZONE = 'Africa/Lagos'
 
 /** Bump when the summary shape or rules change: stores rebuild their summaries on next refresh. */
-export const SALES_ROLLUP_VERSION = 1
+export const SALES_ROLLUP_VERSION = 2
 
 /** Months keep their best sellers only, so a month's summary stays small. */
 export const ROLLUP_MONTH_PRODUCT_CAP = 300
@@ -236,7 +236,7 @@ export function addReceiptToRollup(rollup: SalesRollup, receipt: Receipt): void 
 
   if (receipt.status === 'completed') {
     rollup.completedCount += 1
-    rollup.completedRevenue += num(receipt.total)
+    rollup.completedRevenue += receiptSaleTotal(receipt)
     for (const item of receipt.items ?? []) {
       const name = String(item.itemName ?? '')
       const quantity = num(item.quantity)
@@ -251,7 +251,7 @@ export function addReceiptToRollup(rollup: SalesRollup, receipt: Receipt): void 
 
   if (isSale(receipt)) {
     rollup.saleCount += 1
-    rollup.sold += num(receipt.total)
+    rollup.sold += receiptSaleTotal(receipt)
     rollup.collected += collectedOn(receipt)
     if (receipt.status === 'balance_due') rollup.owed += receiptBalanceDue(receipt)
     for (const tender of tendersOf(receipt)) {

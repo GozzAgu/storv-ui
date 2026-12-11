@@ -875,7 +875,7 @@ watch(showCustomerInfo, async (open) => {
 })
 const discountReason = ref('')
 const hasAnyDiscount = computed(() => cartItems.value.some((ci) => (ci.discountAmount || 0) > 0))
-const { canManageCommissions, isStoreOwner, canEditReceipts } = usePermissions()
+const { canManageCommissions, isStoreOwner, canEditReceipts, can } = usePermissions()
 const salesApi = useSalesApi()
 const canApproveSales = computed(() => isStoreOwner.value || canEditReceipts.value)
 const approvalOpen = ref(false)
@@ -1275,6 +1275,10 @@ const completeSale = async () => {
 
 /** Sends the sale to the server (or queues it offline); `approval` comes from the PIN dialog. */
 async function submitQuickSale(approval?: SaleApproval) {
+  if (!can('receipts', 'create')) {
+    showErrorToast('You don’t have permission to record sales.')
+    return
+  }
   if (isProcessing.value) return
   isProcessing.value = true
   approvalError.value = null
@@ -1311,10 +1315,8 @@ async function submitQuickSale(approval?: SaleApproval) {
       },
       {
         approval,
-        summary: `${units} item${units === 1 ? '' : 's'} · ${formatCurrency(
-          cartTotal.value + commission
-        )}`,
-        clientTotal: Math.round((cartTotal.value + commission) * 100) / 100,
+        summary: `${units} item${units === 1 ? '' : 's'} · ${formatCurrency(cartTotal.value)}`,
+        clientTotal: Math.round(cartTotal.value * 100) / 100,
       }
     )
     approvalOpen.value = false
@@ -1454,7 +1456,8 @@ const completeSaleLocally = async () => {
       date: new Date(),
       items: receiptItems,
       itemsCount: sale.itemsCount,
-      total: sale.cartTotal + sale.commission,
+      total: sale.cartTotal,
+      commissionExcluded: true,
       paymentMethod: sale.useSplitPayment ? 'Split Payment' : sale.paymentMethod || 'Cash',
       status: 'completed' as const,
       notes: 'Quick Sale',

@@ -4,8 +4,14 @@ import { ref, onMounted, onUnmounted } from 'vue'
  * Client-only `matchMedia('(min-width: Xpx)')`. False on SSR / before mount.
  * Use 1024 for Tailwind `lg`.
  */
-export function useMinWidthQuery(minWidthPx: number) {
-  const matches = ref(false)
+export function useMinWidthQuery(minWidthPx: number, options: { readNow?: boolean } = {}) {
+  // readNow: read the width during setup on the client (only for client-rendered pages, where
+  // there is no server HTML to mismatch), so route handling at setup sees the real width.
+  const matches = ref(
+    options.readNow === true &&
+      import.meta.client &&
+      window.matchMedia(`(min-width: ${minWidthPx}px)`).matches
+  )
   let mq: MediaQueryList | null = null
   let onChange: (() => void) | null = null
 

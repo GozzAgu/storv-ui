@@ -1,5 +1,7 @@
 <template>
-  <SDialog
+  <component
+    :is="props.variant === 'page' ? SPageFlow : SDialog"
+    :back="props.variant === 'page' ? props.back : undefined"
     :open="open"
     placement="right"
     size="md"
@@ -93,7 +95,7 @@
         <SStep
           :number="2"
           title="Who are you sending it back to?"
-          hint="The supplier you bought it from. Add their invoice or waybill number if you have it."
+          hint="Who you bought it from."
           :done="supplierName.trim().length > 0"
         >
           <SField label="Supplier" required>
@@ -181,12 +183,13 @@
         @primary="submit"
       />
     </template>
-  </SDialog>
+  </component>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import SDialog from '~/components/s/SDialog.vue'
+import SPageFlow from '~/components/s/SPageFlow.vue'
 import SDialogActions from '~/components/s/SDialogActions.vue'
 import SField from '~/components/s/SField.vue'
 import SForm from '~/components/s/SForm.vue'
@@ -209,6 +212,9 @@ import { snapshotStockItemDetails, stockItemDetailSummary } from '~/utils/stock-
  * from the Supplier returns page, where the user picks the category and item.
  */
 const props = defineProps<{
+  /** 'page' shows this as a full page (the list page's ?view=new on desktop). */
+  variant?: 'drawer' | 'page'
+  back?: { to: string; label: string }
   open: boolean
   item?: InventoryItem | null
   /** A customer return waiting for inspection, decided as "return to supplier". */

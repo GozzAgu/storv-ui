@@ -1,6 +1,6 @@
 /*
- * Application shell (web and Capacitor native): sidebar rail, top bar, phone bottom bar,
- * shared popovers. Safe-area insets keep chrome clear of the notch and home indicator.
+ * Application shell (web and Capacitor native): sidebar rail, top bar, shared popovers.
+ * Below 1024px the rail slides in from the left. Safe-area insets keep chrome clear of the notch.
  */
 
 /* Shell chrome inherits type from its own components, not the legacy global text-size rule. */
@@ -52,7 +52,7 @@ html:has(.s-shell.ds-root) body {
   width: 100%;
   min-width: 0;
   padding: var(--s-space-2) var(--s-space-2)
-    calc(var(--s-bottomnav-h) + var(--s-bottomnav-offset) + var(--s-space-2));
+    max(var(--s-space-3), env(safe-area-inset-bottom, 0px));
 }
 
 @media (min-width: 640px) {
@@ -159,21 +159,38 @@ html:has(.s-shell.ds-root) body {
 }
 
 /* ── Sidebar ───────────────────────────────────────────────────────────── */
-/* Desktop only: below lg the bottom bar and its expanded grid carry navigation, and the
-   branch switcher moves into the top bar. */
+/* Below 1024px it is a slide-in menu. The branch switcher also stays in the top bar there. */
 
 .s-sidebar {
   position: fixed;
   inset-block: 0;
   left: 0;
   z-index: var(--s-z-nav);
-  display: none;
+  display: flex;
   flex-direction: column;
   width: var(--s-rail-w);
   background: var(--s-surface);
   border-right: 1px solid var(--s-border);
   font-family: var(--s-font-sans);
   transition: width var(--s-duration-slow) var(--s-ease);
+}
+
+@media (max-width: 1023px) {
+  .s-sidebar {
+    top: calc(var(--s-topbar-h) + env(safe-area-inset-top, 0px));
+    z-index: calc(var(--s-z-overlay) + 1);
+    border-right: 0;
+    transform: translateX(-100%);
+    transition: transform var(--s-duration-slow) var(--s-ease);
+  }
+
+  .s-sidebar--open {
+    transform: translateX(0);
+  }
+
+  .s-shell:has(.s-sidebar--open) .s-topbar {
+    z-index: calc(var(--s-z-overlay) + 2);
+  }
 }
 
 .s-sidebar--collapsed {
@@ -305,6 +322,16 @@ html:has(.s-shell.ds-root) body {
 @media (min-width: 1024px) {
   .s-sidebar__meta {
     display: flex;
+  }
+}
+
+@media (max-width: 1023px) {
+  .s-sidebar__meta {
+    display: flex;
+  }
+
+  .s-sidebar__collapse {
+    display: none;
   }
 }
 
@@ -632,6 +659,63 @@ html:has(.s-shell.ds-root) body {
 }
 
 /* ── Top bar ───────────────────────────────────────────────────────────── */
+
+.s-topbar__menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--s-touch);
+  height: var(--s-touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--s-radius);
+  background: transparent;
+  color: var(--s-text);
+  cursor: pointer;
+}
+
+.s-topbar__menu:hover {
+  background: var(--s-surface-hover);
+}
+
+.s-topbar__menu:focus-visible {
+  outline: none;
+  box-shadow: var(--s-focus-ring);
+}
+
+@media (min-width: 1024px) {
+  .s-topbar__menu {
+    display: none;
+  }
+}
+
+.s-shell__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--s-z-overlay);
+  background: var(--s-scrim);
+}
+
+.s-scrim-enter-active,
+.s-scrim-leave-active {
+  transition: opacity var(--s-duration) var(--s-ease);
+}
+
+.s-scrim-enter-from,
+.s-scrim-leave-to {
+  opacity: 0;
+}
+
+html:has(.s-sidebar--open) {
+  overflow: hidden;
+}
+
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  .s-sidebar {
+    transition: none;
+  }
+}
 
 .s-topbar {
   position: sticky;

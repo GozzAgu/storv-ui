@@ -61,7 +61,7 @@ describe('usePermissions for branch admins', () => {
     const p = await perms()
     expect(p.isAdmin.value).toBe(true)
     expect(p.canManageStaff.value).toBe(true)
-    expect(p.canCreateStaff.value).toBe(true)
+    expect(p.canCreateStaff.value).toBe(false)
     expect(p.canEditStaffPermissions.value).toBe(true)
     expect(p.can('products', 'delete')).toBe(true)
     expect(p.can('multiStoreSync', 'edit')).toBe(false)
@@ -145,6 +145,31 @@ describe('usePermissions for branch admins', () => {
     expect(p.canManageStaffMember({ authUid: 'admin2', admin: true })).toBe(true)
     expect(p.hasAdminGrant('dataExport')).toBe(true)
     expect(p.canDeleteReceipts.value).toBe(true)
+    expect(p.canCreate.value).toBe(true)
+    expect(p.canCreateStaff.value).toBe(true)
+  })
+
+  it('does not let staff record a sale when receipts access is none', async () => {
+    staffMember.value = {
+      authUid: 'staff1',
+      admin: false,
+      permissions: {
+        ...FULL_STAFF_PERMISSIONS,
+        receipts: {
+          view: false,
+          create: false,
+          edit: false,
+          delete: false,
+          refund: false,
+          correctPrice: false,
+          withdraw: false,
+        },
+      },
+    }
+    const p = await perms()
+    expect(p.can('receipts', 'view')).toBe(false)
+    expect(p.can('receipts', 'create')).toBe(false)
+    expect(p.canCreate.value).toBe(false)
   })
 
   it('leaves only viewing when the plan makes the store view only, owner included', async () => {

@@ -1,5 +1,7 @@
 <template>
-  <SDialog
+  <component
+    :is="props.variant === 'page' ? SPageFlow : SDialog"
+    :back="props.variant === 'page' ? props.back : undefined"
     placement="right"
     :open="props.modelValue"
     @update:open="(value: boolean) => emit('update:modelValue', value)"
@@ -41,11 +43,12 @@
         @primary="handleSubmit"
       />
     </template>
-  </SDialog>
+  </component>
 </template>
 
 <script setup lang="ts">
 import SDialog from '~/components/s/SDialog.vue'
+import SPageFlow from '~/components/s/SPageFlow.vue'
 import SDialogActions from '~/components/s/SDialogActions.vue'
 import SField from '~/components/s/SField.vue'
 import SForm from '~/components/s/SForm.vue'
@@ -62,6 +65,9 @@ import { friendlyErrorMessage } from '~/utils/friendly-error'
 import type { Department } from '~/composables/useDepartments'
 
 interface Props {
+  /** 'page' shows it as a full page (desktop); the default is a drawer. */
+  variant?: 'drawer' | 'page'
+  back?: { to: string; label: string }
   modelValue: boolean
   department?: Department | null
   storeId?: string | null

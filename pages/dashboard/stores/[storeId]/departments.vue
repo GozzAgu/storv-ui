@@ -1,285 +1,190 @@
 <template>
   <div class="ds-root s-c s-page s-team">
-    <SPageHeader title="Team">
-      <template #eyebrow>
-        <span class="s-page-header__eyebrow s-team__branch">
-          {{ store?.name || 'Branch' }}
-          <SBadge v-if="store && currentStore?.id === store.id" tone="success" size="sm"
-            >Current branch</SBadge
-          >
-        </span>
-      </template>
-      <template #description>
-        Departments group your staff and decide which inventory they can see. Open one to manage its
-        people and roles.
-      </template>
-      <template v-if="canManageDepartments" #actions>
-        <SButton
-          variant="primary"
-          :disabled="!canAddDepartmentForStore"
-          :title="canAddDepartmentForStore ? undefined : departmentLimitMessage"
-          @click="openCreateDepartmentModal"
-        >
-          <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
-          New department
-        </SButton>
-      </template>
-    </SPageHeader>
-
-    <p
-      v-if="canManageDepartments && !canAddDepartmentForStore && departmentLimitMessage"
-      class="s-notice"
-    >
-      {{ departmentLimitMessage }}
-    </p>
-
-    <FullAccessStaffCard v-if="userStore.isSuperAdmin" :store-id="storeId" />
-
-    <SCard v-if="departmentsStore.error && !departmentsStore.loading">
-      <SEmptyState title="Couldn't load departments" :description="departmentsStore.error">
-        <template #icon><TriangleAlert :size="24" :stroke-width="1.75" /></template>
-        <template #actions>
-          <SButton @click="handleRetryFetch">
-            <template #leading
-              ><RotateCw :size="16" :stroke-width="1.75" aria-hidden="true"
-            /></template>
-            Try again
-          </SButton>
+    <template v-if="!isDepartmentPage">
+      <SPageHeader title="Team">
+        <template #eyebrow>
+          <span class="s-page-header__eyebrow s-team__branch">
+            {{ store?.name || 'Branch' }}
+            <SBadge v-if="store && currentStore?.id === store.id" tone="success" size="sm"
+              >Current branch</SBadge
+            >
+          </span>
         </template>
-      </SEmptyState>
-    </SCard>
-
-    <SCard v-else-if="listPending" flush aria-busy="true">
-      <ul class="s-list" aria-label="Loading departments">
-        <li v-for="i in 6" :key="i" class="s-list__item" aria-hidden="true">
-          <SSkeleton width="32px" height="32px" />
-          <div class="s-list__main">
-            <SSkeleton width="35%" height="14px" />
-            <SSkeleton width="20%" height="12px" />
-          </div>
-          <SSkeleton width="56px" height="14px" />
-        </li>
-      </ul>
-    </SCard>
-
-    <SCard v-else-if="storeDepartments.length === 0">
-      <SEmptyState
-        title="No departments yet"
-        description="Create a department such as Sales or Warehouse, then add staff to it. Each department can have its own roster and inventory access."
-      >
-        <template #icon><Building2 :size="24" :stroke-width="1.75" /></template>
+        <template #description>
+          Departments group your staff and decide which inventory they can see. Open one to manage
+          its people and roles.
+        </template>
         <template v-if="canManageDepartments" #actions>
           <SButton
             variant="primary"
             :disabled="!canAddDepartmentForStore"
+            :title="canAddDepartmentForStore ? undefined : departmentLimitMessage"
             @click="openCreateDepartmentModal"
           >
             <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
             New department
           </SButton>
         </template>
-      </SEmptyState>
-    </SCard>
+      </SPageHeader>
 
-    <template v-else>
-      <dl class="s-metrics">
-        <div v-for="metric in teamMetrics" :key="metric.key" class="s-metrics__item">
-          <dt class="s-metrics__label">{{ metric.label }}</dt>
-          <dd class="s-metrics__value" :class="metric.tone && `s-metrics__value--${metric.tone}`">
-            {{ metric.value }}
-          </dd>
-        </div>
-      </dl>
+      <p
+        v-if="canManageDepartments && !canAddDepartmentForStore && departmentLimitMessage"
+        class="s-notice"
+      >
+        {{ departmentLimitMessage }}
+      </p>
 
-      <section class="s-table-card s-dept-table" aria-label="Departments">
-        <div class="s-table-card__head">
-          <STabs
-            v-if="inactiveDepartmentsCount > 0"
-            v-model="departmentFilter"
-            :tabs="departmentFilterTabs"
-            label="Department status"
-          />
+      <FullAccessStaffCard v-if="userStore.isSuperAdmin" :store-id="storeId" />
 
-          <div
-            v-if="canManageDepartments && selectedDepartmentsForBulk.length > 0"
-            class="s-toolbar s-toolbar--selection"
-            role="region"
-            aria-label="Bulk actions"
-          >
-            <SCheckbox
-              :model-value="allDepartmentsOnPageSelected"
-              :label="`${selectedDepartmentsForBulk.length} selected`"
-              @update:model-value="setSelectAllDepartmentsBulk"
+      <SCard v-if="departmentsStore.error && !departmentsStore.loading">
+        <SEmptyState title="Couldn't load departments" :description="departmentsStore.error">
+          <template #icon><TriangleAlert :size="24" :stroke-width="1.75" /></template>
+          <template #actions>
+            <SButton @click="handleRetryFetch">
+              <template #leading
+                ><RotateCw :size="16" :stroke-width="1.75" aria-hidden="true"
+              /></template>
+              Try again
+            </SButton>
+          </template>
+        </SEmptyState>
+      </SCard>
+
+      <SCard v-else-if="listPending" flush aria-busy="true">
+        <ul class="s-list" aria-label="Loading departments">
+          <li v-for="i in 6" :key="i" class="s-list__item" aria-hidden="true">
+            <SSkeleton width="32px" height="32px" />
+            <div class="s-list__main">
+              <SSkeleton width="35%" height="14px" />
+              <SSkeleton width="20%" height="12px" />
+            </div>
+            <SSkeleton width="56px" height="14px" />
+          </li>
+        </ul>
+      </SCard>
+
+      <SCard v-else-if="storeDepartments.length === 0">
+        <SEmptyState
+          title="No departments yet"
+          description="Create a department such as Sales or Warehouse, then add staff to it. Each department can have its own roster and inventory access."
+        >
+          <template #icon><Building2 :size="24" :stroke-width="1.75" /></template>
+          <template v-if="canManageDepartments" #actions>
+            <SButton
+              variant="primary"
+              :disabled="!canAddDepartmentForStore"
+              @click="openCreateDepartmentModal"
+            >
+              <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
+              New department
+            </SButton>
+          </template>
+        </SEmptyState>
+      </SCard>
+
+      <template v-else>
+        <dl class="s-metrics">
+          <div v-for="metric in teamMetrics" :key="metric.key" class="s-metrics__item">
+            <dt class="s-metrics__label">{{ metric.label }}</dt>
+            <dd class="s-metrics__value" :class="metric.tone && `s-metrics__value--${metric.tone}`">
+              {{ metric.value }}
+            </dd>
+          </div>
+        </dl>
+
+        <section class="s-table-card s-dept-table" aria-label="Departments">
+          <div class="s-table-card__head">
+            <STabs
+              v-if="inactiveDepartmentsCount > 0"
+              v-model="departmentFilter"
+              :tabs="departmentFilterTabs"
+              label="Department status"
             />
-            <div class="s-toolbar__end">
-              <SButton variant="ghost" size="sm" @click="selectedDepartmentsForBulk = []"
-                >Clear</SButton
-              >
-              <SButton variant="danger" size="sm" @click="openBulkDeleteDepartmentsModal">
-                <template #leading
-                  ><Trash2 :size="14" :stroke-width="2" aria-hidden="true"
-                /></template>
-                Delete
-              </SButton>
+
+            <div
+              v-if="canManageDepartments && selectedDepartmentsForBulk.length > 0"
+              class="s-toolbar s-toolbar--selection"
+              role="region"
+              aria-label="Bulk actions"
+            >
+              <SCheckbox
+                :model-value="allDepartmentsOnPageSelected"
+                :label="`${selectedDepartmentsForBulk.length} selected`"
+                @update:model-value="setSelectAllDepartmentsBulk"
+              />
+              <div class="s-toolbar__end">
+                <SButton variant="ghost" size="sm" @click="selectedDepartmentsForBulk = []"
+                  >Clear</SButton
+                >
+                <SButton variant="danger" size="sm" @click="openBulkDeleteDepartmentsModal">
+                  <template #leading
+                    ><Trash2 :size="14" :stroke-width="2" aria-hidden="true"
+                  /></template>
+                  Delete
+                </SButton>
+              </div>
+            </div>
+            <div v-else class="s-toolbar">
+              <SSearch
+                v-model="searchQuery"
+                class="s-toolbar__search"
+                placeholder="Search departments"
+                label="Search departments by name, type or manager"
+              />
+              <p class="s-dept-table__count" aria-live="polite">
+                {{ filteredDepartments.length }}
+                {{ filteredDepartments.length === 1 ? 'department' : 'departments' }}
+              </p>
             </div>
           </div>
-          <div v-else class="s-toolbar">
-            <SSearch
-              v-model="searchQuery"
-              class="s-toolbar__search"
-              placeholder="Search departments"
-              label="Search departments by name, type or manager"
-            />
-            <p class="s-dept-table__count" aria-live="polite">
-              {{ filteredDepartments.length }}
-              {{ filteredDepartments.length === 1 ? 'department' : 'departments' }}
-            </p>
-          </div>
-        </div>
 
-        <SCard v-if="paginatedDepartments.length === 0">
-          <SEmptyState
-            :title="searchQuery ? 'No departments found' : `No ${departmentFilter} departments`"
-            :description="
-              searchQuery ? 'Try a different name, type or manager.' : 'Try another status.'
-            "
-          >
-            <template #icon><SearchX :size="24" :stroke-width="1.75" /></template>
-            <template #actions>
-              <SButton @click="resetFilters">Show all departments</SButton>
-            </template>
-          </SEmptyState>
-        </SCard>
-
-        <template v-else>
-          <!-- Phone -->
-          <SCard flush class="s-only-sm">
-            <ul class="s-list">
-              <li v-for="department in paginatedDepartments" :key="department.id">
-                <div class="s-list__item">
-                  <SCheckbox
-                    v-if="canManageDepartments"
-                    :model-value="isDepartmentSelected(department)"
-                    :aria-label="`Select ${department.name}`"
-                    @update:model-value="
-                      (checked) => toggleDepartmentSelection(department, checked)
-                    "
-                  />
-                  <span class="s-dept-table__mark" aria-hidden="true">
-                    {{ nameInitials(department.name) }}
-                  </span>
-                  <button
-                    type="button"
-                    class="s-list__main s-list__hit"
-                    @click="navigateToDepartment(department.id)"
-                  >
-                    <span class="s-list__primary">{{ department.name }}</span>
-                    <span class="s-list__secondary">{{ departmentSummary(department) }}</span>
-                  </button>
-                  <span class="s-list__end">
-                    <span class="s-list__value">{{ staffLabel(department) }}</span>
-                    <SBadge v-if="department.isActive === false" tone="warning" size="sm"
-                      >Inactive</SBadge
-                    >
-                  </span>
-                  <SIconButton
-                    v-if="canManageDepartments"
-                    label="Department actions"
-                    size="sm"
-                    :data-department-actions-anchor="department.id"
-                    aria-haspopup="menu"
-                    :aria-expanded="openDepartmentMenuId === department.id"
-                    @click="toggleDepartmentMenu(department.id)"
-                  >
-                    <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
-                  </SIconButton>
-                </div>
-              </li>
-            </ul>
+          <SCard v-if="paginatedDepartments.length === 0">
+            <SEmptyState
+              :title="searchQuery ? 'No departments found' : `No ${departmentFilter} departments`"
+              :description="
+                searchQuery ? 'Try a different name, type or manager.' : 'Try another status.'
+              "
+            >
+              <template #icon><SearchX :size="24" :stroke-width="1.75" /></template>
+              <template #actions>
+                <SButton @click="resetFilters">Show all departments</SButton>
+              </template>
+            </SEmptyState>
           </SCard>
 
-          <!-- Tablet and desktop -->
-          <div class="s-table-wrap s-hide-sm">
-            <table class="s-table">
-              <thead>
-                <tr>
-                  <th v-if="canManageDepartments" scope="col" class="s-table__check">
+          <template v-else>
+            <!-- Phone -->
+            <SCard flush class="s-only-sm">
+              <ul class="s-list">
+                <li v-for="department in paginatedDepartments" :key="department.id">
+                  <div class="s-list__item">
                     <SCheckbox
-                      :model-value="allDepartmentsOnPageSelected"
-                      aria-label="Select all departments"
-                      @update:model-value="setSelectAllDepartmentsBulk"
-                    />
-                  </th>
-                  <th scope="col">Department</th>
-                  <th scope="col" class="s-hide-md">Type</th>
-                  <th scope="col">Staff</th>
-                  <th scope="col" class="s-hide-md">Manager</th>
-                  <th scope="col">Status</th>
-                  <th scope="col" class="s-hide-lg">Last updated</th>
-                  <th v-if="canManageDepartments" scope="col" class="s-table__actions">
-                    <span class="ds-sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="department in paginatedDepartments"
-                  :key="department.id"
-                  class="s-table__row--interactive"
-                  :class="{ 's-table__row--selected': isDepartmentSelected(department) }"
-                  tabindex="0"
-                  @click="navigateToDepartment(department.id)"
-                  @keydown.enter.self="navigateToDepartment(department.id)"
-                >
-                  <td v-if="canManageDepartments" class="s-table__check" @click.stop>
-                    <SCheckbox
+                      v-if="canManageDepartments"
                       :model-value="isDepartmentSelected(department)"
                       :aria-label="`Select ${department.name}`"
                       @update:model-value="
                         (checked) => toggleDepartmentSelection(department, checked)
                       "
                     />
-                  </td>
-                  <td>
-                    <div class="s-team__cell">
-                      <span class="s-dept-table__mark" aria-hidden="true">
-                        {{ nameInitials(department.name) }}
-                      </span>
-                      <span class="s-team__cell-text">
-                        <span class="s-table__primary">{{ department.name }}</span>
-                        <span v-if="department.description?.trim()" class="s-table__secondary">
-                          {{ department.description }}
-                        </span>
-                      </span>
-                    </div>
-                  </td>
-                  <td class="s-hide-md">
-                    <span class="s-dept-table__type">{{
-                      formatDepartmentTypeLabel(department.departmentType)
-                    }}</span>
-                  </td>
-                  <td class="s-dept-table__staff">{{ staffLabel(department) }}</td>
-                  <td class="s-hide-md">
-                    <span v-if="department.manager?.trim()" class="s-dept-table__manager">
-                      <SAvatar :name="department.manager" size="sm" />
-                      {{ department.manager }}
+                    <span class="s-dept-table__mark" aria-hidden="true">
+                      {{ nameInitials(department.name) }}
                     </span>
-                    <span v-else class="s-table__muted">Unassigned</span>
-                  </td>
-                  <td>
-                    <SBadge :tone="department.isActive === false ? 'warning' : 'success'" dot>
-                      {{ department.isActive === false ? 'Inactive' : 'Active' }}
-                    </SBadge>
-                  </td>
-                  <td class="s-hide-lg s-table__muted s-table__nowrap">
-                    {{
-                      formatCategoryDate(department.updatedAt) ??
-                      formatCategoryDate(department.createdAt) ??
-                      EMPTY_CELL
-                    }}
-                  </td>
-                  <td v-if="canManageDepartments" class="s-table__actions" @click.stop>
+                    <button
+                      type="button"
+                      class="s-list__main s-list__hit"
+                      @click="navigateToDepartment(department.id)"
+                    >
+                      <span class="s-list__primary">{{ department.name }}</span>
+                      <span class="s-list__secondary">{{ departmentSummary(department) }}</span>
+                    </button>
+                    <span class="s-list__end">
+                      <span class="s-list__value">{{ staffLabel(department) }}</span>
+                      <SBadge v-if="department.isActive === false" tone="warning" size="sm"
+                        >Inactive</SBadge
+                      >
+                    </span>
                     <SIconButton
+                      v-if="canManageDepartments"
                       label="Department actions"
                       size="sm"
                       :data-department-actions-anchor="department.id"
@@ -289,24 +194,120 @@
                     >
                       <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
                     </SIconButton>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                  </div>
+                </li>
+              </ul>
+            </SCard>
 
-          <SPagination
-            :current-page="currentPage"
-            v-model:page-size="itemsPerPage"
-            :page-size-options="pageSizeOptions"
-            :total="filteredDepartments.length"
-            label="Departments pagination"
-            @page-change="handlePageChange"
-          />
-        </template>
-      </section>
+            <!-- Tablet and desktop -->
+            <div class="s-table-wrap s-hide-sm">
+              <table class="s-table">
+                <thead>
+                  <tr>
+                    <th v-if="canManageDepartments" scope="col" class="s-table__check">
+                      <SCheckbox
+                        :model-value="allDepartmentsOnPageSelected"
+                        aria-label="Select all departments"
+                        @update:model-value="setSelectAllDepartmentsBulk"
+                      />
+                    </th>
+                    <th scope="col">Department</th>
+                    <th scope="col" class="s-hide-md">Type</th>
+                    <th scope="col">Staff</th>
+                    <th scope="col" class="s-hide-md">Manager</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="s-hide-lg">Last updated</th>
+                    <th v-if="canManageDepartments" scope="col" class="s-table__actions">
+                      <span class="ds-sr-only">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="department in paginatedDepartments"
+                    :key="department.id"
+                    class="s-table__row--interactive"
+                    :class="{ 's-table__row--selected': isDepartmentSelected(department) }"
+                    tabindex="0"
+                    @click="navigateToDepartment(department.id)"
+                    @keydown.enter.self="navigateToDepartment(department.id)"
+                  >
+                    <td v-if="canManageDepartments" class="s-table__check" @click.stop>
+                      <SCheckbox
+                        :model-value="isDepartmentSelected(department)"
+                        :aria-label="`Select ${department.name}`"
+                        @update:model-value="
+                          (checked) => toggleDepartmentSelection(department, checked)
+                        "
+                      />
+                    </td>
+                    <td>
+                      <div class="s-team__cell">
+                        <span class="s-dept-table__mark" aria-hidden="true">
+                          {{ nameInitials(department.name) }}
+                        </span>
+                        <span class="s-team__cell-text">
+                          <span class="s-table__primary">{{ department.name }}</span>
+                          <span v-if="department.description?.trim()" class="s-table__secondary">
+                            {{ department.description }}
+                          </span>
+                        </span>
+                      </div>
+                    </td>
+                    <td class="s-hide-md">
+                      <span class="s-dept-table__type">{{
+                        formatDepartmentTypeLabel(department.departmentType)
+                      }}</span>
+                    </td>
+                    <td class="s-dept-table__staff">{{ staffLabel(department) }}</td>
+                    <td class="s-hide-md">
+                      <span v-if="department.manager?.trim()" class="s-dept-table__manager">
+                        <SAvatar :name="department.manager" size="sm" />
+                        {{ department.manager }}
+                      </span>
+                      <span v-else class="s-table__muted">Unassigned</span>
+                    </td>
+                    <td>
+                      <SBadge :tone="department.isActive === false ? 'warning' : 'success'" dot>
+                        {{ department.isActive === false ? 'Inactive' : 'Active' }}
+                      </SBadge>
+                    </td>
+                    <td class="s-hide-lg s-table__muted s-table__nowrap">
+                      {{
+                        formatCategoryDate(department.updatedAt) ??
+                        formatCategoryDate(department.createdAt) ??
+                        EMPTY_CELL
+                      }}
+                    </td>
+                    <td v-if="canManageDepartments" class="s-table__actions" @click.stop>
+                      <SIconButton
+                        label="Department actions"
+                        size="sm"
+                        :data-department-actions-anchor="department.id"
+                        aria-haspopup="menu"
+                        :aria-expanded="openDepartmentMenuId === department.id"
+                        @click="toggleDepartmentMenu(department.id)"
+                      >
+                        <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
+                      </SIconButton>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <SPagination
+              :current-page="currentPage"
+              v-model:page-size="itemsPerPage"
+              :page-size-options="pageSizeOptions"
+              :total="filteredDepartments.length"
+              label="Departments pagination"
+              @page-change="handlePageChange"
+            />
+          </template>
+        </section>
+      </template>
     </template>
-
     <SMenu
       :open="Boolean(openDepartmentMenuId && departmentForOpenMenu && departmentMenuFixedStyle)"
       :style="departmentMenuFixedStyle"
@@ -376,6 +377,8 @@
     />
 
     <DepartmentModal
+      :variant="isDepartmentPage ? 'page' : 'drawer'"
+      :back="{ to: departmentPageBack, label: 'Team' }"
       v-model="showDepartmentModal"
       :department="editingDepartment"
       :storeId="storeId"
@@ -423,7 +426,7 @@ import FullAccessStaffCard from '~/components/departments/FullAccessStaffCard.vu
 
 definePageMeta({
   layout: 'dashboard',
-  middleware: 'auth',
+  middleware: ['auth', 'owner'],
   ssr: false,
 })
 
@@ -437,6 +440,11 @@ useHead({
 const EMPTY_CELL = '-'
 
 const showDepartmentModal = ref(false)
+const { isPage: isDepartmentPage, back: departmentPageBack } = useRoutedFormPage(
+  showDepartmentModal,
+  'department',
+  { fromUrl: false }
+)
 const editingDepartment = ref<Department | null>(null)
 
 // Bulk delete departments

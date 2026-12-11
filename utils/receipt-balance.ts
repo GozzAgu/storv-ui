@@ -20,11 +20,31 @@ export function receiptAmountPaid(receipt: Pick<Receipt, 'amountPaid' | 'payment
   return roundMoney(receipt.payments.reduce((s, p) => s + (p.amount || 0), 0))
 }
 
-export function receiptBalanceDue(
-  receipt: Pick<Receipt, 'total' | 'amountPaid' | 'balanceDue' | 'payments'>
+/**
+ * What the customer paid for the goods, and what the shop's sales figures count.
+ * A commission is money the shop owes someone else. Older sales folded it into `total`;
+ * new sales set `commissionExcluded` and keep it off the total.
+ */
+export function receiptSaleTotal(
+  receipt: Pick<Receipt, 'total' | 'commissionAmount' | 'commissionExcluded'>
 ): number {
-  if (typeof receipt.balanceDue === 'number') return receipt.balanceDue
-  return computeBalanceDue(receipt.total, receiptAmountPaid(receipt))
+  const total = Number(receipt.total) || 0
+  if (receipt.commissionExcluded) return roundMoney(total)
+  const commission = Number(receipt.commissionAmount) || 0
+  if (commission <= 0) return roundMoney(total)
+  return roundMoney(Math.max(0, total - commission))
+}
+
+export function receiptBalanceDue(
+  receipt: Pick<
+    Receipt,
+    'total' | 'amountPaid' | 'balanceDue' | 'payments' | 'commissionAmount' | 'commissionExcluded'
+  >
+): number {
+  const commission = Number(receipt.commissionAmount) || 0
+  const folded = !receipt.commissionExcluded && commission > 0
+  if (!folded && typeof receipt.balanceDue === 'number') return receipt.balanceDue
+  return computeBalanceDue(receiptSaleTotal(receipt), receiptAmountPaid(receipt))
 }
 
 export function isBalanceDueReceipt(receipt: Pick<Receipt, 'status'>): boolean {

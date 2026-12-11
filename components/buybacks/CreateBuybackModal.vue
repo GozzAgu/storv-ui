@@ -1,5 +1,7 @@
 <template>
-  <SDialog
+  <component
+    :is="props.variant === 'page' ? SPageFlow : SDialog"
+    :back="props.variant === 'page' ? props.back : undefined"
     placement="right"
     :open="modelValue"
     title="Record a trade-in"
@@ -16,7 +18,7 @@
       <SStep
         :number="1"
         title="Who is selling the item?"
-        hint="Their name goes on the trade-in record. Phone and email help if you need to reach them later."
+        hint="Their name goes on the trade-in record."
         :done="customerDone"
       >
         <SField label="Customer name" required>
@@ -52,7 +54,7 @@
       <SStep
         :number="2"
         title="Describe the item"
-        hint="Pick its category first. The details that category needs will appear below."
+        hint="Its details appear once you pick a category."
         :done="itemDone"
       >
         <SField label="Inventory category" required>
@@ -148,11 +150,12 @@
         @primary="submit"
       />
     </template>
-  </SDialog>
+  </component>
 </template>
 
 <script setup lang="ts">
 import SDialog from '~/components/s/SDialog.vue'
+import SPageFlow from '~/components/s/SPageFlow.vue'
 import SDialogActions from '~/components/s/SDialogActions.vue'
 import SField from '~/components/s/SField.vue'
 import SForm from '~/components/s/SForm.vue'
@@ -171,6 +174,9 @@ import { useInventoryItemCaptureForm } from '~/composables/useInventoryItemCaptu
 import { useAppToast } from '~/composables/useAppToast'
 
 const props = defineProps<{
+  /** 'page' shows this as a full page (the list page's ?view=new on desktop). */
+  variant?: 'drawer' | 'page'
+  back?: { to: string; label: string }
   modelValue: boolean
 }>()
 

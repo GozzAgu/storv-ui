@@ -6,7 +6,8 @@
 
 :root {
   /*
-   * Color: neutrals. ONE scale per theme, with a faint cool cast like the marketing site. Every grey
+   * Color: neutrals. ONE scale per theme: a cool grey with a faint blue cast (navy in dark mode). Stronger soft blue
+   * (--s-tint-bg in brand.css) is kept for things that mean something: notes, previews, selections. Every grey
    * (or, in dark mode, every black) in the app is one of these four steps, so the same role always
    * has the same colour wherever it appears:
    *   canvas  the page, the side menu and the top bar
@@ -14,10 +15,10 @@
    *   fill    fields, chips, tab tracks, the current page in the menu, hover on raised things
    *   fill-2  hover on a fill, lines and rules
    */
-  --s-canvas: #f3f4f7;
+  --s-canvas: #f0f3f9;
   --s-raised: #ffffff;
-  --s-fill: #eceef2;
-  --s-fill-2: #e3e6eb;
+  --s-fill: #e9edf5;
+  --s-fill-2: #dfe4ee;
 
   --s-bg: var(--s-canvas);
   --s-surface: var(--s-raised);
@@ -201,10 +202,10 @@
 
 html.dark {
   /* The same four steps, near-black with the same faint cool cast */
-  --s-canvas: #0b0c10;
-  --s-raised: #17191f;
-  --s-fill: #20232b;
-  --s-fill-2: #2a2e37;
+  --s-canvas: #0b0d14;
+  --s-raised: #161a24;
+  --s-fill: #1e2330;
+  --s-fill-2: #282e3d;
 
   --s-bg: var(--s-canvas);
   --s-surface: var(--s-raised);

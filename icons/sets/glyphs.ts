@@ -74,6 +74,7 @@ export default {
   Circle: [{ d: circle(12, 12, 9) }],
   Ellipsis: [dot(5.5, 12), dot(12, 12), dot(18.5, 12)],
   EllipsisVertical: [dot(12, 5.5), dot(12, 12), dot(12, 18.5)],
+  GripVertical: [dot(9, 5.5), dot(9, 12), dot(9, 18.5), dot(15, 5.5), dot(15, 12), dot(15, 18.5)],
   Menu: [{ d: 'M4 6.5h16M4 12h16M4 17.5h16' }],
   List: [dot(4.5, 6.5), dot(4.5, 12), dot(4.5, 17.5), { d: 'M9 6.5h11.5M9 12h11.5M9 17.5h11.5' }],
   ListChecks: [{ d: 'm3.5 6.5 2 2 4-4m-6 11 2 2 4-4M13 6.5h7.5M13 12h7.5M13 17.5h7.5' }],
@@ -99,7 +100,9 @@ export default {
       outline: true,
     },
   ],
-  Pause: [{ d: rrect(6, 4.5, 4, 15, 1.5) + rrect(14, 4.5, 4, 15, 1.5), tone: 'soft', outline: true }],
+  Pause: [
+    { d: rrect(6, 4.5, 4, 15, 1.5) + rrect(14, 4.5, 4, 15, 1.5), tone: 'soft', outline: true },
+  ],
   ToggleRight: [
     { d: rrect(2.5, 6, 19, 12, 6), tone: 'soft', outline: true },
     { d: circle(15.5, 12, 3), tone: 'fill', outline: true },
@@ -122,22 +125,20 @@ export default {
       d: 'M11 6.5H7.5a4 4 0 0 0-4 4V19a1.5 1.5 0 0 0 1.5 1.5h8.5a4 4 0 0 0 4-4V13M15 3.5h5.5V9M20.5 3.5 11 13',
     },
   ],
-  Download: [
-    { d: TRAY + 'Z', tone: 'soft' },
-    { d: TRAY + 'M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5' },
-  ],
-  Upload: [
-    { d: TRAY + 'Z', tone: 'soft' },
-    { d: TRAY + 'M12 14.5v-11M7.5 8 12 3.5 16.5 8' },
-  ],
+  Download: [{ d: TRAY + 'Z', tone: 'soft' }, { d: TRAY + 'M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5' }],
+  Upload: [{ d: TRAY + 'Z', tone: 'soft' }, { d: TRAY + 'M12 14.5v-11M7.5 8 12 3.5 16.5 8' }],
   CloudUpload: [
     { d: 'M7 16.5a4 4 0 0 1-.4-8 6 6 0 0 1 11.5 1.2 3.5 3.5 0 0 1-.6 6.8Z', tone: 'soft' },
-    { d: 'M8.5 16.5H7a4 4 0 0 1-.4-8 6 6 0 0 1 11.5 1.2 3.5 3.5 0 0 1-.6 6.8h-2M12 20.5V11m-3 3 3-3 3 3' },
+    {
+      d: 'M8.5 16.5H7a4 4 0 0 1-.4-8 6 6 0 0 1 11.5 1.2 3.5 3.5 0 0 1-.6 6.8h-2M12 20.5V11m-3 3 3-3 3 3',
+    },
   ],
   // Door with the leaf's big top-left corner; the arrow walks out through the open side.
   LogOut: [
     { d: 'M9.5 3.5H8A4.5 4.5 0 0 0 3.5 8v11A1.5 1.5 0 0 0 5 20.5h4.5Z', tone: 'soft' },
-    { d: 'M9.5 3.5H8A4.5 4.5 0 0 0 3.5 8v11A1.5 1.5 0 0 0 5 20.5h4.5M10 12h10.5M16 7.5l4.5 4.5-4.5 4.5' },
+    {
+      d: 'M9.5 3.5H8A4.5 4.5 0 0 0 3.5 8v11A1.5 1.5 0 0 0 5 20.5h4.5M10 12h10.5M16 7.5l4.5 4.5-4.5 4.5',
+    },
   ],
 
   // A container glyph: leaf card in front, soft tint behind.

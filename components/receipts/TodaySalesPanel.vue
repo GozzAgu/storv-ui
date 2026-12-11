@@ -45,7 +45,9 @@
     <template v-else>
       <SCard class="s-today__headline">
         <p class="s-today__label">{{ mode === 'mine' ? 'You sold' : 'Sold' }}</p>
-        <p class="s-today__amount" data-figure>{{ formatCurrency(summary.sold) }}</p>
+        <p class="s-today__amount" data-figure>
+          {{ formatCurrency(summary.sold, { wholeNoDecimals: true }) }}
+        </p>
         <p class="s-today__meta">
           {{ summary.count }} {{ summary.count === 1 ? 'sale' : 'sales' }}
           <span
@@ -60,12 +62,14 @@
         <dl class="s-metrics s-metrics--line s-today__totals" aria-label="Money for the day">
           <div class="s-metrics__item">
             <dt class="s-metrics__label">Collected</dt>
-            <dd class="s-metrics__value">{{ formatCurrency(summary.collected) }}</dd>
+            <dd class="s-metrics__value">
+              {{ formatCurrency(summary.collected, { wholeNoDecimals: true }) }}
+            </dd>
           </div>
           <div class="s-metrics__item">
             <dt class="s-metrics__label">Still owed</dt>
             <dd class="s-metrics__value" :class="{ 's-metrics__value--warning': summary.owed > 0 }">
-              {{ formatCurrency(summary.owed) }}
+              {{ formatCurrency(summary.owed, { wholeNoDecimals: true }) }}
             </dd>
           </div>
           <div class="s-metrics__item">

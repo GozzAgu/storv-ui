@@ -15,11 +15,11 @@
         <NuxtLink
           v-if="back"
           :to="back.to"
-          class="s-icon-btn s-icon-btn--secondary s-icon-btn--sm s-page-header__back"
+          class="s-page-header__back"
           :aria-label="`Back to ${back.label}`"
           :title="`Back to ${back.label}`"
         >
-          <ArrowLeft :size="16" :stroke-width="2" aria-hidden="true" />
+          <ChevronLeft :size="20" :stroke-width="2" aria-hidden="true" />
         </NuxtLink>
         <h2 class="s-page-header__title">
           <slot name="title">{{ title }}</slot>
@@ -35,7 +35,7 @@
 
 <script setup lang="ts">
 import { computed, inject, onMounted, onUpdated, ref, useSlots, watch } from 'vue'
-import { ArrowLeft } from '~/icons'
+import { ChevronLeft } from '~/icons'
 import { SHELL_PAGE_TITLE_KEY, sameShellLabel } from '~/utils/shell-nav'
 
 const props = defineProps<{

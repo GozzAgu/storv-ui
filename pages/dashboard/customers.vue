@@ -5,7 +5,7 @@
         Everyone you've named on a sale, what they've bought and what they owe.
       </template>
       <template #actions>
-        <SButton variant="primary" :to="dashPath('/receipts?new=1')">
+        <SButton v-if="canCreate" variant="primary" :to="dashPath('/receipts?new=1')">
           <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
           New sale
         </SButton>
@@ -59,7 +59,7 @@
           description="Customers are added automatically when you put a name, phone number or email on a sale."
         >
           <template #icon><Users :size="24" :stroke-width="1.75" /></template>
-          <template #actions>
+          <template v-if="canCreate" #actions>
             <SButton variant="primary" :to="dashPath('/receipts?new=1')">
               <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
               New sale
@@ -221,7 +221,6 @@
         />
       </template>
     </section>
-
     <SMenu
       :open="Boolean(openMenuId && customerForMenu && menuFixedStyle)"
       :style="menuFixedStyle"
@@ -238,6 +237,7 @@
       />
     </SMenu>
 
+    <!-- Customer details: a side drawer (?customer=<id> opens it once, e.g. from search) -->
     <SDialog
       v-model:open="showDetail"
       :title="selectedCustomer?.name || 'Customer'"
@@ -330,7 +330,7 @@
 
         <section class="s-customer__history" aria-labelledby="customer-history-title">
           <h3 id="customer-history-title" class="s-customer__heading">Sales</h3>
-          <SCard flush>
+          <SCard flush class="s-customer__sales">
             <ul class="s-list">
               <li v-for="receipt in selectedCustomerReceipts" :key="receipt.id">
                 <button
@@ -354,7 +354,7 @@
                         's-amount--void':
                           receipt.status === 'refunded' || receipt.status === 'cancelled',
                       }"
-                      >{{ formatCurrency(receipt.total) }}</span
+                      >{{ formatCurrency(receiptSaleTotal(receipt)) }}</span>
                     >
                     <SBadge :tone="getReceiptStatusTone(receipt.status)">
                       {{ getReceiptStatusLabel(receipt.status) }}
@@ -403,9 +403,11 @@ import SSkeleton from '~/components/s/SSkeleton.vue'
 import STabs from '~/components/s/STabs.vue'
 import CustomerBalanceModal from '~/components/whatsapp/CustomerBalanceModal.vue'
 import { useReceiptsStore, type Receipt } from '~/stores/receipts'
+import { receiptSaleTotal } from '~/utils/receipt-balance'
 import { useAuthStore } from '~/stores/auth'
 import { useStoresStore } from '~/stores/stores'
 import { useCustomerAccountsStore } from '~/stores/customerAccounts'
+import { usePermissions } from '~/composables/usePermissions'
 import { usePreferences } from '~/composables/usePreferences'
 import { useWhatsAppMessaging } from '~/composables/useWhatsAppMessaging'
 import { useAnchoredRowMenu } from '~/composables/useAnchoredRowMenu'
@@ -432,6 +434,7 @@ const EMPTY_CELL = '-'
 const route = useRoute()
 const router = useRouter()
 const { dashPath } = useDashboardPaths()
+const { canCreate } = usePermissions()
 const receiptsStore = useReceiptsStore()
 const authStore = useAuthStore()
 const storesStore = useStoresStore()
@@ -493,7 +496,7 @@ const headerMetrics = computed(() => {
     metrics.push({
       key: 'owed',
       label: 'Owed to you',
-      value: formatCurrency(owed),
+      value: formatCurrency(owed, { wholeNoDecimals: true }),
       tone: owed > 0 ? 'warning' : undefined,
     })
   }
@@ -613,6 +616,7 @@ function toTime(date: unknown) {
 }
 
 function openCustomer(customer: CustomerDirectoryEntry) {
+  openMenuId.value = null
   selectedCustomerId.value = customer.id
   phoneRevealed.value = !isCapacitorNative()
   showDetail.value = true
@@ -633,12 +637,14 @@ function goToReceipt(receipt: Receipt) {
   })
 }
 
-// Deep links (`?customer=<id>`) open that customer's sheet.
+// `?customer=<id>` (a link from search or another page) opens that customer's drawer once
 watch(
-  [() => route.query.customer, isLoading],
-  ([id, loading]) => {
-    if (loading || typeof id !== 'string' || !id) return
-    const customer = customers.value.find((c) => c.id === id)
+  [() => route.query.customer, isLoading, () => customers.value.length],
+  ([id, loading, count]) => {
+    if (loading || typeof id !== 'string') return
+    // Wait for the list before deciding the link is stale
+    if (id && count === 0) return
+    const customer = id ? customers.value.find((c) => c.id === id) : undefined
     if (customer) openCustomer(customer)
     const { customer: _customer, ...query } = route.query
     void router.replace({ query })

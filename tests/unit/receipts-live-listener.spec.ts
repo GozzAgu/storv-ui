@@ -115,6 +115,29 @@ describe('receipts live listener', () => {
     stopLiveReceipts()
   })
 
+  it('keeps a sale commission on the receipt the list shows', async () => {
+    const { store, stopLiveReceipts } = await receiptsStore()
+    const first = store.fetchReceipts(all)
+    await settle()
+    listeners[0]!.onNext(
+      snapshot(['a'], {
+        total: 630_000,
+        commissionAmount: 15_000,
+        commissionExcluded: true,
+        commissionStatus: 'owed',
+        commissionOwedToName: 'Agent',
+      })
+    )
+    await first
+    const sale = store.receipts[0]!
+    expect(sale.commissionAmount).toBe(15_000)
+    expect(sale.commissionExcluded).toBe(true)
+    expect(sale.commissionStatus).toBe('owed')
+    expect(sale.commissionOwedToName).toBe('Agent')
+    expect(sale.total).toBe(630_000)
+    stopLiveReceipts()
+  })
+
   it('pushes later changes into the list without another fetch', async () => {
     const { store, stopLiveReceipts } = await receiptsStore()
     const first = store.fetchReceipts(all)

@@ -62,6 +62,13 @@
           <span :style="{ width: `${availablePercent}%` }" />
         </div>
       </div>
+      <!-- Same row on every card, so the grid lines up -->
+      <div v-else class="s-category-card__stock s-category-card__stock--quiet">
+        <div class="s-category-card__stock-row">
+          <span>{{ quietStockLabel }}</span>
+        </div>
+        <div class="s-category-card__bar" aria-hidden="true"><span style="width: 0" /></div>
+      </div>
     </div>
 
     <div class="s-category-card__foot">
@@ -144,6 +151,12 @@ const isEmpty = computed(() => (props.childCount ?? 0) === 0 && props.itemCount 
 const showAvailability = computed(
   () => !props.locked && (props.availabilityStats?.total ?? 0) > 0 && (props.childCount ?? 0) === 0
 )
+
+const quietStockLabel = computed(() => {
+  if (props.locked) return 'No access'
+  if ((props.childCount ?? 0) > 0) return 'Stock is kept in its subcategories'
+  return 'Add products to see stock'
+})
 
 const availablePercent = computed(() =>
   props.availabilityStats ? folderAvailabilityPercent(props.availabilityStats) : 0

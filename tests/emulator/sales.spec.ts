@@ -416,8 +416,9 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('server sales (emulator)',
         })
       )
       expect(owned.receipt).toMatchObject({
-        total: 5_500,
+        total: 5_000,
         commissionAmount: 500,
+        commissionExcluded: true,
         commissionStatus: 'owed',
       })
     })

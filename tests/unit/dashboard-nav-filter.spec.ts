@@ -46,6 +46,7 @@ describe('filterDashboardNavItems', () => {
       canViewModule: canViewNone,
     }).map((item) => item.name)
 
+    expect(names).not.toContain('Sales')
     expect(names).not.toContain('Customer buybacks')
     expect(names).not.toContain('Stock loans')
     expect(names).not.toContain('Sales leads')
@@ -62,6 +63,7 @@ describe('filterDashboardNavItems', () => {
       canViewModule: canViewGranted(['buybacks', 'sellerLoans', 'leads']),
     }).map((item) => item.name)
 
+    expect(names).not.toContain('Sales')
     expect(names).toContain('Customer buybacks')
     expect(names).toContain('Stock loans')
     expect(names).toContain('Sales leads')
@@ -70,7 +72,7 @@ describe('filterDashboardNavItems', () => {
     expect(names).not.toContain('Analytics')
   })
 
-  it('shows Departments to a branch admin but not to a manager', () => {
+  it('hides Departments from a branch admin and from a manager', () => {
     const base = {
       isSuperAdmin: false,
       isManager: true,
@@ -81,7 +83,10 @@ describe('filterDashboardNavItems', () => {
       filterDashboardNavItems(DASHBOARD_NAV_DEFINITIONS, { ...base, isAdmin: true }).map(
         (i) => i.name
       )
-    ).toContain('Departments')
+    ).not.toContain('Departments')
+    expect(filterDashboardNavItems(DASHBOARD_NAV_DEFINITIONS, base).map((i) => i.name)).toContain(
+      'Sales'
+    )
     expect(
       filterDashboardNavItems(DASHBOARD_NAV_DEFINITIONS, base).map((i) => i.name)
     ).not.toContain('Departments')

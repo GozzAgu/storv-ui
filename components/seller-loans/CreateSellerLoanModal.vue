@@ -1,5 +1,7 @@
 <template>
-  <SDialog
+  <component
+    :is="props.variant === 'page' ? SPageFlow : SDialog"
+    :back="props.variant === 'page' ? props.back : undefined"
     placement="right"
     :open="modelValue"
     title="Lend stock to a reseller"
@@ -22,7 +24,7 @@
         v-if="!pickMode"
         :number="1"
         title="Check the items you're lending"
-        hint="These are the items you selected. Close this and change your selection if anything is wrong."
+        hint="Close this to change the selection."
         :done="loanItems.length > 0"
       >
         <template #aside>
@@ -44,7 +46,7 @@
         v-else
         :number="1"
         title="Pick the items to lend"
-        hint="Open a category, go into its subcategory if it has one, then tick the units going out."
+        hint="Open a category, then tick the units going out."
         :done="loanItems.length > 0"
       >
         <template v-if="loanItems.length > 0" #aside>
@@ -93,7 +95,7 @@
       <SStep
         :number="2"
         title="Who is borrowing them?"
-        hint="The reseller or company taking the goods. A phone number helps you follow up."
+        hint="Who is taking the goods."
         :done="!!partyNameTrimmed"
       >
         <div class="s-form-pair">
@@ -151,11 +153,12 @@
         @primary="submit"
       />
     </template>
-  </SDialog>
+  </component>
 </template>
 
 <script setup lang="ts">
 import SDialog from '~/components/s/SDialog.vue'
+import SPageFlow from '~/components/s/SPageFlow.vue'
 import SDialogActions from '~/components/s/SDialogActions.vue'
 import SForm from '~/components/s/SForm.vue'
 import SInput from '~/components/s/SInput.vue'
@@ -180,6 +183,9 @@ import { useStockLoanActor } from '~/composables/useStockLoanActor'
  */
 const props = withDefaults(
   defineProps<{
+    /** 'page' shows this as a full page (the list page's ?view=new on desktop). */
+    variant?: 'drawer' | 'page'
+    back?: { to: string; label: string }
     modelValue: boolean
     items?: InventoryItem[]
     folderId?: string

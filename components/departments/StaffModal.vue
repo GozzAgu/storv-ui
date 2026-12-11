@@ -1,5 +1,7 @@
 <template>
-  <SDialog
+  <component
+    :is="props.variant === 'page' ? SPageFlow : SDialog"
+    :back="props.variant === 'page' ? props.back : undefined"
     placement="right"
     :open="props.modelValue"
     :title="isEdit ? 'Edit staff' : 'Add staff'"
@@ -233,12 +235,13 @@
         @primary="handleSubmit"
       />
     </template>
-  </SDialog>
+  </component>
 </template>
 
 <script setup lang="ts">
 import { friendlyDisplayMessage } from '~/utils/friendly-error'
 import SDialog from '~/components/s/SDialog.vue'
+import SPageFlow from '~/components/s/SPageFlow.vue'
 import SCheckbox from '~/components/s/SCheckbox.vue'
 import SDialogActions from '~/components/s/SDialogActions.vue'
 import SField from '~/components/s/SField.vue'
@@ -277,6 +280,9 @@ import {
 } from '~/utils/staff-permissions'
 
 interface Props {
+  /** 'page' shows it as a full page (desktop); the default is a drawer. */
+  variant?: 'drawer' | 'page'
+  back?: { to: string; label: string }
   modelValue: boolean
   departmentId: string
   staff?: Staff | null

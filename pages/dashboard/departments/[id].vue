@@ -1,281 +1,195 @@
 <template>
   <div class="ds-root s-c s-page s-team">
-    <SPageHeader
-      :title="department?.name || 'Department'"
-      :back="departmentsListPath ? { to: departmentsListPath, label: 'Team' } : undefined"
-    >
-      <template #eyebrow>
-        <nav class="s-breadcrumb" aria-label="Breadcrumb">
-          <NuxtLink v-if="departmentsListPath" :to="departmentsListPath" class="s-breadcrumb__link">
-            Team
-          </NuxtLink>
-          <template v-if="departmentStoreName">
-            <ChevronRight
-              class="s-breadcrumb__sep"
-              :size="14"
-              :stroke-width="2"
-              aria-hidden="true"
-            />
-            <span>{{ departmentStoreName }}</span>
-          </template>
-        </nav>
-      </template>
-      <template #description>
-        {{
-          department?.description?.trim() ||
-          'Add people to this department, set what they can access, and move them between departments.'
-        }}
-      </template>
-      <template v-if="canCreateNewStaff && !(staff.length === 0 && !isLoadingStaff)" #actions>
-        <SButton variant="primary" @click="openCreateStaffModal">
-          <template #leading
-            ><UserPlus :size="16" :stroke-width="1.75" aria-hidden="true"
-          /></template>
-          Add staff
-        </SButton>
-      </template>
-    </SPageHeader>
+    <template v-if="!isStaffPage">
+      <SPageHeader
+        :title="department?.name || 'Department'"
+        :back="departmentsListPath ? { to: departmentsListPath, label: 'Team' } : undefined"
+      >
+        <template #eyebrow>
+          <nav class="s-breadcrumb" aria-label="Breadcrumb">
+            <NuxtLink
+              v-if="departmentsListPath"
+              :to="departmentsListPath"
+              class="s-breadcrumb__link"
+            >
+              Team
+            </NuxtLink>
+            <template v-if="departmentStoreName">
+              <ChevronRight
+                class="s-breadcrumb__sep"
+                :size="14"
+                :stroke-width="2"
+                aria-hidden="true"
+              />
+              <span>{{ departmentStoreName }}</span>
+            </template>
+          </nav>
+        </template>
+        <template #description>
+          {{
+            department?.description?.trim() ||
+            'Add people to this department, set what they can access, and move them between departments.'
+          }}
+        </template>
+        <template v-if="canCreateNewStaff && !(staff.length === 0 && !isLoadingStaff)" #actions>
+          <SButton variant="primary" @click="openCreateStaffModal">
+            <template #leading
+              ><UserPlus :size="16" :stroke-width="1.75" aria-hidden="true"
+            /></template>
+            Add staff
+          </SButton>
+        </template>
+      </SPageHeader>
 
-    <StaffInvitePasswordsPanel
-      v-if="departmentId"
-      :department-id="departmentId"
-      :can-show="canCreateNewStaff"
-    />
+      <StaffInvitePasswordsPanel
+        v-if="departmentId"
+        :department-id="departmentId"
+        :can-show="canCreateNewStaff"
+      />
 
-    <SCard v-if="isLoadingStaff" flush aria-busy="true">
-      <ul class="s-list" aria-label="Loading staff">
-        <li v-for="i in 6" :key="i" class="s-list__item" aria-hidden="true">
-          <SSkeleton circle width="32px" height="32px" />
-          <div class="s-list__main">
-            <SSkeleton width="35%" height="14px" />
-            <SSkeleton width="25%" height="12px" />
+      <SCard v-if="isLoadingStaff" flush aria-busy="true">
+        <ul class="s-list" aria-label="Loading staff">
+          <li v-for="i in 6" :key="i" class="s-list__item" aria-hidden="true">
+            <SSkeleton circle width="32px" height="32px" />
+            <div class="s-list__main">
+              <SSkeleton width="35%" height="14px" />
+              <SSkeleton width="25%" height="12px" />
+            </div>
+            <SSkeleton width="64px" height="20px" />
+          </li>
+        </ul>
+      </SCard>
+
+      <template v-else>
+        <dl v-if="staff.length > 0" class="s-metrics">
+          <div class="s-metrics__item">
+            <dt class="s-metrics__label">Members</dt>
+            <dd class="s-metrics__value">{{ staff.length }}</dd>
           </div>
-          <SSkeleton width="64px" height="20px" />
-        </li>
-      </ul>
-    </SCard>
+          <div class="s-metrics__item">
+            <dt class="s-metrics__label">Active</dt>
+            <dd class="s-metrics__value">{{ activeStaff }}</dd>
+          </div>
+          <div class="s-metrics__item">
+            <dt class="s-metrics__label">Full access</dt>
+            <dd class="s-metrics__value">{{ totalFullAccessStaff }}</dd>
+          </div>
+        </dl>
 
-    <template v-else>
-      <dl v-if="staff.length > 0" class="s-metrics">
-        <div class="s-metrics__item">
-          <dt class="s-metrics__label">Members</dt>
-          <dd class="s-metrics__value">{{ staff.length }}</dd>
-        </div>
-        <div class="s-metrics__item">
-          <dt class="s-metrics__label">Active</dt>
-          <dd class="s-metrics__value">{{ activeStaff }}</dd>
-        </div>
-        <div class="s-metrics__item">
-          <dt class="s-metrics__label">Full access</dt>
-          <dd class="s-metrics__value">{{ totalFullAccessStaff }}</dd>
-        </div>
-      </dl>
-
-      <section class="s-table-card s-dept-table" aria-label="Staff">
-        <div class="s-table-card__head">
-          <STabs
-            v-if="canRemoveStaff && (staff.length > 0 || removedStaff.length > 0)"
-            v-model="rosterTab"
-            :tabs="rosterTabs"
-            label="Staff roster"
-          />
-
-          <div
-            v-if="canRemoveStaff && rosterTab === 'active' && selectedStaffForBulk.length > 0"
-            class="s-toolbar s-toolbar--selection"
-            role="region"
-            aria-label="Bulk actions"
-          >
-            <SCheckbox
-              :model-value="allStaffOnPageSelected"
-              :label="`${selectedStaffForBulk.length} selected`"
-              @update:model-value="toggleSelectAllStaff"
+        <section class="s-table-card s-dept-table" aria-label="Staff">
+          <div class="s-table-card__head">
+            <STabs
+              v-if="canRemoveStaff && (staff.length > 0 || removedStaff.length > 0)"
+              v-model="rosterTab"
+              :tabs="rosterTabs"
+              label="Staff roster"
             />
-            <div class="s-toolbar__end">
-              <SButton variant="ghost" size="sm" @click="selectedStaffForBulk = []">Clear</SButton>
-              <SButton variant="danger" size="sm" @click="openBulkDeleteStaffModal">
-                <template #leading
-                  ><UserMinus :size="14" :stroke-width="2" aria-hidden="true"
-                /></template>
-                Remove
-              </SButton>
+
+            <div
+              v-if="canRemoveStaff && rosterTab === 'active' && selectedStaffForBulk.length > 0"
+              class="s-toolbar s-toolbar--selection"
+              role="region"
+              aria-label="Bulk actions"
+            >
+              <SCheckbox
+                :model-value="allStaffOnPageSelected"
+                :label="`${selectedStaffForBulk.length} selected`"
+                @update:model-value="toggleSelectAllStaff"
+              />
+              <div class="s-toolbar__end">
+                <SButton variant="ghost" size="sm" @click="selectedStaffForBulk = []"
+                  >Clear</SButton
+                >
+                <SButton variant="danger" size="sm" @click="openBulkDeleteStaffModal">
+                  <template #leading
+                    ><UserMinus :size="14" :stroke-width="2" aria-hidden="true"
+                  /></template>
+                  Remove
+                </SButton>
+              </div>
+            </div>
+            <div v-else-if="rosterSource.length > 0" class="s-toolbar">
+              <SSearch
+                v-model="staffSearchQuery"
+                class="s-toolbar__search"
+                placeholder="Search staff"
+                label="Search staff by name, email or position"
+              />
+              <p class="s-dept-table__count" aria-live="polite">
+                {{ rosterPaginationTotal }}
+                {{ rosterPaginationTotal === 1 ? 'member' : 'members' }}
+              </p>
             </div>
           </div>
-          <div v-else-if="rosterSource.length > 0" class="s-toolbar">
-            <SSearch
-              v-model="staffSearchQuery"
-              class="s-toolbar__search"
-              placeholder="Search staff"
-              label="Search staff by name, email or position"
-            />
-            <p class="s-dept-table__count" aria-live="polite">
-              {{ rosterPaginationTotal }}
-              {{ rosterPaginationTotal === 1 ? 'member' : 'members' }}
-            </p>
-          </div>
-        </div>
 
-        <SCard v-if="rosterTab === 'active' && staff.length === 0">
-          <SEmptyState
-            title="No staff in this department yet"
-            description="Add people to give them a sign-in, a role and access to this branch. They sign in with the email and temporary password you set."
-          >
-            <template #icon><Users :size="24" :stroke-width="1.75" /></template>
-            <template v-if="canCreateNewStaff" #actions>
-              <SButton variant="primary" @click="openCreateStaffModal">
-                <template #leading
-                  ><UserPlus :size="16" :stroke-width="1.75" aria-hidden="true"
-                /></template>
-                Add staff
-              </SButton>
-            </template>
-          </SEmptyState>
-        </SCard>
-
-        <SCard v-else-if="rosterTab === 'removed' && removedStaff.length === 0">
-          <SEmptyState
-            title="No removed staff"
-            description="People you remove from this department show up here, and you can reactivate them to restore their sign-in."
-          >
-            <template #icon><Users :size="24" :stroke-width="1.75" /></template>
-            <template #actions>
-              <SButton @click="rosterTab = 'active'">View active staff</SButton>
-            </template>
-          </SEmptyState>
-        </SCard>
-
-        <SCard v-else-if="rosterPaginationTotal === 0">
-          <SEmptyState
-            title="No staff found"
-            description="Try a different name, email or position."
-          >
-            <template #icon><SearchX :size="24" :stroke-width="1.75" /></template>
-            <template #actions>
-              <SButton @click="staffSearchQuery = ''">Clear search</SButton>
-            </template>
-          </SEmptyState>
-        </SCard>
-
-        <template v-else>
-          <!-- Phone -->
-          <SCard flush class="s-only-sm">
-            <ul class="s-list">
-              <li v-for="member in rosterPage" :key="member.id">
-                <div class="s-list__item">
-                  <SCheckbox
-                    v-if="canRemoveStaff && rosterTab === 'active' && canManageStaffMember(member)"
-                    :model-value="isStaffSelected(member)"
-                    :aria-label="`Select ${staffName(member)}`"
-                    @update:model-value="(checked) => toggleStaffSelection(member, checked)"
-                  />
-                  <SAvatar :name="staffName(member)" :src="member.photoURL" size="sm" />
-                  <span class="s-list__main">
-                    <span class="s-list__primary">
-                      {{ staffName(member) }}
-                      <span v-if="isSignedInStaff(member)" class="s-table__muted"> · me</span>
-                    </span>
-                    <span class="s-list__secondary">{{ getStaffRowSubtitle(member) }}</span>
-                  </span>
-                  <span class="s-list__end">
-                    <SBadge :tone="staffStatusTone(member)" size="sm">{{
-                      staffStatusLabel(member)
-                    }}</SBadge>
-                  </span>
-                  <SIconButton
-                    v-if="
-                      (rosterTab === 'active' ? canManageDepartments : canRemoveStaff) &&
-                      canManageStaffMember(member)
-                    "
-                    :label="`Actions for ${staffName(member)}`"
-                    size="sm"
-                    :data-staff-actions-anchor="member.id"
-                    aria-haspopup="menu"
-                    :aria-expanded="openStaffMenuId === member.id"
-                    @click="toggleStaffMenu(member.id)"
-                  >
-                    <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
-                  </SIconButton>
-                </div>
-              </li>
-            </ul>
+          <SCard v-if="rosterTab === 'active' && staff.length === 0">
+            <SEmptyState
+              title="No staff in this department yet"
+              description="Add people to give them a sign-in, a role and access to this branch. They sign in with the email and temporary password you set."
+            >
+              <template #icon><Users :size="24" :stroke-width="1.75" /></template>
+              <template v-if="canCreateNewStaff" #actions>
+                <SButton variant="primary" @click="openCreateStaffModal">
+                  <template #leading
+                    ><UserPlus :size="16" :stroke-width="1.75" aria-hidden="true"
+                  /></template>
+                  Add staff
+                </SButton>
+              </template>
+            </SEmptyState>
           </SCard>
 
-          <!-- Tablet and desktop -->
-          <div class="s-table-wrap s-hide-sm">
-            <table class="s-table">
-              <thead>
-                <tr>
-                  <th
-                    v-if="canRemoveStaff && rosterTab === 'active'"
-                    scope="col"
-                    class="s-table__check"
-                  >
+          <SCard v-else-if="rosterTab === 'removed' && removedStaff.length === 0">
+            <SEmptyState
+              title="No removed staff"
+              description="People you remove from this department show up here, and you can reactivate them to restore their sign-in."
+            >
+              <template #icon><Users :size="24" :stroke-width="1.75" /></template>
+              <template #actions>
+                <SButton @click="rosterTab = 'active'">View active staff</SButton>
+              </template>
+            </SEmptyState>
+          </SCard>
+
+          <SCard v-else-if="rosterPaginationTotal === 0">
+            <SEmptyState
+              title="No staff found"
+              description="Try a different name, email or position."
+            >
+              <template #icon><SearchX :size="24" :stroke-width="1.75" /></template>
+              <template #actions>
+                <SButton @click="staffSearchQuery = ''">Clear search</SButton>
+              </template>
+            </SEmptyState>
+          </SCard>
+
+          <template v-else>
+            <!-- Phone -->
+            <SCard flush class="s-only-sm">
+              <ul class="s-list">
+                <li v-for="member in rosterPage" :key="member.id">
+                  <div class="s-list__item">
                     <SCheckbox
-                      :model-value="allStaffOnPageSelected"
-                      aria-label="Select all staff on this page"
-                      @update:model-value="toggleSelectAllStaff"
-                    />
-                  </th>
-                  <th scope="col">Name</th>
-                  <th scope="col" class="s-hide-md">Position</th>
-                  <th scope="col">Access</th>
-                  <th scope="col">Status</th>
-                  <th scope="col" class="s-table__actions">
-                    <span class="ds-sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr
-                  v-for="member in rosterPage"
-                  :key="member.id"
-                  :class="{ 's-table__row--selected': isStaffSelected(member) }"
-                >
-                  <td v-if="canRemoveStaff && rosterTab === 'active'" class="s-table__check">
-                    <SCheckbox
-                      v-if="canManageStaffMember(member)"
+                      v-if="
+                        canRemoveStaff && rosterTab === 'active' && canManageStaffMember(member)
+                      "
                       :model-value="isStaffSelected(member)"
                       :aria-label="`Select ${staffName(member)}`"
                       @update:model-value="(checked) => toggleStaffSelection(member, checked)"
                     />
-                  </td>
-                  <td>
-                    <div class="s-team__cell">
-                      <SAvatar :name="staffName(member)" :src="member.photoURL" />
-                      <span class="s-team__cell-text">
-                        <span class="s-table__primary">
-                          {{ staffName(member) }}
-                          <span v-if="isSignedInStaff(member)" class="s-table__muted"> · you</span>
-                        </span>
-                        <span v-if="member.email" class="s-table__secondary">{{
-                          member.email
-                        }}</span>
+                    <SAvatar :name="staffName(member)" :src="member.photoURL" size="sm" />
+                    <span class="s-list__main">
+                      <span class="s-list__primary">
+                        {{ staffName(member) }}
+                        <span v-if="isSignedInStaff(member)" class="s-table__muted"> · me</span>
                       </span>
-                    </div>
-                  </td>
-                  <td class="s-hide-md">
-                    <span v-if="member.position" class="s-dept-table__type">{{
-                      member.position
-                    }}</span>
-                    <span v-else class="s-table__muted">{{ EMPTY_CELL }}</span>
-                  </td>
-                  <td>
-                    <SBadge
-                      :tone="
-                        member.admin === true || getStaffAccessLabel(member) === 'Full access'
-                          ? 'accent'
-                          : 'neutral'
-                      "
-                    >
-                      {{ getStaffAccessLabel(member) }}
-                    </SBadge>
-                  </td>
-                  <td>
-                    <SBadge :tone="staffStatusTone(member)" dot>{{
-                      staffStatusLabel(member)
-                    }}</SBadge>
-                  </td>
-                  <td class="s-table__actions">
+                      <span class="s-list__secondary">{{ getStaffRowSubtitle(member) }}</span>
+                    </span>
+                    <span class="s-list__end">
+                      <SBadge :tone="staffStatusTone(member)" size="sm">{{
+                        staffStatusLabel(member)
+                      }}</SBadge>
+                    </span>
                     <SIconButton
                       v-if="
                         (rosterTab === 'active' ? canManageDepartments : canRemoveStaff) &&
@@ -290,24 +204,121 @@
                     >
                       <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
                     </SIconButton>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+                  </div>
+                </li>
+              </ul>
+            </SCard>
 
-          <SPagination
-            :current-page="staffCurrentPage"
-            v-model:page-size="staffItemsPerPage"
-            :page-size-options="pageSizeOptions"
-            :total="rosterPaginationTotal"
-            label="Staff pagination"
-            @page-change="handleStaffPageChange"
-          />
-        </template>
-      </section>
+            <!-- Tablet and desktop -->
+            <div class="s-table-wrap s-hide-sm">
+              <table class="s-table">
+                <thead>
+                  <tr>
+                    <th
+                      v-if="canRemoveStaff && rosterTab === 'active'"
+                      scope="col"
+                      class="s-table__check"
+                    >
+                      <SCheckbox
+                        :model-value="allStaffOnPageSelected"
+                        aria-label="Select all staff on this page"
+                        @update:model-value="toggleSelectAllStaff"
+                      />
+                    </th>
+                    <th scope="col">Name</th>
+                    <th scope="col" class="s-hide-md">Position</th>
+                    <th scope="col">Access</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="s-table__actions">
+                      <span class="ds-sr-only">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    v-for="member in rosterPage"
+                    :key="member.id"
+                    :class="{ 's-table__row--selected': isStaffSelected(member) }"
+                  >
+                    <td v-if="canRemoveStaff && rosterTab === 'active'" class="s-table__check">
+                      <SCheckbox
+                        v-if="canManageStaffMember(member)"
+                        :model-value="isStaffSelected(member)"
+                        :aria-label="`Select ${staffName(member)}`"
+                        @update:model-value="(checked) => toggleStaffSelection(member, checked)"
+                      />
+                    </td>
+                    <td>
+                      <div class="s-team__cell">
+                        <SAvatar :name="staffName(member)" :src="member.photoURL" />
+                        <span class="s-team__cell-text">
+                          <span class="s-table__primary">
+                            {{ staffName(member) }}
+                            <span v-if="isSignedInStaff(member)" class="s-table__muted">
+                              · you</span
+                            >
+                          </span>
+                          <span v-if="member.email" class="s-table__secondary">{{
+                            member.email
+                          }}</span>
+                        </span>
+                      </div>
+                    </td>
+                    <td class="s-hide-md">
+                      <span v-if="member.position" class="s-dept-table__type">{{
+                        member.position
+                      }}</span>
+                      <span v-else class="s-table__muted">{{ EMPTY_CELL }}</span>
+                    </td>
+                    <td>
+                      <SBadge
+                        :tone="
+                          member.admin === true || getStaffAccessLabel(member) === 'Full access'
+                            ? 'accent'
+                            : 'neutral'
+                        "
+                      >
+                        {{ getStaffAccessLabel(member) }}
+                      </SBadge>
+                    </td>
+                    <td>
+                      <SBadge :tone="staffStatusTone(member)" dot>{{
+                        staffStatusLabel(member)
+                      }}</SBadge>
+                    </td>
+                    <td class="s-table__actions">
+                      <SIconButton
+                        v-if="
+                          (rosterTab === 'active' ? canManageDepartments : canRemoveStaff) &&
+                          canManageStaffMember(member)
+                        "
+                        :label="`Actions for ${staffName(member)}`"
+                        size="sm"
+                        :data-staff-actions-anchor="member.id"
+                        aria-haspopup="menu"
+                        :aria-expanded="openStaffMenuId === member.id"
+                        @click="toggleStaffMenu(member.id)"
+                      >
+                        <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
+                      </SIconButton>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <SPagination
+              :current-page="staffCurrentPage"
+              v-model:page-size="staffItemsPerPage"
+              :page-size-options="pageSizeOptions"
+              :total="rosterPaginationTotal"
+              label="Staff pagination"
+              @page-change="handleStaffPageChange"
+            />
+          </template>
+        </section>
+      </template>
     </template>
-
     <SMenu
       :open="Boolean(openStaffMenuId && staffForOpenMenu && staffMenuFixedStyle)"
       :style="staffMenuFixedStyle"
@@ -366,6 +377,8 @@
 
     <!-- Staff Modal -->
     <StaffModal
+      :variant="isStaffPage ? 'page' : 'drawer'"
+      :back="{ to: staffPageBack, label: department?.name || 'Department' }"
       v-if="departmentId"
       v-model="showStaffModal"
       :department-id="departmentId"
@@ -447,7 +460,7 @@ import {
 definePageMeta({
   layout: 'dashboard',
   key: (route) => `department-${route.params.id}`, // Force re-mount when ID changes
-  middleware: 'auth', // Ensure auth middleware runs
+  middleware: ['auth', 'owner'],
   ssr: false, // Disable SSR for client-side navigation
 })
 
@@ -542,6 +555,9 @@ const filteredStaffRoster = computed(() =>
 
 // Staff modal
 const showStaffModal = ref(false)
+const { isPage: isStaffPage, back: staffPageBack } = useRoutedFormPage(showStaffModal, 'staff', {
+  fromUrl: false,
+})
 const editingStaff = ref<Staff | null>(null)
 
 // Bulk remove / lifecycle modals
