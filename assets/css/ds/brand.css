@@ -410,8 +410,8 @@ html.dark .s-bottomnav__toggle {
 /* ── App frame (desktop) ──────────────────────────────────────────────── */
 /* The side menu and the top bar are one surface: same colour, no line between them or along
    their inner edges, so they read as a single L-shaped frame. The page sits inside it on the
-   canvas, its top-left corner rounded. The corner is a fixed patch painted in the frame colour,
-   so it stays put while the page scrolls under the bar. */
+   canvas, its top-left corner rounded. The corner is a patch in the frame colour hung under the
+   top bar, so it stays put while the page scrolls under the bar. */
 @media (min-width: 1024px) {
   .s-shell {
     --s-frame: var(--s-raised);
@@ -431,12 +431,13 @@ html.dark .s-bottomnav__toggle {
     backdrop-filter: none;
   }
 
-  .s-shell__main::after {
+  /* Hung off the bottom-left of the sticky top bar, so it always meets the bar's edge exactly
+     (a viewport-fixed patch drifted from it when the browser shifted the page, e.g. fullscreen) */
+  .s-shell .s-topbar::after {
     content: '';
-    position: fixed;
-    top: var(--s-topbar-h);
-    left: var(--s-rail-w);
-    z-index: var(--s-z-nav);
+    position: absolute;
+    top: 100%;
+    left: 0;
     width: var(--s-frame-radius);
     height: var(--s-frame-radius);
     background: radial-gradient(
@@ -445,11 +446,6 @@ html.dark .s-bottomnav__toggle {
       var(--s-frame) var(--s-frame-radius)
     );
     pointer-events: none;
-    transition: left var(--s-duration-slow) var(--s-ease);
-  }
-
-  .s-shell--collapsed .s-shell__main::after {
-    left: var(--s-rail-w-collapsed);
   }
 }
 

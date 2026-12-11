@@ -21,6 +21,8 @@ export interface Testimonial {
   url?: string
   /** Optional square photo or logo in /public, e.g. '/marketing/people/ada.webp'. */
   photo?: string
+  /** Optional business logo in /public, any shape, shown beside the credit. */
+  logo?: { src: string; width: number; height: number }
 }
 
 export const TESTIMONIALS: Testimonial[] = [
@@ -30,5 +32,6 @@ export const TESTIMONIALS: Testimonial[] = [
     quote: 'The stress that has been removed from me with the help of Storvv is enormous.',
     business: 'Smartphonehub',
     url: 'https://www.instagram.com/smart_phone_hub/',
+    logo: { src: '/marketing/customers/smartphonehub.png', width: 560, height: 332 },
   },
 ]
