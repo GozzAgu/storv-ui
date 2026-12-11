@@ -781,3 +781,336 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* ── Receipt view laid out like the PDF: formal invoice, black on white, ruled ── */
+
+.s-receipt-inv {
+  --s-receipt-inv-ink: #111113;
+  --s-receipt-inv-rule-dark: #111113;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-space-4);
+  max-width: 48rem;
+  padding: var(--s-space-5);
+  border-radius: var(--s-radius);
+  font: var(--s-text-small);
+}
+
+.s-receipt-inv p {
+  margin: 0;
+}
+
+.s-receipt-inv__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-space-4) var(--s-space-5);
+}
+
+.s-receipt-inv__id {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-space-1);
+}
+
+.s-receipt-inv__title {
+  margin: 0;
+  color: var(--s-receipt-inv-ink);
+  font: var(--s-text-title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.s-receipt-inv__title span {
+  margin-left: 0.4em;
+}
+
+.s-receipt-inv__barcode {
+  width: min(100%, 15rem);
+  height: 2.5rem;
+  fill: var(--s-receipt-inv-ink);
+}
+
+.s-receipt-inv__billed {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin-top: var(--s-space-2);
+  color: var(--s-receipt-ink-2);
+}
+
+.s-receipt-inv__heading {
+  color: var(--s-receipt-inv-ink);
+  font-weight: 700;
+}
+
+.s-receipt-inv__shop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-space-2);
+  padding-bottom: var(--s-space-2);
+}
+
+.s-receipt-inv__logo {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--s-radius-sm, 0.375rem);
+  object-fit: contain;
+}
+
+.s-receipt-inv__shop-name {
+  margin: 0;
+  color: var(--s-receipt-inv-ink);
+  font: var(--s-text-body-lg);
+  font-weight: 700;
+}
+
+.s-receipt-inv__shop-branch {
+  color: var(--s-receipt-ink-2);
+  font-weight: 600;
+}
+
+.s-receipt-inv__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  padding-block: var(--s-space-2);
+  border-block: 1.5px solid var(--s-receipt-inv-rule-dark);
+}
+
+.s-receipt-inv__facts > div {
+  display: grid;
+  grid-template-columns: 6.5rem 0.75rem minmax(0, 1fr);
+}
+
+.s-receipt-inv__facts dt {
+  grid-column: 1;
+  color: var(--s-receipt-ink-muted);
+}
+
+.s-receipt-inv__facts > div::before {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--s-receipt-ink-muted);
+  content: ':';
+}
+
+.s-receipt-inv__facts dd {
+  grid-column: 3;
+  grid-row: 1;
+  margin: 0;
+  color: var(--s-receipt-inv-ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.s-receipt-inv__status--completed {
+  color: #15803d;
+  text-transform: uppercase;
+}
+
+.s-receipt-inv__status--balance_due,
+.s-receipt-inv__status--pending {
+  color: #b45309;
+  text-transform: uppercase;
+}
+
+.s-receipt-inv__status--refunded {
+  color: #b91c1c;
+  text-transform: uppercase;
+}
+
+.s-receipt-inv__status--cancelled {
+  color: #52525b;
+  text-transform: uppercase;
+}
+
+.s-receipt-inv__tag {
+  margin-left: 0.5rem;
+  color: var(--s-receipt-ink-muted);
+  font-weight: 500;
+}
+
+.s-receipt-inv__tag--edited {
+  color: #8a5300;
+}
+
+/* Items */
+
+.s-receipt-inv__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.s-receipt-inv__table th {
+  padding: 0 var(--s-space-1) var(--s-space-1);
+  border-bottom: 1.5px solid var(--s-receipt-inv-rule-dark);
+  color: var(--s-receipt-inv-ink);
+  font-weight: 700;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.s-receipt-inv__table td {
+  padding: var(--s-space-1-5, 0.75rem) var(--s-space-1);
+  border-bottom: 1px solid var(--s-receipt-rule);
+  color: var(--s-receipt-inv-ink);
+  vertical-align: top;
+}
+
+.s-receipt-inv__table :where(th, td):first-child {
+  padding-left: 0;
+}
+
+.s-receipt-inv__table :where(th, td):last-child {
+  padding-right: 0;
+}
+
+.s-receipt-inv__col-num {
+  width: 1.75rem;
+}
+
+.s-receipt-inv__right {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.s-receipt-inv__right .s-receipt-inv__detail {
+  display: block;
+}
+
+.s-receipt-inv__strong {
+  color: var(--s-receipt-inv-ink);
+  font-weight: 600;
+}
+
+.s-receipt-inv__detail {
+  color: var(--s-receipt-ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.s-receipt-inv__muted {
+  color: var(--s-receipt-ink-muted);
+}
+
+.s-receipt-inv__faint {
+  color: #a1a1aa;
+}
+
+.s-receipt-inv__narrow {
+  display: none;
+}
+
+/* Totals, amount in words, trade-in and payment details */
+
+.s-receipt-inv__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-space-4) var(--s-space-5);
+}
+
+.s-receipt-inv__section-head {
+  margin-bottom: var(--s-space-1) !important;
+  padding-top: var(--s-space-1);
+  border-top: 1.5px solid var(--s-receipt-inv-rule-dark);
+  color: var(--s-receipt-inv-ink);
+  font-weight: 700;
+}
+
+.s-receipt-inv__totals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.s-receipt-inv__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-space-2);
+  color: var(--s-receipt-ink-2);
+}
+
+.s-receipt-inv__row > span:last-child {
+  color: var(--s-receipt-inv-ink);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.s-receipt-inv__grand {
+  margin-top: 0.25rem;
+  padding-block: 0.45rem 0.4rem;
+  border-top: 1.5px solid var(--s-receipt-inv-rule-dark);
+  border-bottom: 4px double var(--s-receipt-inv-rule-dark);
+  color: var(--s-receipt-inv-ink);
+  font: var(--s-text-body-lg);
+  font-weight: 700;
+}
+
+.s-receipt-inv__outstanding {
+  margin-top: 0.25rem;
+  padding-block: 0.4rem;
+  border-block: 1.5px solid var(--s-receipt-inv-rule-dark);
+  color: var(--s-receipt-inv-ink);
+  font-weight: 700;
+}
+
+.s-receipt-inv__outstanding--owed > span:last-child {
+  color: #b45309;
+}
+
+/* Small print and footer */
+
+.s-receipt-inv__fine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-space-1);
+  padding-top: var(--s-space-2);
+  border-top: 1px solid var(--s-receipt-rule);
+  color: var(--s-receipt-ink-2);
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+}
+
+.s-receipt-inv__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-space-2);
+  padding-top: var(--s-space-2);
+  border-top: 1.5px solid var(--s-receipt-inv-rule-dark);
+  font-size: 0.75rem;
+}
+
+.s-receipt-inv__footer-end {
+  text-align: right;
+}
+
+/* Phones: stack the halves and fold qty, unit price and discount under the item */
+
+@media (max-width: 640px) {
+  .s-receipt-inv {
+    padding: var(--s-space-3);
+  }
+
+  .s-receipt-inv__top,
+  .s-receipt-inv__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .s-receipt-inv__wide {
+    display: none;
+  }
+
+  .s-receipt-inv__narrow {
+    display: block;
+  }
+
+  .s-receipt-inv__footer-end {
+    text-align: left;
+  }
+}

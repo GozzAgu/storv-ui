@@ -41,7 +41,8 @@ function parsePerItemUpdates(folderId: string, raw: unknown): BulkPriceRequest {
     const e = (entry && typeof entry === 'object' ? entry : {}) as Record<string, unknown>
     const itemId = assertId(e.itemId, 'itemId')
     if (perItem.has(itemId)) bad('Each product can only be listed once')
-    const set = (v: unknown) => (v === undefined || v === null ? undefined : { mode: 'set', value: v })
+    const set = (v: unknown) =>
+      v === undefined || v === null ? undefined : { mode: 'set', value: v }
     try {
       perItem.set(
         itemId,
@@ -133,7 +134,10 @@ export async function runBulkPriceUpdate(
     for (const plan of summary.toUpdate) {
       const item = byId.get(plan.id)!
       tx.update(itemsCol.doc(plan.id), { ...plan.patch, updatedAt: FieldValue.serverTimestamp() })
-      const itemName = (getInventoryItemDisplayName(item as InventoryItem) || 'Product').slice(0, 200)
+      const itemName = (getInventoryItemDisplayName(item as InventoryItem) || 'Product').slice(
+        0,
+        200
+      )
       const history = (field: 'price' | 'cost', from: number | null, to: number | null) =>
         tx.create(actor.store.collection('inventoryAuditLogs').doc(), {
           userId: actor.uid,

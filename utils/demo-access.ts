@@ -9,10 +9,7 @@ export type DemoEntry = { kind: 'chooser' } | { kind: 'enter'; variant: 'quick' 
  * What a visit to a demo page should do. `/demo` is the chooser. Pages behind it open the
  * variant this browser chose, or the quick look when it hasn't chosen yet.
  */
-export function resolveDemoEntry(
-  path: string,
-  storedVariant: 'quick' | 'full' | null
-): DemoEntry {
+export function resolveDemoEntry(path: string, storedVariant: 'quick' | 'full' | null): DemoEntry {
   if (path === '/demo' || path === '/demo/') return { kind: 'chooser' }
   return { kind: 'enter', variant: storedVariant ?? 'quick' }
 }

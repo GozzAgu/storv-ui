@@ -24,7 +24,9 @@ const n = (v: number) => +v.toFixed(2)
 
 /** Circle as a closed path. */
 export function circle(cx: number, cy: number, r: number) {
-  return `M${n(cx + r)} ${n(cy)}a${n(r)} ${n(r)} 0 1 1-${n(2 * r)} 0 ${n(r)} ${n(r)} 0 0 1 ${n(2 * r)} 0Z`
+  return `M${n(cx + r)} ${n(cy)}a${n(r)} ${n(r)} 0 1 1-${n(2 * r)} 0 ${n(r)} ${n(r)} 0 0 1 ${n(
+    2 * r
+  )} 0Z`
 }
 
 /** Rectangle with four equal rounded corners. */

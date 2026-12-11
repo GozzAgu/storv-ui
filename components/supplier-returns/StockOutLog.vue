@@ -39,11 +39,7 @@
       <SCard flush class="s-only-sm">
         <ul class="s-list">
           <li v-for="row in visible" :key="row.key">
-            <SHoverCard
-              :label="`Why ${row.itemName} is out of stock`"
-              :width="400"
-              open-on="click"
-            >
+            <SHoverCard :label="`Why ${row.itemName} is out of stock`" :width="400" open-on="click">
               <template #trigger>
                 <span class="s-list__item">
                   <span class="s-list__main">
@@ -168,7 +164,6 @@
         >View plans</NuxtLink
       >
     </p>
-
   </section>
 </template>
 

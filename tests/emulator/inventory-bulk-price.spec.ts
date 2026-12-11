@@ -20,7 +20,10 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('bulk price update (emulat
   const errorOf = (p: Promise<unknown>) =>
     p.then(
       () => null,
-      (e: { statusCode?: number; message?: string }) => ({ status: e.statusCode, message: e.message })
+      (e: { statusCode?: number; message?: string }) => ({
+        status: e.statusCode,
+        message: e.message,
+      })
     )
 
   beforeAll(() => {
@@ -48,7 +51,9 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('bulk price update (emulat
       departmentId: 'sales',
       permissions: { products: PRODUCTS_EDIT },
     })
-    await members.doc('cashier').set({ authUid: 'cashier', status: 'active', departmentId: 'sales' })
+    await members
+      .doc('cashier')
+      .set({ authUid: 'cashier', status: 'active', departmentId: 'sales' })
     await members.doc('warehouse').set({
       authUid: 'warehouse',
       status: 'active',

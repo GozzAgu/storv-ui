@@ -312,7 +312,9 @@
             <div v-else class="s-qs-line__discount">
               <label :for="`quick-sale-price-${index}`" class="s-field__label">
                 Selling price
-                <span class="s-qs-line__was-note">(inventory {{ formatCurrency(item.price) }})</span>
+                <span class="s-qs-line__was-note"
+                  >(inventory {{ formatCurrency(item.price) }})</span
+                >
               </label>
               <div class="s-qs-line__discount-input">
                 <SInput
@@ -907,10 +909,7 @@ watch(
 let html5QrCode: any = null
 
 const cartTotal = computed(() => {
-  return cartItems.value.reduce(
-    (total, item) => total + cartUnitPrice(item) * item.quantity,
-    0
-  )
+  return cartItems.value.reduce((total, item) => total + cartUnitPrice(item) * item.quantity, 0)
 })
 
 const splitPaymentsTotal = computed(() =>

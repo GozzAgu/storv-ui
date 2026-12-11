@@ -7,11 +7,11 @@ anything older from small daily and monthly summaries the server keeps.
 
 `users/{owner}/stores/{store}/salesRollups/`
 
-| Doc | Holds |
-| --- | --- |
+| Doc              | Holds                                                                                                                                                |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `day_YYYY-MM-DD` | One day's totals: receipts, completed revenue, sold / collected / owed, refunds, units, takings by payment method, products sold, customers (hashed) |
-| `month_YYYY-MM` | The same for a month (best 300 products) |
-| `meta` | Version, `ready`, the change watermark, `pendingDays`, `dirtyDays`, rebuild cursor |
+| `month_YYYY-MM`  | The same for a month (best 300 products)                                                                                                             |
+| `meta`           | Version, `ready`, the change watermark, `pendingDays`, `dirtyDays`, rebuild cursor                                                                   |
 
 Days follow the sale's `date` (it can be backdated) in the shop's time zone, `Africa/Lagos`
 (`SALES_TIME_ZONE` in `utils/sales-rollups.ts`). Customers' emails and phones are stored only as

@@ -1,10 +1,6 @@
 import { defineStore } from 'pinia'
 import { assertPlanWritable } from '~/utils/plan-view-only'
-import {
-  doc,
-  serverTimestamp,
-  writeBatch,
-} from 'firebase/firestore'
+import { doc, serverTimestamp, writeBatch } from 'firebase/firestore'
 
 import { fetchAllOrdered } from '~/utils/firestore-ordered-page'
 import { useFirestore } from '~/composables/useFirestore'

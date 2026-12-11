@@ -154,7 +154,10 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)('server sales (emulator)',
       expect(typeof sold?.priceChangedByName).toBe('string')
 
       // The Activity entry says exactly what happened.
-      const logs = await store().collection('activityLogs').where('entityId', '==', result.receiptId).get()
+      const logs = await store()
+        .collection('activityLogs')
+        .where('entityId', '==', result.receiptId)
+        .get()
       const details = logs.docs[0]?.data().details
       expect(details.facts).toEqual(
         expect.arrayContaining([

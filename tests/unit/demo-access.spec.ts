@@ -8,7 +8,10 @@ describe('demo entry', () => {
   })
 
   it('opens both demos to everyone', () => {
-    expect(resolveDemoEntry('/demo/dashboard', 'quick')).toEqual({ kind: 'enter', variant: 'quick' })
+    expect(resolveDemoEntry('/demo/dashboard', 'quick')).toEqual({
+      kind: 'enter',
+      variant: 'quick',
+    })
     expect(resolveDemoEntry('/demo/dashboard/sales', 'full')).toEqual({
       kind: 'enter',
       variant: 'full',

@@ -123,12 +123,20 @@ export default {
   ],
   BedDouble: [
     { d: rrect(3, 11, 18, 6.5, 1.8), tone: 'soft', outline: true },
-    { d: rrect(6.5, 7.5, 4.5, 3.5, 1.4) + rrect(13, 7.5, 4.5, 3.5, 1.4), tone: 'fill', outline: true },
+    {
+      d: rrect(6.5, 7.5, 4.5, 3.5, 1.4) + rrect(13, 7.5, 4.5, 3.5, 1.4),
+      tone: 'fill',
+      outline: true,
+    },
     { d: 'M4.5 11V6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2V11M4.5 17.5v2M19.5 17.5v2' },
   ],
   Lamp: [
     { d: rrect(7.5, 18, 9, 2.5, 1.25), tone: 'soft', outline: true },
-    { d: 'M8.2 3.5h7.6a1 1 0 0 1 .9.6l2.6 6.2a.5.5 0 0 1-.5.7H5.2a.5.5 0 0 1-.5-.7l2.6-6.2a1 1 0 0 1 .9-.6Z', tone: 'fill', outline: true },
+    {
+      d: 'M8.2 3.5h7.6a1 1 0 0 1 .9.6l2.6 6.2a.5.5 0 0 1-.5.7H5.2a.5.5 0 0 1-.5-.7l2.6-6.2a1 1 0 0 1 .9-.6Z',
+      tone: 'fill',
+      outline: true,
+    },
     { d: 'M12 11v7' },
   ],
   Brush: [
@@ -263,7 +271,11 @@ export default {
       tone: 'soft',
       outline: true,
     },
-    { d: 'M7 3.5c1.2 1.6 3 3.2 3 5.3a3 3 0 0 1-6 0C4 6.7 5.8 5.1 7 3.5Z', tone: 'fill', outline: true },
+    {
+      d: 'M7 3.5c1.2 1.6 3 3.2 3 5.3a3 3 0 0 1-6 0C4 6.7 5.8 5.1 7 3.5Z',
+      tone: 'fill',
+      outline: true,
+    },
   ],
 
   // ── Leisure ───────────────────────────────────────────────────────────────
@@ -296,7 +308,9 @@ export default {
   ],
   Bike: [
     { d: circle(6, 16, 3.5) + circle(18, 16, 3.5), tone: 'soft', outline: true },
-    { d: 'M6 16 9.5 9.5 12 16l3.5-6.5H9.5M6 16h6M15.5 9.5 18 16M9.5 9.5 9 7.5M7.8 7.5h2.6M15.5 9.5l-.8-2.5h2.3' },
+    {
+      d: 'M6 16 9.5 9.5 12 16l3.5-6.5H9.5M6 16h6M15.5 9.5 18 16M9.5 9.5 9 7.5M7.8 7.5h2.6M15.5 9.5l-.8-2.5h2.3',
+    },
   ],
   Tent: [
     { d: 'M3.5 20 12 4.5 20.5 20Z', tone: 'soft' },
@@ -324,7 +338,11 @@ export default {
       outline: true,
     },
     {
-      d: circle(5.3, 10.5, 1.8) + circle(9.2, 6, 1.8) + circle(14.8, 6, 1.8) + circle(18.7, 10.5, 1.8),
+      d:
+        circle(5.3, 10.5, 1.8) +
+        circle(9.2, 6, 1.8) +
+        circle(14.8, 6, 1.8) +
+        circle(18.7, 10.5, 1.8),
       tone: 'fill',
       outline: true,
     },
@@ -338,7 +356,11 @@ export default {
   ],
   PaintBucket: [
     { d: leaf(3, 8.5, 12, 12, 3.5, 1.4), tone: 'soft', outline: true },
-    { d: 'M19.5 11c1 1.4 2 2.5 2 3.7a2 2 0 0 1-4 0c0-1.2 1-2.3 2-3.7Z', tone: 'fill', outline: true },
+    {
+      d: 'M19.5 11c1 1.4 2 2.5 2 3.7a2 2 0 0 1-4 0c0-1.2 1-2.3 2-3.7Z',
+      tone: 'fill',
+      outline: true,
+    },
     { d: 'M4.5 8.5a4.5 4.5 0 0 1 9 0M3 12.5h12' },
   ],
   Wrench: [

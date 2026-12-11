@@ -1,9 +1,7 @@
 <template>
   <div v-if="visible" class="mk-topbar" role="region" aria-label="Storvv announcements">
     <div class="mk-container mk-topbar__inner">
-      <p class="mk-topbar__tagline">
-        Point of sale and inventory for every kind of business
-      </p>
+      <p class="mk-topbar__tagline">Point of sale and inventory for every kind of business</p>
 
       <div class="mk-topbar__links">
         <!-- Hidden by CSS on the home page, whose hero has its own Try the demo button -->

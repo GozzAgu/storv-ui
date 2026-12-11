@@ -20,11 +20,19 @@ export function defineSalesRoute<T>(
 ) {
   return defineEventHandler(async (event) => {
     const auth = await requireAuth(event)
-    await assertRateLimit(event, { id: options.id, limit: options.limit, windowMs: 60_000, uid: auth.uid })
+    await assertRateLimit(event, {
+      id: options.id,
+      limit: options.limit,
+      windowMs: 60_000,
+      uid: auth.uid,
+    })
     const input =
       options.method === 'GET'
         ? (getQuery(event) as Record<string, unknown>)
-        : (((await readBody<Record<string, unknown>>(event).catch(() => null)) ?? {}) as Record<string, unknown>)
+        : (((await readBody<Record<string, unknown>>(event).catch(() => null)) ?? {}) as Record<
+            string,
+            unknown
+          >)
     const db = getAdminFirestore()
     const actor = await resolveStoreActor(db, auth.uid, input.ownerUserId, input.storeId, {
       write: options.write !== false,

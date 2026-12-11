@@ -242,7 +242,7 @@ export async function fetchActivityLogs(): Promise<ActivityLog[]> {
         storeId: data.storeId ?? storeId,
         createdAt: data.createdAt?.toDate?.() ?? new Date(data.createdAt),
         details: sanitizeActivityDetails(data.details),
-      }) as ActivityLog,
+      } as ActivityLog),
   })
 }
 

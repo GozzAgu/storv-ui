@@ -46,6 +46,19 @@ export function useReceiptPaperHeader(receipt: Ref<Receipt | null | undefined>) 
     return ud?.storeDetails?.storeEmail?.trim() || ''
   })
 
+  /** The branch's address, else the business address from store details. */
+  const storeAddress = computed(() => {
+    const r = receipt.value
+    const store = r?.storeId
+      ? storesStore.getStoreById(r.storeId) ||
+        (storesStore.currentStore?.id === r.storeId ? storesStore.currentStore : null)
+      : null
+    const fromBranch = store?.address?.trim()
+    if (fromBranch) return fromBranch
+    const ud = ownerUserData.value || userStore.userData
+    return ud?.storeDetails?.storeAddress?.trim() || ''
+  })
+
   const storeLogoUrl = computed(() => {
     const r = receipt.value
     if (r?.storeLogoUrl) return r.storeLogoUrl
@@ -91,6 +104,7 @@ export function useReceiptPaperHeader(receipt: Ref<Receipt | null | undefined>) 
     branchName,
     storePhone,
     storeEmail,
+    storeAddress,
     storeLogoUrl,
     refreshOwnerUserData: loadOwnerUserData,
   }

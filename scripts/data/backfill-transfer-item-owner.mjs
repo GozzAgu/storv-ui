@@ -34,7 +34,9 @@ function initApp() {
     return initializeApp({ projectId: process.env.GCLOUD_PROJECT || 'demo-storvv' })
   }
   if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
-    return initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON)) })
+    return initializeApp({
+      credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON)),
+    })
   }
   const path = process.env.FIREBASE_SERVICE_ACCOUNT_PATH
   if (!path) {
@@ -148,8 +150,9 @@ async function main() {
 
   for (const row of all) console.log(JSON.stringify(row))
   console.log(
-    `\n${apply ? 'Updated' : 'Would update'} ${all.length} item(s) across ${ownerIds.length} owner(s).` +
-      (apply ? '' : ' Run again with --apply to write.')
+    `\n${apply ? 'Updated' : 'Would update'} ${all.length} item(s) across ${
+      ownerIds.length
+    } owner(s).` + (apply ? '' : ' Run again with --apply to write.')
   )
 }
 

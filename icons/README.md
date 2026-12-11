@@ -30,6 +30,7 @@ one generous curve and one tight one, on opposite corners. Round shapes (coins, 
 stay round.
 
 **Two tones.** Colour is always `currentColor`.
+
 - `tone: 'soft'` (0.14 tint) fills the body of an object, usually with `outline: true`, so the
   object reads as a solid thing.
 - `tone: 'fill'` (0.3 tint) marks the one part that matters: the screen of a phone, the flap of a
@@ -40,6 +41,7 @@ stay round.
   circle-x, circle-plus, alert badges — get a soft-tinted container and a plain stroked glyph.
 
 **Glyph proportions.**
+
 - Plus and minus arms run 6 to 18.
 - X runs 7 to 17.
 - Chevrons are 5.5 deep on a 5.5 half-height (`m10 6.5 5.5 5.5-5.5 5.5`).
@@ -52,11 +54,12 @@ still a bin. Change the drawing, not the idea. Simplify where Lucide is fussy. E
 at 16px in one glance.
 
 **Families match.** Variants share the exact base geometry:
+
 - Package / PackagePlus / PackageX / PackageCheck / PackageMinus / PackageSearch share one box.
-- Folder* share one folder.
-- User* share one head and shoulders.
-- Circle* share one circle.
-- Chart* share one baseline.
+- Folder\* share one folder.
+- User\* share one head and shoulders.
+- Circle\* share one circle.
+- Chart\* share one baseline.
 
 For badges such as + − × ✓ added to a base, draw them in the bottom-right quadrant, centred near
 (17.5, 17.5), and cut the base back so strokes don't touch.

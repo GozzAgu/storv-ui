@@ -28,6 +28,8 @@ export interface ReceiptPdfData {
   store: {
     name: string
     branch?: string
+    /** Branch or business address. */
+    address?: string
     phone?: string
     email?: string
     /** PNG or JPEG data URL. */
@@ -73,22 +75,20 @@ export interface ReceiptPdfFonts {
 const FAMILY = 'StorvvSans'
 const FAMILY_SEMI = 'StorvvSansSemi'
 
+type Weight = 'regular' | 'semibold' | 'bold'
 type RGB = [number, number, number]
 const INK: RGB = [17, 17, 19]
-/** Deep navy for the top bar, table head and total band. */
-const NAVY: RGB = [16, 38, 84]
 const TEXT: RGB = [55, 55, 60]
-const MUTED: RGB = [113, 113, 122]
-const FAINT: RGB = [161, 161, 170]
-const RULE: RGB = [228, 228, 231]
-const BAND: RGB = [244, 244, 245]
+const MUTED: RGB = [100, 100, 108]
+const FAINT: RGB = [150, 150, 158]
+const RULE: RGB = [212, 212, 216]
 
-const STATUS_STYLE: Record<ReceiptPdfStatus, { label: string; fill: RGB; ink: RGB }> = {
-  completed: { label: 'PAID', fill: [220, 252, 231], ink: [21, 128, 61] },
-  pending: { label: 'PENDING', fill: [254, 243, 199], ink: [161, 98, 7] },
-  balance_due: { label: 'BALANCE DUE', fill: [254, 243, 199], ink: [161, 98, 7] },
-  refunded: { label: 'REFUNDED', fill: [254, 226, 226], ink: [185, 28, 28] },
-  cancelled: { label: 'CANCELLED', fill: [244, 244, 245], ink: [82, 82, 91] },
+const STATUS_STYLE: Record<ReceiptPdfStatus, { label: string; ink: RGB }> = {
+  completed: { label: 'PAID', ink: [21, 128, 61] },
+  pending: { label: 'PENDING', ink: [161, 98, 7] },
+  balance_due: { label: 'BALANCE DUE', ink: [180, 83, 9] },
+  refunded: { label: 'REFUNDED', ink: [185, 28, 28] },
+  cancelled: { label: 'CANCELLED', ink: [82, 82, 91] },
 }
 
 export function registerReceiptPdfFonts(pdf: jsPDF, fonts: ReceiptPdfFonts | null): boolean {
@@ -186,6 +186,131 @@ export function numberToWords(n: number): string {
   return parts.join(' ').replace(/\s+/g, ' ').trim()
 }
 
+// Code 128 bar/space widths for values 0–106 (103–105 are the start codes, 106 is stop).
+const CODE128 = [
+  '212222',
+  '222122',
+  '222221',
+  '121223',
+  '121322',
+  '131222',
+  '122213',
+  '122312',
+  '132212',
+  '221213',
+  '221312',
+  '231212',
+  '112232',
+  '122132',
+  '122231',
+  '113222',
+  '123122',
+  '123221',
+  '223211',
+  '221132',
+  '221231',
+  '213212',
+  '223112',
+  '312131',
+  '311222',
+  '321122',
+  '321221',
+  '312212',
+  '322112',
+  '322211',
+  '212123',
+  '212321',
+  '232121',
+  '111323',
+  '131123',
+  '131321',
+  '112313',
+  '132113',
+  '132311',
+  '211313',
+  '231113',
+  '231311',
+  '112133',
+  '112331',
+  '132131',
+  '113123',
+  '113321',
+  '133121',
+  '313121',
+  '211331',
+  '231131',
+  '213113',
+  '213311',
+  '213131',
+  '311123',
+  '311321',
+  '331121',
+  '312113',
+  '312311',
+  '332111',
+  '314111',
+  '221411',
+  '431111',
+  '111224',
+  '111422',
+  '121124',
+  '121421',
+  '141122',
+  '141221',
+  '112214',
+  '112412',
+  '122114',
+  '122411',
+  '142112',
+  '142211',
+  '241211',
+  '221114',
+  '413111',
+  '241112',
+  '134111',
+  '111242',
+  '121142',
+  '121241',
+  '114212',
+  '124112',
+  '124211',
+  '411212',
+  '421112',
+  '421211',
+  '212141',
+  '214121',
+  '412121',
+  '111143',
+  '111341',
+  '131141',
+  '114113',
+  '114311',
+  '411113',
+  '411311',
+  '113141',
+  '114131',
+  '311141',
+  '411131',
+  '211412',
+  '211214',
+  '211232',
+  '2331112',
+]
+
+/**
+ * Code 128 (set B) for the receipt number, as alternating bar/space widths in modules, starting
+ * with a bar. Null when the text has characters set B can't hold.
+ */
+export function code128B(value: string): number[] | null {
+  if (!value || !/^[\x20-\x7e]+$/.test(value)) return null
+  const codes = [104, ...Array.from(value, (ch) => ch.charCodeAt(0) - 32)]
+  const check = codes.reduce((sum, code, i) => sum + code * (i === 0 ? 1 : i), 0) % 103
+  return [...codes, check, 106].flatMap((code) => Array.from(CODE128[code]!, Number))
+}
+
+/** Exposed for tests: every symbol is 11 modules wide (the stop is 13) and none repeat. */
+export const CODE128_PATTERNS: readonly string[] = CODE128
+
 function formatDateTime(date: Date): { date: string; time: string } {
   return {
     date: date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
@@ -200,412 +325,400 @@ export function renderReceiptPdf(pdf: jsPDF, data: ReceiptPdfData, fonts: Receip
     const text = data.money(n)
     return hasFonts ? text : text.replace(/₦\s?/g, 'NGN ')
   }
-  const font = (weight: 'regular' | 'semibold' | 'bold') => {
+  const font = (weight: Weight) => {
     if (!hasFonts) pdf.setFont('helvetica', weight === 'regular' ? 'normal' : 'bold')
     else if (weight === 'semibold') pdf.setFont(FAMILY_SEMI, 'normal')
     else pdf.setFont(FAMILY, weight === 'bold' ? 'bold' : 'normal')
   }
-  const color = (c: RGB) => pdf.setTextColor(c[0], c[1], c[2])
 
   const W = pdf.internal.pageSize.getWidth()
   const H = pdf.internal.pageSize.getHeight()
-  const M = 18
+  const M = 16
   const R = W - M
   const CW = W - M * 2
-  const FOOTER_SPACE = 22
+  /** Left edge of the right-hand column (shop, receipt facts, totals, payment details). */
+  const RX = M + CW * 0.54
+  const FOOTER_SPACE = 30
   let y = M
 
   const text = (
     value: string,
     x: number,
     yy: number,
-    opts: {
-      size: number
-      weight?: 'regular' | 'semibold' | 'bold'
-      ink?: RGB
-      align?: 'left' | 'right' | 'center'
-      spacing?: number
-    }
+    opts: { size: number; weight?: Weight; ink?: RGB; align?: 'left' | 'right' | 'center' }
   ) => {
     font(opts.weight ?? 'regular')
     pdf.setFontSize(opts.size)
-    color(opts.ink ?? TEXT)
+    const ink = opts.ink ?? TEXT
+    pdf.setTextColor(ink[0], ink[1], ink[2])
     // Helvetica has no true minus sign: a hyphen reads the same and prints cleanly
-    const printable = hasFonts ? value : value.replace(/\u2212/g, '-')
-    pdf.text(printable, x, yy, { align: opts.align ?? 'left', charSpace: opts.spacing ?? 0 })
+    const printable = hasFonts ? value : value.replace(/−/g, '-')
+    pdf.text(printable, x, yy, { align: opts.align ?? 'left' })
   }
-  const wrap = (
-    value: string,
-    width: number,
-    size: number,
-    weight: 'regular' | 'semibold' | 'bold' = 'regular'
-  ) => {
+  const wrap = (value: string, width: number, size: number, weight: Weight = 'regular') => {
     font(weight)
     pdf.setFontSize(size)
     return pdf.splitTextToSize(value, width) as string[]
   }
-  const rule = (yy: number, c: RGB = RULE, width = 0.25, x1 = M, x2 = R) => {
+  const rule = (yy: number, x1 = M, x2 = R, width = 0.2, c: RGB = RULE) => {
     pdf.setDrawColor(c[0], c[1], c[2])
     pdf.setLineWidth(width)
     pdf.line(x1, yy, x2, yy)
   }
-  const label = (
-    value: string,
-    x: number,
-    yy: number,
-    align: 'left' | 'right' = 'left',
-    ink: RGB = MUTED
-  ) =>
-    text(value.toUpperCase(), x, yy, {
-      size: 7,
-      weight: 'semibold',
-      ink,
-      align,
-      spacing: 0.25,
-    })
-
-  // A navy bar across the top of every page
-  const topBar = () => {
-    pdf.setFillColor(NAVY[0], NAVY[1], NAVY[2])
-    pdf.rect(0, 0, W, 4, 'F')
+  /** A section heading over a dark rule, like the headings on a printed invoice. */
+  const heading = (title: string, x1: number, x2: number, yy: number) => {
+    rule(yy, x1, x2, 0.35, INK)
+    text(title, x1, yy + 4.6, { size: 8, weight: 'bold', ink: INK })
+    return yy + 9.5
   }
-  topBar()
-  y = M + 4
+  /** "Label  :  value" rows, the label column fixed so the colons line up. */
+  const facts = (rows: Array<[string, string, RGB?]>, x1: number, x2: number, yy: number) => {
+    const colonX = x1 + 27
+    for (const [name, value, ink] of rows) {
+      text(name, x1, yy, { size: 8, ink: MUTED })
+      text(':', colonX, yy, { size: 8, ink: MUTED })
+      const lines = wrap(value, x2 - colonX - 4, 8, 'semibold')
+      lines.forEach((line, i) => {
+        text(line, colonX + 3.5, yy + i * 3.8, { size: 8, weight: 'semibold', ink: ink ?? INK })
+      })
+      yy += 3.8 * lines.length + 1.1
+    }
+    return yy
+  }
+  /** Label on the left, amount on the right, across x1..x2. */
+  const amountRow = (
+    name: string,
+    value: string,
+    x1: number,
+    x2: number,
+    yy: number,
+    opts: { size?: number; weight?: Weight; ink?: RGB } = {}
+  ) => {
+    const size = opts.size ?? 8.5
+    text(name, x1, yy, { size, weight: opts.weight, ink: opts.weight ? INK : TEXT })
+    text(value, x2, yy, { size, weight: opts.weight, ink: opts.ink ?? INK, align: 'right' })
+  }
 
-  // ── Letterhead ─────────────────────────────────────────────────────────
-  let leftX = M
+  const status = STATUS_STYLE[data.status] ?? STATUS_STYLE.completed
+  const when = formatDateTime(data.date)
+
+  // ── Header: receipt number and barcode (left), the shop (right) ──────────
+  text('Receipt', M, y + 5, { size: 15, weight: 'bold', ink: INK })
+  font('bold')
+  pdf.setFontSize(15)
+  text(data.receiptNumber, M + pdf.getTextWidth('Receipt') + 3, y + 5, {
+    size: 15,
+    weight: 'bold',
+    ink: INK,
+  })
+  let ly = y + 8.5
+  const bars = code128B(data.receiptNumber)
+  if (bars) {
+    const modules = bars.reduce((a, b) => a + b, 0)
+    const unit = Math.min(0.3, (RX - M - 12) / modules)
+    let bx = M
+    pdf.setFillColor(INK[0], INK[1], INK[2])
+    bars.forEach((width, i) => {
+      if (i % 2 === 0) pdf.rect(bx, ly, width * unit, 9, 'F')
+      bx += width * unit
+    })
+    ly += 9
+  }
+
+  // The shop: logo, name, branch, address and contact
+  let sx = RX
+  let ry = y
   if (data.store.logoDataUrl) {
     try {
       const format = /^data:image\/jpe?g/i.test(data.store.logoDataUrl) ? 'JPEG' : 'PNG'
-      pdf.addImage(data.store.logoDataUrl, format, M, y - 1, 16, 16, undefined, 'FAST')
-      leftX = M + 21
+      pdf.addImage(data.store.logoDataUrl, format, RX, y, 15, 15, undefined, 'FAST')
+      sx = RX + 19
     } catch {
       /* no logo */
     }
   }
-  const storeLines: Array<[string, number, 'regular' | 'bold', RGB]> = [
-    [data.store.name || 'Store', 14, 'bold', INK],
+  const shopLines: Array<[string, number, Weight, RGB]> = [
+    [data.store.name || 'Store', 12, 'bold', INK],
   ]
-  if (data.store.branch) storeLines.push([data.store.branch, 8.5, 'regular', MUTED])
+  if (data.store.branch) shopLines.push([data.store.branch, 8, 'semibold', TEXT])
+  if (data.store.address) shopLines.push([data.store.address, 8, 'regular', MUTED])
   const contact = [data.store.phone, data.store.email].filter(Boolean).join('  ·  ')
-  if (contact) storeLines.push([contact, 8.5, 'regular', MUTED])
-  let sy = y + 4
-  for (const [value, size, weight, ink] of storeLines) {
-    const lines = wrap(value, 92, size, weight)
-    for (const line of lines) {
-      text(line, leftX, sy, { size, weight, ink })
-      sy += size === 14 ? 6 : 4.2
+  if (contact) shopLines.push([contact, 8, 'regular', MUTED])
+  let shopY = y + 4.5
+  for (const [value, size, weight, ink] of shopLines) {
+    for (const line of wrap(value, R - sx, size, weight)) {
+      text(line, sx, shopY, { size, weight, ink })
+      shopY += size === 12 ? 5.4 : 3.8
+    }
+  }
+  ry = Math.max(shopY, y + 17) + 3
+
+  // Receipt facts under the shop
+  rule(ry, RX, R, 0.35, INK)
+  ry += 5
+  const paymentMethod = data.payment.split?.length ? 'Split payment' : data.payment.method || 'Cash'
+  ry = facts(
+    [
+      ['Receipt no.', data.receiptNumber],
+      ['Date', when.date],
+      ['Time', when.time],
+      ...(data.servedBy ? ([['Served by', data.servedBy]] as Array<[string, string]>) : []),
+      ['Payment', paymentMethod],
+      ['Currency', data.currency],
+      ['Status', status.label, status.ink],
+    ],
+    RX,
+    R,
+    ry
+  )
+  ry += 0.5
+  rule(ry, RX, R, 0.35, INK)
+
+  // Who it's for, under the barcode
+  ly += 9
+  text('Billed to', M, ly, { size: 8, weight: 'bold', ink: INK })
+  ly += 4.6
+  const billed: Array<[string, Weight, RGB]> = [
+    [data.customer.name || 'Walk-in customer', 'semibold', INK],
+    ...[data.customer.phone, data.customer.email, data.customer.address]
+      .filter((v): v is string => !!v && !!v.trim())
+      .map((v): [string, Weight, RGB] => [v, 'regular', TEXT]),
+  ]
+  for (const [value, weight, ink] of billed) {
+    for (const line of wrap(value, RX - M - 10, 8.5, weight)) {
+      text(line, M, ly, { size: 8.5, weight, ink })
+      ly += 4.1
     }
   }
 
-  text('RECEIPT', R, y + 5.5, { size: 22, weight: 'bold', ink: NAVY, align: 'right', spacing: 0.6 })
-  const status = STATUS_STYLE[data.status] ?? STATUS_STYLE.completed
-  font('semibold')
-  pdf.setFontSize(7.5)
-  const pillW = pdf.getTextWidth(status.label) + 0.25 * status.label.length + 7
-  pdf.setFillColor(status.fill[0], status.fill[1], status.fill[2])
-  pdf.roundedRect(R - pillW, y + 9.5, pillW, 6, 3, 3, 'F')
-  text(status.label, R - pillW / 2, y + 13.65, {
-    size: 7.5,
-    weight: 'semibold',
-    ink: status.ink,
-    align: 'center',
-    spacing: 0.25,
-  })
-
-  y = Math.max(sy, y + 22) + 4
-  rule(y, NAVY, 0.6)
-  y += 7
-
-  // ── Receipt facts and who it's for ─────────────────────────────────────
-  const when = formatDateTime(data.date)
-  const colW = CW / 3
-  const cols: Array<{ title: string; lines: Array<{ value: string; strong?: boolean }> }> = [
-    {
-      title: 'Billed to',
-      lines: [
-        { value: data.customer.name || 'Walk-in customer', strong: true },
-        ...[data.customer.phone, data.customer.email, data.customer.address]
-          .filter((v): v is string => !!v && !!v.trim())
-          .map((value) => ({ value })),
-      ],
-    },
-    {
-      title: 'Receipt',
-      lines: [
-        { value: data.receiptNumber, strong: true },
-        { value: `${when.date}, ${when.time}` },
-        ...(data.servedBy ? [{ value: `Served by ${data.servedBy}` }] : []),
-      ],
-    },
-    {
-      title: 'Payment',
-      lines: data.payment.split?.length
-        ? [
-            { value: 'Split payment', strong: true },
-            ...data.payment.split.map((p) => ({ value: `${p.method}  ${money(p.amount)}` })),
-          ]
-        : [{ value: data.payment.method || 'Cash', strong: true }],
-    },
-  ]
-  // Lay the columns out first, so the panel behind them fits the tallest one
-  const laid = cols.map((col) => ({
-    title: col.title,
-    rows: col.lines.flatMap((line) =>
-      wrap(
-        line.value,
-        colW - 11,
-        line.strong ? 10 : 9,
-        line.strong ? 'semibold' : 'regular'
-      ).map((part) => ({ part, strong: !!line.strong }))
-    ),
-  }))
-  const tallest = Math.max(
-    ...laid.map((col) => col.rows.reduce((sum, row) => sum + (row.strong ? 5 : 4.4), 0))
-  )
-  const panelH = 13 + tallest
-  pdf.setFillColor(BAND[0], BAND[1], BAND[2])
-  pdf.roundedRect(M, y, CW, panelH, 2.5, 2.5, 'F')
-  laid.forEach((col, i) => {
-    const x = M + colW * i + 6
-    if (i > 0) {
-      pdf.setDrawColor(RULE[0], RULE[1], RULE[2])
-      pdf.setLineWidth(0.3)
-      pdf.line(M + colW * i, y + 5, M + colW * i, y + panelH - 5)
-    }
-    label(col.title, x, y + 7, 'left', NAVY)
-    let cy = y + 12.5
-    for (const row of col.rows) {
-      text(row.part, x, cy, {
-        size: row.strong ? 10 : 9,
-        weight: row.strong ? 'semibold' : 'regular',
-        ink: row.strong ? INK : TEXT,
-      })
-      cy += row.strong ? 5 : 4.4
-    }
-  })
-  y += panelH + 8
+  y = Math.max(ly, ry) + 10
 
   // ── Items ──────────────────────────────────────────────────────────────
-  const qtyX = M + CW * 0.55
-  const unitX = M + CW * 0.765
-  const nameW = CW * 0.47
+  const hasDiscount = data.items.some(
+    (item) => item.originalUnitPrice && item.originalUnitPrice > item.unitPrice
+  )
+  const numX = M
+  const nameX = M + 7
+  const amountX = R
+  const discX = R - CW * 0.17
+  const unitX = hasDiscount ? discX - CW * 0.16 : R - CW * 0.2
+  const qtyX = unitX - CW * 0.17
+  const nameW = qtyX - nameX - 12
+
   const tableHead = () => {
-    pdf.setFillColor(NAVY[0], NAVY[1], NAVY[2])
-    pdf.roundedRect(M, y, CW, 9, 1.5, 1.5, 'F')
-    const white: RGB = [255, 255, 255]
-    label('Item', M + 4, y + 5.8, 'left', white)
-    label('Qty', qtyX, y + 5.8, 'right', white)
-    label('Unit price', unitX, y + 5.8, 'right', white)
-    label('Amount', R - 4, y + 5.8, 'right', white)
-    y += 15.5
-  }
-  const footer = (page: number, pages: number) => {
-    const fy = H - 14
-    rule(fy - 5, NAVY, 0.4)
-    text('Thank you for your business.', M, fy, { size: 8.5, weight: 'semibold', ink: NAVY })
-    text(`Page ${page} of ${pages}`, R, fy, { size: 7.5, ink: FAINT, align: 'right' })
-    const stamp = (data.generatedAt ?? new Date()).toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    })
-    const edited = data.editedAt
-      ? `  ·  Edited ${data.editedAt.toLocaleDateString('en-GB', {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        })}`
-      : ''
-    text(
-      `${data.receiptNumber}${edited}  ·  Issued with Storvv on ${stamp}  ·  storvv.com`,
-      M,
-      fy + 4.5,
-      { size: 7, ink: FAINT }
-    )
+    const hy = y
+    text('#', numX, hy, { size: 8, weight: 'bold', ink: INK })
+    text('Item', nameX, hy, { size: 8, weight: 'bold', ink: INK })
+    text('Qty', qtyX, hy, { size: 8, weight: 'bold', ink: INK, align: 'right' })
+    text('Unit price', unitX, hy, { size: 8, weight: 'bold', ink: INK, align: 'right' })
+    if (hasDiscount)
+      text('Discount', discX, hy, { size: 8, weight: 'bold', ink: INK, align: 'right' })
+    text('Amount', amountX, hy, { size: 8, weight: 'bold', ink: INK, align: 'right' })
+    rule(hy + 2.6, M, R, 0.35, INK)
+    y = hy + 7.6
   }
   const ensure = (needed: number, repeatHead = false) => {
     if (y + needed <= H - FOOTER_SPACE) return
     pdf.addPage()
-    topBar()
     y = M + 4
     if (repeatHead) tableHead()
   }
 
   tableHead()
   data.items.forEach((item, index) => {
-    const nameLines = wrap(item.name, nameW, 10, 'semibold')
-    // Non-breaking spaces inside each fact, so "Warranty: 12 months" never splits across lines
-    const detailText = item.details.map((d) => d.replace(/ /g, '\u00A0')).join('   ·   ')
-    const detailLines = detailText ? wrap(detailText, nameW, 8) : []
-    const extra = item.discountLabel ? 1 : 0
-    const blockH = nameLines.length * 5 + detailLines.length * 4 + extra * 4.2 + 2
+    const nameLines = wrap(item.name, nameW, 9, 'semibold')
+    const detailLines = item.details.flatMap((d) => wrap(d, nameW, 7.5))
+    const blockH = nameLines.length * 4.3 + detailLines.length * 3.5
     ensure(blockH + 4, true)
 
-    let ry = y
+    let iy = y
+    text(String(index + 1), numX, iy, { size: 8.5, ink: MUTED })
     nameLines.forEach((line) => {
-      text(line, M + 4, ry, { size: 10, weight: 'semibold', ink: INK })
-      ry += 5
+      text(line, nameX, iy, { size: 9, weight: 'semibold', ink: INK })
+      iy += 4.3
     })
     detailLines.forEach((line) => {
-      text(line, M + 4, ry - 0.6, { size: 8, ink: MUTED })
-      ry += 4
+      text(line, nameX, iy - 0.5, { size: 7.5, ink: MUTED })
+      iy += 3.5
     })
-    if (item.discountLabel) {
-      text(item.discountLabel, M + 4, ry - 0.4, { size: 8, weight: 'semibold', ink: [21, 128, 61] })
-      ry += 4.2
-    }
 
-    text(String(item.quantity), qtyX, y, { size: 10, ink: INK, align: 'right' })
-    text(money(item.unitPrice), unitX, y, { size: 10, ink: INK, align: 'right' })
-    if (item.originalUnitPrice && item.originalUnitPrice > item.unitPrice) {
-      const was = money(item.originalUnitPrice)
-      text(was, unitX, y + 4.4, { size: 8, ink: FAINT, align: 'right' })
-      font('regular')
-      pdf.setFontSize(8)
-      const wasW = pdf.getTextWidth(was)
-      pdf.setDrawColor(FAINT[0], FAINT[1], FAINT[2])
-      pdf.setLineWidth(0.2)
-      pdf.line(unitX - wasW, y + 3.3, unitX, y + 3.3)
+    const discounted = item.originalUnitPrice && item.originalUnitPrice > item.unitPrice
+    text(String(item.quantity), qtyX, y, { size: 8.5, ink: INK, align: 'right' })
+    text(money(discounted ? item.originalUnitPrice! : item.unitPrice), unitX, y, {
+      size: 8.5,
+      ink: INK,
+      align: 'right',
+    })
+    if (hasDiscount) {
+      text(
+        discounted ? `−${money((item.originalUnitPrice! - item.unitPrice) * item.quantity)}` : '—',
+        discX,
+        y,
+        { size: 8.5, ink: discounted ? INK : FAINT, align: 'right' }
+      )
+      if (discounted && item.discountLabel?.includes('%')) {
+        text(item.discountLabel, discX, y + 3.8, { size: 7, ink: MUTED, align: 'right' })
+      }
     }
-    text(money(item.amount), R - 4, y, { size: 10, weight: 'semibold', ink: INK, align: 'right' })
+    text(money(item.amount), amountX, y, {
+      size: 8.5,
+      weight: 'semibold',
+      ink: INK,
+      align: 'right',
+    })
 
-    y = Math.max(ry, y + 6) + 2
-    if (index < data.items.length - 1) rule(y - 2.5, RULE, 0.2, M + 4, R - 4)
+    y = Math.max(iy, y + 4.5) + 1.2
+    rule(y - 2.2, M, R, 0.15)
     y += 3
   })
 
-  // ── Totals ─────────────────────────────────────────────────────────────
-  y += 2
-  rule(y - 3)
-  const rows: Array<{ label: string; value: string; tone?: 'credit' }> = [
-    { label: 'Subtotal', value: money(data.totals.subtotal) },
-  ]
-  if (data.totals.discount)
-    rows.push({ label: 'Discount', value: `−${money(data.totals.discount)}`, tone: 'credit' })
-  if (data.totals.tradeInCredit)
-    rows.push({
-      label: 'Trade-in credit',
-      value: `−${money(data.totals.tradeInCredit)}`,
-      tone: 'credit',
-    })
-
+  // ── Totals (right) and the amount in words (left) ───────────────────────
   const words = amountInWords(data.totals.total, data.currency)
-  const totalsX = M + CW * 0.52
-  const blockH = rows.length * 6 + 16 + (data.totals.balanceDue !== undefined ? 13 : 0)
-  ensure(blockH + 4)
-  const top = y + 2
-  let ty = top + 3
-  for (const row of rows) {
-    text(row.label, totalsX + 4, ty, { size: 9.5, ink: TEXT })
-    text(row.value, R - 4, ty, {
-      size: 9.5,
-      ink: row.tone === 'credit' ? [21, 128, 61] : INK,
-      align: 'right',
-    })
-    ty += 6
+  const rows: Array<[string, string]> = [['Subtotal', money(data.totals.subtotal)]]
+  if (data.totals.discount) rows.push(['Discount', `−${money(data.totals.discount)}`])
+  if (data.totals.tradeInCredit)
+    rows.push(['Trade-in credit', `−${money(data.totals.tradeInCredit)}`])
+  ensure(rows.length * 5 + 20)
+  y += 1
+  let ty = y
+  for (const [name, value] of rows) {
+    amountRow(name, value, RX, R, ty)
+    ty += 5
   }
-  ty += 2.5
-  pdf.setFillColor(NAVY[0], NAVY[1], NAVY[2])
-  pdf.roundedRect(totalsX, ty - 5.5, R - totalsX, 11, 2, 2, 'F')
-  text(data.totals.totalLabel, totalsX + 4, ty + 1.6, {
+  rule(ty - 2, RX, R, 0.35, INK)
+  ty += 3.4
+  amountRow(data.totals.totalLabel, money(data.totals.total), RX, R, ty, {
     size: 10.5,
-    weight: 'semibold',
-    ink: [255, 255, 255],
-  })
-  text(money(data.totals.total), R - 4, ty + 1.8, {
-    size: 13,
     weight: 'bold',
-    ink: [255, 255, 255],
-    align: 'right',
   })
-  ty += 11
-  if (data.totals.balanceDue !== undefined) {
-    text('Amount paid', totalsX + 4, ty, { size: 9.5, ink: TEXT })
-    text(money(data.totals.amountPaid ?? 0), R - 4, ty, { size: 9.5, ink: INK, align: 'right' })
-    ty += 6
-    text('Balance due', totalsX + 4, ty, { size: 10, weight: 'semibold', ink: [161, 98, 7] })
-    text(money(data.totals.balanceDue), R - 4, ty, {
-      size: 10,
-      weight: 'semibold',
-      ink: [161, 98, 7],
-      align: 'right',
-    })
-    ty += 6
-  }
+  ty += 2.6
+  rule(ty, RX, R, 0.35, INK)
+  rule(ty + 0.9, RX, R, 0.35, INK)
+  ty += 0.9
 
-  // Amount in words, in a shaded card beside the totals
-  let wordsBottom = top + 20
+  let wy = y
   if (words) {
-    const wordLines = wrap(words, CW * 0.46 - 14, 9, 'semibold')
-    const cardTop = top - 2
-    const cardH = 14 + (wordLines.length - 1) * 4.6
-    pdf.setFillColor(BAND[0], BAND[1], BAND[2])
-    pdf.roundedRect(M, cardTop, CW * 0.46, cardH, 2, 2, 'F')
-    pdf.setFillColor(NAVY[0], NAVY[1], NAVY[2])
-    pdf.roundedRect(M, cardTop, 1.4, cardH, 0.7, 0.7, 'F')
-    label('Amount in words', M + 6, top + 3.5, 'left', NAVY)
-    let wy = top + 9
-    for (const line of wordLines) {
-      text(line, M + 6, wy, { size: 9, weight: 'semibold', ink: INK })
-      wy += 4.6
+    wy = heading('Amount in words', M, RX - 10, y - 3.6)
+    for (const line of wrap(words, RX - M - 10, 8.5, 'semibold')) {
+      text(line, M, wy, { size: 8.5, weight: 'semibold', ink: INK })
+      wy += 4.1
     }
-    wordsBottom = cardTop + cardH
   }
-  y = Math.max(ty, wordsBottom) + 6
+  y = Math.max(ty, wy) + 9
 
-  // ── Trade-in received ─────────────────────────────────────────────────
-  if (data.tradeIn) {
-    const details = data.tradeIn.details.map((d) => d.replace(/ /g, '\u00A0')).join('   ·   ')
-    const detailLines = details ? wrap(details, CW - 16 - 50, 8.5) : []
-    const boxH = 15 + detailLines.length * 4.3
-    ensure(boxH + 4)
-    pdf.setDrawColor(RULE[0], RULE[1], RULE[2])
-    pdf.setLineWidth(0.3)
-    pdf.roundedRect(M, y, CW, boxH, 2.5, 2.5, 'S')
-    label(
-      `Trade-in received${data.tradeIn.category ? `  ·  ${data.tradeIn.category}` : ''}`,
-      M + 6,
-      y + 6.5,
-      'left',
-      NAVY
-    )
-    text(data.tradeIn.name, M + 6, y + 12, { size: 10.5, weight: 'semibold', ink: INK })
-    let dy = y + 16.5
-    for (const line of detailLines) {
-      text(line, M + 6, dy, { size: 8.5, ink: MUTED })
-      dy += 4.3
+  // ── Payment details (right) and the trade-in received (left) ───────────
+  const payRows: Array<[string, string]> = [['Order total', money(data.totals.total)]]
+  let outstanding: number | null = null
+  if (data.totals.balanceDue !== undefined) {
+    payRows.push([`Amount paid (${paymentMethod})`, money(data.totals.amountPaid ?? 0)])
+    outstanding = data.totals.balanceDue
+  } else if (data.status === 'completed') {
+    if (data.payment.split?.length) {
+      for (const part of data.payment.split)
+        payRows.push([`Paid (${part.method})`, money(part.amount)])
+    } else {
+      payRows.push([`Amount paid (${paymentMethod})`, money(data.totals.total)])
     }
+    outstanding = 0
+  } else {
+    payRows.push(['Status', status.label])
+  }
+
+  const tradeDetails = data.tradeIn
+    ? data.tradeIn.details.flatMap((d) => wrap(d, RX - M - 10, 7.5))
+    : []
+  ensure(Math.max(payRows.length * 5 + 22, data.tradeIn ? 20 + tradeDetails.length * 3.5 : 0))
+  let py = heading('Payment details', RX, R, y)
+  for (const [name, value] of payRows) {
+    amountRow(name, value, RX, R, py, { ink: name === 'Status' ? status.ink : INK })
+    py += 5
+  }
+  if (outstanding !== null) {
+    rule(py - 2, RX, R, 0.35, INK)
+    py += 3.2
+    amountRow('Outstanding', money(outstanding), RX, R, py, {
+      size: 9,
+      weight: 'bold',
+      ink: outstanding > 0 ? status.ink : INK,
+    })
+    py += 2.4
+    rule(py, RX, R, 0.35, INK)
+  }
+
+  let tyy = y
+  if (data.tradeIn) {
+    tyy = heading(
+      `Trade-in received${data.tradeIn.category ? `  ·  ${data.tradeIn.category}` : ''}`,
+      M,
+      RX - 10,
+      y
+    )
+    text(data.tradeIn.name, M, tyy, { size: 9, weight: 'semibold', ink: INK })
     if (data.totals.tradeInCredit) {
-      label('Credited', R - 6, y + 6.5, 'right')
-      text(`−${money(data.totals.tradeInCredit)}`, R - 6, y + 12, {
-        size: 10.5,
+      text(`−${money(data.totals.tradeInCredit)}`, RX - 10, tyy, {
+        size: 9,
         weight: 'semibold',
-        ink: [21, 128, 61],
+        ink: INK,
         align: 'right',
       })
     }
-    y += boxH + 7
+    tyy += 4.3
+    for (const line of tradeDetails) {
+      text(line, M, tyy - 0.5, { size: 7.5, ink: MUTED })
+      tyy += 3.5
+    }
   }
+  y = Math.max(py, tyy) + 10
 
-  // ── Notes and the shop's policies ──────────────────────────────────────
+  // ── Notes and the shop's policies, as small print ───────────────────────
   const blocks = [
     ...(data.notes?.trim() ? [{ title: 'Notes', text: data.notes.trim() }] : []),
     ...(data.policies ?? []).filter((p) => p.text.trim()),
   ]
+  if (blocks.length) {
+    ensure(16)
+    rule(y - 4.5, M, R, 0.2)
+  }
   for (const block of blocks) {
-    const lines = wrap(block.text, CW, 8.5)
-    ensure(8 + Math.min(lines.length, 3) * 4)
-    label(block.title, M, y, 'left', NAVY)
-    y += 5
+    const lines = wrap(block.text, CW, 7.5)
+    ensure(6 + Math.min(lines.length, 3) * 3.4)
+    text(block.title, M, y, { size: 7.5, weight: 'bold', ink: INK })
+    y += 3.6
     for (const line of lines) {
-      ensure(4.5)
-      text(line, M, y, { size: 8.5, ink: TEXT })
-      y += 4.1
+      ensure(3.6)
+      text(line, M, y, { size: 7.5, ink: TEXT })
+      y += 3.4
     }
-    y += 4
+    y += 2.6
   }
 
+  // ── Footer on every page ───────────────────────────────────────────────
+  const stamp = (d: Date) =>
+    d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  const footer = (page: number, pages: number) => {
+    const fy = H - 22
+    rule(fy, M, R, 0.35, INK)
+    text(data.store.name || 'Store', M, fy + 5, { size: 8, weight: 'bold', ink: INK })
+    const sub = [data.store.branch, data.store.address].filter(Boolean).join('  ·  ')
+    if (sub) text(wrap(sub, CW * 0.6, 7)[0]!, M, fy + 8.8, { size: 7, ink: MUTED })
+    if (contact) text(contact, M, fy + 12.4, { size: 7, ink: MUTED })
+    text('Thank you for your business.', R, fy + 5, {
+      size: 8,
+      weight: 'semibold',
+      ink: INK,
+      align: 'right',
+    })
+    text(`Page ${page} of ${pages}`, R, fy + 8.8, { size: 7, ink: MUTED, align: 'right' })
+    const edited = data.editedAt ? `  ·  Edited ${stamp(data.editedAt)}` : ''
+    text(
+      `${data.receiptNumber}${edited}  ·  Issued with Storvv on ${stamp(
+        data.generatedAt ?? new Date()
+      )}  ·  storvv.com`,
+      R,
+      fy + 12.4,
+      { size: 6.5, ink: FAINT, align: 'right' }
+    )
+  }
   const pages = pdf.getNumberOfPages()
   for (let page = 1; page <= pages; page++) {
     pdf.setPage(page)

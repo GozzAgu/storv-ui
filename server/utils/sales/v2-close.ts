@@ -21,7 +21,8 @@ export async function closeV2SaleIfNeeded(
   if (!receipt) throw createError({ statusCode: 404, message: 'Receipt not found' })
   const v2 = receipt.paymentsV2 === true || receipt.paymentSummary != null
   if (!v2) return
-  const closed = action === 'refund' ? receipt.status === 'refunded' : receipt.status === 'cancelled'
+  const closed =
+    action === 'refund' ? receipt.status === 'refunded' : receipt.status === 'cancelled'
   if (closed) return
 
   const { getPaymentsV2Gate } = await import('~/server/utils/payments/config')
@@ -40,7 +41,12 @@ export async function closeV2SaleIfNeeded(
     await closeSale(db, access, {
       receiptId,
       action,
-      reason: typeof reason === 'string' && reason.trim() ? reason : action === 'refund' ? 'Refunded' : 'Cancelled',
+      reason:
+        typeof reason === 'string' && reason.trim()
+          ? reason
+          : action === 'refund'
+          ? 'Refunded'
+          : 'Cancelled',
     })
   } catch (err) {
     throw toHttpError(err)

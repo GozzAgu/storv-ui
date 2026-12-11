@@ -93,11 +93,7 @@
         </SField>
       </SStep>
 
-      <SStep
-        :number="3"
-        title="Add the details"
-        hint="Source, value and notes."
-      >
+      <SStep :number="3" title="Add the details" hint="Source, value and notes.">
         <div class="s-form-pair">
           <SField label="Estimated value" hint="Optional">
             <SInput v-model="estimatedValue" type="number" min="0" step="0.01" placeholder="0.00">

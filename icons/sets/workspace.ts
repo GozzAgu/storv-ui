@@ -11,7 +11,9 @@ const FOLDER =
   'M7.5 4H10q.9 0 1.4.75l.9 1.5Q12.8 7 13.7 7h5.7a1.6 1.6 0 0 1 1.6 1.6v6.9a4.5 4.5 0 0 1-4.5 4.5H4.6A1.6 1.6 0 0 1 3 18.4V8.5A4.5 4.5 0 0 1 7.5 4Z'
 // A 9 × 7 folder for FolderTree.
 const miniFolder = (x: number, y: number) =>
-  `M${x + 2.5} ${y}H${x + 4.2}q.6 0 .9.5l.5.8q.3.5.9.5H${x + 8}a1 1 0 0 1 1 1V${y + 4.5}a2.5 2.5 0 0 1-2.5 2.5H${x + 1}a1 1 0 0 1-1-1V${y + 2.5}A2.5 2.5 0 0 1 ${x + 2.5} ${y}Z`
+  `M${x + 2.5} ${y}H${x + 4.2}q.6 0 .9.5l.5.8q.3.5.9.5H${x + 8}a1 1 0 0 1 1 1V${
+    y + 4.5
+  }a2.5 2.5 0 0 1-2.5 2.5H${x + 1}a1 1 0 0 1-1-1V${y + 2.5}A2.5 2.5 0 0 1 ${x + 2.5} ${y}Z`
 
 // Pencil: shaft at 45°, round cap top-right, tip bottom-left.
 const PENCIL = 'M16.9 3.9a2.55 2.55 0 0 1 3.6 3.6L7.6 20.4 3 21.4l1.1-4.7Z'
@@ -52,7 +54,9 @@ export default {
       tone: 'soft',
     },
     { d: 'M20.5 5.8a8.5 2.8 0 1 1-17 0 8.5 2.8 0 0 1 17 0Z', tone: 'fill', outline: true },
-    { d: 'M3.5 5.8v12.4c0 1.55 3.8 2.8 8.5 2.8s8.5-1.25 8.5-2.8V5.8M3.5 12c0 1.55 3.8 2.8 8.5 2.8s8.5-1.25 8.5-2.8' },
+    {
+      d: 'M3.5 5.8v12.4c0 1.55 3.8 2.8 8.5 2.8s8.5-1.25 8.5-2.8V5.8M3.5 12c0 1.55 3.8 2.8 8.5 2.8s8.5-1.25 8.5-2.8',
+    },
   ],
   Network: [
     { d: leaf(9, 3, 6, 6, 2.4, 1), tone: 'fill', outline: true },
@@ -91,10 +95,7 @@ export default {
 
   // ── Folders ───────────────────────────────────────────────────────────
   Folder: [{ d: FOLDER, tone: 'soft', outline: true }],
-  FolderClosed: [
-    { d: FOLDER, tone: 'soft', outline: true },
-    { d: 'M3 10.5h18' },
-  ],
+  FolderClosed: [{ d: FOLDER, tone: 'soft', outline: true }, { d: 'M3 10.5h18' }],
   FolderOpen: [
     {
       d: 'M3.4 19.2 6.6 11.6A1.8 1.8 0 0 1 8.3 10.5h12a1.3 1.3 0 0 1 1.25 1.7l-1.9 5.6A3.4 3.4 0 0 1 16.4 20H4.6Z',
@@ -105,10 +106,7 @@ export default {
       d: 'M4.6 20A1.6 1.6 0 0 1 3 18.4V8.5A4.5 4.5 0 0 1 7.5 4H10q.9 0 1.4.75l.9 1.5Q12.8 7 13.7 7h3.7A1.6 1.6 0 0 1 19 8.6v1.9',
     },
   ],
-  FolderPlus: [
-    { d: FOLDER, tone: 'soft', outline: true },
-    { d: 'M12 11v5M9.5 13.5h5' },
-  ],
+  FolderPlus: [{ d: FOLDER, tone: 'soft', outline: true }, { d: 'M12 11v5M9.5 13.5h5' }],
   FolderTree: [
     { d: miniFolder(12, 3), tone: 'fill', outline: true },
     { d: miniFolder(12, 14), tone: 'soft', outline: true },
@@ -148,12 +146,18 @@ export default {
   ],
   Zap: [{ d: 'M14 2.8 4.8 13.4h6.6L10 21.2l9.2-10.6h-6.6Z', tone: 'fill', outline: true }],
   Bookmark: [
-    { d: 'M18.5 20.5 12 16.6l-6.5 3.9V6.5A3.5 3.5 0 0 1 9 3h7.9a1.6 1.6 0 0 1 1.6 1.6Z', tone: 'soft', outline: true },
+    {
+      d: 'M18.5 20.5 12 16.6l-6.5 3.9V6.5A3.5 3.5 0 0 1 9 3h7.9a1.6 1.6 0 0 1 1.6 1.6Z',
+      tone: 'soft',
+      outline: true,
+    },
   ],
   Award: [
     { d: circle(12, 8.5, 5.5), tone: 'soft', outline: true },
     { d: circle(12, 8.5, 2.2), tone: 'fill' },
-    { d: 'M8.6 12.8 7.3 20.4a.5.5 0 0 0 .8.5l3.3-2.5a1 1 0 0 1 1.2 0l3.3 2.5a.5.5 0 0 0 .8-.5l-1.3-7.6' },
+    {
+      d: 'M8.6 12.8 7.3 20.4a.5.5 0 0 0 .8.5l3.3-2.5a1 1 0 0 1 1.2 0l3.3 2.5a.5.5 0 0 0 .8-.5l-1.3-7.6',
+    },
   ],
   Medal: [
     { d: circle(12, 15.5, 5.5), tone: 'soft', outline: true },
@@ -164,17 +168,13 @@ export default {
   ],
 
   // ── Editing ───────────────────────────────────────────────────────────
-  Pencil: [
-    { d: PENCIL, tone: 'soft', outline: true },
-    { d: 'M15 5.8l3.6 3.6' },
-  ],
-  PencilLine: [
-    { d: PENCIL, tone: 'soft', outline: true },
-    { d: 'M15 5.8l3.6 3.6M13 20.5h7.5' },
-  ],
+  Pencil: [{ d: PENCIL, tone: 'soft', outline: true }, { d: 'M15 5.8l3.6 3.6' }],
+  PencilLine: [{ d: PENCIL, tone: 'soft', outline: true }, { d: 'M15 5.8l3.6 3.6M13 20.5h7.5' }],
   SquarePen: [
     { d: 'M18.4 2.9a2 2 0 0 1 2.8 2.8l-8.6 8.6-3.8 1 1-3.8Z', tone: 'fill', outline: true },
-    { d: 'M11.5 3.5H8A4.5 4.5 0 0 0 3.5 8v10.9a1.6 1.6 0 0 0 1.6 1.6H16a4.5 4.5 0 0 0 4.5-4.5v-3.5' },
+    {
+      d: 'M11.5 3.5H8A4.5 4.5 0 0 0 3.5 8v10.9a1.6 1.6 0 0 0 1.6 1.6H16a4.5 4.5 0 0 0 4.5-4.5v-3.5',
+    },
   ],
   Trash2: [
     { d: 'M5.5 7h13v10a4 4 0 0 1-4 4H7.1a1.6 1.6 0 0 1-1.6-1.6Z', tone: 'soft', outline: true },
@@ -212,21 +212,17 @@ export default {
     { d: 'M12 17v3.5M8 20.5h8' },
     { d: 'M10.5 7.8v4.9a.5.5 0 0 0 .75.43l4-2.45a.5.5 0 0 0 0-.86l-4-2.45a.5.5 0 0 0-.75.43Z' },
   ],
-  Laptop: [
-    { d: leaf(4, 4, 16, 11.5, 4, 1.4), tone: 'fill', outline: true },
-    { d: 'M2.5 19.5h19' },
-  ],
+  Laptop: [{ d: leaf(4, 4, 16, 11.5, 4, 1.4), tone: 'fill', outline: true }, { d: 'M2.5 19.5h19' }],
   Smartphone: [
     { d: leaf(6, 2.5, 12, 19, 3.5, 1.4), tone: 'fill', outline: true },
     { d: 'M11 18.2h2' },
   ],
-  Tablet: [
-    { d: leaf(4, 2.5, 16, 19), tone: 'fill', outline: true },
-    { d: 'M11 18.2h2' },
-  ],
+  Tablet: [{ d: leaf(4, 2.5, 16, 19), tone: 'fill', outline: true }, { d: 'M11 18.2h2' }],
   TabletSmartphone: [
     { d: leaf(3, 8.5, 10, 13, 3, 1.2), tone: 'fill', outline: true },
-    { d: 'M6 6.5A3.5 3.5 0 0 1 9.5 3h9.9A1.6 1.6 0 0 1 21 4.6v12.9a3.5 3.5 0 0 1-3.5 3.5h-2M7.2 18.5h1.6' },
+    {
+      d: 'M6 6.5A3.5 3.5 0 0 1 9.5 3h9.9A1.6 1.6 0 0 1 21 4.6v12.9a3.5 3.5 0 0 1-3.5 3.5h-2M7.2 18.5h1.6',
+    },
   ],
   Tv: [
     { d: leaf(2.5, 7, 19, 14), tone: 'fill', outline: true },
@@ -267,11 +263,15 @@ export default {
   Cpu: [
     { d: leaf(5, 5, 14, 14, 4, 1.5), tone: 'soft', outline: true },
     { d: leaf(9, 9, 6, 6, 2.2, 1), tone: 'fill', outline: true },
-    { d: 'M9.5 2.5V5M14.5 2.5V5M9.5 19v2.5M14.5 19v2.5M2.5 9.5H5M2.5 14.5H5M19 9.5h2.5M19 14.5h2.5' },
+    {
+      d: 'M9.5 2.5V5M14.5 2.5V5M9.5 19v2.5M14.5 19v2.5M2.5 9.5H5M2.5 14.5H5M19 9.5h2.5M19 14.5h2.5',
+    },
   ],
   Router: [
     { d: leaf(2.5, 14, 19, 7.5, 3.5, 1.4), tone: 'soft', outline: true },
-    { d: 'M6.5 17.75h.01M9.5 17.75h.01M15.5 14v-3.5M18.3 7.7a4 4 0 0 0-5.6 0M21 4.9a7.85 7.85 0 0 0-11 0' },
+    {
+      d: 'M6.5 17.75h.01M9.5 17.75h.01M15.5 14v-3.5M18.3 7.7a4 4 0 0 0-5.6 0M21 4.9a7.85 7.85 0 0 0-11 0',
+    },
   ],
   Cable: [
     {
@@ -279,7 +279,9 @@ export default {
       tone: 'fill',
       outline: true,
     },
-    { d: 'M4.5 5V2.5M6.5 5V2.5M17.5 19v2.5M19.5 19v2.5M5.5 10v7a3.5 3.5 0 0 0 7 0V7a3 3 0 0 1 6 0v7' },
+    {
+      d: 'M4.5 5V2.5M6.5 5V2.5M17.5 19v2.5M19.5 19v2.5M5.5 10v7a3.5 3.5 0 0 0 7 0V7a3 3 0 0 1 6 0v7',
+    },
   ],
   PlugZap: [
     {

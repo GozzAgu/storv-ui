@@ -12,215 +12,275 @@
     </div>
 
     <div v-else class="s-receipt-view">
-      <div ref="receiptContent" class="s-receipt-doc">
-        <header class="s-receipt-doc__header">
-          <img
-            v-if="storeLogoUrl"
-            :src="storeLogoUrl"
-            alt="Store logo"
-            class="s-receipt-doc__logo"
-          />
-          <h1 class="s-receipt-doc__title">{{ businessName }}</h1>
-          <p v-if="branchName" class="s-receipt-doc__sub">{{ branchName }}</p>
-          <p v-if="storePhone || storeEmail" class="s-receipt-doc__fine">
-            <span v-if="storePhone">{{ storePhone }}</span
-            ><span v-if="storePhone && storeEmail"> · </span
-            ><span v-if="storeEmail">{{ storeEmail }}</span>
-          </p>
+      <div ref="receiptContent" class="s-receipt-doc s-receipt-inv">
+        <header class="s-receipt-inv__top">
+          <div class="s-receipt-inv__id">
+            <h2 class="s-receipt-inv__title">
+              Receipt <span>{{ receipt.receiptNumber }}</span>
+            </h2>
+            <svg
+              v-if="barcode"
+              class="s-receipt-inv__barcode"
+              :viewBox="`0 0 ${barcode.width} 30`"
+              preserveAspectRatio="none"
+              role="img"
+              :aria-label="`Barcode for ${receipt.receiptNumber}`"
+            >
+              <rect
+                v-for="(bar, i) in barcode.bars"
+                :key="i"
+                :x="bar.x"
+                y="0"
+                :width="bar.w"
+                height="30"
+              />
+            </svg>
+            <div class="s-receipt-inv__billed">
+              <p class="s-receipt-inv__heading">Billed to</p>
+              <p class="s-receipt-inv__strong">{{ receipt.customerName || 'Walk-in customer' }}</p>
+              <p v-if="receipt.customerPhone">{{ receipt.customerPhone }}</p>
+              <p v-if="receipt.customerEmail">{{ receipt.customerEmail }}</p>
+              <p v-if="receipt.customerAddress">{{ receipt.customerAddress }}</p>
+            </div>
+          </div>
+
+          <div class="s-receipt-inv__shop-col">
+            <div class="s-receipt-inv__shop">
+              <img
+                v-if="storeLogoUrl"
+                :src="storeLogoUrl"
+                alt="Store logo"
+                class="s-receipt-inv__logo"
+              />
+              <div>
+                <h1 class="s-receipt-inv__shop-name">{{ businessName }}</h1>
+                <p v-if="branchName" class="s-receipt-inv__shop-branch">{{ branchName }}</p>
+                <p v-if="storeAddress" class="s-receipt-inv__muted">{{ storeAddress }}</p>
+                <p v-if="storePhone || storeEmail" class="s-receipt-inv__muted">
+                  {{ [storePhone, storeEmail].filter(Boolean).join(' · ') }}
+                </p>
+              </div>
+            </div>
+            <dl class="s-receipt-inv__facts">
+              <div>
+                <dt>Receipt no.</dt>
+                <dd>{{ receipt.receiptNumber }}</dd>
+              </div>
+              <div>
+                <dt>Date</dt>
+                <dd>{{ formatReceiptDate(receipt.date) }}</dd>
+              </div>
+              <div>
+                <dt>Time</dt>
+                <dd>{{ formatReceiptTime(receipt.date) }}</dd>
+              </div>
+              <div v-if="receipt.createdByUserName">
+                <dt>Served by</dt>
+                <dd>{{ receipt.createdByUserName }}</dd>
+              </div>
+              <div>
+                <dt>Payment</dt>
+                <dd class="s-receipt-doc__capitalize">{{ paymentLabel }}</dd>
+              </div>
+              <div>
+                <dt>Currency</dt>
+                <dd>{{ currencyCode }}</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>
+                  <span :class="`s-receipt-inv__status--${receipt.status}`">{{
+                    docStatusLabel
+                  }}</span>
+                  <span v-if="receipt.isSwapIn" class="s-receipt-inv__tag">Swap-in</span>
+                  <span
+                    v-if="receipt.edited"
+                    class="s-receipt-inv__tag s-receipt-inv__tag--edited"
+                    :title="
+                      receipt.lastEditedAt
+                        ? `Edited ${formatReceiptDate(receipt.lastEditedAt)}`
+                        : 'Edited after it was recorded'
+                    "
+                    >Edited</span
+                  >
+                </dd>
+              </div>
+            </dl>
+          </div>
         </header>
 
-        <section class="s-receipt-doc__section s-receipt-doc__meta">
-          <div>
-            <p class="s-receipt-doc__label">Receipt no.</p>
-            <p class="s-receipt-doc__value s-receipt-doc__value--strong">
-              {{ receipt.receiptNumber }}
-            </p>
-          </div>
-          <div>
-            <p class="s-receipt-doc__label">Date</p>
-            <p class="s-receipt-doc__value">
-              {{ formatReceiptDate(receipt.date) }}
-              <span class="s-receipt-doc__muted">· {{ formatReceiptTime(receipt.date) }}</span>
-            </p>
-          </div>
-          <div>
-            <p class="s-receipt-doc__label">Billed to</p>
-            <p class="s-receipt-doc__value s-receipt-doc__value--strong">
-              {{ receipt.customerName }}
-            </p>
-            <p v-if="receipt.customerEmail" class="s-receipt-doc__fine">
-              {{ receipt.customerEmail }}
-            </p>
-          </div>
-          <div class="s-receipt-doc__meta-status">
-            <span class="s-receipt-doc__status" :class="`s-receipt-doc__status--${receipt.status}`">
-              {{ receiptStatusLabel }}
-            </span>
-            <span v-if="receipt.isSwapIn" class="s-receipt-doc__status">Swap-in</span>
-            <span
-              v-if="receipt.edited"
-              class="s-receipt-doc__status s-receipt-doc__status--edited"
-              :title="
-                receipt.lastEditedAt
-                  ? `Edited ${formatReceiptDate(receipt.lastEditedAt)}`
-                  : 'Edited after it was recorded'
-              "
-              >Edited</span
-            >
-          </div>
-        </section>
-
-        <section class="s-receipt-doc__section">
-          <div class="s-receipt-doc__table-wrap">
-            <table class="s-receipt-doc__table">
-              <thead>
-                <tr>
-                  <th scope="col">Item</th>
-                  <th scope="col" class="s-receipt-doc__center">Qty</th>
-                  <th scope="col" class="s-receipt-doc__num">Price</th>
-                  <th scope="col" class="s-receipt-doc__num">Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(item, index) in receipt.items" :key="index">
-                  <td>
-                    <p class="s-receipt-doc__item-name">{{ item.itemName }}</p>
-                    <dl v-if="receiptItemSpecs(item).length" class="s-receipt-doc__specs">
-                      <template
-                        v-for="(spec, specIndex) in receiptItemSpecs(item)"
-                        :key="`${index}-spec-${specIndex}`"
-                      >
-                        <dt>{{ spec.label }}</dt>
-                        <dd>{{ spec.value }}</dd>
-                      </template>
-                    </dl>
-                    <p v-if="item.hasDiscount" class="s-receipt-doc__discount">
-                      {{
-                        item.discountPercentage
-                          ? `${item.discountPercentage}% off`
-                          : `${formatCurrency(item.discountAmount || 0)} off`
-                      }}
-                    </p>
-                  </td>
-                  <td class="s-receipt-doc__center">{{ item.quantity }}</td>
-                  <td class="s-receipt-doc__num">
-                    <span v-if="item.hasDiscount && item.originalPrice" class="s-receipt-doc__was">
-                      {{ formatCurrency(item.originalPrice) }}
-                    </span>
-                    {{ formatCurrency(item.price) }}
-                  </td>
-                  <td class="s-receipt-doc__num s-receipt-doc__strong">
-                    <span v-if="item.hasDiscount && item.originalPrice" class="s-receipt-doc__was">
-                      {{ formatCurrency((item.originalPrice || 0) * item.quantity) }}
-                    </span>
-                    {{ formatCurrency(item.price * item.quantity) }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="s-receipt-doc__totals">
-            <template v-if="hasAnyDiscount">
-              <div class="s-receipt-doc__row">
-                <span>Subtotal</span>
-                <span>{{ formatCurrency(calculateSubtotalBeforeDiscount) }}</span>
-              </div>
-              <div class="s-receipt-doc__row">
-                <span>Discount</span>
-                <span>-{{ formatCurrency(calculateTotalDiscount) }}</span>
-              </div>
-            </template>
-            <div v-else class="s-receipt-doc__row">
-              <span>Subtotal</span>
-              <span>{{ formatCurrency(lineItemsNetTotal) }}</span>
-            </div>
-            <div v-if="showSwapCreditLine" class="s-receipt-doc__row">
-              <span>Trade-in credit</span>
-              <span>-{{ formatCurrency(swapCreditAmount) }}</span>
-            </div>
-            <template v-if="receipt.splitPayments?.length">
-              <div
-                v-for="(sp, spIdx) in receipt.splitPayments"
-                :key="spIdx"
-                class="s-receipt-doc__row"
+        <table class="s-receipt-inv__table">
+          <thead>
+            <tr>
+              <th scope="col" class="s-receipt-inv__col-num">#</th>
+              <th scope="col">Item</th>
+              <th scope="col" class="s-receipt-inv__wide s-receipt-inv__right">Qty</th>
+              <th scope="col" class="s-receipt-inv__wide s-receipt-inv__right">Unit price</th>
+              <th
+                v-if="anyItemDiscounted"
+                scope="col"
+                class="s-receipt-inv__wide s-receipt-inv__right"
               >
-                <span
-                  >Paid by <span class="s-receipt-doc__capitalize">{{ sp.method }}</span></span
+                Discount
+              </th>
+              <th scope="col" class="s-receipt-inv__right">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(item, index) in receipt.items" :key="index">
+              <td class="s-receipt-inv__col-num s-receipt-inv__muted">{{ index + 1 }}</td>
+              <td>
+                <p class="s-receipt-inv__strong">{{ item.itemName }}</p>
+                <p
+                  v-for="(spec, specIndex) in receiptItemSpecs(item)"
+                  :key="`${index}-spec-${specIndex}`"
+                  class="s-receipt-inv__detail"
                 >
-                <span>{{ formatCurrency(sp.amount) }}</span>
-              </div>
+                  {{ spec.label ? `${spec.label}: ${spec.value}` : spec.value }}
+                </p>
+                <p class="s-receipt-inv__narrow s-receipt-inv__detail">
+                  {{ item.quantity }} × {{ formatCurrency(lineUnitPrice(item)) }}
+                  <template v-if="lineDiscount(item)">
+                    · −{{ formatCurrency(lineDiscount(item)) }}</template
+                  >
+                </p>
+              </td>
+              <td class="s-receipt-inv__wide s-receipt-inv__right">{{ item.quantity }}</td>
+              <td class="s-receipt-inv__wide s-receipt-inv__right">
+                {{ formatCurrency(lineUnitPrice(item)) }}
+              </td>
+              <td v-if="anyItemDiscounted" class="s-receipt-inv__wide s-receipt-inv__right">
+                <template v-if="lineDiscount(item)">
+                  −{{ formatCurrency(lineDiscount(item)) }}
+                  <span v-if="item.discountPercentage" class="s-receipt-inv__detail">
+                    {{ item.discountPercentage }}% off
+                  </span>
+                </template>
+                <span v-else class="s-receipt-inv__faint">—</span>
+              </td>
+              <td class="s-receipt-inv__right s-receipt-inv__strong">
+                {{ formatCurrency(item.price * item.quantity) }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="s-receipt-inv__pair">
+          <div>
+            <template v-if="amountWords">
+              <p class="s-receipt-inv__section-head">Amount in words</p>
+              <p class="s-receipt-inv__strong">{{ amountWords }}</p>
             </template>
-            <div v-else class="s-receipt-doc__row">
-              <span>Payment</span>
-              <span class="s-receipt-doc__capitalize">{{ receipt.paymentMethod }}</span>
+          </div>
+          <div class="s-receipt-inv__totals">
+            <div class="s-receipt-inv__row">
+              <span>Subtotal</span>
+              <span>{{
+                formatCurrency(hasAnyDiscount ? calculateSubtotalBeforeDiscount : lineItemsNetTotal)
+              }}</span>
             </div>
-            <div class="s-receipt-doc__grand">
+            <div v-if="hasAnyDiscount" class="s-receipt-inv__row">
+              <span>Discount</span>
+              <span>−{{ formatCurrency(calculateTotalDiscount) }}</span>
+            </div>
+            <div v-if="showSwapCreditLine" class="s-receipt-inv__row">
+              <span>Trade-in credit</span>
+              <span>−{{ formatCurrency(swapCreditAmount) }}</span>
+            </div>
+            <div class="s-receipt-inv__row s-receipt-inv__grand">
               <span>{{ receiptTotalLabel }}</span>
               <span>{{ formatCurrency(customerTotal) }}</span>
             </div>
           </div>
-        </section>
+        </div>
 
-        <section v-if="receipt.notes" class="s-receipt-doc__section">
-          <p class="s-receipt-doc__label">Notes</p>
-          <p class="s-receipt-doc__note">{{ receipt.notes }}</p>
-        </section>
-
-        <section v-if="receipt.isSwapIn" class="s-receipt-doc__section">
-          <p class="s-receipt-doc__label">Trade-in received</p>
-          <p v-if="swapInItemLoading" class="s-receipt-doc__muted">Loading trade-in details…</p>
-          <p v-else-if="swapInItemError" class="s-receipt-doc__note">
-            {{ friendlyDisplayMessage(swapInItemError) }}
-          </p>
-          <template v-else-if="swapInPrimaryLabel">
-            <p class="s-receipt-doc__item-name">{{ swapInPrimaryLabel }}</p>
-            <dl v-if="swapInSpecs.length" class="s-receipt-doc__specs">
-              <template v-for="(spec, i) in swapInSpecs" :key="`swap-in-spec-${i}`">
-                <dt>{{ spec.label }}</dt>
-                <dd>{{ spec.value }}</dd>
+        <div class="s-receipt-inv__pair">
+          <div>
+            <template v-if="receipt.isSwapIn">
+              <p class="s-receipt-inv__section-head">
+                Trade-in received<template v-if="swapInFolderName">
+                  · {{ swapInFolderName }}</template
+                >
+              </p>
+              <p v-if="swapInItemLoading" class="s-receipt-inv__muted">Loading trade-in details…</p>
+              <p v-else-if="swapInItemError" class="s-receipt-inv__muted">
+                {{ friendlyDisplayMessage(swapInItemError) }}
+              </p>
+              <template v-else-if="swapInPrimaryLabel">
+                <div class="s-receipt-inv__row">
+                  <span class="s-receipt-inv__strong">{{ swapInPrimaryLabel }}</span>
+                  <span v-if="showSwapCreditLine" class="s-receipt-inv__strong"
+                    >−{{ formatCurrency(swapCreditAmount) }}</span
+                  >
+                </div>
+                <p
+                  v-for="(spec, i) in swapInSpecs"
+                  :key="`swap-in-${i}`"
+                  class="s-receipt-inv__detail"
+                >
+                  {{ spec.label ? `${spec.label}: ${spec.value}` : spec.value }}
+                </p>
               </template>
-            </dl>
-          </template>
-          <p v-else-if="swapInFolderName" class="s-receipt-doc__note">
-            Added to {{ swapInFolderName }}
-          </p>
-          <p v-else-if="receipt.swapInItemId" class="s-receipt-doc__muted">
-            Trade-in recorded; details unavailable.
-          </p>
-        </section>
+              <p v-else-if="swapInFolderName" class="s-receipt-inv__muted">
+                Added to {{ swapInFolderName }}
+              </p>
+              <p v-else-if="receipt.swapInItemId" class="s-receipt-inv__muted">
+                Trade-in recorded; details unavailable.
+              </p>
+            </template>
+          </div>
+          <div>
+            <p class="s-receipt-inv__section-head">Payment details</p>
+            <div class="s-receipt-inv__totals">
+              <div v-for="(row, i) in paymentRows" :key="i" class="s-receipt-inv__row">
+                <span>{{ row.label }}</span>
+                <span :class="row.statusClass">{{ row.value }}</span>
+              </div>
+              <div
+                v-if="outstanding !== null"
+                class="s-receipt-inv__row s-receipt-inv__outstanding"
+                :class="{ 's-receipt-inv__outstanding--owed': outstanding > 0 }"
+              >
+                <span>Outstanding</span>
+                <span>{{ formatCurrency(outstanding) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
 
-        <section
-          v-if="hasReceiptPolicyContent"
-          class="s-receipt-doc__section s-receipt-doc__policies"
-        >
+        <section v-if="receipt.notes || hasReceiptPolicyContent" class="s-receipt-inv__fine">
+          <div v-if="receipt.notes">
+            <p class="s-receipt-inv__strong">Notes</p>
+            <p>{{ receipt.notes }}</p>
+          </div>
           <div v-if="receiptPolicies.salesTerms">
-            <p class="s-receipt-doc__label">Terms & conditions</p>
-            <p class="s-receipt-doc__note s-receipt-doc__note--fine">
-              {{ receiptPolicies.salesTerms }}
-            </p>
+            <p class="s-receipt-inv__strong">Terms of sale</p>
+            <p>{{ receiptPolicies.salesTerms }}</p>
           </div>
           <div v-if="receiptPolicies.refundPolicy">
-            <p class="s-receipt-doc__label">Refund policy</p>
-            <p class="s-receipt-doc__note s-receipt-doc__note--fine">
-              {{ receiptPolicies.refundPolicy }}
-            </p>
+            <p class="s-receipt-inv__strong">Refund policy</p>
+            <p>{{ receiptPolicies.refundPolicy }}</p>
           </div>
           <div v-if="receiptPolicies.warrantyPolicy">
-            <p class="s-receipt-doc__label">Warranty policy</p>
-            <p class="s-receipt-doc__note s-receipt-doc__note--fine">
-              {{ receiptPolicies.warrantyPolicy }}
-            </p>
+            <p class="s-receipt-inv__strong">Warranty</p>
+            <p>{{ receiptPolicies.warrantyPolicy }}</p>
           </div>
         </section>
 
-        <footer class="s-receipt-doc__footer">
-          <p class="s-receipt-doc__thanks">Thank you for your business</p>
-          <p class="s-receipt-doc__fine">
-            <span v-if="receipt.createdByUserName"
-              >Issued by {{ receipt.createdByUserName }} · </span
-            >Generated by Storvv
-          </p>
+        <footer class="s-receipt-inv__footer">
+          <div>
+            <p class="s-receipt-inv__strong">{{ businessName }}</p>
+            <p v-if="branchName || storeAddress" class="s-receipt-inv__muted">
+              {{ [branchName, storeAddress].filter(Boolean).join(' · ') }}
+            </p>
+            <p v-if="storePhone || storeEmail" class="s-receipt-inv__muted">
+              {{ [storePhone, storeEmail].filter(Boolean).join(' · ') }}
+            </p>
+          </div>
+          <div class="s-receipt-inv__footer-end">
+            <p class="s-receipt-inv__strong">Thank you for your business.</p>
+            <p class="s-receipt-inv__faint">Issued with Storvv · storvv.com</p>
+          </div>
         </footer>
       </div>
 
@@ -364,7 +424,7 @@ import { getInventoryItemDisplayName } from '~/composables/useInventoryItemDispl
 import { useAppToast } from '~/composables/useAppToast'
 import { useUser } from '~/composables/useUser'
 import { getQueryUserId } from '~/composables/useFirestorePaths'
-import { loadReceiptPdfFonts, renderReceiptPdf } from '~/utils/receipt-pdf'
+import { amountInWords, code128B, loadReceiptPdfFonts, renderReceiptPdf } from '~/utils/receipt-pdf'
 import { useReceiptPaperHeader } from '~/composables/useReceiptPaperHeader'
 import { usePermissions } from '~/composables/usePermissions'
 import { fetchProxiedImageDataUrl } from '~/utils/proxy-image-fetch'
@@ -617,6 +677,90 @@ const receiptStatusLabel = computed(() => {
   return RECEIPT_STATUS_LABELS[props.receipt.status] ?? props.receipt.status
 })
 
+/** The printed status, matching the PDF: a completed sale reads "Paid". */
+const docStatusLabel = computed(() =>
+  props.receipt?.status === 'completed' ? 'Paid' : receiptStatusLabel.value
+)
+
+const currencyCode = computed(() => (preferences.value.currency || 'NGN').toUpperCase())
+
+const amountWords = computed(() =>
+  props.receipt ? amountInWords(customerTotal.value, currencyCode.value) : null
+)
+
+/** The receipt number as Code 128 bars, laid out for an SVG. */
+const barcode = computed(() => {
+  const widths = props.receipt ? code128B(props.receipt.receiptNumber) : null
+  if (!widths) return null
+  const bars: Array<{ x: number; w: number }> = []
+  let x = 0
+  widths.forEach((w, i) => {
+    if (i % 2 === 0) bars.push({ x, w })
+    x += w
+  })
+  return { bars, width: x }
+})
+
+const paymentLabel = computed(() => {
+  const r = props.receipt
+  if (!r) return ''
+  return r.splitPayments?.length ? 'Split payment' : r.paymentMethod || 'Cash'
+})
+
+/** Unit price before any discount, as the PDF prints it. */
+function lineUnitPrice(item: ReceiptItem) {
+  return item.hasDiscount && item.originalPrice && item.originalPrice > item.price
+    ? item.originalPrice
+    : item.price
+}
+
+/** Discount on the whole line (per-unit discount × quantity); 0 when none. */
+function lineDiscount(item: ReceiptItem) {
+  return (lineUnitPrice(item) - item.price) * item.quantity
+}
+
+const anyItemDiscounted = computed(() => !!props.receipt?.items.some((i) => lineDiscount(i) > 0))
+
+/** Payment details rows and what is still owed, mirroring the PDF. */
+const paymentRows = computed(() => {
+  const r = props.receipt
+  if (!r) return []
+  const rows: Array<{ label: string; value: string; statusClass?: string }> = [
+    { label: 'Order total', value: formatCurrency(customerTotal.value) },
+  ]
+  if (r.status === 'balance_due') {
+    rows.push({
+      label: `Amount paid (${paymentLabel.value})`,
+      value: formatCurrency(r.amountPaid ?? 0),
+    })
+  } else if (r.status === 'completed') {
+    if (r.splitPayments?.length) {
+      for (const sp of r.splitPayments)
+        rows.push({ label: `Paid (${sp.method})`, value: formatCurrency(sp.amount) })
+    } else {
+      rows.push({
+        label: `Amount paid (${paymentLabel.value})`,
+        value: formatCurrency(customerTotal.value),
+      })
+    }
+  } else {
+    rows.push({
+      label: 'Status',
+      value: docStatusLabel.value,
+      statusClass: `s-receipt-inv__status--${r.status}`,
+    })
+  }
+  return rows
+})
+
+const outstanding = computed(() => {
+  const r = props.receipt
+  if (!r) return null
+  if (r.status === 'balance_due') return receiptBalanceDue(r)
+  if (r.status === 'completed') return 0
+  return null
+})
+
 function toSpecs(lines: string[]): { label: string; value: string }[] {
   return lines.map((line) => {
     const at = line.indexOf(': ')
@@ -636,8 +780,15 @@ function receiptItemSpecs(item: ReceiptItem) {
 }
 
 const receiptRef = computed(() => props.receipt)
-const { businessName, branchName, storePhone, storeEmail, storeLogoUrl, refreshOwnerUserData } =
-  useReceiptPaperHeader(receiptRef)
+const {
+  businessName,
+  branchName,
+  storePhone,
+  storeEmail,
+  storeAddress,
+  storeLogoUrl,
+  refreshOwnerUserData,
+} = useReceiptPaperHeader(receiptRef)
 
 // Swap-in folder name
 const swapInFolderName = computed(() => {
@@ -897,6 +1048,7 @@ async function receiptElementToJsPdf(el: HTMLElement) {
       store: {
         name: businessName.value || 'Store',
         branch: branchName.value || undefined,
+        address: storeAddress.value || undefined,
         phone: storePhone.value || undefined,
         email: storeEmail.value || undefined,
         logoDataUrl,

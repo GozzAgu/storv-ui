@@ -10,15 +10,17 @@
         <p class="s-callout">
           <strong>{{ updates.length }}</strong>
           product{{ updates.length === 1 ? '' : 's' }} already in this category
-          {{ updates.length === 1 ? 'has' : 'have' }} a different price in the file
-          (matched by {{ hasSerialNumbers ? 'serial number' : 'name and product model' }}).
+          {{ updates.length === 1 ? 'has' : 'have' }} a different price in the file (matched by
+          {{ hasSerialNumbers ? 'serial number' : 'name and product model' }}).
         </p>
         <p v-if="lockedCount > 0" class="s-form-meta">
           {{ lockedCount }} more {{ lockedCount === 1 ? 'is' : 'are' }} sold, on a stock loan or
           held for a balance payment, and will keep {{ lockedCount === 1 ? 'its' : 'their' }} price.
         </p>
         <p v-if="!hasSerialNumbers && matchedRowCount > 0" class="s-form-meta">
-          If you update, the {{ matchedRowCount }} matching row{{ matchedRowCount === 1 ? '' : 's' }}
+          If you update, the {{ matchedRowCount }} matching row{{
+            matchedRowCount === 1 ? '' : 's'
+          }}
           won’t also be added as new products, and stock quantities stay as they are.
         </p>
       </SFormSection>
