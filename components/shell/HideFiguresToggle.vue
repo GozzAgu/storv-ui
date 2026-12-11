@@ -1,6 +1,5 @@
 <template>
   <SIconButton
-    variant="secondary"
     :label="figuresHidden ? 'Show figures' : 'Hide figures'"
     :aria-pressed="figuresHidden"
     tooltip
