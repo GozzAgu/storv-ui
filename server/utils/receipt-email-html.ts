@@ -143,7 +143,8 @@ export function generateReceiptEmailHTML(
  <p style="font-size: 12px; color: #666;">Receipt #${escapeHtml(
    String(receiptData.receiptNumber || '')
  )} · ${formatDate(receiptData.date)}</p>
- <p style="margin-top: 24px; font-size: 12px; color: #666;">Thank you for your business. Storvv</p>
+ <p style="margin-top: 24px; font-size: 12px; color: #666;">Thank you for your business.</p>
+ <p style="font-size: 11px; color: #999;">Receipt by <a href="https://storvv.com/?utm_source=receipt&amp;utm_medium=email" style="color: #666; font-weight: 600;">Storvv</a>. Run your shop's stock and sales from your phone.</p>
  </body>
  </html>
  `

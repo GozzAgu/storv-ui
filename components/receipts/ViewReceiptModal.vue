@@ -280,6 +280,22 @@
           </template>
           Copy number
         </SButton>
+        <SButton
+          variant="ghost"
+          :loading="isSendingEmail"
+          :disabled="!receipt"
+          @click="emailReceipt"
+        >
+          <template #leading>
+            <EnvelopeIcon
+              v-if="!isSendingEmail"
+              :size="16"
+              :stroke-width="1.75"
+              aria-hidden="true"
+            />
+          </template>
+          Email receipt
+        </SButton>
       </div>
       <SButton variant="primary" :loading="isPrinting" :disabled="!receipt" @click="handlePrintPDF">
         <template #leading>
@@ -294,15 +310,45 @@
       </SButton>
     </template>
   </SDialog>
+
+  <SDialog
+    :open="showEmailPrompt"
+    title="Email receipt"
+    description="Customer did not provide email, input their email here to send to them."
+    size="sm"
+    @update:open="(value: boolean) => (showEmailPrompt = value)"
+  >
+    <form id="receipt-contact-prompt" @submit.prevent="sendToEnteredContact">
+      <SInput
+        v-model="contactInput"
+        type="email"
+        label="Customer's email"
+        placeholder="e.g. ada@example.com"
+        autocomplete="email"
+        :error="contactError"
+        data-autofocus
+      />
+    </form>
+    <template #footer>
+      <SButton variant="ghost" @click="showEmailPrompt = false">Cancel</SButton>
+      <SButton variant="primary" type="submit" form="receipt-contact-prompt">Send</SButton>
+    </template>
+  </SDialog>
 </template>
 
 <script setup lang="ts">
 import { friendlyDisplayMessage } from '~/utils/friendly-error'
 import SDialog from '~/components/s/SDialog.vue'
 import SButton from '~/components/s/SButton.vue'
+import SInput from '~/components/s/SInput.vue'
 import SSpinner from '~/components/s/SSpinner.vue'
 import { ref, reactive, computed, watch, onMounted, nextTick, shallowRef } from 'vue'
-import { ArrowDownTrayIcon, ClipboardDocumentIcon } from '~/utils/app-icons'
+import { ArrowDownTrayIcon, ClipboardDocumentIcon, EnvelopeIcon } from '~/utils/app-icons'
+import { blobToBase64 } from '~/utils/file-share'
+import { isValidContactEmail } from '~/utils/contact-detect'
+import { useAuthenticatedFetch } from '~/composables/useAuthenticatedFetch'
+import { isDemoModeActive } from '~/utils/demo-mode'
+import { useSalesApi } from '~/composables/useSalesApi'
 import { useReceiptsStore, type Receipt, type ReceiptItem } from '~/stores/receipts'
 import type { InventoryItem } from '~/stores/inventory'
 import { useUserStore } from '~/stores/user'
@@ -345,8 +391,130 @@ const toast = useAppToast()
 const copyReceiptNumber = (receiptNumber: string) => {
   copyToClipboard(receiptNumber, 'Receipt number')
 }
+
+/** The last PDF made for emailing, kept so sending again doesn't rebuild it. */
+const emailPdf = shallowRef<{ receiptId: string; file: File } | null>(null)
+
+async function receiptPdfFile(receipt: Receipt): Promise<File> {
+  if (emailPdf.value?.receiptId === receipt.id) return emailPdf.value.file
+  if (!receiptContent.value) throw new Error('Receipt is not ready yet')
+  isCapturingPdf.value = true
+  try {
+    const pdf = await receiptElementToJsPdf(receiptContent.value)
+    const file = new File([pdf.output('blob')], `receipt-${receipt.receiptNumber}.pdf`, {
+      type: 'application/pdf',
+    })
+    emailPdf.value = { receiptId: receipt.id, file }
+    return file
+  } finally {
+    isCapturingPdf.value = false
+  }
+}
+
+// Without an email on the sale, ask for one; it is then saved to the sale.
+const showEmailPrompt = ref(false)
+const contactInput = ref('')
+const contactError = ref('')
+
+function emailReceipt() {
+  const receipt = props.receipt
+  if (!receipt || isSendingEmail.value) return
+  const email = receipt.customerEmail?.trim() || ''
+  if (isValidContactEmail(email)) {
+    void sendReceiptToEmail(receipt, email)
+    return
+  }
+  contactInput.value = ''
+  contactError.value = ''
+  showEmailPrompt.value = true
+}
+
+function sendToEnteredContact() {
+  const receipt = props.receipt
+  const value = contactInput.value.trim()
+  if (!receipt) return
+  if (!isValidContactEmail(value)) {
+    contactError.value = 'Enter a full email address, e.g. ada@example.com.'
+    return
+  }
+  showEmailPrompt.value = false
+  void sendReceiptToEmail(receipt, value)
+  void saveCustomerEmailOnSale(receipt, value)
+}
+
+// Email receipt: built and sent by the server (Resend) from the stored sale, with the PDF.
+const isSendingEmail = ref(false)
+const { authFetch } = useAuthenticatedFetch()
+
+async function sendReceiptToEmail(receipt: Receipt, email: string) {
+  if (isDemoModeActive()) {
+    toast.success(`In your own account this receipt would be emailed to ${email}.`)
+    return
+  }
+  isSendingEmail.value = true
+  try {
+    let pdfBase64: string | undefined
+    try {
+      pdfBase64 = await blobToBase64(await receiptPdfFile(receipt))
+    } catch (error) {
+      // The email still carries the full receipt in its body.
+      console.warn('[ViewReceiptModal] Sending the email without the PDF:', error)
+    }
+    const ownerUserId = await getQueryUserId()
+    await authFetch('/api/receipts/send-email', {
+      method: 'POST',
+      body: {
+        ownerUserId,
+        storeId: receipt.storeId,
+        receiptId: receipt.id,
+        receiptNumber: receipt.receiptNumber,
+        customerEmail: email,
+        pdfBase64,
+      },
+    })
+    toast.success(`Receipt emailed to ${email}.`)
+  } catch (error) {
+    console.error('[ViewReceiptModal] Email send failed:', error)
+    const err = error as { data?: { message?: string }; message?: string }
+    toast.error(
+      friendlyDisplayMessage(
+        err?.data?.message || err?.message || '',
+        'Could not email the receipt. Try again.'
+      )
+    )
+  } finally {
+    isSendingEmail.value = false
+  }
+}
+
+const salesApi = useSalesApi()
+
+/**
+ * Keeps the email on the sale for next time, through the audited sale edit (it shows in the
+ * sale's history). Needs receipts.edit; without it the receipt is still sent, just not saved.
+ */
+async function saveCustomerEmailOnSale(receipt: Receipt, email: string) {
+  if (!canEditSaleDetails.value) return
+  const changes = { customerEmail: email }
+  const reason = 'Added the customer’s email when sending the receipt'
+  try {
+    if (isDemoModeActive()) {
+      await receiptsStore.updateReceipt(receipt.id, changes)
+    } else {
+      const result = await salesApi.editSale(receipt.id, changes, reason)
+      receiptsStore.applyReceiptEdit(receipt.id, result.changes, {
+        editCount: result.editCount,
+        reason,
+      })
+    }
+    toast.success('Email saved to this sale.')
+  } catch (error) {
+    console.warn('[ViewReceiptModal] Could not save the customer contact:', error)
+  }
+}
+
 const userStore = useUserStore()
-const { canViewProfitAndCost, canManageCommissions } = usePermissions()
+const { canViewProfitAndCost, canManageCommissions, canEditSaleDetails } = usePermissions()
 const { getUserDocument } = useUser()
 const receiptsStore = useReceiptsStore()
 const isMarkingCommissionPaid = ref(false)

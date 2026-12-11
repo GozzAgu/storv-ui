@@ -404,6 +404,8 @@
 
         <LoyaltySettingsCard v-else-if="activeSettingsTab === 'rewards'" />
 
+        <DailySummarySettingsCard v-else-if="activeSettingsTab === 'daily-summary'" />
+
         <SCard
           v-else-if="activeSettingsTab === 'data-export' && canExportData"
           title="Data export"
@@ -480,6 +482,7 @@ import { useAppToast } from '~/composables/useAppToast'
 import StorefrontSettingsPanel from '~/components/dashboard/StorefrontSettingsPanel.vue'
 import PaymentsV2SettingsCard from '~/components/payments/PaymentsV2SettingsCard.vue'
 import LoyaltySettingsCard from '~/components/loyalty/LoyaltySettingsCard.vue'
+import DailySummarySettingsCard from '~/components/settings/DailySummarySettingsCard.vue'
 import { loyaltyUiFlag } from '~/composables/useLoyalty'
 import { Download, FileSpreadsheet, Pencil, Plus, Store, Upload, X } from '~/icons'
 import SBadge from '~/components/s/SBadge.vue'
@@ -1190,6 +1193,7 @@ const settingsTabs = computed(() => {
   if (userStore.isSuperAdmin && loyaltyUiFlag()) {
     tabs.push({ value: 'rewards', label: 'Customer rewards' })
   }
+  if (userStore.isSuperAdmin) tabs.push({ value: 'daily-summary', label: 'Daily summary' })
   if (canExportData.value) tabs.push({ value: 'data-export', label: 'Data export' })
   return tabs
 })
@@ -1499,7 +1503,9 @@ onMounted(async () => {
   // Deep links (#settings-subscription, #workspace-style, legacy #advanced-features) all land in the "account" tab.
   if (
     import.meta.client &&
-    ['#settings-subscription', '#workspace-style', '#advanced-features'].includes(window.location.hash) &&
+    ['#settings-subscription', '#workspace-style', '#advanced-features'].includes(
+      window.location.hash
+    ) &&
     settingsTabs.value.some((tab) => tab.value === 'account')
   ) {
     activeSettingsTab.value = 'account'

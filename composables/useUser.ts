@@ -92,6 +92,12 @@ export interface UserData {
   activationFunnel?: import('~/types/growth').ActivationFunnel
   growthFeedback?: import('~/types/growth').GrowthFeedback
   backupPreferences?: import('~/types/growth').BackupPreferences
+  /** Evening summary email (Settings → Daily summary). Written only by the server. */
+  dailySummary?: {
+    enabled?: boolean
+    lastSentDay?: string
+    lastError?: string | null
+  }
 }
 
 /**

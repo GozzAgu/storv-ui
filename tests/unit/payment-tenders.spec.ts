@@ -2,10 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { mergePaymentTenders, normalizePaymentTenderList } from '~/utils/payment-tenders'
 
 describe('payment-tenders', () => {
-  it('includes OPay and Moniepoint in defaults', () => {
-    const list = mergePaymentTenders(null)
-    expect(list).toContain('OPay')
-    expect(list).toContain('Moniepoint')
+  it('defaults to cash, bank transfer, card and crypto', () => {
+    expect(mergePaymentTenders(null)).toEqual(['Cash', 'Bank Transfer', 'Card', 'Crypto'])
   })
 
   it('dedupes custom list case-insensitively', () => {
