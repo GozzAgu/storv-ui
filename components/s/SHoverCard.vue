@@ -7,9 +7,9 @@
     :aria-expanded="open"
     :aria-controls="open ? panelId : undefined"
     :aria-label="label"
-    @mouseenter="hoverOpen"
+    @mouseenter="onHoverEnter"
     @mouseleave="hoverClose"
-    @focus="show"
+    @focus="onFocus"
     @blur="hoverClose"
     @click.stop="toggle"
     @keydown.enter.prevent="toggle"
@@ -27,7 +27,7 @@
       :aria-label="label"
       class="ds-root s-c s-hovercard"
       :style="panelStyle"
-      @mouseenter="hoverOpen"
+      @mouseenter="onHoverEnter"
       @mouseleave="hoverClose"
       @click.stop
     >
@@ -51,8 +51,10 @@ const props = withDefaults(
     /** Card width in px on wide screens; phones use the screen width less a gutter. */
     width?: number
     align?: 'start' | 'end'
+    /** 'click' opens only on a click, tap or Enter, never on pointing or focus. */
+    openOn?: 'hover' | 'click'
   }>(),
-  { label: 'Details', width: 420, align: 'start' }
+  { label: 'Details', width: 420, align: 'start', openOn: 'hover' }
 )
 
 const panelId = `hovercard-${useId()}`
@@ -94,6 +96,15 @@ function show() {
 function hoverOpen() {
   if (timer) clearTimeout(timer)
   timer = setTimeout(show, 140)
+}
+
+function onHoverEnter() {
+  if (props.openOn === 'hover') hoverOpen()
+  else if (timer) clearTimeout(timer)
+}
+
+function onFocus() {
+  if (props.openOn === 'hover') show()
 }
 
 function hoverClose() {

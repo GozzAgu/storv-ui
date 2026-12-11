@@ -1,5 +1,17 @@
 <template>
   <header class="s-topbar">
+    <button
+      type="button"
+      class="s-topbar__menu"
+      :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
+      aria-controls="shell-sidebar"
+      :aria-expanded="menuOpen ? 'true' : 'false'"
+      @click="emit('menu')"
+    >
+      <X v-if="menuOpen" :size="22" :stroke-width="1.75" aria-hidden="true" />
+      <Menu v-else :size="22" :stroke-width="1.75" aria-hidden="true" />
+    </button>
+
     <div v-if="$slots.lead" class="s-topbar__lead">
       <slot name="lead" />
     </div>
@@ -20,14 +32,17 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { Search } from '~/icons'
+import { Menu, Search, X } from '~/icons'
 
 defineProps<{
   title: string
+  /** Phones and tablets: whether the slide-in sidebar is open. */
+  menuOpen?: boolean
 }>()
 
 const emit = defineEmits<{
   search: []
+  menu: []
 }>()
 
 const shortcutLabel = ref('Ctrl K')

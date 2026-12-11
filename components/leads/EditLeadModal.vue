@@ -1,5 +1,7 @@
 <template>
-  <SDialog
+  <component
+    :is="props.variant === 'page' ? SPageFlow : SDialog"
+    :back="props.variant === 'page' ? props.back : undefined"
     placement="right"
     :open="modelValue"
     title="Edit lead"
@@ -38,7 +40,7 @@
         @primary="save"
       />
     </template>
-  </SDialog>
+  </component>
 </template>
 
 <script setup lang="ts">
@@ -47,6 +49,7 @@ import { friendlyErrorMessage } from '~/utils/friendly-error'
 
 const toast = useAppToast()
 import SDialog from '~/components/s/SDialog.vue'
+import SPageFlow from '~/components/s/SPageFlow.vue'
 import SDialogActions from '~/components/s/SDialogActions.vue'
 import SField from '~/components/s/SField.vue'
 import SForm from '~/components/s/SForm.vue'
@@ -58,6 +61,9 @@ import { useSalesLeadsStore } from '~/stores/salesLeads'
 import type { SalesLead } from '~/types/leads'
 
 const props = defineProps<{
+  /** 'page' shows it as a full page (desktop); the default is a drawer. */
+  variant?: 'drawer' | 'page'
+  back?: { to: string; label: string }
   modelValue: boolean
   lead: SalesLead | null
 }>()

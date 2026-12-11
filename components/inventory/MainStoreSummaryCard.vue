@@ -59,7 +59,7 @@
                 {{ category.lowStockCount }}
               </td>
               <td v-if="showValue" class="s-table__num" data-figure>
-                {{ formatCurrency(category.totalValue ?? 0) }}
+                {{ formatCurrency(category.totalValue ?? 0, { wholeNoDecimals: true }) }}
               </td>
             </tr>
           </tbody>
@@ -106,7 +106,11 @@ const metrics = computed(() => {
     { key: 'products', label: 'Products', value: String(totals.products) },
   ]
   if (totals.totalValue !== undefined) {
-    rows.push({ key: 'value', label: 'Total value', value: formatCurrency(totals.totalValue) })
+    rows.push({
+      key: 'value',
+      label: 'Total value',
+      value: formatCurrency(totals.totalValue, { wholeNoDecimals: true }),
+    })
   }
   rows.push({
     key: 'low-stock',

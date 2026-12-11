@@ -1,398 +1,281 @@
 <template>
   <div data-inventory-categories class="ds-root s-c s-page s-inventory">
-    <SPageHeader :title="branchPageTitle('Categories')">
-      <template #eyebrow>
-        <p class="s-page-header__eyebrow">Inventory</p>
-      </template>
-      <template #actions>
-        <HideFiguresToggle />
-        <SButton
-          v-if="inventoryStore.lowStockFolders.length > 0"
-          :loading="reorderExporting"
-          @click="handleExportReorderList"
-        >
-          <template #leading
-            ><Download :size="16" :stroke-width="1.75" aria-hidden="true"
-          /></template>
-          Export reorder list
-        </SButton>
-        <template v-if="canCreateInventoryFolders">
+    <template v-if="!isFolderPage">
+      <SPageHeader :title="branchPageTitle('Categories')">
+        <template #eyebrow>
+          <p class="s-page-header__eyebrow">Inventory</p>
+        </template>
+        <template #actions>
+          <HideFiguresToggle />
           <SButton
-            v-if="canShowCopyFolderTemplatesFromBranch"
-            @click="openCopyFolderTemplatesFromBranchModal"
+            v-if="inventoryStore.lowStockFolders.length > 0"
+            :loading="reorderExporting"
+            @click="handleExportReorderList"
           >
             <template #leading
-              ><ArrowLeftRight :size="16" :stroke-width="1.75" aria-hidden="true"
+              ><Download :size="16" :stroke-width="1.75" aria-hidden="true"
             /></template>
-            Copy from branch
+            Export reorder list
           </SButton>
-          <SButton variant="primary" @click="openCreateFolderModal">
-            <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
-            New category
-          </SButton>
-        </template>
-      </template>
-    </SPageHeader>
-
-    <div v-if="listPending" class="s-metrics s-metrics--line" aria-hidden="true">
-      <div v-for="i in 4" :key="i" class="s-metrics__item">
-        <SSkeleton width="96px" height="14px" />
-      </div>
-    </div>
-    <dl
-      v-else-if="!inventoryStore.loading && folders.length > 0"
-      class="s-metrics s-metrics--line"
-      aria-label="Category summary"
-    >
-      <div v-for="metric in categoryHeaderMetrics" :key="metric.key" class="s-metrics__item">
-        <dt class="s-metrics__label">{{ metric.label }}</dt>
-        <dd class="s-metrics__value" :class="metric.tone && `s-metrics__value--${metric.tone}`">
-          {{ metric.value }}
-        </dd>
-      </div>
-    </dl>
-
-    <template v-if="listPending">
-      <div class="s-category-grid" role="status" aria-label="Loading categories">
-        <div
-          v-for="i in 8"
-          :key="i"
-          class="s-category-card s-category-card--skeleton"
-          aria-hidden="true"
-        >
-          <div class="s-category-card__panel">
-            <SSkeleton width="24px" height="24px" />
-            <SSkeleton width="70%" height="18px" />
-            <SSkeleton width="45%" height="12px" />
-          </div>
-          <div class="s-category-card__foot">
-            <SSkeleton width="40%" height="14px" />
-          </div>
-        </div>
-      </div>
-    </template>
-
-    <section
-      v-if="!inventoryStore.loading && folders.length > 0"
-      class="s-table-card s-inventory__section s-dept-table"
-      aria-label="Categories"
-    >
-      <div class="s-table-card__head">
-        <STabs v-model="categoryFilter" :tabs="categoryFilterTabs" label="Filter categories" />
-
-        <div
-          v-if="
-            categoryFilter !== 'swap-ins' &&
-            canCreateInventoryFolders &&
-            selectedFoldersForBulk.length > 0
-          "
-          class="s-toolbar s-toolbar--selection"
-          role="region"
-          aria-label="Bulk actions"
-        >
-          <SCheckbox
-            :model-value="allFoldersOnPageSelected"
-            :label="`${selectedFoldersForBulk.length} selected`"
-            @update:model-value="toggleSelectAllFolders"
-          />
-          <div class="s-toolbar__end">
-            <SButton variant="ghost" size="sm" @click="selectedFoldersForBulk = []">Clear</SButton>
-            <SButton variant="danger" size="sm" @click="openBulkDeleteFoldersModal">
+          <template v-if="canCreateInventoryFolders">
+            <SButton
+              v-if="canShowCopyFolderTemplatesFromBranch"
+              @click="openCopyFolderTemplatesFromBranchModal"
+            >
               <template #leading
-                ><Trash2 :size="14" :stroke-width="2" aria-hidden="true"
+                ><ArrowLeftRight :size="16" :stroke-width="1.75" aria-hidden="true"
               /></template>
-              Delete
+              Copy from branch
             </SButton>
-          </div>
+            <SButton variant="primary" @click="openCreateFolderModal">
+              <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
+              New category
+            </SButton>
+          </template>
+        </template>
+      </SPageHeader>
+
+      <div v-if="listPending" class="s-metrics s-metrics--line" aria-hidden="true">
+        <div v-for="i in 4" :key="i" class="s-metrics__item">
+          <SSkeleton width="96px" height="14px" />
         </div>
-        <div v-else-if="categoryFilter === 'swap-ins'" class="s-toolbar">
-          <SSearch
-            v-model="swapInSearch"
-            class="s-toolbar__search"
-            placeholder="Search swap-ins"
-            label="Search swap-ins"
-          />
-          <div class="s-toolbar__filter">
-            <SSelect
-              v-model="swapInStatus"
-              :options="SWAP_IN_STATUS_OPTIONS"
-              aria-label="Swap-in status"
-            />
-          </div>
+      </div>
+      <dl
+        v-else-if="!inventoryStore.loading && folders.length > 0"
+        class="s-metrics s-metrics--line"
+        aria-label="Category summary"
+      >
+        <div v-for="metric in categoryHeaderMetrics" :key="metric.key" class="s-metrics__item">
+          <dt class="s-metrics__label">{{ metric.label }}</dt>
+          <dd class="s-metrics__value" :class="metric.tone && `s-metrics__value--${metric.tone}`">
+            {{ metric.value }}
+          </dd>
         </div>
-        <div v-else class="s-toolbar">
-          <SSearch
-            v-model="searchQuery"
-            class="s-toolbar__search"
-            placeholder="Search categories"
-          />
-          <div v-if="!isStaff" class="s-toolbar__filter">
-            <SSelect
-              v-model="selectedDepartmentId"
-              :options="departmentFilterOptions"
-              aria-label="Department"
-            />
-          </div>
-          <div class="s-toolbar__filter">
-            <SSelect v-model="sortBy" :options="categorySortSelectOptions" aria-label="Sort by" />
-          </div>
-          <div class="s-toolbar__end">
-            <div class="s-toggle-group" role="group" aria-label="Layout">
-              <button
-                type="button"
-                class="s-toggle-group__btn"
-                :aria-pressed="foldersViewMode === 'grid'"
-                aria-label="Grid view"
-                @click="foldersViewMode = 'grid'"
-              >
-                <LayoutGrid :size="16" :stroke-width="1.75" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                class="s-toggle-group__btn"
-                :aria-pressed="foldersViewMode === 'table'"
-                aria-label="Table view"
-                @click="foldersViewMode = 'table'"
-              >
-                <List :size="16" :stroke-width="1.75" aria-hidden="true" />
-              </button>
+      </dl>
+
+      <template v-if="listPending">
+        <div class="s-category-grid" role="status" aria-label="Loading categories">
+          <div
+            v-for="i in 8"
+            :key="i"
+            class="s-category-card s-category-card--skeleton"
+            aria-hidden="true"
+          >
+            <div class="s-category-card__panel">
+              <SSkeleton width="24px" height="24px" />
+              <SSkeleton width="70%" height="18px" />
+              <SSkeleton width="45%" height="12px" />
+            </div>
+            <div class="s-category-card__foot">
+              <SSkeleton width="40%" height="14px" />
             </div>
           </div>
         </div>
-      </div>
+      </template>
 
-      <InventorySwapInsPanel
-        v-if="categoryFilter === 'swap-ins'"
-        :search="swapInSearch"
-        :status="swapInStatus"
-      />
+      <section
+        v-if="!inventoryStore.loading && folders.length > 0"
+        class="s-table-card s-inventory__section s-dept-table"
+        aria-label="Categories"
+      >
+        <div class="s-table-card__head">
+          <STabs v-model="categoryFilter" :tabs="categoryFilterTabs" label="Filter categories" />
 
-      <SCard v-else-if="paginatedFolders.length === 0">
-        <SEmptyState
-          :title="filteredCategoriesEmptyTitle"
-          :description="filteredCategoriesEmptyDescription"
-        >
-          <template #icon><SearchX :size="24" :stroke-width="1.75" /></template>
-          <template v-if="hasActiveCategoryFilters" #actions>
-            <SButton @click="clearCategoryFilters">Clear filters</SButton>
-          </template>
-        </SEmptyState>
-      </SCard>
-
-      <div v-else-if="foldersViewMode === 'grid'" class="s-category-grid">
-        <InventoryCategoryCard
-          v-for="folder in paginatedFolders"
-          :key="folder.id"
-          :name="folder.name"
-          :type="folder.type"
-          :item-count="folderDisplayStats(folder).itemCount"
-          :child-count="getChildFolders(folders, folder.id).length"
-          :low-stock-count="folderDisplayStats(folder).lowStockCount"
-          :total-value="folderDisplayStats(folder).totalValue"
-          :value-label="
-            canViewFinancials ? formatCurrency(folderDisplayStats(folder).totalValue ?? 0) : ''
-          "
-          :selected="isFolderSelected(folder)"
-          :has-serial-numbers="folder.hasSerialNumbers"
-          :allowed-department-ids="folder.allowedDepartments"
-          :resolve-department-name="getDepartmentName"
-          :show-departments="!isStaff"
-          :availability-stats="inventoryStore.folderAvailabilityStats[folder.id] ?? null"
-          :stats-loading="inventoryStore.availabilityStatsLoading"
-          :track-profit="folder.trackProfit === true"
-          :gross-profit-on-hand="folderGrossProfitOnHand(folder.id)"
-          :show-profit="canViewProfitAndCost && folder.trackProfit === true"
-          :has-overlays="canCreateInventoryFolders && !isFolderLocked(folder)"
-          :locked="isFolderLocked(folder)"
-          @click="openFolder(folder)"
-        >
-          <template v-if="canCreateInventoryFolders && !isFolderLocked(folder)" #checkbox>
+          <div
+            v-if="
+              categoryFilter !== 'swap-ins' &&
+              canCreateInventoryFolders &&
+              selectedFoldersForBulk.length > 0
+            "
+            class="s-toolbar s-toolbar--selection"
+            role="region"
+            aria-label="Bulk actions"
+          >
             <SCheckbox
-              :model-value="isFolderSelected(folder)"
-              :aria-label="`Select ${folder.name}`"
-              @update:model-value="(checked) => toggleFolderSelection(folder, checked)"
+              :model-value="allFoldersOnPageSelected"
+              :label="`${selectedFoldersForBulk.length} selected`"
+              @update:model-value="toggleSelectAllFolders"
             />
-          </template>
-          <template v-if="canCreateInventoryFolders && !isFolderLocked(folder)" #menu>
-            <SIconButton
-              label="Category options"
-              size="sm"
-              :data-folder-actions-anchor="folder.id"
-              aria-haspopup="menu"
-              :aria-expanded="openFolderMenuId === folder.id"
-              @click="toggleFolderMenu(folder.id)"
-            >
-              <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
-            </SIconButton>
-          </template>
-        </InventoryCategoryCard>
-        <InventoryCategoryAddCard
-          v-if="canCreateInventoryFolders && !selectedDepartmentId && !searchQuery"
-          label="New category"
-          @click="openCreateFolderModal"
-        />
-      </div>
-
-      <template v-else>
-        <!-- Phone: one row per category -->
-        <SCard flush class="s-only-sm">
-          <ul class="s-list">
-            <li v-for="folder in paginatedFolders" :key="folder.id">
-              <div class="s-list__item">
-                <template v-if="canCreateInventoryFolders">
-                  <SCheckbox
-                    v-if="!isFolderLocked(folder)"
-                    :model-value="isFolderSelected(folder)"
-                    :aria-label="`Select ${folder.name}`"
-                    @update:model-value="(checked) => toggleFolderSelection(folder, checked)"
-                  />
-                </template>
-                <button type="button" class="s-list__main s-list__hit" @click="openFolder(folder)">
-                  <span class="s-list__primary">{{ folder.name }}</span>
-                  <span class="s-list__secondary">
-                    <template v-if="isFolderLocked(folder)">No access</template>
-                    <template v-else>
-                      {{ folderDisplayStats(folder).itemCount }}
-                      {{ folderDisplayStats(folder).itemCount === 1 ? 'product' : 'products' }}
-                      · {{ formatFolderTypeLabel(folder) }}
-                    </template>
-                  </span>
-                </button>
-                <div class="s-list__end">
-                  <span v-if="canViewFinancials" class="s-list__value">{{
-                    formatCurrency(folderDisplayStats(folder).totalValue ?? 0)
-                  }}</span>
-                  <SBadge v-if="folderDisplayStats(folder).lowStockCount > 0" tone="warning">
-                    {{ folderDisplayStats(folder).lowStockCount }} low stock
-                  </SBadge>
-                </div>
-                <SIconButton
-                  v-if="canCreateInventoryFolders && !isFolderLocked(folder)"
-                  label="Category options"
-                  size="sm"
-                  :data-folder-actions-anchor="folder.id"
-                  aria-haspopup="menu"
-                  :aria-expanded="openFolderMenuId === folder.id"
-                  @click="toggleFolderMenu(folder.id)"
+            <div class="s-toolbar__end">
+              <SButton variant="ghost" size="sm" @click="selectedFoldersForBulk = []"
+                >Clear</SButton
+              >
+              <SButton variant="danger" size="sm" @click="openBulkDeleteFoldersModal">
+                <template #leading
+                  ><Trash2 :size="14" :stroke-width="2" aria-hidden="true"
+                /></template>
+                Delete
+              </SButton>
+            </div>
+          </div>
+          <div v-else-if="categoryFilter === 'swap-ins'" class="s-toolbar">
+            <SSearch
+              v-model="swapInSearch"
+              class="s-toolbar__search"
+              placeholder="Search swap-ins"
+              label="Search swap-ins"
+            />
+            <div class="s-toolbar__filter">
+              <SSelect
+                v-model="swapInStatus"
+                :options="SWAP_IN_STATUS_OPTIONS"
+                aria-label="Swap-in status"
+              />
+            </div>
+          </div>
+          <div v-else class="s-toolbar">
+            <SSearch
+              v-model="searchQuery"
+              class="s-toolbar__search"
+              placeholder="Search categories"
+            />
+            <div v-if="!isStaff" class="s-toolbar__filter">
+              <SSelect
+                v-model="selectedDepartmentId"
+                :options="departmentFilterOptions"
+                aria-label="Department"
+              />
+            </div>
+            <div class="s-toolbar__filter">
+              <SSelect v-model="sortBy" :options="categorySortSelectOptions" aria-label="Sort by" />
+            </div>
+            <div class="s-toolbar__end">
+              <div class="s-toggle-group" role="group" aria-label="Layout">
+                <button
+                  type="button"
+                  class="s-toggle-group__btn"
+                  :aria-pressed="foldersViewMode === 'grid'"
+                  aria-label="Grid view"
+                  @click="setFoldersView('grid')"
                 >
-                  <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
-                </SIconButton>
+                  <LayoutGrid :size="16" :stroke-width="1.75" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  class="s-toggle-group__btn"
+                  :aria-pressed="foldersViewMode === 'table'"
+                  aria-label="Table view"
+                  @click="setFoldersView('table')"
+                >
+                  <List :size="16" :stroke-width="1.75" aria-hidden="true" />
+                </button>
               </div>
-            </li>
-          </ul>
+            </div>
+          </div>
+        </div>
+
+        <InventorySwapInsPanel
+          v-if="categoryFilter === 'swap-ins'"
+          :search="swapInSearch"
+          :status="swapInStatus"
+        />
+
+        <SCard v-else-if="paginatedFolders.length === 0">
+          <SEmptyState
+            :title="filteredCategoriesEmptyTitle"
+            :description="filteredCategoriesEmptyDescription"
+          >
+            <template #icon><SearchX :size="24" :stroke-width="1.75" /></template>
+            <template v-if="hasActiveCategoryFilters" #actions>
+              <SButton @click="clearCategoryFilters">Clear filters</SButton>
+            </template>
+          </SEmptyState>
         </SCard>
 
-        <!-- Tablet and desktop: table -->
-        <div class="s-table-wrap s-hide-sm">
-          <table class="s-table">
-            <thead>
-              <tr>
-                <th v-if="canCreateInventoryFolders" scope="col" class="s-table__check">
-                  <SCheckbox
-                    :model-value="allFoldersOnPageSelected"
-                    aria-label="Select all categories on this page"
-                    @update:model-value="toggleSelectAllFolders"
-                  />
-                </th>
-                <th scope="col">Category</th>
-                <th scope="col" class="s-hide-sm">Type</th>
-                <th scope="col" class="s-table__num">Products</th>
-                <th v-if="canViewFinancials" scope="col" class="s-table__num s-hide-sm">Value</th>
-                <th v-if="canViewProfitAndCost" scope="col" class="s-table__num s-hide-md">
-                  Profit
-                </th>
-                <th scope="col" class="s-hide-md">Tracking</th>
-                <th v-if="!isStaff" scope="col" class="s-hide-lg">Departments</th>
-                <th v-if="canCreateInventoryFolders" scope="col" class="s-table__actions">
-                  <span class="ds-sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="folder in paginatedFolders"
-                :key="folder.id"
-                class="s-table__row--interactive"
-                :class="{
-                  's-table__row--selected': isFolderSelected(folder),
-                  's-table__row--locked': isFolderLocked(folder),
-                }"
-                tabindex="0"
-                @click="openFolder(folder)"
-                @keydown.enter.self="openFolder(folder)"
+        <div v-else-if="foldersViewMode === 'grid'" class="s-category-grid s-view-swap">
+          <InventoryCategoryCard
+            v-for="folder in paginatedFolders"
+            :key="folder.id"
+            :name="folder.name"
+            :type="folder.type"
+            :item-count="folderDisplayStats(folder).itemCount"
+            :child-count="getChildFolders(folders, folder.id).length"
+            :low-stock-count="folderDisplayStats(folder).lowStockCount"
+            :total-value="folderDisplayStats(folder).totalValue"
+            :value-label="
+              canViewFinancials
+                ? formatCurrency(folderDisplayStats(folder).totalValue ?? 0, {
+                    wholeNoDecimals: true,
+                  })
+                : ''
+            "
+            :selected="isFolderSelected(folder)"
+            :has-serial-numbers="folder.hasSerialNumbers"
+            :allowed-department-ids="folder.allowedDepartments"
+            :resolve-department-name="getDepartmentName"
+            :show-departments="!isStaff"
+            :availability-stats="inventoryStore.folderAvailabilityStats[folder.id] ?? null"
+            :stats-loading="inventoryStore.availabilityStatsLoading"
+            :track-profit="folder.trackProfit === true"
+            :gross-profit-on-hand="folderGrossProfitOnHand(folder.id)"
+            :show-profit="canViewProfitAndCost && folder.trackProfit === true"
+            :has-overlays="canCreateInventoryFolders && !isFolderLocked(folder)"
+            :locked="isFolderLocked(folder)"
+            @click="openFolder(folder)"
+          >
+            <template v-if="canCreateInventoryFolders && !isFolderLocked(folder)" #checkbox>
+              <SCheckbox
+                :model-value="isFolderSelected(folder)"
+                :aria-label="`Select ${folder.name}`"
+                @update:model-value="(checked) => toggleFolderSelection(folder, checked)"
+              />
+            </template>
+            <template v-if="canCreateInventoryFolders && !isFolderLocked(folder)" #menu>
+              <SIconButton
+                label="Category options"
+                size="sm"
+                :data-folder-actions-anchor="folder.id"
+                aria-haspopup="menu"
+                :aria-expanded="openFolderMenuId === folder.id"
+                @click="toggleFolderMenu(folder.id)"
               >
-                <td v-if="canCreateInventoryFolders" class="s-table__check" @click.stop>
-                  <SCheckbox
-                    v-if="!isFolderLocked(folder)"
-                    :model-value="isFolderSelected(folder)"
-                    :aria-label="`Select ${folder.name}`"
-                    @update:model-value="(checked) => toggleFolderSelection(folder, checked)"
-                  />
-                </td>
-                <td>
-                  <div class="s-category-cell">
-                    <span
-                      class="s-category-cell__mark"
-                      :class="{
-                        's-category-cell__mark--stocked':
-                          !isFolderLocked(folder) && folderDisplayStats(folder).itemCount > 0,
-                      }"
-                      aria-hidden="true"
-                    >
-                      <Lock v-if="isFolderLocked(folder)" :size="14" :stroke-width="1.75" />
-                      <component
-                        :is="folderKindIcon(folder)"
-                        v-else
-                        :size="14"
-                        :stroke-width="1.75"
-                      />
-                    </span>
-                    <div class="s-category-cell__text">
-                      <span class="s-table__primary">{{ folder.name }}</span>
-                      <span v-if="isFolderLocked(folder)" class="s-table__secondary"
-                        >No access</span
-                      >
-                      <span
-                        v-else-if="folderCategoryDescription(folder)"
-                        class="s-table__secondary"
-                      >
-                        {{ folderCategoryDescription(folder) }}
-                      </span>
-                    </div>
-                  </div>
-                </td>
-                <td class="s-hide-sm">
-                  <span class="s-dept-table__type">{{ formatFolderTypeLabel(folder) }}</span>
-                </td>
-                <td class="s-table__num">
-                  <span class="s-dept-table__type">{{ folderDisplayStats(folder).itemCount }}</span>
-                  <span
-                    v-if="folderDisplayStats(folder).lowStockCount > 0"
-                    class="s-table__secondary s-table__warning"
+                <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
+              </SIconButton>
+            </template>
+          </InventoryCategoryCard>
+        </div>
+
+        <template v-else>
+          <!-- Phone: one row per category -->
+          <SCard flush class="s-only-sm s-view-swap">
+            <ul class="s-list">
+              <li v-for="folder in paginatedFolders" :key="folder.id">
+                <div class="s-list__item">
+                  <template v-if="canCreateInventoryFolders">
+                    <SCheckbox
+                      v-if="!isFolderLocked(folder)"
+                      :model-value="isFolderSelected(folder)"
+                      :aria-label="`Select ${folder.name}`"
+                      @update:model-value="(checked) => toggleFolderSelection(folder, checked)"
+                    />
+                  </template>
+                  <button
+                    type="button"
+                    class="s-list__main s-list__hit"
+                    @click="openFolder(folder)"
                   >
-                    {{ folderDisplayStats(folder).lowStockCount }} low stock
-                  </span>
-                </td>
-                <td v-if="canViewFinancials" class="s-table__num s-hide-sm s-dept-table__money">
-                  {{ formatCurrency(folderDisplayStats(folder).totalValue ?? 0) }}
-                </td>
-                <td v-if="canViewProfitAndCost" class="s-table__num s-hide-md">
-                  <span v-if="folder.trackProfit" :class="folderProfitToneClass(folder.id)">
-                    {{ formatFolderProfit(folder.id) }}
-                  </span>
-                  <span v-else class="s-table__muted">-</span>
-                </td>
-                <td class="s-hide-md">
-                  <span class="s-dept-table__type">{{
-                    folder.hasSerialNumbers ? 'Serial numbers' : 'Quantity'
-                  }}</span>
-                </td>
-                <td v-if="!isStaff" class="s-hide-lg">
-                  <span class="s-table__secondary">{{ folderDepartmentsSummary(folder) }}</span>
-                </td>
-                <td v-if="canCreateInventoryFolders" class="s-table__actions" @click.stop>
+                    <span class="s-list__primary">{{ folder.name }}</span>
+                    <span class="s-list__secondary">
+                      <template v-if="isFolderLocked(folder)">No access</template>
+                      <template v-else>
+                        {{ folderDisplayStats(folder).itemCount }}
+                        {{ folderDisplayStats(folder).itemCount === 1 ? 'product' : 'products' }}
+                        · {{ formatFolderTypeLabel(folder) }}
+                      </template>
+                    </span>
+                  </button>
+                  <div class="s-list__end">
+                    <span v-if="canViewFinancials" class="s-list__value">{{
+                      formatCurrency(folderDisplayStats(folder).totalValue ?? 0, {
+                        wholeNoDecimals: true,
+                      })
+                    }}</span>
+                    <SBadge v-if="folderDisplayStats(folder).lowStockCount > 0" tone="warning">
+                      {{ folderDisplayStats(folder).lowStockCount }} low stock
+                    </SBadge>
+                  </div>
                   <SIconButton
-                    v-if="!isFolderLocked(folder)"
+                    v-if="canCreateInventoryFolders && !isFolderLocked(folder)"
                     label="Category options"
                     size="sm"
                     :data-folder-actions-anchor="folder.id"
@@ -402,48 +285,179 @@
                   >
                     <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
                   </SIconButton>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </template>
+                </div>
+              </li>
+            </ul>
+          </SCard>
 
-      <SPagination
-        v-if="categoryFilter !== 'swap-ins'"
-        :current-page="currentPage"
-        v-model:page-size="itemsPerPage"
-        :page-size-options="pageSizeOptions"
-        :total="foldersForCategoryList.length"
-        label="Categories pagination"
-        @page-change="handlePageChange"
-      />
-    </section>
-
-    <!-- Empty state (no categories at all) -->
-    <SCard v-if="!listPending && folders.length === 0">
-      <SEmptyState :title="noCategoriesTitle" :description="noCategoriesDescription">
-        <template #icon><FolderPlus :size="24" :stroke-width="1.75" /></template>
-        <template
-          v-if="
-            (canCreateInventoryFolders && !selectedDepartmentId && !searchQuery) ||
-            selectedDepartmentId
-          "
-          #actions
-        >
-          <SButton
-            v-if="canCreateInventoryFolders && !selectedDepartmentId && !searchQuery"
-            variant="primary"
-            @click="openCreateFolderModal"
-          >
-            <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
-            New category
-          </SButton>
-          <SButton v-else @click="selectedDepartmentId = ''">Clear filter</SButton>
+          <!-- Tablet and desktop: table -->
+          <div class="s-table-wrap s-hide-sm s-view-swap">
+            <table class="s-table">
+              <thead>
+                <tr>
+                  <th v-if="canCreateInventoryFolders" scope="col" class="s-table__check">
+                    <SCheckbox
+                      :model-value="allFoldersOnPageSelected"
+                      aria-label="Select all categories on this page"
+                      @update:model-value="toggleSelectAllFolders"
+                    />
+                  </th>
+                  <th scope="col">Category</th>
+                  <th scope="col" class="s-hide-sm">Type</th>
+                  <th scope="col" class="s-table__num">Products</th>
+                  <th v-if="canViewFinancials" scope="col" class="s-table__num s-hide-sm">Value</th>
+                  <th v-if="canViewProfitAndCost" scope="col" class="s-table__num s-hide-md">
+                    Profit
+                  </th>
+                  <th scope="col" class="s-hide-md">Tracking</th>
+                  <th v-if="!isStaff" scope="col" class="s-hide-lg">Departments</th>
+                  <th v-if="canCreateInventoryFolders" scope="col" class="s-table__actions">
+                    <span class="ds-sr-only">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="folder in paginatedFolders"
+                  :key="folder.id"
+                  class="s-table__row--interactive"
+                  :class="{
+                    's-table__row--selected': isFolderSelected(folder),
+                    's-table__row--locked': isFolderLocked(folder),
+                  }"
+                  tabindex="0"
+                  @click="openFolder(folder)"
+                  @keydown.enter.self="openFolder(folder)"
+                >
+                  <td v-if="canCreateInventoryFolders" class="s-table__check" @click.stop>
+                    <SCheckbox
+                      v-if="!isFolderLocked(folder)"
+                      :model-value="isFolderSelected(folder)"
+                      :aria-label="`Select ${folder.name}`"
+                      @update:model-value="(checked) => toggleFolderSelection(folder, checked)"
+                    />
+                  </td>
+                  <td>
+                    <div class="s-category-cell">
+                      <span
+                        class="s-category-cell__mark"
+                        :class="{
+                          's-category-cell__mark--stocked':
+                            !isFolderLocked(folder) && folderDisplayStats(folder).itemCount > 0,
+                        }"
+                        aria-hidden="true"
+                      >
+                        <Lock v-if="isFolderLocked(folder)" :size="14" :stroke-width="1.75" />
+                        <component
+                          :is="folderKindIcon(folder)"
+                          v-else
+                          :size="14"
+                          :stroke-width="1.75"
+                        />
+                      </span>
+                      <div class="s-category-cell__text">
+                        <span class="s-table__primary">{{ folder.name }}</span>
+                        <span v-if="isFolderLocked(folder)" class="s-table__secondary"
+                          >No access</span
+                        >
+                        <span
+                          v-else-if="folderCategoryDescription(folder)"
+                          class="s-table__secondary"
+                        >
+                          {{ folderCategoryDescription(folder) }}
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="s-hide-sm">
+                    <span class="s-dept-table__type">{{ formatFolderTypeLabel(folder) }}</span>
+                  </td>
+                  <td class="s-table__num">
+                    <span class="s-dept-table__type">{{
+                      folderDisplayStats(folder).itemCount
+                    }}</span>
+                    <span
+                      v-if="folderDisplayStats(folder).lowStockCount > 0"
+                      class="s-table__secondary s-table__warning"
+                    >
+                      {{ folderDisplayStats(folder).lowStockCount }} low stock
+                    </span>
+                  </td>
+                  <td v-if="canViewFinancials" class="s-table__num s-hide-sm s-dept-table__money">
+                    {{
+                      formatCurrency(folderDisplayStats(folder).totalValue ?? 0, {
+                        wholeNoDecimals: true,
+                      })
+                    }}
+                  </td>
+                  <td v-if="canViewProfitAndCost" class="s-table__num s-hide-md">
+                    <span v-if="folder.trackProfit" :class="folderProfitToneClass(folder.id)">
+                      {{ formatFolderProfit(folder.id) }}
+                    </span>
+                    <span v-else class="s-table__muted">-</span>
+                  </td>
+                  <td class="s-hide-md">
+                    <span class="s-dept-table__type">{{
+                      folder.hasSerialNumbers ? 'Serial numbers' : 'Quantity'
+                    }}</span>
+                  </td>
+                  <td v-if="!isStaff" class="s-hide-lg">
+                    <span class="s-table__secondary">{{ folderDepartmentsSummary(folder) }}</span>
+                  </td>
+                  <td v-if="canCreateInventoryFolders" class="s-table__actions" @click.stop>
+                    <SIconButton
+                      v-if="!isFolderLocked(folder)"
+                      label="Category options"
+                      size="sm"
+                      :data-folder-actions-anchor="folder.id"
+                      aria-haspopup="menu"
+                      :aria-expanded="openFolderMenuId === folder.id"
+                      @click="toggleFolderMenu(folder.id)"
+                    >
+                      <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
+                    </SIconButton>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </template>
-      </SEmptyState>
-    </SCard>
 
+        <SPagination
+          v-if="categoryFilter !== 'swap-ins'"
+          :current-page="currentPage"
+          v-model:page-size="itemsPerPage"
+          :page-size-options="pageSizeOptions"
+          :total="foldersForCategoryList.length"
+          label="Categories pagination"
+          @page-change="handlePageChange"
+        />
+      </section>
+
+      <!-- Empty state (no categories at all) -->
+      <SCard v-if="!listPending && folders.length === 0">
+        <SEmptyState :title="noCategoriesTitle" :description="noCategoriesDescription">
+          <template #icon><FolderPlus :size="24" :stroke-width="1.75" /></template>
+          <template
+            v-if="
+              (canCreateInventoryFolders && !selectedDepartmentId && !searchQuery) ||
+              selectedDepartmentId
+            "
+            #actions
+          >
+            <SButton
+              v-if="canCreateInventoryFolders && !selectedDepartmentId && !searchQuery"
+              variant="primary"
+              @click="openCreateFolderModal"
+            >
+              <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
+              New category
+            </SButton>
+            <SButton v-else @click="selectedDepartmentId = ''">Clear filter</SButton>
+          </template>
+        </SEmptyState>
+      </SCard>
+    </template>
     <!-- Bulk Delete Folders Modal -->
     <BulkDeleteConfirmModal
       v-model="showBulkDeleteFoldersModal"
@@ -473,14 +487,26 @@
       @deleted="handleConfirmDeleteFolder"
     />
 
-    <!-- Create Folder (slide-over) -->
-    <SDialog
+    <!-- Create / edit category: a full page on desktop (?category=new|<id>), a slide-over on phones -->
+    <component
+      :is="isFolderPage ? SPageFlow : SDialog"
       placement="right"
+      :back="isFolderPage ? { to: inventoryRoute.path, label: 'Categories' } : undefined"
       v-model:open="showCreateFolderModal"
       size="lg"
       :title="editingFolder ? 'Edit category' : 'Create new category'"
     >
       <SForm id="folder-drawer-form" @submit="handleSaveFolder">
+        <div v-if="!editingFolder && categoryDraftHasInput" class="s-folder-draft" role="status">
+          <span class="s-form-meta">
+            {{
+              categoryDraftRestoredAt
+                ? `Draft restored from ${formatDraftTime(categoryDraftRestoredAt)}.`
+                : 'Saved as a draft on this device.'
+            }}
+          </span>
+          <SButton variant="ghost" size="sm" @click="clearCategoryDraftForm">Clear all</SButton>
+        </div>
         <SStep
           :number="1"
           title="Name the category"
@@ -553,7 +579,7 @@
           v-if="canCreateInventoryFolders && !isSubfolderDrawer && !isStaff"
           :number="4"
           title="Choose who can see it"
-          hint="Leave every department unticked to keep it open to everyone. Tick some to limit it."
+          hint="Leave all unticked to keep it open to everyone."
           optional
         >
           <template v-if="folderForm.allowedDepartments.length > 0" #aside>
@@ -576,18 +602,23 @@
               Add departments
             </NuxtLink>
           </p>
-          <div v-else :class="[pickListClass, 's-inv-pick']">
-            <ul :class="pickListScrollClass">
-              <li v-for="dept in currentStoreDepartments" :key="dept.id" :class="pickRowClass">
-                <SCheckbox
-                  :model-value="folderForm.allowedDepartments.includes(dept.id)"
-                  :label="dept.name"
-                  :description="dept.description || undefined"
-                  @update:model-value="(checked) => toggleDepartmentAccess(dept.id, !!checked)"
-                />
-              </li>
-            </ul>
-          </div>
+          <ul v-else class="s-access-grid" aria-label="Departments">
+            <li
+              v-for="dept in currentStoreDepartments"
+              :key="dept.id"
+              class="s-access-tile"
+              :class="{
+                's-access-tile--on': folderForm.allowedDepartments.includes(dept.id),
+              }"
+            >
+              <SCheckbox
+                :model-value="folderForm.allowedDepartments.includes(dept.id)"
+                :label="dept.name"
+                :description="dept.description || undefined"
+                @update:model-value="(checked) => toggleDepartmentAccess(dept.id, !!checked)"
+              />
+            </li>
+          </ul>
 
           <template
             v-if="
@@ -603,22 +634,21 @@
             <p v-else-if="staffOutsideChosenDepartments.length === 0" :class="drawerHintClass">
               {{ staffPickerEmptyMessage }}
             </p>
-            <div v-else :class="[pickListClass, 's-inv-pick']">
-              <ul :class="pickListScrollClass">
-                <li
-                  v-for="member in staffOutsideChosenDepartments"
-                  :key="member.authUid"
-                  :class="pickRowClass"
-                >
-                  <SCheckbox
-                    :model-value="folderForm.allowedStaff.includes(member.authUid!)"
-                    :label="`${member.firstName} ${member.lastName}`.trim()"
-                    :description="getDepartmentName(member.departmentId) || undefined"
-                    @update:model-value="(checked) => toggleStaffAccess(member.authUid!, !!checked)"
-                  />
-                </li>
-              </ul>
-            </div>
+            <ul v-else class="s-access-grid" aria-label="Also allow these people">
+              <li
+                v-for="member in staffOutsideChosenDepartments"
+                :key="member.authUid"
+                class="s-access-tile"
+                :class="{ 's-access-tile--on': folderForm.allowedStaff.includes(member.authUid!) }"
+              >
+                <SCheckbox
+                  :model-value="folderForm.allowedStaff.includes(member.authUid!)"
+                  :label="`${member.firstName} ${member.lastName}`.trim()"
+                  :description="getDepartmentName(member.departmentId) || undefined"
+                  @update:model-value="(checked) => toggleStaffAccess(member.authUid!, !!checked)"
+                />
+              </li>
+            </ul>
           </template>
         </SStep>
 
@@ -629,9 +659,13 @@
           :done="folderColumnsReady"
         >
           <template #hint>
-            These are the details you'll fill in for each product. Tick
-            <strong>Unique</strong> when no two products, in any branch, can share a value, like an
-            IMEI, engine or chassis number.
+            The details you fill in for each product.
+            <span
+              class="s-hint-tip"
+              tabindex="0"
+              title="Tick Unique when no two products, in any branch, can share a value, like an IMEI, engine or chassis number."
+              >What's Unique?</span
+            >
           </template>
           <template v-if="editableFields.length > 0" #aside>
             <span class="s-step__count">
@@ -650,46 +684,92 @@
             @change="handleImportFolderTemplateExcel"
           />
 
-          <ol v-if="selectedTemplate && editableFields.length > 0" class="s-inv-fields">
-            <li v-for="(field, index) in editableFields" :key="field.id" class="s-inv-field">
-              <div class="s-inv-field__top">
-                <span class="s-inv-field__num">Column {{ index + 1 }}</span>
-                <span
-                  v-if="isLockedTemplateField(field)"
-                  class="s-inv-field__locked"
-                  title="Every category has this column"
-                >
-                  <Lock :size="13" :stroke-width="2" aria-hidden="true" />
-                  Built-in
-                </span>
-                <SIconButton
-                  v-else
-                  size="sm"
-                  :label="`Remove column ${field.label || index + 1}`"
-                  @click="handleRemoveField(index)"
-                >
-                  <Trash2 :size="16" :stroke-width="1.75" aria-hidden="true" />
-                </SIconButton>
-              </div>
-              <div class="s-inv-field__inputs">
-                <SInput
-                  v-model="field.label"
-                  required
-                  placeholder="Column name, e.g. Colour"
-                  :aria-label="`Column ${index + 1} name`"
-                  @input="syncTemplateFieldNameFromLabel(field)"
-                />
-                <SSelect
-                  v-model="field.type"
-                  required
-                  :aria-label="`Column ${index + 1} type`"
-                  :options="templateFieldTypeOptions"
-                />
-              </div>
+          <ColumnsTablePreview
+            v-if="selectedTemplate && editableFields.length > 0"
+            :fields="editableFields"
+            :category-name="folderForm.name"
+            :is-pinned="isPinnedColumn"
+            @move="(from: number, to: number) => moveColumn(from, to)"
+          />
+
+          <ol
+            v-if="selectedTemplate && editableFields.length > 0"
+            class="s-inv-fields s-inv-fields--rows"
+            aria-label="Product columns"
+          >
+            <li
+              v-for="(field, index) in editableFields"
+              :key="field.id"
+              class="s-inv-field"
+              :class="{
+                's-inv-field--dragging': dragColumnIndex === index,
+                's-inv-field--drop-before':
+                  dropColumnIndex === index && dragColumnIndex !== null && index < dragColumnIndex,
+                's-inv-field--drop-after':
+                  dropColumnIndex === index && dragColumnIndex !== null && index > dragColumnIndex,
+              }"
+              :data-column-index="index"
+              @dragover="onColumnDragOver(index, $event)"
+              @drop.prevent="onColumnDrop(index)"
+            >
+              <button
+                v-if="!isPinnedColumn(field)"
+                type="button"
+                class="s-inv-field__grip"
+                draggable="true"
+                :aria-label="`Move column ${
+                  field.label || index + 1
+                }. Use the up and down arrow keys.`"
+                title="Drag to reorder"
+                @dragstart="startColumnDrag(index, $event)"
+                @dragend="endColumnDrag"
+                @keydown.up.prevent="moveColumn(index, index - 1, true)"
+                @keydown.down.prevent="moveColumn(index, index + 1, true)"
+              >
+                <GripVertical :size="18" :stroke-width="2" aria-hidden="true" />
+              </button>
+              <span
+                v-else
+                class="s-inv-field__grip s-inv-field__grip--pinned"
+                title="Product and Unit price always come first"
+              >
+                <Lock :size="14" :stroke-width="2" aria-hidden="true" />
+              </span>
+              <SInput
+                v-model="field.label"
+                class="s-inv-field__name"
+                required
+                placeholder="Column name, e.g. Colour"
+                :aria-label="`Column ${index + 1} name`"
+                @input="syncTemplateFieldNameFromLabel(field)"
+              />
+              <SSelect
+                v-model="field.type"
+                class="s-inv-field__type"
+                required
+                :aria-label="`Column ${index + 1} type`"
+                :options="templateFieldTypeOptions"
+              />
               <div class="s-inv-field__flags">
                 <SCheckbox v-model="field.required" label="Required" />
                 <SCheckbox v-if="canFieldBeUnique(field)" v-model="field.unique" label="Unique" />
               </div>
+              <span
+                v-if="isLockedTemplateField(field)"
+                class="s-inv-field__locked"
+                title="Every category has this column"
+              >
+                Built-in
+              </span>
+              <SIconButton
+                v-else
+                size="sm"
+                class="s-inv-field__remove"
+                :label="`Remove column ${field.label || index + 1}`"
+                @click="handleRemoveField(index)"
+              >
+                <Trash2 :size="16" :stroke-width="1.75" aria-hidden="true" />
+              </SIconButton>
             </li>
           </ol>
           <div v-else-if="selectedTemplate" :class="emptyStateClass">
@@ -758,7 +838,7 @@
           @primary="handleSaveFolder"
         />
       </template>
-    </SDialog>
+    </component>
 
     <SDialog
       v-model:open="showProfitSkipConfirmModal"
@@ -1149,9 +1229,12 @@
 </template>
 
 <script setup lang="ts">
+import { withViewTransition } from '~/utils/view-transition'
 import { useFirstLoad } from '~/composables/useFirstLoad'
 import { useTablePageSize } from '~/composables/useTablePageSize'
 import SDialog from '~/components/s/SDialog.vue'
+import SPageFlow from '~/components/s/SPageFlow.vue'
+import ColumnsTablePreview from '~/components/inventory/ColumnsTablePreview.vue'
 import SDialogActions from '~/components/s/SDialogActions.vue'
 import SField from '~/components/s/SField.vue'
 import SForm from '~/components/s/SForm.vue'
@@ -1171,6 +1254,7 @@ import {
   LayoutGrid,
   List,
   Lock,
+  GripVertical,
   Pencil,
   Plus,
   SearchX,
@@ -1196,8 +1280,8 @@ import SSpinner from '~/components/s/SSpinner.vue'
 import STabs from '~/components/s/STabs.vue'
 import DeleteFolderModal from '~/components/inventory/DeleteFolderModal.vue'
 import InventoryCategoryCard from '~/components/inventory/InventoryCategoryCard.vue'
-import InventoryCategoryAddCard from '~/components/inventory/InventoryCategoryAddCard.vue'
 import InventorySwapInsPanel from '~/components/inventory/InventorySwapInsPanel.vue'
+import { clearFormDraft, loadFormDraft, saveFormDraft } from '~/utils/form-draft'
 import {
   isSwapInStatusFilter,
   SWAP_IN_STATUS_OPTIONS,
@@ -1483,6 +1567,13 @@ const getInitialFoldersView = (): 'grid' | 'table' => {
   return 'grid'
 }
 const foldersViewMode = ref<'grid' | 'table'>(getInitialFoldersView())
+/** Grid and table swap with a short cross-fade of the list alone, rather than a cut. */
+function setFoldersView(mode: 'grid' | 'table') {
+  if (foldersViewMode.value === mode) return
+  withViewTransition(() => {
+    foldersViewMode.value = mode
+  }, 'view')
+}
 watch(foldersViewMode, (m) => {
   openFolderMenuId.value = null
   if (!import.meta.client) return
@@ -1993,6 +2084,95 @@ watch(showCreateFolderModal, (isOpen) => {
   preserveFolderDrawerDraft.value = true
 })
 
+// New-category draft: kept in this browser, per person and branch, so a refresh doesn't lose it.
+// Cleared by Clear all, Cancel, or creating the category. Editing a category never uses it.
+type CategoryDraft = {
+  form: typeof folderForm
+  fields: TemplateField[]
+  typeSuggested: boolean
+}
+
+const categoryDraftKey = computed(() => {
+  const uid = authStore.currentUser?.uid
+  const storeId = currentStoreId.value
+  return uid && storeId ? `storvv:category-draft:${uid}:${storeId}` : null
+})
+const isNewCategoryOpen = computed(() => showCreateFolderModal.value && !editingFolder.value)
+const categoryDraftHasInput = computed(() =>
+  Boolean(folderForm.name.trim() || folderForm.description.trim() || folderForm.type)
+)
+/** When the draft on screen was saved, if it came back from storage. */
+const categoryDraftRestoredAt = ref<number | null>(null)
+/** The draft key already checked for a saved draft. Until then an empty form must not delete it. */
+const categoryDraftCheckedKey = ref<string | null>(null)
+
+watch(
+  [isNewCategoryOpen, categoryDraftKey],
+  ([open, key]) => {
+    if (!open) {
+      categoryDraftCheckedKey.value = null
+      return
+    }
+    if (!key || categoryDraftCheckedKey.value === key) return
+    categoryDraftCheckedKey.value = key
+    if (categoryDraftHasInput.value) return
+    const draft = loadFormDraft<CategoryDraft>(key)
+    if (!draft) return
+    Object.assign(folderForm, draft.data.form)
+    folderTypeSuggested.value = draft.data.typeSuggested === true
+    if (Array.isArray(draft.data.fields) && draft.data.fields.length > 0) {
+      editableFields.value = draft.data.fields
+    }
+    categoryDraftRestoredAt.value = draft.savedAt
+  },
+  { immediate: true }
+)
+
+watch(
+  () => [
+    isNewCategoryOpen.value,
+    categoryDraftKey.value,
+    JSON.stringify(folderForm),
+    JSON.stringify(editableFields.value),
+    folderTypeSuggested.value,
+  ],
+  () => {
+    const key = categoryDraftKey.value
+    if (!isNewCategoryOpen.value || !key || categoryDraftCheckedKey.value !== key) return
+    if (!categoryDraftHasInput.value) {
+      clearFormDraft(key)
+      return
+    }
+    saveFormDraft<CategoryDraft>(key, {
+      form: {
+        ...folderForm,
+        allowedDepartments: [...folderForm.allowedDepartments],
+        allowedStaff: [...folderForm.allowedStaff],
+      },
+      fields: editableFields.value.map((field) => ({ ...field })),
+      typeSuggested: folderTypeSuggested.value,
+    })
+  }
+)
+
+function discardCategoryDraft() {
+  if (categoryDraftKey.value) clearFormDraft(categoryDraftKey.value)
+  categoryDraftRestoredAt.value = null
+}
+
+function clearCategoryDraftForm() {
+  discardCategoryDraft()
+  preserveFolderDrawerDraft.value = false
+  resetNewFolderFormDefaults()
+}
+
+function formatDraftTime(savedAt: number): string {
+  const saved = new Date(savedAt)
+  const time = saved.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+  if (saved.toDateString() === new Date().toDateString()) return time
+  return `${saved.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}, ${time}`
+}
+
 watch(
   () => folderForm.trackProfit,
   (trackProfit) => {
@@ -2207,7 +2387,7 @@ const categoryHeaderMetrics = computed(() => {
     metrics.push({
       key: 'value',
       label: 'Total value',
-      value: formatCurrency(filteredFoldersTotalValue.value),
+      value: formatCurrency(filteredFoldersTotalValue.value, { wholeNoDecimals: true }),
     })
   }
 
@@ -2215,7 +2395,7 @@ const categoryHeaderMetrics = computed(() => {
     metrics.push({
       key: 'profit',
       label: 'Total profit',
-      value: formatCurrency(filteredFoldersTotalProfit.value),
+      value: formatCurrency(filteredFoldersTotalProfit.value, { wholeNoDecimals: true }),
     })
   }
 
@@ -2503,7 +2683,51 @@ const navigateToFolder = (folderId: string) => {
   navigateTo(`/dashboard/inventory/${folderId}`)
 }
 
-const openCreateFolderModal = () => {
+/** Desktop sets up a category on a full page: ?category=new, or ?category=<id> to edit. */
+const isWideScreen = useMinWidthQuery(1024, { readNow: true })
+const inventoryRouter = useRouter()
+const isFolderPage = computed(
+  () =>
+    isWideScreen.value &&
+    typeof inventoryRoute.query.category === 'string' &&
+    showCreateFolderModal.value
+)
+
+function openFolderPage(category: string) {
+  void inventoryRouter.push({ query: { ...inventoryRoute.query, category } })
+}
+
+watch(
+  () => [inventoryRoute.query.category, folders.value.length] as const,
+  ([category]) => {
+    if (typeof category !== 'string') {
+      if (showCreateFolderModal.value && isWideScreen.value) showCreateFolderModal.value = false
+      return
+    }
+    if (category === 'new') {
+      if (!showCreateFolderModal.value || editingFolder.value) {
+        void nextTick(() => openCreateFolderModal(true))
+      }
+      return
+    }
+    if (editingFolder.value?.id === category && showCreateFolderModal.value) return
+    const target = folders.value.find((f) => f.id === category)
+    if (target) void nextTick(() => handleEditFolder(target, true))
+  },
+  { immediate: true }
+)
+
+watch(showCreateFolderModal, (isOpen) => {
+  if (isOpen || inventoryRoute.query.category === undefined) return
+  const { category: _category, ...query } = inventoryRoute.query
+  void inventoryRouter.replace({ query })
+})
+
+function openCreateFolderModal(fromRoute = false) {
+  if (fromRoute !== true && isWideScreen.value) {
+    openFolderPage('new')
+    return
+  }
   editingFolder.value = null
   if (!preserveFolderDrawerDraft.value) {
     resetNewFolderFormDefaults()
@@ -2598,7 +2822,11 @@ const handleConfirmDuplicateFolder = async () => {
   }
 }
 
-const handleEditFolder = (folder: InventoryFolder) => {
+function handleEditFolder(folder: InventoryFolder, fromRoute = false) {
+  if (fromRoute !== true && isWideScreen.value) {
+    openFolderPage(folder.id)
+    return
+  }
   preserveFolderDrawerDraft.value = false
   editingFolder.value = folder
   folderForm.name = folder.name
@@ -2985,6 +3213,8 @@ async function confirmParentFolderSave(applyToSubfolders: boolean) {
 }
 
 const handleCancelFolder = () => {
+  // Cancel, and creating the category (which closes through here), end the new-category draft.
+  if (!editingFolder.value) discardCategoryDraft()
   folderDrawerClosingViaCancel.value = true
   preserveFolderDrawerDraft.value = false
   showCreateFolderModal.value = false
@@ -3055,8 +3285,67 @@ const handleAddField = () => {
     type: 'text',
     required: false,
   }
-  // Top of the list (save will still order name + price first, then other columns)
-  editableFields.value.unshift(newField)
+  // At the end, like a new column on the right of the table; drag it anywhere after
+  editableFields.value.push(newField)
+  void nextTick(() => {
+    const inputs = document.querySelectorAll<HTMLInputElement>(
+      '.s-inv-field__name input, input.s-inv-field__name'
+    )
+    inputs[inputs.length - 1]?.focus()
+  })
+}
+
+/** Product and Unit price stay first: editing a category puts them back there anyway. */
+const PINNED_COLUMN_NAMES = ['name', 'price']
+function isPinnedColumn(field: TemplateField): boolean {
+  return PINNED_COLUMN_NAMES.includes(field.name)
+}
+
+/** Move a column, never above the pinned ones. Keeps focus on its handle for keyboard moves. */
+function moveColumn(from: number, to: number, refocus = false) {
+  const list = editableFields.value
+  const firstMovable = list.findIndex((f) => !isPinnedColumn(f))
+  if (firstMovable < 0 || from === to) return
+  const target = Math.max(firstMovable, Math.min(list.length - 1, to))
+  if (target === from || isPinnedColumn(list[from]!)) return
+  const [moved] = list.splice(from, 1)
+  list.splice(target, 0, moved!)
+  if (refocus) {
+    void nextTick(() => {
+      document
+        .querySelector<HTMLElement>(`[data-column-index="${target}"] .s-inv-field__grip`)
+        ?.focus()
+    })
+  }
+}
+
+const dragColumnIndex = ref<number | null>(null)
+const dropColumnIndex = ref<number | null>(null)
+
+function startColumnDrag(index: number, event: DragEvent) {
+  dragColumnIndex.value = index
+  const row = (event.currentTarget as HTMLElement).closest('li')
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('text/plain', String(index))
+    if (row) event.dataTransfer.setDragImage(row, 24, 24)
+  }
+}
+
+function onColumnDragOver(index: number, event: DragEvent) {
+  if (dragColumnIndex.value === null || isPinnedColumn(editableFields.value[index]!)) return
+  event.preventDefault()
+  dropColumnIndex.value = index
+}
+
+function onColumnDrop(index: number) {
+  if (dragColumnIndex.value !== null) moveColumn(dragColumnIndex.value, index)
+  endColumnDrag()
+}
+
+function endColumnDrag() {
+  dragColumnIndex.value = null
+  dropColumnIndex.value = null
 }
 
 const handleRemoveField = (index: number) => {

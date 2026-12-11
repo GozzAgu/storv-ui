@@ -31,357 +31,221 @@
 
       <template v-else>
         <div class="s-page s-sales" data-receipts-page>
-          <SPageHeader :title="branchPageTitle('Sales')">
-            <template #eyebrow>
-              <p class="s-page-header__eyebrow">Sales</p>
-            </template>
-            <template #actions>
-              <HideFiguresToggle />
-              <template v-if="canCreate">
-                <SButton @click="openQuickSaleModal">
-                  <template #leading
-                    ><QrCode :size="16" :stroke-width="1.75" aria-hidden="true"
-                  /></template>
-                  Quick sale
-                </SButton>
-                <SButton variant="primary" @click="openCreateReceiptModal">
-                  <template #leading
-                    ><Plus :size="16" :stroke-width="2" aria-hidden="true"
-                  /></template>
-                  New sale
-                </SButton>
+          <template v-if="!isEditSalePage">
+            <SPageHeader :title="branchPageTitle('Sales')">
+              <template #eyebrow>
+                <p class="s-page-header__eyebrow">Sales</p>
               </template>
-            </template>
-          </SPageHeader>
-
-          <OfflineSalesCard @recorded="receiptsStore.fetchReceipts({ force: true, scope: 'all' })" />
-
-          <dl v-if="!receiptsStore.loading" class="s-metrics" aria-label="Sales summary">
-            <div v-for="metric in receiptsHeaderMetrics" :key="metric.key" class="s-metrics__item">
-              <dt class="s-metrics__label">{{ metric.label }}</dt>
-              <dd
-                class="s-metrics__value"
-                :class="metric.tone && `s-metrics__value--${metric.tone}`"
-              >
-                {{ metric.value }}
-              </dd>
-            </div>
-          </dl>
-
-          <div class="s-table-card s-dept-table">
-            <div class="s-table-card__head">
-              <STabs v-model="activeTab" :tabs="salesTabs" label="Sales views" />
-              <template v-if="activeTab === 'receipts'">
-                <div
-                  v-if="canSelectReceipts && selectedReceiptsForBulk.length > 0"
-                  class="s-toolbar s-toolbar--selection"
-                  role="region"
-                  aria-label="Bulk actions"
-                >
-                  <SCheckbox
-                    :model-value="allReceiptsOnPageSelected"
-                    :label="`${selectedReceiptsForBulk.length} selected`"
-                    @update:model-value="toggleSelectAllReceipts"
-                  />
-                  <div class="s-toolbar__end">
-                    <SButton variant="ghost" size="sm" @click="selectedReceiptsForBulk = []"
-                      >Clear</SButton
-                    >
-                    <SButton
-                      variant="secondary"
-                      size="sm"
-                      :loading="exportingSelectedReceipts"
-                      @click="exportSelectedReceipts"
-                    >
-                      <template #leading
-                        ><Download :size="14" :stroke-width="2" aria-hidden="true"
-                      /></template>
-                      Export
-                    </SButton>
-                    <SButton
-                      v-if="canDeleteReceipts"
-                      variant="danger"
-                      size="sm"
-                      @click="openBulkDeleteReceiptsModal"
-                    >
-                      <template #leading
-                        ><Trash2 :size="14" :stroke-width="2" aria-hidden="true"
-                      /></template>
-                      Delete
-                    </SButton>
-                  </div>
-                </div>
-                <div v-else-if="!receiptsStore.loading" class="s-toolbar">
-                  <SSearch
-                    v-model="searchQuery"
-                    class="s-toolbar__search"
-                    placeholder="Search sales"
-                    label="Search by receipt number, customer or item"
-                  />
-                  <div class="s-toolbar__filter">
-                    <SSelect
-                      v-model="statusFilter"
-                      :options="receiptStatusFilterOptions"
-                      aria-label="Status"
-                    />
-                  </div>
-                  <div class="s-toolbar__filter">
-                    <SSelect
-                      v-model="dateFilter"
-                      :options="receiptDateFilterSelectOptions"
-                      aria-label="Date range"
-                    />
-                  </div>
-                </div>
+              <template #actions>
+                <HideFiguresToggle />
+                <template v-if="canCreate">
+                  <SButton @click="openQuickSaleModal">
+                    <template #leading
+                      ><QrCode :size="16" :stroke-width="1.75" aria-hidden="true"
+                    /></template>
+                    Quick sale
+                  </SButton>
+                  <SButton variant="primary" @click="openCreateReceiptModal">
+                    <template #leading
+                      ><Plus :size="16" :stroke-width="2" aria-hidden="true"
+                    /></template>
+                    New sale
+                  </SButton>
+                </template>
               </template>
+            </SPageHeader>
+
+            <OfflineSalesCard
+              @recorded="receiptsStore.fetchReceipts({ force: true, scope: 'all' })"
+            />
+
+            <dl v-if="!receiptsStore.loading" class="s-metrics" aria-label="Sales summary">
               <div
-                v-else-if="activeTab === 'outstanding' && !receiptsStore.loading"
-                class="s-toolbar"
+                v-for="metric in receiptsHeaderMetrics"
+                :key="metric.key"
+                class="s-metrics__item"
               >
-                <SSearch
-                  v-model="outstandingSearchQuery"
-                  class="s-toolbar__search"
-                  placeholder="Search customer or receipt #"
-                />
-              </div>
-            </div>
-
-            <!-- Sales -->
-            <section v-if="activeTab === 'receipts'" class="s-sales__section" aria-label="Sales">
-              <SCard v-if="receiptsStore.loading" flush aria-busy="true">
-                <ul class="s-list" aria-label="Loading sales">
-                  <li v-for="i in 8" :key="i" class="s-list__item" aria-hidden="true">
-                    <div class="s-list__main">
-                      <SSkeleton width="40%" height="14px" />
-                      <SSkeleton width="25%" height="12px" />
-                    </div>
-                    <SSkeleton width="72px" height="14px" />
-                  </li>
-                </ul>
-              </SCard>
-
-              <SCard v-else-if="sortedFilteredReceipts.length === 0">
-                <SEmptyState
-                  :title="hasReceiptFilters ? 'No sales found' : 'No sales yet'"
-                  :description="
-                    hasReceiptFilters
-                      ? 'Try adjusting your search, status, or date filters.'
-                      : 'Record your first sale to track revenue and payments.'
-                  "
+                <dt class="s-metrics__label">{{ metric.label }}</dt>
+                <dd
+                  class="s-metrics__value"
+                  :class="metric.tone && `s-metrics__value--${metric.tone}`"
                 >
-                  <template #icon>
-                    <SearchX v-if="hasReceiptFilters" :size="24" :stroke-width="1.75" />
-                    <ReceiptText v-else :size="24" :stroke-width="1.75" />
-                  </template>
-                  <template v-if="hasReceiptFilters || canCreate" #actions>
-                    <SButton v-if="hasReceiptFilters" @click="clearReceiptFilters"
-                      >Clear filters</SButton
-                    >
-                    <SButton v-else variant="primary" @click="openCreateReceiptModal">
-                      <template #leading
-                        ><Plus :size="16" :stroke-width="2" aria-hidden="true"
-                      /></template>
-                      New sale
-                    </SButton>
-                  </template>
-                </SEmptyState>
-              </SCard>
+                  {{ metric.value }}
+                </dd>
+              </div>
+            </dl>
 
-              <template v-else>
-                <!-- Phone: one row per sale -->
-                <SCard flush class="s-only-sm">
-                  <ul class="s-list">
-                    <li v-for="receipt in paginatedReceipts" :key="receipt.id">
-                      <div
-                        :data-receipt-row="receipt.id"
-                        class="s-list__item"
-                        :class="{ 's-list__item--flash': flashReceiptId === receipt.id }"
+            <div class="s-table-card s-dept-table">
+              <div class="s-table-card__head">
+                <STabs v-model="activeTab" :tabs="salesTabs" label="Sales views" />
+                <template v-if="activeTab === 'receipts'">
+                  <div
+                    v-if="canSelectReceipts && selectedReceiptsForBulk.length > 0"
+                    class="s-toolbar s-toolbar--selection"
+                    role="region"
+                    aria-label="Bulk actions"
+                  >
+                    <SCheckbox
+                      :model-value="allReceiptsOnPageSelected"
+                      :label="`${selectedReceiptsForBulk.length} selected`"
+                      @update:model-value="toggleSelectAllReceipts"
+                    />
+                    <div class="s-toolbar__end">
+                      <SButton variant="ghost" size="sm" @click="selectedReceiptsForBulk = []"
+                        >Clear</SButton
                       >
-                        <SCheckbox
-                          v-if="canSelectReceipts"
-                          :model-value="isReceiptSelected(receipt)"
-                          :aria-label="`Select sale ${receipt.receiptNumber}`"
-                          @update:model-value="
-                            (checked) => toggleReceiptSelection(receipt, checked)
-                          "
-                        />
-                        <button
-                          type="button"
-                          class="s-list__main s-list__hit"
-                          @click="handleViewReceipt(receipt)"
-                        >
-                          <span
-                            class="s-list__primary"
-                            :class="{ 's-walk-in': isWalkInCustomer(receipt.customerName) }"
-                            >{{
-                              isWalkInCustomer(receipt.customerName)
-                                ? 'Walk-in'
-                                : receipt.customerName
-                            }}</span
-                          >
-                          <span class="s-list__secondary">
-                            {{ formatSaleWhen(receipt.date).label }} · #{{ receipt.receiptNumber }}
-                            <template v-if="receipt.edited"> · Edited</template>
-                          </span>
-                        </button>
-                        <div class="s-list__end">
-                          <span
-                            class="s-list__value"
-                            :class="{ 's-amount--void': receipt.status === 'refunded' }"
-                            >{{ formatCurrency(receipt.total) }}</span
-                          >
-                          <SBadge
-                            v-if="receipt.status !== 'completed'"
-                            :tone="getReceiptDisplayStatus(receipt).tone"
-                          >
-                            {{ getReceiptDisplayStatus(receipt).label }}
-                          </SBadge>
-                        </div>
-                        <SIconButton
-                          label="Sale actions"
-                          size="sm"
-                          :data-receipt-actions-anchor="receipt.id"
-                          aria-haspopup="menu"
-                          :aria-expanded="openReceiptMenuId === receipt.id"
-                          @click="toggleReceiptMenu(receipt.id)"
-                        >
-                          <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
-                        </SIconButton>
+                      <SButton
+                        variant="secondary"
+                        size="sm"
+                        :loading="exportingSelectedReceipts"
+                        @click="exportSelectedReceipts"
+                      >
+                        <template #leading
+                          ><Download :size="14" :stroke-width="2" aria-hidden="true"
+                        /></template>
+                        Export
+                      </SButton>
+                      <SButton
+                        v-if="canDeleteReceipts"
+                        variant="danger"
+                        size="sm"
+                        @click="openBulkDeleteReceiptsModal"
+                      >
+                        <template #leading
+                          ><Trash2 :size="14" :stroke-width="2" aria-hidden="true"
+                        /></template>
+                        Delete
+                      </SButton>
+                    </div>
+                  </div>
+                  <div v-else-if="!receiptsStore.loading" class="s-toolbar">
+                    <SSearch
+                      v-model="searchQuery"
+                      class="s-toolbar__search"
+                      placeholder="Search sales"
+                      label="Search by receipt number, customer or item"
+                    />
+                    <div class="s-toolbar__filter">
+                      <SSelect
+                        v-model="statusFilter"
+                        :options="receiptStatusFilterOptions"
+                        aria-label="Status"
+                      />
+                    </div>
+                    <div class="s-toolbar__filter">
+                      <SSelect
+                        v-model="dateFilter"
+                        :options="receiptDateFilterSelectOptions"
+                        aria-label="Date range"
+                      />
+                    </div>
+                  </div>
+                </template>
+                <div
+                  v-else-if="activeTab === 'outstanding' && !receiptsStore.loading"
+                  class="s-toolbar"
+                >
+                  <SSearch
+                    v-model="outstandingSearchQuery"
+                    class="s-toolbar__search"
+                    placeholder="Search customer or receipt #"
+                  />
+                </div>
+              </div>
+
+              <!-- Sales -->
+              <section v-if="activeTab === 'receipts'" class="s-sales__section" aria-label="Sales">
+                <SCard v-if="receiptsStore.loading" flush aria-busy="true">
+                  <ul class="s-list" aria-label="Loading sales">
+                    <li v-for="i in 8" :key="i" class="s-list__item" aria-hidden="true">
+                      <div class="s-list__main">
+                        <SSkeleton width="40%" height="14px" />
+                        <SSkeleton width="25%" height="12px" />
                       </div>
+                      <SSkeleton width="72px" height="14px" />
                     </li>
                   </ul>
                 </SCard>
 
-                <!-- Tablet and desktop: table -->
-                <div class="s-table-wrap s-hide-sm">
-                  <table class="s-table">
-                    <thead>
-                      <tr>
-                        <th v-if="canSelectReceipts" scope="col" class="s-table__check">
-                          <SCheckbox
-                            :model-value="allReceiptsOnPageSelected"
-                            aria-label="Select all sales on this page"
-                            @update:model-value="toggleSelectAllReceipts"
-                          />
-                        </th>
-                        <th
-                          v-for="column in visibleReceiptColumns"
-                          :key="column.key"
-                          scope="col"
-                          :class="column.class"
-                          :aria-sort="ariaSort(column.key)"
-                        >
-                          <SSortHeader
-                            :label="column.label"
-                            :direction="sortDirection(column.key)"
-                            :align="column.align"
-                            @sort="toggleSort(column.key)"
-                          />
-                        </th>
-                        <th scope="col" class="s-table__actions">
-                          <span class="ds-sr-only">Actions</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr
-                        v-for="receipt in paginatedReceipts"
-                        :key="receipt.id"
-                        :data-receipt-row="receipt.id"
-                        class="s-table__row--interactive"
-                        :class="{
-                          's-table__row--flash': flashReceiptId === receipt.id,
-                          's-table__row--selected': isReceiptSelected(receipt),
-                        }"
-                        tabindex="0"
-                        @click="handleViewReceipt(receipt)"
-                        @keydown.enter.self="handleViewReceipt(receipt)"
+                <SCard v-else-if="sortedFilteredReceipts.length === 0">
+                  <SEmptyState
+                    :title="hasReceiptFilters ? 'No sales found' : 'No sales yet'"
+                    :description="
+                      hasReceiptFilters
+                        ? 'Try adjusting your search, status, or date filters.'
+                        : 'Record your first sale to track revenue and payments.'
+                    "
+                  >
+                    <template #icon>
+                      <SearchX v-if="hasReceiptFilters" :size="24" :stroke-width="1.75" />
+                      <ReceiptText v-else :size="24" :stroke-width="1.75" />
+                    </template>
+                    <template v-if="hasReceiptFilters || canCreate" #actions>
+                      <SButton v-if="hasReceiptFilters" @click="clearReceiptFilters"
+                        >Clear filters</SButton
                       >
-                        <td v-if="canSelectReceipts" class="s-table__check" @click.stop>
+                      <SButton v-else variant="primary" @click="openCreateReceiptModal">
+                        <template #leading
+                          ><Plus :size="16" :stroke-width="2" aria-hidden="true"
+                        /></template>
+                        New sale
+                      </SButton>
+                    </template>
+                  </SEmptyState>
+                </SCard>
+
+                <template v-else>
+                  <!-- Phone: one row per sale -->
+                  <SCard flush class="s-only-sm">
+                    <ul class="s-list">
+                      <li v-for="receipt in paginatedReceipts" :key="receipt.id">
+                        <div
+                          :data-receipt-row="receipt.id"
+                          class="s-list__item"
+                          :class="{ 's-list__item--flash': flashReceiptId === receipt.id }"
+                        >
                           <SCheckbox
+                            v-if="canSelectReceipts"
                             :model-value="isReceiptSelected(receipt)"
                             :aria-label="`Select sale ${receipt.receiptNumber}`"
                             @update:model-value="
                               (checked) => toggleReceiptSelection(receipt, checked)
                             "
                           />
-                        </td>
-                        <td>
-                          <span class="s-table__inline">
-                            <span class="s-table__primary">#{{ receipt.receiptNumber }}</span>
-                            <SIconButton
-                              label="Copy receipt number"
-                              size="sm"
-                              class="s-table__reveal"
-                              @click.stop="copyReceiptNumber(receipt.receiptNumber)"
-                            >
-                              <CopyIcon :size="14" :stroke-width="1.75" aria-hidden="true" />
-                            </SIconButton>
-                            <SBadge v-if="receipt.isSwapIn" tone="info" size="sm">Swap</SBadge>
-                            <SBadge
-                              v-if="receipt.edited"
-                              tone="warning"
-                              size="sm"
-                              :title="editedTitle(receipt)"
-                              >Edited</SBadge
-                            >
-                          </span>
-                        </td>
-                        <td>
-                          <span v-if="isWalkInCustomer(receipt.customerName)" class="s-walk-in">
-                            Walk-in
-                          </span>
-                          <span v-else class="s-team__cell">
-                            <SAvatar :name="receipt.customerName" />
-                            <span class="s-table__primary s-table__clip">{{
-                              receipt.customerName
-                            }}</span>
-                          </span>
-                        </td>
-                        <td
-                          class="s-hide-md s-table__muted s-table__nowrap"
-                          :title="formatSaleWhen(receipt.date).title"
-                        >
-                          {{ formatSaleWhen(receipt.date).label }}
-                        </td>
-                        <td class="s-hide-lg s-table__muted">
-                          <span v-if="summarizeSaleItems(receipt.items).first" class="s-items-cell">
-                            <span class="s-table__clip">{{
-                              summarizeSaleItems(receipt.items).first
-                            }}</span>
+                          <button
+                            type="button"
+                            class="s-list__main s-list__hit"
+                            @click="handleViewReceipt(receipt)"
+                          >
                             <span
-                              v-if="summarizeSaleItems(receipt.items).more"
-                              class="s-items-cell__more"
-                              :title="getReceiptLineItemsPreview(receipt)"
-                              >+{{ summarizeSaleItems(receipt.items).more }} more</span
+                              class="s-list__primary"
+                              :class="{ 's-walk-in': isWalkInCustomer(receipt.customerName) }"
+                              >{{
+                                isWalkInCustomer(receipt.customerName)
+                                  ? 'Walk-in'
+                                  : receipt.customerName
+                              }}</span
                             >
-                          </span>
-                          <template v-else>{{ EMPTY_CELL }}</template>
-                        </td>
-                        <td
-                          class="s-table__num s-dept-table__money"
-                          :class="{ 's-amount--void': receipt.status === 'refunded' }"
-                          :title="
-                            receipt.status === 'refunded' ? 'Refunded: not counted' : undefined
-                          "
-                        >
-                          {{ formatCurrency(receipt.total) }}
-                        </td>
-                        <td class="s-hide-lg s-table__muted">
-                          <PaymentMethodLabel :method="receipt.paymentMethod" />
-                        </td>
-                        <td>
-                          <SBadge :tone="getReceiptDisplayStatus(receipt).tone" dot>
-                            {{ getReceiptDisplayStatus(receipt).label }}
-                          </SBadge>
-                        </td>
-                        <td v-if="showCreatedByColumn" class="s-hide-lg">
-                          <span class="s-dept-table__manager">
-                            <SAvatar :name="sellerName(receipt)" size="sm" />
-                            <span class="s-table__clip">{{ sellerName(receipt) }}</span>
-                          </span>
-                        </td>
-                        <td class="s-table__actions" @click.stop>
+                            <span class="s-list__secondary">
+                              {{ formatSaleWhen(receipt.date).label }} · #{{
+                                receipt.receiptNumber
+                              }}
+                              <template v-if="receipt.edited"> · Edited</template>
+                            </span>
+                          </button>
+                          <div class="s-list__end">
+                            <span
+                              class="s-list__value"
+                              :class="{ 's-amount--void': receipt.status === 'refunded' }"
+                              >{{ formatCurrency(receipt.total) }}</span
+                            >
+                            <SBadge
+                              v-if="receipt.status !== 'completed'"
+                              :tone="getReceiptDisplayStatus(receipt).tone"
+                            >
+                              {{ getReceiptDisplayStatus(receipt).label }}
+                            </SBadge>
+                          </div>
                           <SIconButton
                             label="Sale actions"
                             size="sm"
@@ -392,221 +256,374 @@
                           >
                             <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
                           </SIconButton>
+                        </div>
+                      </li>
+                    </ul>
+                  </SCard>
+
+                  <!-- Tablet and desktop: table -->
+                  <div class="s-table-wrap s-hide-sm">
+                    <table class="s-table">
+                      <thead>
+                        <tr>
+                          <th v-if="canSelectReceipts" scope="col" class="s-table__check">
+                            <SCheckbox
+                              :model-value="allReceiptsOnPageSelected"
+                              aria-label="Select all sales on this page"
+                              @update:model-value="toggleSelectAllReceipts"
+                            />
+                          </th>
+                          <th
+                            v-for="column in visibleReceiptColumns"
+                            :key="column.key"
+                            scope="col"
+                            :class="column.class"
+                            :aria-sort="ariaSort(column.key)"
+                          >
+                            <SSortHeader
+                              :label="column.label"
+                              :direction="sortDirection(column.key)"
+                              :align="column.align"
+                              @sort="toggleSort(column.key)"
+                            />
+                          </th>
+                          <th scope="col" class="s-table__actions">
+                            <span class="ds-sr-only">Actions</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr
+                          v-for="receipt in paginatedReceipts"
+                          :key="receipt.id"
+                          :data-receipt-row="receipt.id"
+                          class="s-table__row--interactive"
+                          :class="{
+                            's-table__row--flash': flashReceiptId === receipt.id,
+                            's-table__row--selected': isReceiptSelected(receipt),
+                          }"
+                          tabindex="0"
+                          @click="handleViewReceipt(receipt)"
+                          @keydown.enter.self="handleViewReceipt(receipt)"
+                        >
+                          <td v-if="canSelectReceipts" class="s-table__check" @click.stop>
+                            <SCheckbox
+                              :model-value="isReceiptSelected(receipt)"
+                              :aria-label="`Select sale ${receipt.receiptNumber}`"
+                              @update:model-value="
+                                (checked) => toggleReceiptSelection(receipt, checked)
+                              "
+                            />
+                          </td>
+                          <td>
+                            <span class="s-table__inline">
+                              <span class="s-table__primary">#{{ receipt.receiptNumber }}</span>
+                              <SIconButton
+                                label="Copy receipt number"
+                                size="sm"
+                                class="s-table__reveal"
+                                @click.stop="copyReceiptNumber(receipt.receiptNumber)"
+                              >
+                                <CopyIcon :size="14" :stroke-width="1.75" aria-hidden="true" />
+                              </SIconButton>
+                              <SBadge v-if="receipt.isSwapIn" tone="info" size="sm">Swap</SBadge>
+                              <SBadge
+                                v-if="receipt.edited"
+                                tone="warning"
+                                size="sm"
+                                :title="editedTitle(receipt)"
+                                >Edited</SBadge
+                              >
+                            </span>
+                          </td>
+                          <td>
+                            <span v-if="isWalkInCustomer(receipt.customerName)" class="s-walk-in">
+                              Walk-in
+                            </span>
+                            <span v-else class="s-team__cell">
+                              <SAvatar :name="receipt.customerName" />
+                              <span class="s-table__primary s-table__clip">{{
+                                receipt.customerName
+                              }}</span>
+                            </span>
+                          </td>
+                          <td
+                            class="s-hide-md s-table__muted s-table__nowrap"
+                            :title="formatSaleWhen(receipt.date).title"
+                          >
+                            {{ formatSaleWhen(receipt.date).label }}
+                          </td>
+                          <td class="s-hide-lg s-table__muted">
+                            <span
+                              v-if="summarizeSaleItems(receipt.items).first"
+                              class="s-items-cell"
+                            >
+                              <span class="s-table__clip">{{
+                                summarizeSaleItems(receipt.items).first
+                              }}</span>
+                              <span
+                                v-if="summarizeSaleItems(receipt.items).more"
+                                class="s-items-cell__more"
+                                :title="getReceiptLineItemsPreview(receipt)"
+                                >+{{ summarizeSaleItems(receipt.items).more }} more</span
+                              >
+                            </span>
+                            <template v-else>{{ EMPTY_CELL }}</template>
+                          </td>
+                          <td
+                            class="s-table__num s-dept-table__money"
+                            :class="{ 's-amount--void': receipt.status === 'refunded' }"
+                            :title="
+                              receipt.status === 'refunded' ? 'Refunded: not counted' : undefined
+                            "
+                          >
+                            {{ formatCurrency(receipt.total) }}
+                          </td>
+                          <td class="s-hide-lg s-table__muted">
+                            <PaymentMethodLabel :method="receipt.paymentMethod" />
+                          </td>
+                          <td>
+                            <SBadge :tone="getReceiptDisplayStatus(receipt).tone" dot>
+                              {{ getReceiptDisplayStatus(receipt).label }}
+                            </SBadge>
+                          </td>
+                          <td v-if="showCreatedByColumn" class="s-hide-lg">
+                            <span class="s-dept-table__manager">
+                              <SAvatar :name="sellerName(receipt)" size="sm" />
+                              <span class="s-table__clip">{{ sellerName(receipt) }}</span>
+                            </span>
+                          </td>
+                          <td class="s-table__actions" @click.stop>
+                            <SIconButton
+                              label="Sale actions"
+                              size="sm"
+                              :data-receipt-actions-anchor="receipt.id"
+                              aria-haspopup="menu"
+                              :aria-expanded="openReceiptMenuId === receipt.id"
+                              @click="toggleReceiptMenu(receipt.id)"
+                            >
+                              <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
+                            </SIconButton>
+                          </td>
+                        </tr>
+                      </tbody>
+                      <!-- What everything matching the filters adds up to (not just this page) -->
+                      <tfoot v-if="canViewFinancials" class="s-table__totals" @click.stop>
+                        <tr>
+                          <td v-if="canSelectReceipts" class="s-table__check" />
+                          <td
+                            v-for="column in visibleReceiptColumns"
+                            :key="column.key"
+                            :class="column.class"
+                          >
+                            <template v-if="column.key === 'receiptNumber'">
+                              <span class="s-table__totals-label">
+                                {{ filteredReceiptTotals.count }}
+                                {{ filteredReceiptTotals.count === 1 ? 'sale' : 'sales' }}
+                              </span>
+                            </template>
+                            <template v-else-if="column.key === 'customerName'">
+                              <span class="s-table__totals-note">
+                                <button
+                                  v-if="filteredReceiptTotals.outstanding > 0"
+                                  type="button"
+                                  class="s-table__totals-link"
+                                  @click="activeTab = 'outstanding'"
+                                >
+                                  {{ formatCurrency(filteredReceiptTotals.outstanding) }}
+                                  outstanding
+                                </button>
+                                <template
+                                  v-if="
+                                    filteredReceiptTotals.outstanding > 0 &&
+                                    filteredReceiptTotals.refunded > 0
+                                  "
+                                >
+                                  ·
+                                </template>
+                                <template v-if="filteredReceiptTotals.refunded > 0">
+                                  {{ formatCurrency(filteredReceiptTotals.refunded) }} refunded
+                                </template>
+                              </span>
+                            </template>
+                            <template v-else-if="column.key === 'total'">
+                              <span class="s-table__totals-value">{{
+                                formatCurrency(filteredReceiptTotals.total)
+                              }}</span>
+                            </template>
+                          </td>
+                          <td class="s-table__actions" />
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+
+                  <SPagination
+                    :current-page="currentPage"
+                    v-model:page-size="itemsPerPage"
+                    :page-size-options="pageSizeOptions"
+                    :total="sortedFilteredReceipts.length"
+                    label="Sales pagination"
+                    @page-change="handlePageChange"
+                  />
+                </template>
+              </section>
+
+              <TodaySalesPanel
+                v-else-if="activeTab === 'today'"
+                :receipts="receipts"
+                :viewer-uid="authStore.currentUser?.uid ?? ''"
+                :can-view-store-totals="canViewFinancials"
+                :can-create="canCreate"
+                :resolve-seller-name="getCreatorName"
+                @new-sale="openCreateReceiptModal"
+              />
+
+              <!-- Outstanding (balance due) -->
+              <section
+                v-else-if="activeTab === 'outstanding'"
+                class="s-sales__section"
+                aria-label="Outstanding"
+              >
+                <SCard v-if="receiptsStore.loading" flush aria-busy="true">
+                  <ul class="s-list" aria-label="Loading outstanding payments">
+                    <li v-for="i in 6" :key="i" class="s-list__item" aria-hidden="true">
+                      <div class="s-list__main">
+                        <SSkeleton width="40%" height="14px" />
+                        <SSkeleton width="25%" height="12px" />
+                      </div>
+                      <SSkeleton width="72px" height="14px" />
+                    </li>
+                  </ul>
+                </SCard>
+
+                <SCard v-else-if="filteredOutstandingReceipts.length === 0">
+                  <SEmptyState
+                    title="No outstanding payments"
+                    description="Sales recorded with a balance due appear here until they're paid in full."
+                  >
+                    <template #icon><CircleCheck :size="24" :stroke-width="1.75" /></template>
+                  </SEmptyState>
+                </SCard>
+
+                <div v-else class="s-table-wrap">
+                  <table class="s-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Customer</th>
+                        <th scope="col" class="s-hide-sm">Sale</th>
+                        <th scope="col" class="s-hide-md">Items</th>
+                        <th scope="col" class="s-table__num s-hide-sm">Total</th>
+                        <th scope="col" class="s-table__num s-hide-sm">Paid</th>
+                        <th scope="col" class="s-table__num">Balance</th>
+                        <th scope="col"><span class="ds-sr-only">Actions</span></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        v-for="row in filteredOutstandingReceipts"
+                        :key="row.id"
+                        class="s-table__row--interactive"
+                        tabindex="0"
+                        @click="viewOutstandingReceipt(row)"
+                        @keydown.enter.self="viewOutstandingReceipt(row)"
+                      >
+                        <td>
+                          <span v-if="isWalkInCustomer(row.customerName)" class="s-walk-in"
+                            >Walk-in</span
+                          >
+                          <span v-else class="s-table__primary">{{ row.customerName }}</span>
+                          <span
+                            v-if="row.customerPhone || row.customerEmail"
+                            class="s-table__secondary"
+                          >
+                            {{
+                              row.customerPhone ? maskPhone(row.customerPhone) : row.customerEmail
+                            }}
+                          </span>
+                        </td>
+                        <td class="s-hide-sm">
+                          <span class="s-table__primary">#{{ row.receiptNumber }}</span>
+                          <span
+                            class="s-table__secondary"
+                            :title="formatSaleWhen(row.date).title"
+                            >{{ formatSaleWhen(row.date).label }}</span
+                          >
+                        </td>
+                        <td class="s-hide-md">
+                          <span v-if="summarizeSaleItems(row.items).first" class="s-items-cell">
+                            <span class="s-table__secondary s-table__clip">{{
+                              summarizeSaleItems(row.items).first
+                            }}</span>
+                            <span
+                              v-if="summarizeSaleItems(row.items).more"
+                              class="s-items-cell__more"
+                              :title="getReceiptLineItemsPreview(row)"
+                              >+{{ summarizeSaleItems(row.items).more }} more</span
+                            >
+                          </span>
+                          <span v-else class="s-table__secondary">{{ EMPTY_CELL }}</span>
+                        </td>
+                        <td class="s-table__num s-hide-sm">{{ formatCurrency(row.total) }}</td>
+                        <td class="s-table__num s-hide-sm">
+                          {{ formatCurrency(outstandingAmountPaid(row)) }}
+                        </td>
+                        <td class="s-table__num s-table__warning">
+                          <span class="s-table__primary">{{
+                            formatCurrency(outstandingBalanceDue(row))
+                          }}</span>
+                        </td>
+                        <td @click.stop>
+                          <div class="s-table__row-actions">
+                            <SButton size="sm" variant="primary" @click="openRecordPayment(row)">
+                              Record payment
+                            </SButton>
+                            <SButton
+                              v-if="canEditReceipts"
+                              size="sm"
+                              variant="ghost"
+                              class="s-hide-sm"
+                              @click="cancelOutstandingReceipt(row)"
+                            >
+                              Cancel sale
+                            </SButton>
+                          </div>
                         </td>
                       </tr>
                     </tbody>
-                    <!-- What everything matching the filters adds up to (not just this page) -->
-                    <tfoot v-if="canViewFinancials" class="s-table__totals" @click.stop>
+                    <tfoot class="s-table__totals">
                       <tr>
-                        <td v-if="canSelectReceipts" class="s-table__check" />
-                        <td
-                          v-for="column in visibleReceiptColumns"
-                          :key="column.key"
-                          :class="column.class"
-                        >
-                          <template v-if="column.key === 'receiptNumber'">
-                            <span class="s-table__totals-label">
-                              {{ filteredReceiptTotals.count }}
-                              {{ filteredReceiptTotals.count === 1 ? 'sale' : 'sales' }}
-                            </span>
-                          </template>
-                          <template v-else-if="column.key === 'customerName'">
-                            <span class="s-table__totals-note">
-                              <button
-                                v-if="filteredReceiptTotals.outstanding > 0"
-                                type="button"
-                                class="s-table__totals-link"
-                                @click="activeTab = 'outstanding'"
-                              >
-                                {{ formatCurrency(filteredReceiptTotals.outstanding) }} outstanding
-                              </button>
-                              <template
-                                v-if="
-                                  filteredReceiptTotals.outstanding > 0 &&
-                                  filteredReceiptTotals.refunded > 0
-                                "
-                              >
-                                ·
-                              </template>
-                              <template v-if="filteredReceiptTotals.refunded > 0">
-                                {{ formatCurrency(filteredReceiptTotals.refunded) }} refunded
-                              </template>
-                            </span>
-                          </template>
-                          <template v-else-if="column.key === 'total'">
-                            <span class="s-table__totals-value">{{
-                              formatCurrency(filteredReceiptTotals.total)
-                            }}</span>
-                          </template>
+                        <td>
+                          <span class="s-table__totals-label">
+                            {{ filteredOutstandingReceipts.length }}
+                            {{
+                              filteredOutstandingReceipts.length === 1
+                                ? 'open balance'
+                                : 'open balances'
+                            }}
+                          </span>
                         </td>
-                        <td class="s-table__actions" />
+                        <td class="s-hide-sm" />
+                        <td class="s-hide-md" />
+                        <td class="s-table__num s-hide-sm">
+                          {{ formatCurrency(outstandingTotals.total) }}
+                        </td>
+                        <td class="s-table__num s-hide-sm">
+                          {{ formatCurrency(outstandingTotals.paid) }}
+                        </td>
+                        <td class="s-table__num s-table__warning">
+                          <span class="s-table__totals-value">{{
+                            formatCurrency(outstandingTotals.due)
+                          }}</span>
+                        </td>
+                        <td />
                       </tr>
                     </tfoot>
                   </table>
                 </div>
-
-                <SPagination
-                  :current-page="currentPage"
-                  v-model:page-size="itemsPerPage"
-                  :page-size-options="pageSizeOptions"
-                  :total="sortedFilteredReceipts.length"
-                  label="Sales pagination"
-                  @page-change="handlePageChange"
-                />
-              </template>
-            </section>
-
-            <TodaySalesPanel
-              v-else-if="activeTab === 'today'"
-              :receipts="receipts"
-              :viewer-uid="authStore.currentUser?.uid ?? ''"
-              :can-view-store-totals="canViewFinancials"
-              :can-create="canCreate"
-              :resolve-seller-name="getCreatorName"
-              @new-sale="openCreateReceiptModal"
-            />
-
-            <!-- Outstanding (balance due) -->
-            <section
-              v-else-if="activeTab === 'outstanding'"
-              class="s-sales__section"
-              aria-label="Outstanding"
-            >
-              <SCard v-if="receiptsStore.loading" flush aria-busy="true">
-                <ul class="s-list" aria-label="Loading outstanding payments">
-                  <li v-for="i in 6" :key="i" class="s-list__item" aria-hidden="true">
-                    <div class="s-list__main">
-                      <SSkeleton width="40%" height="14px" />
-                      <SSkeleton width="25%" height="12px" />
-                    </div>
-                    <SSkeleton width="72px" height="14px" />
-                  </li>
-                </ul>
-              </SCard>
-
-              <SCard v-else-if="filteredOutstandingReceipts.length === 0">
-                <SEmptyState
-                  title="No outstanding payments"
-                  description="Sales recorded with a balance due appear here until they're paid in full."
-                >
-                  <template #icon><CircleCheck :size="24" :stroke-width="1.75" /></template>
-                </SEmptyState>
-              </SCard>
-
-              <div v-else class="s-table-wrap">
-                <table class="s-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Customer</th>
-                      <th scope="col" class="s-hide-sm">Sale</th>
-                      <th scope="col" class="s-hide-md">Items</th>
-                      <th scope="col" class="s-table__num s-hide-sm">Total</th>
-                      <th scope="col" class="s-table__num s-hide-sm">Paid</th>
-                      <th scope="col" class="s-table__num">Balance</th>
-                      <th scope="col"><span class="ds-sr-only">Actions</span></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr
-                      v-for="row in filteredOutstandingReceipts"
-                      :key="row.id"
-                      class="s-table__row--interactive"
-                      tabindex="0"
-                      @click="viewOutstandingReceipt(row)"
-                      @keydown.enter.self="viewOutstandingReceipt(row)"
-                    >
-                      <td>
-                        <span v-if="isWalkInCustomer(row.customerName)" class="s-walk-in"
-                          >Walk-in</span
-                        >
-                        <span v-else class="s-table__primary">{{ row.customerName }}</span>
-                        <span
-                          v-if="row.customerPhone || row.customerEmail"
-                          class="s-table__secondary"
-                        >
-                          {{ row.customerPhone ? maskPhone(row.customerPhone) : row.customerEmail }}
-                        </span>
-                      </td>
-                      <td class="s-hide-sm">
-                        <span class="s-table__primary">#{{ row.receiptNumber }}</span>
-                        <span class="s-table__secondary" :title="formatSaleWhen(row.date).title">{{
-                          formatSaleWhen(row.date).label
-                        }}</span>
-                      </td>
-                      <td class="s-hide-md">
-                        <span v-if="summarizeSaleItems(row.items).first" class="s-items-cell">
-                          <span class="s-table__secondary s-table__clip">{{
-                            summarizeSaleItems(row.items).first
-                          }}</span>
-                          <span
-                            v-if="summarizeSaleItems(row.items).more"
-                            class="s-items-cell__more"
-                            :title="getReceiptLineItemsPreview(row)"
-                            >+{{ summarizeSaleItems(row.items).more }} more</span
-                          >
-                        </span>
-                        <span v-else class="s-table__secondary">{{ EMPTY_CELL }}</span>
-                      </td>
-                      <td class="s-table__num s-hide-sm">{{ formatCurrency(row.total) }}</td>
-                      <td class="s-table__num s-hide-sm">
-                        {{ formatCurrency(outstandingAmountPaid(row)) }}
-                      </td>
-                      <td class="s-table__num s-table__warning">
-                        <span class="s-table__primary">{{
-                          formatCurrency(outstandingBalanceDue(row))
-                        }}</span>
-                      </td>
-                      <td @click.stop>
-                        <div class="s-table__row-actions">
-                          <SButton size="sm" variant="primary" @click="openRecordPayment(row)">
-                            Record payment
-                          </SButton>
-                          <SButton
-                            v-if="canEditReceipts"
-                            size="sm"
-                            variant="ghost"
-                            class="s-hide-sm"
-                            @click="cancelOutstandingReceipt(row)"
-                          >
-                            Cancel sale
-                          </SButton>
-                        </div>
-                      </td>
-                    </tr>
-                  </tbody>
-                  <tfoot class="s-table__totals">
-                    <tr>
-                      <td>
-                        <span class="s-table__totals-label">
-                          {{ filteredOutstandingReceipts.length }}
-                          {{
-                            filteredOutstandingReceipts.length === 1
-                              ? 'open balance'
-                              : 'open balances'
-                          }}
-                        </span>
-                      </td>
-                      <td class="s-hide-sm" />
-                      <td class="s-hide-md" />
-                      <td class="s-table__num s-hide-sm">
-                        {{ formatCurrency(outstandingTotals.total) }}
-                      </td>
-                      <td class="s-table__num s-hide-sm">
-                        {{ formatCurrency(outstandingTotals.paid) }}
-                      </td>
-                      <td class="s-table__num s-table__warning">
-                        <span class="s-table__totals-value">{{
-                          formatCurrency(outstandingTotals.due)
-                        }}</span>
-                      </td>
-                      <td />
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            </section>
-          </div>
-
+              </section>
+            </div>
+          </template>
           <CreateReceiptModal
             v-model="showCreateReceiptModal"
             @receipt-created="handleReceiptCreated"
@@ -626,6 +643,8 @@
             @withdraw="withdrawFromDrawer"
           />
           <EditReceiptModal
+            :variant="isEditSalePage ? 'page' : 'drawer'"
+            :back="{ to: editSaleBack, label: 'Sales' }"
             v-model="showEditReceiptModal"
             :receipt="selectedReceipt"
             @edited="handleReceiptEdited"
@@ -1312,6 +1331,12 @@ function editFromDrawer(receipt: Receipt) {
 }
 
 const showEditReceiptModal = ref(false)
+/** Desktop edits a sale on its own page (?view=edit-sale); phones keep the dialog. */
+const { isPage: isEditSalePage, back: editSaleBack } = useRoutedFormPage(
+  showEditReceiptModal,
+  'edit-sale',
+  { fromUrl: false }
+)
 const showCorrectPriceModal = ref(false)
 const showWithdrawSaleModal = ref(false)
 
@@ -1551,7 +1576,7 @@ const receiptsHeaderMetrics = computed(() => {
       {
         key: 'due',
         label: 'Balance due',
-        value: formatCurrency(balanceTotal),
+        value: formatCurrency(balanceTotal, { wholeNoDecimals: true }),
         tone: balanceTotal > 0 ? ('warning' as const) : undefined,
       },
     ]
@@ -1563,9 +1588,21 @@ const receiptsHeaderMetrics = computed(() => {
   const totals: Array<{ key: string; label: string; value: string; tone?: 'warning' }> =
     canViewFinancials.value
       ? [
-          { key: 'completed', label: 'Completed', value: formatCurrency(totalSales.value) },
-          { key: 'today', label: 'Today', value: formatCurrency(todaySales.value) },
-          { key: 'month', label: 'This month', value: formatCurrency(monthSales.value) },
+          {
+            key: 'completed',
+            label: 'Completed',
+            value: formatCurrency(totalSales.value, { wholeNoDecimals: true }),
+          },
+          {
+            key: 'today',
+            label: 'Today',
+            value: formatCurrency(todaySales.value, { wholeNoDecimals: true }),
+          },
+          {
+            key: 'month',
+            label: 'This month',
+            value: formatCurrency(monthSales.value, { wholeNoDecimals: true }),
+          },
         ]
       : []
 
@@ -1764,7 +1801,13 @@ watch(currentPage, (newPage) => {
 const showCreateReceiptModal = ref(false)
 const showQuickSaleModal = ref(false)
 
+/** Desktop opens the full New sale page; phones keep the full-screen drawer. */
+const isWideScreen = useMinWidthQuery(1024)
 const openCreateReceiptModal = () => {
+  if (isWideScreen.value) {
+    void router.push(dashPath('sales/new'))
+    return
+  }
   showCreateReceiptModal.value = true
 }
 

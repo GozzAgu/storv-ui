@@ -3,9 +3,14 @@
     id="shell-sidebar"
     ref="rootEl"
     class="s-sidebar"
-    :class="{ 's-sidebar--collapsed': collapsed, 's-sidebar--lens': lensReady }"
+    :class="{
+      's-sidebar--collapsed': collapsed,
+      's-sidebar--lens': lensReady,
+      's-sidebar--open': mobileOpen,
+    }"
     aria-label="Main navigation"
-    @click="onNavClick"
+    @pointerdown="onNavPress"
+    @click="onNavPress"
     @transitionend.self="updateLens"
   >
     <div class="s-sidebar__head">
@@ -112,10 +117,14 @@ const props = defineProps<{
   homeTo: string
   logoSrc: string
   version: string
+  /** Phones and tablets: the sidebar is shown as a slide-in menu. */
+  mobileOpen?: boolean
 }>()
 
 const emit = defineEmits<{
   'toggle-collapse': []
+  /** A link in the sidebar was followed (closes the slide-in menu, even on the current page). */
+  navigate: []
 }>()
 
 const tip = ref<{ text: string; top: number } | null>(null)
@@ -138,7 +147,7 @@ watch(() => props.collapsed, hideTip)
  * Only the vertical position is measured: width follows the list in CSS, so collapsing the sidebar
  * (an animated width) never leaves the lens measured mid-animation.
  */
-type Lens = { y: number; height: number; visible: boolean }
+type Lens = { y: number; height: number; visible: boolean; ms: number }
 
 const router = useRouter()
 const rootEl = ref<HTMLElement | null>(null)
@@ -163,6 +172,7 @@ function lensStyle(lens: Lens | null) {
     height: `${lens.height}px`,
     transform: `translate3d(0, ${lens.y}px, 0)`,
     opacity: lens.visible ? '1' : '0',
+    '--s-lens-ms': `${lens.ms}ms`,
   }
 }
 
@@ -177,11 +187,20 @@ function measure(container: HTMLElement | null, current: Lens | null): Lens | nu
   if (!link) return current ? { ...current, visible: false } : null
   const box = container.getBoundingClientRect()
   const rect = link.getBoundingClientRect()
-  return {
-    y: rect.top - box.top + container.scrollTop,
-    height: rect.height,
-    visible: true,
-  }
+  const y = rect.top - box.top + container.scrollTop
+  return { y, height: rect.height, visible: true, ms: glideMs(current, y) }
+}
+
+/**
+ * Time to glide grows with the distance, so a step to the next item is brisk and a jump across the
+ * menu has room to accelerate and settle instead of lurching (one fixed time made long jumps rush).
+ */
+function glideMs(current: Lens | null, y: number) {
+  if (!current?.visible) return 0
+  // Re-measured without moving (the page finished loading mid-glide): keep the glide's own time
+  if (Math.abs(y - current.y) < 1) return current.ms
+  const distance = Math.abs(y - current.y)
+  return Math.round(Math.min(520, Math.max(280, 240 + distance * 0.6)))
 }
 
 function updateLens() {
@@ -189,10 +208,28 @@ function updateLens() {
   footLens.value = measure(footEl.value, footLens.value)
 }
 
-function onNavClick(event: MouseEvent) {
+/** Moves on press (pointer down), not on release, so the highlight answers the finger at once. */
+function onNavPress(event: MouseEvent | PointerEvent) {
+  if (event.type === 'click' && (event.target as HTMLElement | null)?.closest('a')) {
+    emit('navigate')
+  }
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   const link = (event.target as HTMLElement | null)?.closest<HTMLElement>('.s-nav-item')
-  if (link?.dataset.navName) pendingName.value = link.dataset.navName
+  if (!link?.dataset.navName) return
+  pendingName.value = link.dataset.navName
+  if (event.type !== 'pointerdown') return
+  // Pressed, then dragged off before letting go: no click, so put the highlight back
+  const cancel = () => {
+    window.removeEventListener('pointerup', release)
+    if (pendingName.value === link.dataset.navName) pendingName.value = null
+  }
+  const release = (up: PointerEvent) => {
+    window.removeEventListener('pointercancel', cancel)
+    const target = up.target instanceof Element ? up.target.closest('.s-nav-item') : null
+    if (target !== link && pendingName.value === link.dataset.navName) pendingName.value = null
+  }
+  window.addEventListener('pointerup', release, { once: true })
+  window.addEventListener('pointercancel', cancel, { once: true })
 }
 
 watch([targetName, () => props.collapsed, () => props.sections, () => props.footerItems], () => {
@@ -202,6 +239,18 @@ watch([targetName, () => props.collapsed, () => props.sections, () => props.foot
 let resizeObserver: ResizeObserver | null = null
 const removeAfterEach = router.afterEach(() => {
   pendingName.value = null
+})
+
+/*
+ * Building the next page can hold the main thread for a few hundred ms. Two frames' wait lets the
+ * highlight's glide start first; once started, the browser runs it off the main thread, so the
+ * freeze no longer makes it stall and then rush.
+ */
+const removeBeforeEach = router.beforeEach(async () => {
+  if (!pendingName.value || !lensAnimated.value) return
+  await new Promise<void>((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+  )
 })
 
 onMounted(async () => {
@@ -223,5 +272,6 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   removeAfterEach()
+  removeBeforeEach()
 })
 </script>

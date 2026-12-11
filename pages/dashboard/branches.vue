@@ -1,196 +1,140 @@
 <template>
   <div class="ds-root s-c s-page s-team s-branches">
-    <SPageHeader title="Branches">
-      <template #description>
-        Each branch keeps its own stock, team and sales. Switch between them from the top bar.
-      </template>
-      <template v-if="userStore.isSuperAdmin && canManage && eligibleStores.length > 0" #actions>
-        <SButton variant="primary" :disabled="!canAddStore" @click="openCreateStoreModal">
-          <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
-          Add branch
-        </SButton>
-      </template>
-    </SPageHeader>
-
-    <SCard v-if="!userStore.isSuperAdmin && !isBranchAdmin">
-      <SEmptyState
-        title="Only the account owner can manage branches"
-        description="Ask the owner of this account to add or change branches."
-      >
-        <template #icon><Store :size="24" :stroke-width="1.75" /></template>
-      </SEmptyState>
-    </SCard>
-
-    <SCard v-else-if="!canManage">
-      <SEmptyState
-        title="Branches are turned off"
-        description="Your workspace is set up for a single location. Switch your workspace style to Growing business in Settings to add and manage branches."
-      >
-        <template #icon><Store :size="24" :stroke-width="1.75" /></template>
-        <template #actions>
-          <SButton variant="primary" :to="dashPath('/settings#workspace-style')"
-            >Open Settings</SButton
-          >
+    <template v-if="!isBranchPage">
+      <SPageHeader title="Branches">
+        <template #description>
+          Each branch keeps its own stock, team and sales. Switch between them from the top bar.
         </template>
-      </SEmptyState>
-    </SCard>
+        <template v-if="userStore.isSuperAdmin && canManage && eligibleStores.length > 0" #actions>
+          <SButton variant="primary" :disabled="!canAddStore" @click="openCreateStoreModal">
+            <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
+            Add branch
+          </SButton>
+        </template>
+      </SPageHeader>
 
-    <template v-else>
-      <p v-if="isBranchAdmin" class="s-notice">
-        You can edit your branch's details. Only the account owner can add, delete or deactivate
-        branches.
-      </p>
-      <p
-        v-if="userStore.isSuperAdmin && eligibleStores.length > 0 && !canAddStore"
-        class="s-notice"
-      >
-        {{ storeLimitMessage }}
-        <NuxtLink v-if="!onTrial" :to="dashPath('/settings?upgrade=1')" class="s-link"
-          >Open Plan &amp; billing</NuxtLink
+      <SCard v-if="!userStore.isSuperAdmin && !isBranchAdmin">
+        <SEmptyState
+          title="Only the account owner can manage branches"
+          description="Ask the owner of this account to add or change branches."
         >
-      </p>
-      <p v-if="userStore.isSuperAdmin && viewOnlyStoreCount > 0" class="s-notice">
-        {{ viewOnlyStoreCount }} {{ viewOnlyStoreCount === 1 ? 'branch is' : 'branches are' }} view
-        only on your current plan<template v-if="viewOnlyStoreNames.length">
-          ({{ viewOnlyStoreNames.join(', ') }})</template
-        >. You can open them and look, but not sell or edit. Your oldest branches stay fully usable.
-        <NuxtLink :to="dashPath('/settings?upgrade=1')" class="s-link"
-          >Upgrade to use them fully</NuxtLink
-        >.
-      </p>
-
-      <SCard v-if="listPending" flush aria-busy="true">
-        <ul class="s-list" aria-label="Loading branches">
-          <li v-for="i in 3" :key="i" class="s-list__item" aria-hidden="true">
-            <SSkeleton width="32px" height="32px" />
-            <div class="s-list__main">
-              <SSkeleton width="35%" height="14px" />
-              <SSkeleton width="50%" height="12px" />
-            </div>
-            <SSkeleton width="56px" height="20px" />
-          </li>
-        </ul>
-      </SCard>
-
-      <SCard v-else-if="storesError && eligibleStores.length === 0">
-        <SEmptyState title="Couldn't load your branches" :description="storesError">
           <template #icon><Store :size="24" :stroke-width="1.75" /></template>
-          <template #actions>
-            <SButton @click="storesStore.fetchStores({ force: true })">Try again</SButton>
-          </template>
         </SEmptyState>
       </SCard>
 
-      <SCard v-else-if="userStore.isSuperAdmin && eligibleStores.length === 0">
+      <SCard v-else-if="!canManage">
         <SEmptyState
-          title="Add your first branch"
-          description="A branch is a shop or location. Your stock, staff and sales are kept separate for each one."
+          title="Branches are turned off"
+          description="Your workspace is set up for a single location. Switch your workspace style to Growing business in Settings to add and manage branches."
         >
           <template #icon><Store :size="24" :stroke-width="1.75" /></template>
           <template #actions>
-            <SButton variant="primary" @click="openCreateStoreModal">
-              <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
-              Add branch
-            </SButton>
+            <SButton variant="primary" :to="dashPath('/settings#workspace-style')"
+              >Open Settings</SButton
+            >
           </template>
         </SEmptyState>
       </SCard>
 
       <template v-else>
-        <dl class="s-metrics">
-          <div class="s-metrics__item">
-            <dt class="s-metrics__label">Branches</dt>
-            <dd class="s-metrics__value">{{ visibleStores.length }}</dd>
-          </div>
-          <div class="s-metrics__item">
-            <dt class="s-metrics__label">Active</dt>
-            <dd class="s-metrics__value">{{ activeBranchCount }}</dd>
-          </div>
-          <div v-if="userStore.isSuperAdmin && maxStores >= 0" class="s-metrics__item">
-            <dt class="s-metrics__label">Plan allows</dt>
-            <dd class="s-metrics__value">{{ maxStores }}</dd>
-          </div>
-        </dl>
+        <p v-if="isBranchAdmin" class="s-notice">
+          You can edit your branch's details. Only the account owner can add, delete or deactivate
+          branches.
+        </p>
+        <p
+          v-if="userStore.isSuperAdmin && eligibleStores.length > 0 && !canAddStore"
+          class="s-notice"
+        >
+          {{ storeLimitMessage }}
+          <NuxtLink v-if="!onTrial" :to="dashPath('/settings?upgrade=1')" class="s-link"
+            >Open Plan &amp; billing</NuxtLink
+          >
+        </p>
+        <p v-if="userStore.isSuperAdmin && viewOnlyStoreCount > 0" class="s-notice">
+          {{ viewOnlyStoreCount }}
+          {{ viewOnlyStoreCount === 1 ? 'branch is' : 'branches are' }} view only on your current
+          plan<template v-if="viewOnlyStoreNames.length">
+            ({{ viewOnlyStoreNames.join(', ') }})</template
+          >. You can open them and look, but not sell or edit. Your oldest branches stay fully
+          usable.
+          <NuxtLink :to="dashPath('/settings?upgrade=1')" class="s-link"
+            >Upgrade to use them fully</NuxtLink
+          >.
+        </p>
 
-        <section class="s-table-card s-dept-table" aria-label="Branches">
-          <!-- Phone -->
-          <SCard flush class="s-only-sm">
-            <ul class="s-list">
-              <li v-for="store in visibleStores" :key="store.id">
-                <div class="s-list__item">
-                  <span class="s-dept-table__mark" aria-hidden="true">
-                    {{ nameInitials(store.name) }}
-                  </span>
-                  <span class="s-list__main">
-                    <span class="s-list__primary">{{ store.name }}</span>
-                    <span class="s-list__secondary">{{ branchSummary(store) }}</span>
-                  </span>
-                  <span class="s-list__end">
-                    <SBadge :tone="branchStatus(store).tone" size="sm">{{
-                      branchStatus(store).label
-                    }}</SBadge>
-                  </span>
-                  <SIconButton
-                    :label="`Actions for ${store.name}`"
-                    size="sm"
-                    :data-branch-actions-anchor="store.id"
-                    aria-haspopup="menu"
-                    :aria-expanded="openMenuId === store.id"
-                    @click="toggleMenu(store.id)"
-                  >
-                    <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
-                  </SIconButton>
-                </div>
-              </li>
-            </ul>
-          </SCard>
+        <SCard v-if="listPending" flush aria-busy="true">
+          <ul class="s-list" aria-label="Loading branches">
+            <li v-for="i in 3" :key="i" class="s-list__item" aria-hidden="true">
+              <SSkeleton width="32px" height="32px" />
+              <div class="s-list__main">
+                <SSkeleton width="35%" height="14px" />
+                <SSkeleton width="50%" height="12px" />
+              </div>
+              <SSkeleton width="56px" height="20px" />
+            </li>
+          </ul>
+        </SCard>
 
-          <!-- Tablet and desktop -->
-          <div class="s-table-wrap s-hide-sm">
-            <table class="s-table">
-              <thead>
-                <tr>
-                  <th scope="col">Branch</th>
-                  <th scope="col" class="s-hide-md">Address</th>
-                  <th scope="col" class="s-hide-lg">Contact</th>
-                  <th scope="col">Status</th>
-                  <th scope="col" class="s-table__actions">
-                    <span class="ds-sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="store in visibleStores" :key="store.id">
-                  <td>
-                    <div class="s-team__cell">
-                      <span class="s-dept-table__mark" aria-hidden="true">
-                        {{ nameInitials(store.name) }}
-                      </span>
-                      <span class="s-team__cell-text">
-                        <span class="s-table__primary">{{ store.name }}</span>
-                        <span v-if="store.description" class="s-table__secondary">{{
-                          store.description
-                        }}</span>
-                      </span>
-                    </div>
-                  </td>
-                  <td class="s-hide-md">
-                    <span v-if="store.address" class="s-dept-table__type">{{ store.address }}</span>
-                    <span v-else class="s-table__muted">{{ EMPTY_CELL }}</span>
-                  </td>
-                  <td class="s-hide-lg">
-                    <span v-if="store.phone || store.email" class="s-team__cell-text">
-                      <span v-if="store.phone" class="s-dept-table__type">{{ store.phone }}</span>
-                      <span v-if="store.email" class="s-table__secondary">{{ store.email }}</span>
+        <SCard v-else-if="storesError && eligibleStores.length === 0">
+          <SEmptyState title="Couldn't load your branches" :description="storesError">
+            <template #icon><Store :size="24" :stroke-width="1.75" /></template>
+            <template #actions>
+              <SButton @click="storesStore.fetchStores({ force: true })">Try again</SButton>
+            </template>
+          </SEmptyState>
+        </SCard>
+
+        <SCard v-else-if="userStore.isSuperAdmin && eligibleStores.length === 0">
+          <SEmptyState
+            title="Add your first branch"
+            description="A branch is a shop or location. Your stock, staff and sales are kept separate for each one."
+          >
+            <template #icon><Store :size="24" :stroke-width="1.75" /></template>
+            <template #actions>
+              <SButton variant="primary" @click="openCreateStoreModal">
+                <template #leading
+                  ><Plus :size="16" :stroke-width="2" aria-hidden="true"
+                /></template>
+                Add branch
+              </SButton>
+            </template>
+          </SEmptyState>
+        </SCard>
+
+        <template v-else>
+          <dl class="s-metrics">
+            <div class="s-metrics__item">
+              <dt class="s-metrics__label">Branches</dt>
+              <dd class="s-metrics__value">{{ visibleStores.length }}</dd>
+            </div>
+            <div class="s-metrics__item">
+              <dt class="s-metrics__label">Active</dt>
+              <dd class="s-metrics__value">{{ activeBranchCount }}</dd>
+            </div>
+            <div v-if="userStore.isSuperAdmin && maxStores >= 0" class="s-metrics__item">
+              <dt class="s-metrics__label">Plan allows</dt>
+              <dd class="s-metrics__value">{{ maxStores }}</dd>
+            </div>
+          </dl>
+
+          <section class="s-table-card s-dept-table" aria-label="Branches">
+            <!-- Phone -->
+            <SCard flush class="s-only-sm">
+              <ul class="s-list">
+                <li v-for="store in visibleStores" :key="store.id">
+                  <div class="s-list__item">
+                    <span class="s-dept-table__mark" aria-hidden="true">
+                      {{ nameInitials(store.name) }}
                     </span>
-                    <span v-else class="s-table__muted">{{ EMPTY_CELL }}</span>
-                  </td>
-                  <td>
-                    <SBadge :tone="branchStatus(store).tone" dot>{{
-                      branchStatus(store).label
-                    }}</SBadge>
-                  </td>
-                  <td class="s-table__actions">
+                    <span class="s-list__main">
+                      <span class="s-list__primary">{{ store.name }}</span>
+                      <span class="s-list__secondary">{{ branchSummary(store) }}</span>
+                    </span>
+                    <span class="s-list__end">
+                      <SBadge :tone="branchStatus(store).tone" size="sm">{{
+                        branchStatus(store).label
+                      }}</SBadge>
+                    </span>
                     <SIconButton
                       :label="`Actions for ${store.name}`"
                       size="sm"
@@ -201,15 +145,78 @@
                     >
                       <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
                     </SIconButton>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
+                  </div>
+                </li>
+              </ul>
+            </SCard>
+
+            <!-- Tablet and desktop -->
+            <div class="s-table-wrap s-hide-sm">
+              <table class="s-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Branch</th>
+                    <th scope="col" class="s-hide-md">Address</th>
+                    <th scope="col" class="s-hide-lg">Contact</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="s-table__actions">
+                      <span class="ds-sr-only">Actions</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="store in visibleStores" :key="store.id">
+                    <td>
+                      <div class="s-team__cell">
+                        <span class="s-dept-table__mark" aria-hidden="true">
+                          {{ nameInitials(store.name) }}
+                        </span>
+                        <span class="s-team__cell-text">
+                          <span class="s-table__primary">{{ store.name }}</span>
+                          <span v-if="store.description" class="s-table__secondary">{{
+                            store.description
+                          }}</span>
+                        </span>
+                      </div>
+                    </td>
+                    <td class="s-hide-md">
+                      <span v-if="store.address" class="s-dept-table__type">{{
+                        store.address
+                      }}</span>
+                      <span v-else class="s-table__muted">{{ EMPTY_CELL }}</span>
+                    </td>
+                    <td class="s-hide-lg">
+                      <span v-if="store.phone || store.email" class="s-team__cell-text">
+                        <span v-if="store.phone" class="s-dept-table__type">{{ store.phone }}</span>
+                        <span v-if="store.email" class="s-table__secondary">{{ store.email }}</span>
+                      </span>
+                      <span v-else class="s-table__muted">{{ EMPTY_CELL }}</span>
+                    </td>
+                    <td>
+                      <SBadge :tone="branchStatus(store).tone" dot>{{
+                        branchStatus(store).label
+                      }}</SBadge>
+                    </td>
+                    <td class="s-table__actions">
+                      <SIconButton
+                        :label="`Actions for ${store.name}`"
+                        size="sm"
+                        :data-branch-actions-anchor="store.id"
+                        aria-haspopup="menu"
+                        :aria-expanded="openMenuId === store.id"
+                        @click="toggleMenu(store.id)"
+                      >
+                        <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
+                      </SIconButton>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </template>
       </template>
     </template>
-
     <SMenu
       :open="Boolean(openMenuId && branchForMenu && menuFixedStyle)"
       :style="menuFixedStyle"
@@ -233,7 +240,9 @@
       />
     </SMenu>
 
-    <SDialog
+    <component
+      :is="isBranchPage ? SPageFlow : SDialog"
+      :back="isBranchPage ? { to: branchPageBack, label: 'Branches' } : undefined"
       v-model:open="branchFormOpen"
       placement="right"
       :title="editingStore ? 'Edit branch' : 'Add branch'"
@@ -335,7 +344,7 @@
           {{ editingStore ? 'Save changes' : 'Add branch' }}
         </SButton>
       </template>
-    </SDialog>
+    </component>
 
     <SDialog
       v-model:open="showDeleteModal"
@@ -388,6 +397,7 @@ import SButton from '~/components/s/SButton.vue'
 import SCard from '~/components/s/SCard.vue'
 import SCheckbox from '~/components/s/SCheckbox.vue'
 import SDialog from '~/components/s/SDialog.vue'
+import SPageFlow from '~/components/s/SPageFlow.vue'
 import SEmptyState from '~/components/s/SEmptyState.vue'
 import SIconButton from '~/components/s/SIconButton.vue'
 import SInput from '~/components/s/SInput.vue'
@@ -483,6 +493,11 @@ const branchFormOpen = computed({
   set: (open: boolean) => {
     if (!open) closeStoreModal()
   },
+})
+
+/** Desktop adds and edits a branch on its own page (?view=branch); phones keep the drawer. */
+const { isPage: isBranchPage, back: branchPageBack } = useRoutedFormPage(branchFormOpen, 'branch', {
+  fromUrl: false,
 })
 
 function branchStatus(store: Branch): {

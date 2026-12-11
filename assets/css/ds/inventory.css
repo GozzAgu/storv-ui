@@ -966,9 +966,7 @@ html.dark .s-category-card:hover {
   display: flex;
   flex-direction: column;
   gap: var(--s-space-2);
-  max-height: 340px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  /* No scroll box of its own: the drawer or page scrolls, and the list folds once a type is set */
   margin: 0 calc(var(--s-space-half) * -1);
   padding: var(--s-space-half);
 }
@@ -1061,4 +1059,72 @@ html.dark .s-category-card:hover {
   color: var(--s-text-2);
   font: var(--s-text-body);
   text-align: center;
+}
+
+.s-kind-picker__change {
+  flex: none;
+  margin-left: auto;
+}
+
+/* Quick picks: the common types as chips, with More types opening the full grid */
+.s-kind-picker__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.s-kind.s-kind--chip {
+  flex: none;
+  min-height: 40px;
+  padding: 6px 14px 6px 8px;
+  border-radius: 999px;
+}
+
+.s-kind--chip .s-kind__icon {
+  width: 28px;
+  height: 28px;
+}
+
+.s-kind.s-kind--more {
+  gap: 4px;
+  padding-left: 14px;
+  color: var(--s-accent);
+  font-weight: 500;
+}
+
+/* Fewer types: folds the full grid back to the quick picks */
+.s-kind-picker__less {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--s-fill);
+  color: var(--s-accent);
+  font: var(--s-text-small);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.s-kind-picker__less:hover {
+  background: var(--s-fill-2);
+}
+
+.s-kind-picker__less:focus-visible {
+  outline: 2px solid var(--s-accent);
+  outline-offset: 2px;
+}
+
+/* New-category draft notice: "Draft restored from 10:42." with Clear all */
+.s-folder-draft {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-space-2);
+  padding: var(--s-space-1-5) var(--s-space-2);
+  border-radius: var(--s-radius);
+  background: var(--s-surface-2);
 }

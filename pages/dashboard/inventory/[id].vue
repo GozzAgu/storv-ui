@@ -48,7 +48,7 @@
     </template>
 
     <!-- Category hub: subcategories live inside the parent folder -->
-    <template v-if="!isLoadingFolder && showCategoryHub">
+    <template v-if="!isLoadingFolder && showCategoryHub && !isSubcategoryPage">
       <SPageHeader :title="folder?.name || 'Category'" :back="inventoryBack">
         <template #eyebrow>
           <nav class="s-breadcrumb" aria-label="Breadcrumb">
@@ -216,7 +216,11 @@
     </template>
 
     <!-- Products -->
-    <template v-if="!isLoadingFolder && !showCategoryHub">
+    <template
+      v-if="
+        !isLoadingFolder && !showCategoryHub && !isItemPage && !isDetailPage && !isSubcategoryPage
+      "
+    >
       <SPageHeader :title="folder?.name || 'Category'" :back="inventoryBack">
         <template #eyebrow>
           <nav class="s-breadcrumb" aria-label="Breadcrumb">
@@ -267,7 +271,7 @@
             /></template>
             Update prices
           </SButton>
-          <SButton variant="primary" @click="openAddItemModal">
+          <SButton variant="primary" @click="openAddItemModal()">
             <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
             Add product
           </SButton>
@@ -345,7 +349,7 @@
                   class="s-toggle-group__btn"
                   :aria-pressed="itemsViewMode === 'table'"
                   aria-label="Table view"
-                  @click="itemsViewMode = 'table'"
+                  @click="withViewTransition(() => (itemsViewMode = 'table'), 'view')"
                 >
                   <List :size="16" :stroke-width="1.75" aria-hidden="true" />
                 </button>
@@ -354,7 +358,7 @@
                   class="s-toggle-group__btn"
                   :aria-pressed="itemsViewMode === 'shelf'"
                   aria-label="Shelf view"
-                  @click="itemsViewMode = 'shelf'"
+                  @click="withViewTransition(() => (itemsViewMode = 'shelf'), 'view')"
                 >
                   <LayoutGrid :size="16" :stroke-width="1.75" aria-hidden="true" />
                 </button>
@@ -385,7 +389,7 @@
                   /></template>
                   Import
                 </SButton>
-                <SButton variant="primary" @click="openAddItemModal">
+                <SButton variant="primary" @click="openAddItemModal()">
                   <template #leading
                     ><Plus :size="16" :stroke-width="2" aria-hidden="true"
                   /></template>
@@ -450,7 +454,7 @@
           </SCard>
 
           <!-- Tablet and desktop: shelf -->
-          <div v-if="itemsViewMode === 'shelf'" class="s-product-grid s-hide-sm">
+          <div v-if="itemsViewMode === 'shelf'" class="s-product-grid s-hide-sm s-view-swap">
             <button
               v-for="item in paginatedItems"
               :key="item.id"
@@ -474,7 +478,7 @@
           </div>
 
           <!-- Tablet and desktop: table -->
-          <div v-else class="s-table-wrap s-hide-sm">
+          <div v-else class="s-table-wrap s-hide-sm s-view-swap">
             <table class="s-table">
               <thead>
                 <tr>
@@ -734,10 +738,15 @@
     />
 
     <!-- Mobile: read-only product details (matches desktop columns) -->
-    <SDialog
+    <component
+      :is="isDetailPage ? SPageFlow : SDialog"
+      v-if="!isEditPage"
       placement="right"
       v-model:open="showMobileItemDetailPanel"
-      title="Product details"
+      :back="isDetailPage ? { to: route.path, label: folder?.name || 'Category' } : undefined"
+      :title="
+        isDetailPage && mobileDetailItem ? getItemPrimaryLabel(mobileDetailItem) : 'Product details'
+      "
       :description="
         mobileDetailItem
           ? `${folder?.name || 'Category'} · ${formatAvailabilityLabel(
@@ -884,11 +893,28 @@
           </div>
         </dl>
       </div>
-    </SDialog>
+      <template v-if="isDetailPage && mobileDetailItem" #aside>
+        <section class="s-flow-history" aria-label="History">
+          <h3 class="s-flow-cart__title">History</h3>
+          <ItemTimelineModal
+            :model-value="false"
+            inline
+            :item="mobileDetailItem"
+            :folder-name="folder?.name"
+          />
+        </section>
+      </template>
+      <template v-if="isDetailPage && mobileDetailItem" #footer>
+        <SButton @click="showMobileItemDetailPanel = false">Close</SButton>
+        <SButton variant="primary" @click="handleEditItem(mobileDetailItem)">Edit product</SButton>
+      </template>
+    </component>
 
-    <!-- Enhanced Add/Edit Item (slide-over) -->
-    <SDialog
+    <!-- Add and edit products: a full page on desktop (?view=add, ?editing=<id>), a slide-over on phones -->
+    <component
+      :is="isItemPage ? SPageFlow : SDialog"
       placement="right"
+      :back="isItemPage ? itemPageBack : undefined"
       v-model:open="showAddItemModal"
       :title="
         editingItem
@@ -1166,7 +1192,7 @@
           </template>
         </SDialogActions>
       </template>
-    </SDialog>
+    </component>
 
     <!-- Discount Modal -->
     <DiscountModal
@@ -1452,20 +1478,64 @@
       @confirm="handleConfirmBulkDeleteSubfolders"
     />
 
-    <SDialog
+    <component
+      :is="isSubcategoryPage ? SPageFlow : SDialog"
       placement="right"
+      :back="
+        isSubcategoryPage
+          ? { to: subcategoryPageBack, label: folder?.name || 'Category' }
+          : undefined
+      "
       v-model:open="showSubcategoryModal"
       size="md"
-      :title="editingSubfolder ? 'Edit subcategory' : 'Add subcategory'"
+      :title="editingSubfolder ? 'Edit subcategory' : 'Add subcategories'"
     >
       <SForm id="subcategory-drawer-form" @submit="handleSaveSubcategory">
-        <SFormSection>
+        <SFormSection v-if="editingSubfolder">
           <SField label="Subcategory name" required>
             <SInput v-model="subcategoryForm.name" required placeholder="e.g. Corolla" />
           </SField>
           <SField label="Description">
             <STextarea v-model="subcategoryForm.description" :rows="2" placeholder="Optional" />
           </SField>
+        </SFormSection>
+
+        <!-- New: as many as you like at once. Pasting a list makes one row per line. -->
+        <SFormSection v-else>
+          <p class="s-subcat-rows__hint">
+            Add one or more. Tip: paste a list of names to fill several rows at once.
+          </p>
+          <ol class="s-subcat-rows">
+            <li v-for="(row, index) in subcategoryRows" :key="row.key" class="s-subcat-row">
+              <div class="s-subcat-row__top">
+                <span class="s-subcat-row__num">Subcategory {{ index + 1 }}</span>
+                <SIconButton
+                  v-if="subcategoryRows.length > 1"
+                  size="sm"
+                  :label="`Remove subcategory ${index + 1}`"
+                  @click="removeSubcategoryRow(index)"
+                >
+                  <Trash2 :size="16" :stroke-width="1.75" aria-hidden="true" />
+                </SIconButton>
+              </div>
+              <SInput
+                :ref="(el) => setSubcategoryNameRef(el, index)"
+                v-model="row.name"
+                :aria-label="`Subcategory ${index + 1} name`"
+                placeholder="Name, e.g. Corolla"
+                @paste="(event: ClipboardEvent) => pasteSubcategoryNames(event, index)"
+              />
+              <SInput
+                v-model="row.description"
+                :aria-label="`Subcategory ${index + 1} description`"
+                placeholder="Description (optional)"
+              />
+            </li>
+          </ol>
+          <SButton variant="secondary" class="s-subcat-rows__add" @click="addSubcategoryRow()">
+            <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
+            Add another subcategory
+          </SButton>
         </SFormSection>
       </SForm>
       <template #footer>
@@ -1476,20 +1546,30 @@
               type="submit"
               form="subcategory-drawer-form"
               :loading="isSavingSubcategory"
-              :disabled="!subcategoryForm.name.trim()"
+              :disabled="
+                editingSubfolder ? !subcategoryForm.name.trim() : filledSubcategoryRows.length === 0
+              "
             >
-              {{ editingSubfolder ? 'Save changes' : 'Create subcategory' }}
+              {{
+                editingSubfolder
+                  ? 'Save changes'
+                  : filledSubcategoryRows.length > 1
+                  ? `Create ${filledSubcategoryRows.length} subcategories`
+                  : 'Create subcategory'
+              }}
             </SButton>
           </template>
         </SDialogActions>
       </template>
-    </SDialog>
+    </component>
   </div>
 </template>
 
 <script setup lang="ts">
+import { withViewTransition } from '~/utils/view-transition'
 import { useTablePageSize } from '~/composables/useTablePageSize'
 import SDialog from '~/components/s/SDialog.vue'
+import SPageFlow from '~/components/s/SPageFlow.vue'
 import SDialogActions from '~/components/s/SDialogActions.vue'
 import SForm from '~/components/s/SForm.vue'
 import SFormSection from '~/components/s/SFormSection.vue'
@@ -1955,9 +2035,70 @@ const loadingShowsCategoryHub = computed(() => {
 })
 
 const showSubcategoryModal = ref(false)
+/** Desktop adds and edits subcategories on their own page (?view=subcategory). */
+const { isPage: isSubcategoryPage, back: subcategoryPageBack } = useRoutedFormPage(
+  showSubcategoryModal,
+  'subcategory',
+  { fromUrl: false }
+)
 const editingSubfolder = ref<InventoryFolder | null>(null)
 const isSavingSubcategory = ref(false)
 const subcategoryForm = reactive({ name: '', description: '' })
+
+/** Adding: one or more rows, each a new subcategory. */
+interface SubcategoryRow {
+  key: number
+  name: string
+  description: string
+}
+let subcategoryRowKey = 0
+const newSubcategoryRow = (name = ''): SubcategoryRow => ({
+  key: ++subcategoryRowKey,
+  name,
+  description: '',
+})
+const subcategoryRows = ref<SubcategoryRow[]>([newSubcategoryRow()])
+const filledSubcategoryRows = computed(() => subcategoryRows.value.filter((r) => r.name.trim()))
+const subcategoryNameRefs: unknown[] = []
+
+function setSubcategoryNameRef(el: unknown, index: number) {
+  subcategoryNameRefs[index] = el
+}
+
+function focusSubcategoryName(index: number) {
+  void nextTick(() => {
+    const el = subcategoryNameRefs[index] as { $el?: HTMLElement } | HTMLElement | null
+    const root = el && '$el' in el ? el.$el : (el as HTMLElement | null)
+    const input = root?.matches?.('input') ? root : root?.querySelector?.('input')
+    ;(input as HTMLInputElement | null)?.focus()
+  })
+}
+
+function addSubcategoryRow() {
+  subcategoryRows.value.push(newSubcategoryRow())
+  focusSubcategoryName(subcategoryRows.value.length - 1)
+}
+
+function removeSubcategoryRow(index: number) {
+  subcategoryRows.value.splice(index, 1)
+  if (subcategoryRows.value.length === 0) subcategoryRows.value.push(newSubcategoryRow())
+}
+
+/** A pasted list (one name per line) fills this row and adds a row for each extra name. */
+function pasteSubcategoryNames(event: ClipboardEvent, index: number) {
+  const text = event.clipboardData?.getData('text') ?? ''
+  const names = text
+    .split(/\r?\n|\t/)
+    .map((n) => n.trim())
+    .filter(Boolean)
+  if (names.length < 2) return
+  event.preventDefault()
+  const row = subcategoryRows.value[index]
+  if (!row) return
+  row.name = names[0]!
+  const extra = names.slice(1).map((n) => newSubcategoryRow(n))
+  subcategoryRows.value.splice(index + 1, 0, ...extra)
+}
 const showDeleteSubfolderModal = ref(false)
 const selectedSubfolderForDelete = ref<InventoryFolder | null>(null)
 const selectedSubfoldersForBulk = ref<InventoryFolder[]>([])
@@ -2131,7 +2272,9 @@ function openCreateSubcategoryModal() {
   editingSubfolder.value = null
   subcategoryForm.name = ''
   subcategoryForm.description = ''
+  subcategoryRows.value = [newSubcategoryRow()]
   showSubcategoryModal.value = true
+  focusSubcategoryName(0)
 }
 
 function openEditSubcategoryModal(subfolder: InventoryFolder) {
@@ -2147,58 +2290,107 @@ watch(showSubcategoryModal, (open) => {
 
 async function handleSaveSubcategory() {
   if (isSavingSubcategory.value) return
+  if (editingSubfolder.value) {
+    await saveEditedSubcategory(editingSubfolder.value)
+  } else {
+    await createSubcategories()
+  }
+}
+
+async function saveEditedSubcategory(subfolder: InventoryFolder) {
   if (!subcategoryForm.name.trim()) {
     toast.error('Please enter a subcategory name')
     return
   }
-
   isSavingSubcategory.value = true
   try {
-    if (editingSubfolder.value) {
-      await inventoryStore.updateFolder(editingSubfolder.value.id, {
-        name: subcategoryForm.name.trim(),
-        description: subcategoryForm.description.trim(),
-      })
-      toast.success('Subcategory updated')
-    } else {
-      const parent = subcategoryCreateParent.value
-      if (!parent) return
+    await inventoryStore.updateFolder(subfolder.id, {
+      name: subcategoryForm.name.trim(),
+      description: subcategoryForm.description.trim(),
+    })
+    toast.success('Subcategory updated')
+    showSubcategoryModal.value = false
+    await inventoryStore.fetchFolderAvailabilityStats()
+  } catch (error: unknown) {
+    toast.error(error instanceof Error ? error.message : 'Failed to update subcategory')
+  } finally {
+    isSavingSubcategory.value = false
+  }
+}
 
-      const template: Template | undefined = parent.template?.fields?.length
-        ? {
-            id: 'custom',
-            name: 'Custom Template',
-            description: 'Custom table structure',
-            fields: parent.template.fields.map((field) => ({ ...field })),
-          }
-        : undefined
+async function createSubcategories() {
+  const parent = subcategoryCreateParent.value
+  if (!parent) return
+  const rows = filledSubcategoryRows.value
+  if (rows.length === 0) {
+    toast.error('Please enter a subcategory name')
+    return
+  }
 
+  // The same name twice, in this list or already in the category, would be confusing
+  const taken = new Set(
+    getChildFolders(inventoryStore.folders, parent.id).map((f) => f.name.trim().toLowerCase())
+  )
+  const seen = new Set<string>()
+  for (const row of rows) {
+    const key = row.name.trim().toLowerCase()
+    if (taken.has(key)) {
+      toast.error(`"${row.name.trim()}" already exists in ${parent.name}`)
+      return
+    }
+    if (seen.has(key)) {
+      toast.error(`"${row.name.trim()}" is in the list twice`)
+      return
+    }
+    seen.add(key)
+  }
+
+  const template: Template | undefined = parent.template?.fields?.length
+    ? {
+        id: 'custom',
+        name: 'Custom Template',
+        description: 'Custom table structure',
+        fields: parent.template.fields.map((field) => ({ ...field })),
+      }
+    : undefined
+
+  isSavingSubcategory.value = true
+  const created: SubcategoryRow[] = []
+  try {
+    // One at a time, so a failure part-way leaves a clear record of what was made
+    for (const row of rows) {
       await inventoryStore.createFolder({
-        name: subcategoryForm.name.trim(),
-        description: subcategoryForm.description.trim(),
+        name: row.name.trim(),
+        description: row.description.trim(),
         type: parent.type || 'general',
         color: parent.color || '#3B82F6',
         hasSerialNumbers: parent.hasSerialNumbers || false,
         trackProfit: parent.trackProfit === true,
         allowedDepartments: parent.allowedDepartments ? [...parent.allowedDepartments] : [],
         allowedStaff: parent.allowedStaff ? [...parent.allowedStaff] : [],
-        template,
+        template: template
+          ? { ...template, fields: template.fields.map((f) => ({ ...f })) }
+          : undefined,
         parentId: parent.id,
       })
-      toast.success('Subcategory created')
+      created.push(row)
     }
+    toast.success(
+      created.length === 1 ? 'Subcategory created' : `${created.length} subcategories created`
+    )
     showSubcategoryModal.value = false
-    await inventoryStore.fetchFolderAvailabilityStats()
   } catch (error: unknown) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : editingSubfolder.value
-        ? 'Failed to update subcategory'
-        : 'Failed to create subcategory'
-    toast.error(message)
+    // Keep only the rows that weren't made, so trying again doesn't duplicate any
+    subcategoryRows.value = subcategoryRows.value.filter((r) => !created.includes(r))
+    const reason = error instanceof Error ? error.message : 'Failed to create subcategory'
+    toast.error(
+      created.length > 0
+        ? `${created.length} created, then one failed: ${reason}. The rest are still here to retry.`
+        : reason
+    )
   } finally {
     isSavingSubcategory.value = false
+    if (created.length > 0) await inventoryStore.fetchFolderAvailabilityStats()
   }
 }
 
@@ -2368,7 +2560,16 @@ const mobileDetailItem = ref<InventoryItem | null>(null)
 const mobilePriceChange = computed(() => getCheckoutPriceChange(mobileDetailItem.value))
 const { dashPath } = useDashboardPaths()
 
-function openMobileItemDetail(item: InventoryItem) {
+/** Desktop shows Add products and Product details as full pages. */
+const isWideScreen = useMinWidthQuery(1024, { readNow: true })
+
+function openMobileItemDetail(item: InventoryItem, fromRoute = false) {
+  // Desktop shows a product on its own page: the category URL with ?product=<id>
+  // (?item= is global search's highlight link, which strips itself)
+  if (!fromRoute && isWideScreen.value && item.id) {
+    void router.push({ query: { ...route.query, product: item.id } })
+    return
+  }
   mobileDetailItem.value = item
   showMobileItemDetailPanel.value = true
 }
@@ -3742,7 +3943,136 @@ function initializeItemForm() {
   itemForm.unitCost = null
 }
 
-const openAddItemModal = async () => {
+/** Desktop edits a product on a full page too: the category URL with ?editing=<product id>. */
+const isEditPage = computed(() => typeof route.query.editing === 'string' && isWideScreen.value)
+
+/** Desktop adds products on a full page: the category URL with ?view=add. */
+const isItemPage = computed(
+  () => (route.query.view === 'add' || isEditPage.value) && isWideScreen.value
+)
+
+/** Back from an edit goes to where it was opened: the product's page, or the category. */
+const itemPageBack = computed(() => {
+  const product = route.query.product
+  if (isEditPage.value && typeof product === 'string' && editingItem.value) {
+    return {
+      to: `${route.path}?product=${encodeURIComponent(product)}`,
+      label: getItemPrimaryLabel(editingItem.value) || 'Product',
+    }
+  }
+  return { to: route.path, label: folder.value?.name || 'Category' }
+})
+
+function leaveItemPage() {
+  if (route.query.view !== 'add' && route.query.editing === undefined) return
+  const { view: _view, editing: _editing, ...rest } = route.query
+  void router.replace({ query: rest })
+}
+
+// A direct load or browser forward to ?editing=<id>: open that product's edit page
+watch(
+  () => [route.query.editing, folder.value?.id] as const,
+  ([editingId, folderId]) => {
+    if (typeof editingId !== 'string' || !folderId) return
+    if (!isWideScreen.value) {
+      leaveItemPage()
+      return
+    }
+    if (showAddItemModal.value && editingItem.value?.id === editingId) return
+    void nextTick(async () => {
+      const item =
+        items.value.find((i) => i.id === editingId) ??
+        (await inventoryStore.fetchInventoryItemById(editingId))
+      if (route.query.editing !== editingId) return
+      if (!item || isInventoryItemLocked(item) || !canManageInventoryItems.value) {
+        leaveItemPage()
+        return
+      }
+      handleEditItem(item, true)
+    })
+  },
+  { immediate: true }
+)
+
+watch(
+  () => [route.query.view, folder.value?.id] as const,
+  ([view, folderId]) => {
+    if (view === 'add' && folderId && !showAddItemModal.value) {
+      // After setup, so everything the opener uses exists on a direct load
+      void nextTick(() => openAddItemModal(true))
+    }
+  },
+  { immediate: true }
+)
+
+watch(showAddItemModal, (isOpen) => {
+  if (!isOpen) leaveItemPage()
+})
+
+const isDetailPage = computed(
+  () => typeof route.query.product === 'string' && isWideScreen.value && !!mobileDetailItem.value
+)
+
+watch(
+  () => [route.query.product, items.value] as const,
+  ([itemId]) => {
+    if (typeof itemId !== 'string') {
+      if (showMobileItemDetailPanel.value && isWideScreen.value) {
+        showMobileItemDetailPanel.value = false
+        mobileDetailItem.value = null
+      }
+      return
+    }
+    const found = items.value.find((i) => i.id === itemId)
+    if (mobileDetailItem.value?.id === itemId) {
+      // Keep the page in step after an edit reloads the list
+      if (found && found !== mobileDetailItem.value) mobileDetailItem.value = found
+      return
+    }
+    if (found) {
+      openMobileItemDetail(found, true)
+      return
+    }
+    // Not on the loaded page of the list (it's paginated): fetch it directly
+    void inventoryStore.fetchInventoryItemById(itemId).then((item) => {
+      if (item && route.query.product === itemId && mobileDetailItem.value?.id !== itemId) {
+        openMobileItemDetail(item, true)
+      }
+    })
+  },
+  { flush: 'post' }
+)
+
+watch(showMobileItemDetailPanel, (isOpen) => {
+  if (isOpen || route.query.product === undefined) return
+  const { product: _product, ...rest } = route.query
+  void router.replace({ query: rest })
+})
+
+// Leaving the page (back button, browser back) closes the form instead of turning it into a drawer
+watch(
+  () => route.query.view,
+  (view, previous) => {
+    if (previous === 'add' && view !== 'add' && showAddItemModal.value && !editingItem.value) {
+      showAddItemModal.value = false
+    }
+  }
+)
+
+watch(
+  () => route.query.editing,
+  (editingId, previous) => {
+    if (typeof previous === 'string' && editingId === undefined && showAddItemModal.value) {
+      showAddItemModal.value = false
+    }
+  }
+)
+
+async function openAddItemModal(fromRoute = false) {
+  if (fromRoute !== true && isWideScreen.value) {
+    void router.push({ query: { ...route.query, view: 'add' } })
+    return
+  }
   await refreshFolderMetadata(true)
   if (!preserveItemDrawerDraft.value) {
     initializeItemForm()
@@ -3750,14 +4080,24 @@ const openAddItemModal = async () => {
   showAddItemModal.value = true
 }
 
-const handleEditItem = (item: InventoryItem) => {
+function handleEditItem(item: InventoryItem, fromRoute = false) {
   if (isInventoryItemLocked(item)) {
     toast.error('Cannot edit a product while it is sold or on a stock loan')
     return
   }
+  // Desktop: the edit form is its own page, kept in the URL
+  if (fromRoute !== true && isWideScreen.value) {
+    void router.push({ query: { ...route.query, editing: item.id } })
+    return
+  }
   preserveItemDrawerDraft.value = false
-  showMobileItemDetailPanel.value = false
-  mobileDetailItem.value = null
+  // Coming from the Product details page keeps it, so closing the edit goes back to it
+  const keepsDetail =
+    isDetailPage.value || (isWideScreen.value && typeof route.query.product === 'string')
+  if (!keepsDetail) {
+    showMobileItemDetailPanel.value = false
+    mobileDetailItem.value = null
+  }
   cancelInlineEdit()
   editingItem.value = item
   serialNumbers.value = []
@@ -5462,7 +5802,10 @@ const loadItems = async (options?: { force?: boolean }) => {
         void refreshFolderCounts()
       }, 900)
     } else {
-      await Promise.all([receiptsStore.fetchReceipts({ ...options, scope: 'all' }), refreshFolderCounts()])
+      await Promise.all([
+        receiptsStore.fetchReceipts({ ...options, scope: 'all' }),
+        refreshFolderCounts(),
+      ])
     }
   } catch (error: any) {
     console.error('Error loading items:', error)

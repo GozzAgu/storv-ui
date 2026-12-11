@@ -1,5 +1,7 @@
 <template>
-  <SDialog
+  <component
+    :is="props.variant === 'page' ? SPageFlow : SDialog"
+    :back="props.variant === 'page' ? props.back : undefined"
     :open="modelValue"
     size="md"
     :title="receipt ? `Edit sale #${receipt.receiptNumber}` : 'Edit sale'"
@@ -120,12 +122,13 @@
         @primary="submit"
       />
     </template>
-  </SDialog>
+  </component>
 </template>
 
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import SDialog from '~/components/s/SDialog.vue'
+import SPageFlow from '~/components/s/SPageFlow.vue'
 import SDialogActions from '~/components/s/SDialogActions.vue'
 import SStep from '~/components/s/SStep.vue'
 import SStepSummary from '~/components/s/SStepSummary.vue'
@@ -145,6 +148,9 @@ import {
 } from '~/utils/receipt-edit'
 
 const props = defineProps<{
+  /** 'page' shows it as a full page (desktop); the default is a drawer. */
+  variant?: 'drawer' | 'page'
+  back?: { to: string; label: string }
   modelValue: boolean
   receipt: Receipt | null
 }>()

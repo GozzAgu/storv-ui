@@ -12,7 +12,9 @@
     <div class="s-day__top">
       <div class="s-day__figure">
         <span class="s-day__value" data-figure>
-          <template v-if="showMoney">{{ formatCurrency(today.sold) }}</template>
+          <template v-if="showMoney">{{
+            formatCurrency(today.sold, { wholeNoDecimals: true })
+          }}</template>
           <template v-else>{{ today.count }} sale{{ today.count === 1 ? '' : 's' }}</template>
         </span>
         <span v-if="comparison" class="s-day__delta" :class="`s-day__delta--${comparison.tone}`">
@@ -102,7 +104,7 @@ const props = defineProps<{
   viewerUid: string
   /** Owner, or staff with the Financial figures grant: whole-store money. Others see their own sales. */
   canViewStoreTotals: boolean
-  formatCurrency: (value: number) => string
+  formatCurrency: (value: number, options?: { wholeNoDecimals?: boolean }) => string
   todayHref: string
 }>()
 

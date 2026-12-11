@@ -1,9 +1,11 @@
 <template>
-  <SDialog
+  <component
+    :is="isPage ? SPageFlow : SDialog"
     placement="right"
     :open="props.modelValue"
     title="New sale"
     size="md"
+    :back="isPage ? props.back : undefined"
     :dismissible="!isCreating"
     @update:open="(value: boolean) => emit('update:modelValue', value)"
   >
@@ -399,7 +401,7 @@
             </div>
           </div>
           <section
-            v-if="selectedItems.length > 0"
+            v-if="selectedItems.length > 0 && !isPage"
             class="s-new-sale__summary"
             aria-label="Selected products"
           >
@@ -682,7 +684,7 @@
             v-if="canUseSwapInReceipt"
             :number="4"
             title="Taking a device in swap?"
-            hint="Tick this if the customer is trading in a device. Its value comes off the amount due."
+            hint="Its value comes off the amount due."
             :optional="!isSwapIn"
             :done="isSwapIn && swapInStepDone"
           >
@@ -789,7 +791,7 @@
                     v-if="swapInNeedsSwapValue"
                     label="Swap value"
                     required
-                    hint="What you're giving the customer for this device. It's taken off the amount due."
+                    hint="Taken off the amount due."
                   >
                     <SInput
                       v-model.number="swapInValue"
@@ -916,7 +918,60 @@
         />
       </template>
     </template>
-  </SDialog>
+
+    <!-- On the full page: the cart stays beside the steps -->
+    <template v-if="isPage" #aside>
+      <section class="s-flow-cart" aria-label="Cart">
+        <div class="s-flow-cart__head">
+          <h3 class="s-flow-cart__title">Cart</h3>
+          <span v-if="selectedItems.length > 0" class="s-flow-cart__count">
+            {{ totalSelectedQuantity }} {{ totalSelectedQuantity === 1 ? 'item' : 'items' }}
+          </span>
+        </div>
+        <div v-if="selectedItems.length === 0" class="s-flow-cart__empty">
+          <ShoppingCartIcon :size="22" :stroke-width="1.75" aria-hidden="true" />
+          <span>Products you pick show up here.</span>
+        </div>
+        <template v-else>
+          <ul class="s-flow-cart__lines">
+            <li v-for="si in selectedItems" :key="si.id" class="s-flow-cart__line">
+              <span class="s-flow-cart__name">
+                {{ getItemDisplayName(si.item) }}
+                <span class="s-flow-cart__meta">
+                  <template v-if="!itemUsesSerialNumbers(si.item) && si.quantity > 1">
+                    {{ si.quantity }} × {{ formatCurrency(lineUnitPrice(si)) }}
+                  </template>
+                  <template v-else>{{ getSelectedItemFolderName(si.item) }}</template>
+                </span>
+              </span>
+              <span class="s-flow-cart__price">
+                {{ formatCurrency(lineUnitPrice(si) * si.quantity) }}
+              </span>
+              <SIconButton
+                v-if="!isCreating"
+                :label="`Remove ${getItemDisplayName(si.item)}`"
+                class="s-flow-cart__remove"
+                @click="removeSelectedItem(si.id)"
+              >
+                <XMarkIcon :size="16" :stroke-width="2" aria-hidden="true" />
+              </SIconButton>
+            </li>
+          </ul>
+          <div class="s-flow-cart__totals">
+            <p v-if="isSwapIn && swapInCreditAmount > 0" class="s-flow-cart__row">
+              <span>Subtotal</span><span>{{ formatCurrency(itemsSubtotal) }}</span>
+            </p>
+            <p v-if="isSwapIn && swapInCreditAmount > 0" class="s-flow-cart__row">
+              <span>Trade-in credit</span><span>−{{ formatCurrency(swapInCreditAmount) }}</span>
+            </p>
+            <p class="s-flow-cart__row s-flow-cart__row--total">
+              <span>Total</span><span>{{ formatCurrency(receiptTotal) }}</span>
+            </p>
+          </div>
+        </template>
+      </section>
+    </template>
+  </component>
 
   <ApprovalPinDialog
     v-model:open="approvalOpen"
@@ -968,6 +1023,8 @@ import {
   ChevronRightIcon,
   ArrowRightIcon,
 } from '~/utils/app-icons'
+import { ShoppingCart as ShoppingCartIcon } from '~/icons'
+import SPageFlow from '~/components/s/SPageFlow.vue'
 import SellScreenNoteBanner from '~/components/receipts/SellScreenNoteBanner.vue'
 import CustomerSuggestions from '~/components/receipts/CustomerSuggestions.vue'
 import SBadge from '~/components/s/SBadge.vue'
@@ -1017,9 +1074,14 @@ import type { ReceiptCreationPrefill } from '~/types/receipt-prefill'
 interface Props {
   modelValue: boolean
   prefill?: ReceiptCreationPrefill | null
+  /** 'page' lays the sale out as a full page with the cart beside it (New sale page). */
+  variant?: 'drawer' | 'page'
+  /** Back link for the page version. */
+  back?: { to: string; label: string }
 }
 
 const props = defineProps<Props>()
+const isPage = computed(() => props.variant === 'page')
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
   'receipt-created': [receipt: any]
@@ -1577,6 +1639,12 @@ async function applyReceiptCreationPrefill(prefill: ReceiptCreationPrefill) {
     receiptForm.value.paymentMethod = defaultPaymentMethod.value
   }
   currentStep.value = 3
+}
+
+/** The product's category name, shown under it in the page's cart. */
+function getSelectedItemFolderName(item: InventoryItem): string {
+  const folderId = (item as { folderId?: string }).folderId
+  return inventoryStore.folders.find((f) => f.id === folderId)?.name ?? ''
 }
 
 function removeSelectedItem(itemId: string) {

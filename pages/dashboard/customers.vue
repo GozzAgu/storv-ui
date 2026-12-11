@@ -221,7 +221,6 @@
         />
       </template>
     </section>
-
     <SMenu
       :open="Boolean(openMenuId && customerForMenu && menuFixedStyle)"
       :style="menuFixedStyle"
@@ -238,6 +237,7 @@
       />
     </SMenu>
 
+    <!-- Customer details: a side drawer (?customer=<id> opens it once, e.g. from search) -->
     <SDialog
       v-model:open="showDetail"
       :title="selectedCustomer?.name || 'Customer'"
@@ -330,7 +330,7 @@
 
         <section class="s-customer__history" aria-labelledby="customer-history-title">
           <h3 id="customer-history-title" class="s-customer__heading">Sales</h3>
-          <SCard flush>
+          <SCard flush class="s-customer__sales">
             <ul class="s-list">
               <li v-for="receipt in selectedCustomerReceipts" :key="receipt.id">
                 <button
@@ -493,7 +493,7 @@ const headerMetrics = computed(() => {
     metrics.push({
       key: 'owed',
       label: 'Owed to you',
-      value: formatCurrency(owed),
+      value: formatCurrency(owed, { wholeNoDecimals: true }),
       tone: owed > 0 ? 'warning' : undefined,
     })
   }
@@ -613,6 +613,7 @@ function toTime(date: unknown) {
 }
 
 function openCustomer(customer: CustomerDirectoryEntry) {
+  openMenuId.value = null
   selectedCustomerId.value = customer.id
   phoneRevealed.value = !isCapacitorNative()
   showDetail.value = true
@@ -633,12 +634,14 @@ function goToReceipt(receipt: Receipt) {
   })
 }
 
-// Deep links (`?customer=<id>`) open that customer's sheet.
+// `?customer=<id>` (a link from search or another page) opens that customer's drawer once
 watch(
-  [() => route.query.customer, isLoading],
-  ([id, loading]) => {
-    if (loading || typeof id !== 'string' || !id) return
-    const customer = customers.value.find((c) => c.id === id)
+  [() => route.query.customer, isLoading, () => customers.value.length],
+  ([id, loading, count]) => {
+    if (loading || typeof id !== 'string') return
+    // Wait for the list before deciding the link is stale
+    if (id && count === 0) return
+    const customer = id ? customers.value.find((c) => c.id === id) : undefined
     if (customer) openCustomer(customer)
     const { customer: _customer, ...query } = route.query
     void router.replace({ query })

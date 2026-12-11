@@ -1,336 +1,338 @@
 <template>
   <div class="ds-root s-c s-page">
-    <SPageHeader title="Returns &amp; write-offs">
-      <template #description>
-        Everything that came back or left stock outside a sale: customer returns waiting for
-        inspection, defective stock going back to suppliers, and a log of every item removed.
-      </template>
-      <template v-if="canView && canLogReturns && storesStore.currentStoreId" #actions>
-        <SButton variant="primary" @click="showLog = true">
-          <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
-          Return to supplier
-        </SButton>
-      </template>
-    </SPageHeader>
+    <template v-if="!isFormPage">
+      <SPageHeader title="Returns &amp; write-offs">
+        <template #description>
+          Everything that came back or left stock outside a sale: customer returns waiting for
+          inspection, defective stock going back to suppliers, and a log of every item removed.
+        </template>
+        <template v-if="canView && canLogReturns && storesStore.currentStoreId" #actions>
+          <SButton variant="primary" @click="showLog = true">
+            <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
+            Return to supplier
+          </SButton>
+        </template>
+      </SPageHeader>
 
-    <SCard v-if="!canView">
-      <SEmptyState
-        title="You don't have access to returns"
-        description="Ask the account owner to give you access to products."
-      >
-        <template #icon><Lock :size="24" :stroke-width="1.75" /></template>
-      </SEmptyState>
-    </SCard>
+      <SCard v-if="!canView">
+        <SEmptyState
+          title="You don't have access to returns"
+          description="Ask the account owner to give you access to products."
+        >
+          <template #icon><Lock :size="24" :stroke-width="1.75" /></template>
+        </SEmptyState>
+      </SCard>
 
-    <SCard v-else-if="!listPending && !storesStore.currentStoreId && !store.loading">
-      <SEmptyState
-        title="Choose a branch"
-        description="Returns are kept per branch. Pick one from the branch switcher."
-      >
-        <template #icon><Store :size="24" :stroke-width="1.75" /></template>
-      </SEmptyState>
-    </SCard>
-    <template v-else>
-      <STabs v-model="pageTab" :tabs="pageTabs" label="Returns sections" class="s-sr-page-tabs" />
+      <SCard v-else-if="!listPending && !storesStore.currentStoreId && !store.loading">
+        <SEmptyState
+          title="Choose a branch"
+          description="Returns are kept per branch. Pick one from the branch switcher."
+        >
+          <template #icon><Store :size="24" :stroke-width="1.75" /></template>
+        </SEmptyState>
+      </SCard>
+      <template v-else>
+        <STabs v-model="pageTab" :tabs="pageTabs" label="Returns sections" class="s-sr-page-tabs" />
 
-      <template v-if="pageTab === 'returns'">
-        <SCard v-if="listPending" flush aria-busy="true">
-          <ul class="s-list" aria-label="Loading returns">
-            <li v-for="i in 5" :key="i" class="s-list__item" aria-hidden="true">
-              <div class="s-list__main">
-                <SSkeleton width="40%" height="14px" />
-                <SSkeleton width="25%" height="12px" />
-              </div>
-              <SSkeleton width="72px" height="14px" />
-            </li>
-          </ul>
-        </SCard>
+        <template v-if="pageTab === 'returns'">
+          <SCard v-if="listPending" flush aria-busy="true">
+            <ul class="s-list" aria-label="Loading returns">
+              <li v-for="i in 5" :key="i" class="s-list__item" aria-hidden="true">
+                <div class="s-list__main">
+                  <SSkeleton width="40%" height="14px" />
+                  <SSkeleton width="25%" height="12px" />
+                </div>
+                <SSkeleton width="72px" height="14px" />
+              </li>
+            </ul>
+          </SCard>
 
-        <SCard v-else-if="store.error">
-          <SEmptyState title="Couldn't load returns" :description="store.error">
-            <template #icon><TriangleAlert :size="24" :stroke-width="1.75" /></template>
-            <template #actions>
-              <SButton @click="store.fetchReturns(true)">Try again</SButton>
-            </template>
-          </SEmptyState>
-        </SCard>
-
-        <template v-else-if="store.returns.length === 0">
-          <InspectionHoldsTable
-            v-if="holdsStore.open.length"
-            :holds="holdsStore.open"
-            :can-manage="canManage"
-            :can-write-off="canWriteOff"
-            :can-return-to-supplier="planHasSupplierReturns"
-            :restocking-id="restockingId"
-            :error="inspectError"
-            @restock="restock"
-            @to-supplier="openHoldToSupplier"
-            @write-off="(hold) => openWriteOff({ hold })"
-          />
-          <PlanGate
-            v-if="!planHasSupplierReturns"
-            feature="supplier_returns"
-            description="Log stock that arrived defective, take it out of stock, and track each claim until the supplier refunds, credits or replaces it."
-          />
-          <SCard v-else>
-            <SEmptyState
-              title="No returns yet"
-              description="When stock arrives defective, log it here or from the item in Inventory. It's taken out of stock and tracked until the supplier settles it."
-            >
-              <template #icon><PackageX :size="24" :stroke-width="1.75" /></template>
-              <template v-if="canManage" #actions>
-                <SButton variant="primary" @click="showLog = true">
-                  <template #leading
-                    ><Plus :size="16" :stroke-width="2" aria-hidden="true"
-                  /></template>
-                  Return to supplier
-                </SButton>
+          <SCard v-else-if="store.error">
+            <SEmptyState title="Couldn't load returns" :description="store.error">
+              <template #icon><TriangleAlert :size="24" :stroke-width="1.75" /></template>
+              <template #actions>
+                <SButton @click="store.fetchReturns(true)">Try again</SButton>
               </template>
             </SEmptyState>
           </SCard>
-        </template>
 
-        <template v-else>
-          <dl class="s-metrics" aria-label="Returns summary">
-            <div v-for="metric in metrics" :key="metric.key" class="s-metrics__item">
-              <dt class="s-metrics__label">{{ metric.label }}</dt>
-              <dd
-                class="s-metrics__value"
-                :class="metric.tone && `s-metrics__value--${metric.tone}`"
-              >
-                {{ metric.value }}
-              </dd>
-            </div>
-          </dl>
-
-          <InspectionHoldsTable
-            v-if="holdsStore.open.length"
-            :holds="holdsStore.open"
-            :can-manage="canManage"
-            :can-write-off="canWriteOff"
-            :can-return-to-supplier="planHasSupplierReturns"
-            :restocking-id="restockingId"
-            :error="inspectError"
-            @restock="restock"
-            @to-supplier="openHoldToSupplier"
-            @write-off="(hold) => openWriteOff({ hold })"
-          />
-
-          <section class="s-table-card s-dept-table" aria-labelledby="sr-table-title">
-            <div class="s-table-card__head">
-              <h2 id="sr-table-title" class="s-sr-section-title">Supplier returns</h2>
-              <p v-if="!planHasSupplierReturns" class="s-callout">
-                Your plan doesn't include logging new supplier returns. You can still send, settle
-                and restock the ones already here.
-                <NuxtLink v-if="userStore.isSuperAdmin" :to="dashPath('/settings?upgrade=1')"
-                  >View plans</NuxtLink
-                >
-              </p>
-              <STabs v-model="activeTab" :tabs="tabs" label="Supplier return views" />
-              <div class="s-toolbar">
-                <SSearch
-                  v-model="searchQuery"
-                  class="s-toolbar__search"
-                  placeholder="Search returns"
-                  label="Search by item, serial number, supplier or fault"
-                />
-                <div v-if="supplierOptions.length > 2" class="s-toolbar__filter">
-                  <SSelect
-                    v-model="supplierFilter"
-                    :options="supplierOptions"
-                    aria-label="Supplier"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <SCard v-if="filteredReturns.length === 0">
+          <template v-else-if="store.returns.length === 0">
+            <InspectionHoldsTable
+              v-if="holdsStore.open.length"
+              :holds="holdsStore.open"
+              :can-manage="canManage"
+              :can-write-off="canWriteOff"
+              :can-return-to-supplier="planHasSupplierReturns"
+              :restocking-id="restockingId"
+              :error="inspectError"
+              @restock="restock"
+              @to-supplier="openHoldToSupplier"
+              @write-off="(hold) => openWriteOff({ hold })"
+            />
+            <PlanGate
+              v-if="!planHasSupplierReturns"
+              feature="supplier_returns"
+              description="Log stock that arrived defective, take it out of stock, and track each claim until the supplier refunds, credits or replaces it."
+            />
+            <SCard v-else>
               <SEmptyState
-                title="No returns found"
-                description="Try another item, serial number or supplier, or switch tabs."
+                title="No returns yet"
+                description="When stock arrives defective, log it here or from the item in Inventory. It's taken out of stock and tracked until the supplier settles it."
               >
-                <template #icon><SearchX :size="24" :stroke-width="1.75" /></template>
-                <template #actions>
-                  <SButton @click="clearFilters">Clear filters</SButton>
+                <template #icon><PackageX :size="24" :stroke-width="1.75" /></template>
+                <template v-if="canManage" #actions>
+                  <SButton variant="primary" @click="showLog = true">
+                    <template #leading
+                      ><Plus :size="16" :stroke-width="2" aria-hidden="true"
+                    /></template>
+                    Return to supplier
+                  </SButton>
                 </template>
               </SEmptyState>
             </SCard>
+          </template>
 
-            <template v-else>
-              <!-- Phone -->
-              <SCard flush class="s-only-sm">
-                <ul class="s-list">
-                  <li v-for="row in filteredReturns" :key="row.id">
-                    <button
-                      type="button"
-                      class="s-list__item s-list__item--interactive"
-                      @click="openDetail(row)"
-                    >
-                      <span class="s-list__main">
-                        <span class="s-list__primary">{{ row.item.name }}</span>
-                        <span class="s-list__secondary">
-                          {{ row.supplierName || 'Supplier not set' }} ·
-                          {{ row.defect || 'Faulty' }}
-                        </span>
-                      </span>
-                      <span class="s-list__end">
-                        <span
-                          class="s-list__value"
-                          :class="{ 's-amount--void': row.status === 'rejected' }"
-                          >{{ moneyOrDash(row.costValue) }}</span
-                        >
-                        <SBadge :tone="STATUS_TONES[row.status]" size="sm" dot>
-                          {{ SUPPLIER_RETURN_STATUS_LABELS[row.status] }}
-                        </SBadge>
-                      </span>
-                    </button>
-                  </li>
-                </ul>
+          <template v-else>
+            <dl class="s-metrics" aria-label="Returns summary">
+              <div v-for="metric in metrics" :key="metric.key" class="s-metrics__item">
+                <dt class="s-metrics__label">{{ metric.label }}</dt>
+                <dd
+                  class="s-metrics__value"
+                  :class="metric.tone && `s-metrics__value--${metric.tone}`"
+                >
+                  {{ metric.value }}
+                </dd>
+              </div>
+            </dl>
+
+            <InspectionHoldsTable
+              v-if="holdsStore.open.length"
+              :holds="holdsStore.open"
+              :can-manage="canManage"
+              :can-write-off="canWriteOff"
+              :can-return-to-supplier="planHasSupplierReturns"
+              :restocking-id="restockingId"
+              :error="inspectError"
+              @restock="restock"
+              @to-supplier="openHoldToSupplier"
+              @write-off="(hold) => openWriteOff({ hold })"
+            />
+
+            <section class="s-table-card s-dept-table" aria-labelledby="sr-table-title">
+              <div class="s-table-card__head">
+                <h2 id="sr-table-title" class="s-sr-section-title">Supplier returns</h2>
+                <p v-if="!planHasSupplierReturns" class="s-callout">
+                  Your plan doesn't include logging new supplier returns. You can still send, settle
+                  and restock the ones already here.
+                  <NuxtLink v-if="userStore.isSuperAdmin" :to="dashPath('/settings?upgrade=1')"
+                    >View plans</NuxtLink
+                  >
+                </p>
+                <STabs v-model="activeTab" :tabs="tabs" label="Supplier return views" />
+                <div class="s-toolbar">
+                  <SSearch
+                    v-model="searchQuery"
+                    class="s-toolbar__search"
+                    placeholder="Search returns"
+                    label="Search by item, serial number, supplier or fault"
+                  />
+                  <div v-if="supplierOptions.length > 2" class="s-toolbar__filter">
+                    <SSelect
+                      v-model="supplierFilter"
+                      :options="supplierOptions"
+                      aria-label="Supplier"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <SCard v-if="filteredReturns.length === 0">
+                <SEmptyState
+                  title="No returns found"
+                  description="Try another item, serial number or supplier, or switch tabs."
+                >
+                  <template #icon><SearchX :size="24" :stroke-width="1.75" /></template>
+                  <template #actions>
+                    <SButton @click="clearFilters">Clear filters</SButton>
+                  </template>
+                </SEmptyState>
               </SCard>
 
-              <!-- Tablet and desktop -->
-              <div class="s-table-wrap s-hide-sm">
-                <table class="s-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Item</th>
-                      <th scope="col" class="s-hide-md">Fault</th>
-                      <th scope="col">Supplier</th>
-                      <th scope="col" class="s-hide-lg">Returned on</th>
-                      <th scope="col" class="s-table__num">Cost</th>
-                      <th scope="col">Status</th>
-                      <th scope="col"><span class="ds-sr-only">Actions</span></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr v-for="row in filteredReturns" :key="row.id">
-                      <td>
-                        <div class="s-team__cell">
-                          <span class="s-dept-table__mark" aria-hidden="true">
-                            {{ nameInitials(row.item.name) }}
-                          </span>
-                          <span class="s-team__cell-text">
-                            <button
-                              type="button"
-                              class="s-table__primary s-lead__link s-sr-row-link"
-                              @click="openDetail(row)"
-                            >
-                              {{ row.item.name }}
-                            </button>
-                            <span class="s-table__secondary">{{ itemLine(row) }}</span>
-                          </span>
-                        </div>
-                      </td>
-                      <td class="s-hide-md">
-                        <span class="s-dept-table__type">{{ row.defect || 'Faulty' }}</span>
-                      </td>
-                      <td>
-                        <span class="s-table__primary">{{ row.supplierName || EMPTY_CELL }}</span>
-                        <span v-if="row.supplierReference" class="s-table__secondary">{{
-                          row.supplierReference
-                        }}</span>
-                      </td>
-                      <td
-                        class="s-hide-lg s-table__nowrap s-table__muted"
-                        :title="formatSaleWhen(row.createdAt).title"
+              <template v-else>
+                <!-- Phone -->
+                <SCard flush class="s-only-sm">
+                  <ul class="s-list">
+                    <li v-for="row in filteredReturns" :key="row.id">
+                      <button
+                        type="button"
+                        class="s-list__item s-list__item--interactive"
+                        @click="openDetail(row)"
                       >
-                        {{ formatSaleWhen(row.createdAt).label }}
-                      </td>
-                      <td
-                        class="s-table__num s-dept-table__money"
-                        :class="{ 's-amount--void': row.status === 'rejected' }"
-                        :title="row.status === 'rejected' ? 'Rejected: not counted' : undefined"
-                      >
-                        {{ moneyOrDash(row.costValue) }}
-                      </td>
-                      <td>
-                        <SBadge :tone="STATUS_TONES[row.status]" size="sm" dot>
-                          {{ statusText(row) }}
-                        </SBadge>
-                      </td>
-                      <td class="s-table__nowrap s-sr-actions">
-                        <SButton
-                          v-if="canManage && row.status === 'ready'"
-                          variant="secondary"
-                          size="sm"
-                          @click="openSend(row)"
-                        >
-                          Send to supplier
-                        </SButton>
-                        <SButton
-                          v-else-if="canManage && row.status === 'with_supplier'"
-                          variant="secondary"
-                          size="sm"
-                          @click="openResolve(row)"
-                        >
-                          Resolve
-                        </SButton>
-                        <SButton
-                          v-else-if="canManage && awaitingRestock(row)"
-                          variant="secondary"
-                          size="sm"
-                          @click="openRestock(row)"
-                        >
-                          Put back in stock
-                        </SButton>
-                        <SButton
-                          v-else-if="canWriteOff && row.status === 'rejected' && !row.writeOffId"
-                          variant="secondary"
-                          size="sm"
-                          @click="openWriteOff({ supplierReturn: row })"
-                        >
-                          Write off
-                        </SButton>
-                        <SButton v-else variant="ghost" size="sm" @click="openDetail(row)">
-                          View
-                        </SButton>
-                      </td>
-                    </tr>
-                  </tbody>
-                  <!-- What everything matching the filters adds up to -->
-                  <tfoot class="s-table__totals">
-                    <tr>
-                      <td>
-                        <span class="s-table__totals-label">
-                          {{ filteredReturnTotals.count }}
-                          {{ filteredReturnTotals.count === 1 ? 'return' : 'returns' }}
+                        <span class="s-list__main">
+                          <span class="s-list__primary">{{ row.item.name }}</span>
+                          <span class="s-list__secondary">
+                            {{ row.supplierName || 'Supplier not set' }} ·
+                            {{ row.defect || 'Faulty' }}
+                          </span>
                         </span>
-                      </td>
-                      <td class="s-hide-md" />
-                      <td>
-                        <span
-                          v-if="filteredReturnTotals.rejected !== null"
-                          class="s-table__totals-note"
-                        >
-                          {{ formatCurrency(filteredReturnTotals.rejected) }} rejected
+                        <span class="s-list__end">
+                          <span
+                            class="s-list__value"
+                            :class="{ 's-amount--void': row.status === 'rejected' }"
+                            >{{ moneyOrDash(row.costValue) }}</span
+                          >
+                          <SBadge :tone="STATUS_TONES[row.status]" size="sm" dot>
+                            {{ SUPPLIER_RETURN_STATUS_LABELS[row.status] }}
+                          </SBadge>
                         </span>
-                      </td>
-                      <td class="s-hide-lg" />
-                      <td class="s-table__num s-dept-table__money">
-                        <span class="s-table__totals-value">{{
-                          moneyOrDash(filteredReturnTotals.cost)
-                        }}</span>
-                      </td>
-                      <td />
-                      <td />
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            </template>
-          </section>
+                      </button>
+                    </li>
+                  </ul>
+                </SCard>
+
+                <!-- Tablet and desktop -->
+                <div class="s-table-wrap s-hide-sm">
+                  <table class="s-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Item</th>
+                        <th scope="col" class="s-hide-md">Fault</th>
+                        <th scope="col">Supplier</th>
+                        <th scope="col" class="s-hide-lg">Returned on</th>
+                        <th scope="col" class="s-table__num">Cost</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="ds-sr-only">Actions</span></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr v-for="row in filteredReturns" :key="row.id">
+                        <td>
+                          <div class="s-team__cell">
+                            <span class="s-dept-table__mark" aria-hidden="true">
+                              {{ nameInitials(row.item.name) }}
+                            </span>
+                            <span class="s-team__cell-text">
+                              <button
+                                type="button"
+                                class="s-table__primary s-lead__link s-sr-row-link"
+                                @click="openDetail(row)"
+                              >
+                                {{ row.item.name }}
+                              </button>
+                              <span class="s-table__secondary">{{ itemLine(row) }}</span>
+                            </span>
+                          </div>
+                        </td>
+                        <td class="s-hide-md">
+                          <span class="s-dept-table__type">{{ row.defect || 'Faulty' }}</span>
+                        </td>
+                        <td>
+                          <span class="s-table__primary">{{ row.supplierName || EMPTY_CELL }}</span>
+                          <span v-if="row.supplierReference" class="s-table__secondary">{{
+                            row.supplierReference
+                          }}</span>
+                        </td>
+                        <td
+                          class="s-hide-lg s-table__nowrap s-table__muted"
+                          :title="formatSaleWhen(row.createdAt).title"
+                        >
+                          {{ formatSaleWhen(row.createdAt).label }}
+                        </td>
+                        <td
+                          class="s-table__num s-dept-table__money"
+                          :class="{ 's-amount--void': row.status === 'rejected' }"
+                          :title="row.status === 'rejected' ? 'Rejected: not counted' : undefined"
+                        >
+                          {{ moneyOrDash(row.costValue) }}
+                        </td>
+                        <td>
+                          <SBadge :tone="STATUS_TONES[row.status]" size="sm" dot>
+                            {{ statusText(row) }}
+                          </SBadge>
+                        </td>
+                        <td class="s-table__nowrap s-sr-actions">
+                          <SButton
+                            v-if="canManage && row.status === 'ready'"
+                            variant="secondary"
+                            size="sm"
+                            @click="openSend(row)"
+                          >
+                            Send to supplier
+                          </SButton>
+                          <SButton
+                            v-else-if="canManage && row.status === 'with_supplier'"
+                            variant="secondary"
+                            size="sm"
+                            @click="openResolve(row)"
+                          >
+                            Resolve
+                          </SButton>
+                          <SButton
+                            v-else-if="canManage && awaitingRestock(row)"
+                            variant="secondary"
+                            size="sm"
+                            @click="openRestock(row)"
+                          >
+                            Put back in stock
+                          </SButton>
+                          <SButton
+                            v-else-if="canWriteOff && row.status === 'rejected' && !row.writeOffId"
+                            variant="secondary"
+                            size="sm"
+                            @click="openWriteOff({ supplierReturn: row })"
+                          >
+                            Write off
+                          </SButton>
+                          <SButton v-else variant="ghost" size="sm" @click="openDetail(row)">
+                            View
+                          </SButton>
+                        </td>
+                      </tr>
+                    </tbody>
+                    <!-- What everything matching the filters adds up to -->
+                    <tfoot class="s-table__totals">
+                      <tr>
+                        <td>
+                          <span class="s-table__totals-label">
+                            {{ filteredReturnTotals.count }}
+                            {{ filteredReturnTotals.count === 1 ? 'return' : 'returns' }}
+                          </span>
+                        </td>
+                        <td class="s-hide-md" />
+                        <td>
+                          <span
+                            v-if="filteredReturnTotals.rejected !== null"
+                            class="s-table__totals-note"
+                          >
+                            {{ formatCurrency(filteredReturnTotals.rejected) }} rejected
+                          </span>
+                        </td>
+                        <td class="s-hide-lg" />
+                        <td class="s-table__num s-dept-table__money">
+                          <span class="s-table__totals-value">{{
+                            moneyOrDash(filteredReturnTotals.cost)
+                          }}</span>
+                        </td>
+                        <td />
+                        <td />
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </template>
+            </section>
+          </template>
         </template>
+
+        <StockOutLog
+          v-else
+          :can-restore="can('products', 'create') && planHasStockOutHistory"
+          :full-history="planHasStockOutHistory"
+        />
       </template>
 
-      <StockOutLog
-        v-else
-        :can-restore="can('products', 'create') && planHasStockOutHistory"
-        :full-history="planHasStockOutHistory"
-      />
+      <!-- Detail -->
     </template>
-
-    <!-- Detail -->
     <SDialog
       v-model:open="showDetail"
       placement="right"
@@ -648,7 +650,12 @@
       </template>
     </SDialog>
 
-    <ReturnToSupplierDialog v-model:open="showLog" @logged="activeTab = 'open'" />
+    <ReturnToSupplierDialog
+      v-model:open="showLog"
+      :variant="isFormPage ? 'page' : 'drawer'"
+      :back="{ to: formPageBack, label: 'Returns & write-offs' }"
+      @logged="activeTab = 'open'"
+    />
     <WriteOffDialog
       v-model:open="showWriteOff"
       :hold="writeOffHold"
@@ -731,6 +738,8 @@ const planHasSupplierReturns = computed(() => canUsePlanFeature('supplier_return
 const planHasStockOutHistory = computed(() => canUsePlanFeature('stock_out_history'))
 const canLogReturns = computed(() => canManage.value && planHasSupplierReturns.value)
 const showLog = ref(false)
+/** Desktop shows the new-entry form as a full page (?view=new). */
+const { isPage: isFormPage, back: formPageBack } = useRoutedFormPage(showLog)
 
 // ── Page tabs: Returns (inspect + supplier returns) and Stock out log ──
 const pageRoute = useRoute()
@@ -821,7 +830,7 @@ const metrics = computed(() => {
     {
       key: 'atRisk',
       label: 'Cost awaiting settlement',
-      value: formatCurrency(sumCost('ready') + sumCost('with_supplier')),
+      value: formatCurrency(sumCost('ready') + sumCost('with_supplier'), { wholeNoDecimals: true }),
     },
     {
       key: 'stock',
@@ -842,7 +851,7 @@ const metrics = computed(() => {
     {
       key: 'lost',
       label: 'Rejected claims',
-      value: formatCurrency(sumCost('rejected')),
+      value: formatCurrency(sumCost('rejected'), { wholeNoDecimals: true }),
       tone: rejected.length > 0 ? ('error' as const) : undefined,
     },
   ]

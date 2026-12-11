@@ -1,195 +1,211 @@
 <template>
   <div class="ds-root s-c s-page">
-    <SPageHeader
-      :title="lead?.customerName || 'Sales lead'"
-      :back="{ to: dashPath('/leads'), label: 'Sales leads' }"
-    >
-      <template #eyebrow>
-        <nav class="s-breadcrumb" aria-label="Breadcrumb">
-          <NuxtLink :to="dashPath('/leads')" class="s-breadcrumb__link">Sales leads</NuxtLink>
-          <template v-if="lead">
-            <ChevronRight
-              class="s-breadcrumb__sep"
-              :size="14"
-              :stroke-width="2"
-              aria-hidden="true"
-            />
-            <span>{{ lead.customerName }}</span>
-          </template>
-        </nav>
-      </template>
-      <template v-if="lead" #description>
-        <span class="s-lead__summary">
-          <SBadge :tone="leadStatusTone(lead.status)" size="sm">
-            {{ SALES_LEAD_STATUS_LABELS[lead.status] }}
-          </SBadge>
-          <span>{{ lead.productName }}</span>
-          <span v-if="lead.estimatedValue && lead.estimatedValue > 0">
-            · Possible value {{ formatCurrency(lead.estimatedValue) }}
-          </span>
-        </span>
-      </template>
-      <template v-if="lead && canAccessLeads" #actions>
-        <SButton v-if="canDeleteLead" variant="ghost" @click="showDeleteConfirm = true">
-          <template #leading><Trash2 :size="16" :stroke-width="2" aria-hidden="true" /></template>
-          Delete
-        </SButton>
-        <SButton v-if="isOpenLead" variant="secondary" @click="showEditModal = true">
-          <template #leading><Pencil :size="16" :stroke-width="2" aria-hidden="true" /></template>
-          Edit
-        </SButton>
-        <SButton v-if="isOpenLead" @click="openConvertModal(lead)">
-          <template #leading><Receipt :size="16" :stroke-width="2" aria-hidden="true" /></template>
-          Create sale
-        </SButton>
-      </template>
-    </SPageHeader>
-
-    <PlanGate
-      v-if="!canAccessLeadsPlan"
-      feature="sales_leads"
-      description="Track interested customers, follow up, and turn them into sales."
-    />
-
-    <SCard v-else-if="!canAccessLeads">
-      <SEmptyState
-        title="You don't have access to sales leads"
-        description="Ask your store owner to give you access."
+    <template v-if="!isEditLeadPage">
+      <SPageHeader
+        :title="lead?.customerName || 'Sales lead'"
+        :back="{ to: dashPath('/leads'), label: 'Sales leads' }"
       >
-        <template #icon><Lock :size="24" :stroke-width="1.75" aria-hidden="true" /></template>
-      </SEmptyState>
-    </SCard>
-
-    <div v-else-if="salesLeadsStore.detailLoading && !lead" class="s-lead__layout" aria-busy="true">
-      <SCard>
-        <div class="s-form">
-          <SSkeleton width="40%" height="20px" />
-          <SSkeleton width="70%" height="16px" />
-          <SSkeleton width="55%" height="16px" />
-        </div>
-      </SCard>
-      <SCard>
-        <SSkeleton width="50%" height="16px" />
-      </SCard>
-    </div>
-
-    <SCard v-else-if="!lead">
-      <SEmptyState
-        title="Lead not found"
-        :description="salesLeadsStore.error || 'It may have been deleted.'"
-      >
-        <template #icon><SearchX :size="24" :stroke-width="1.75" aria-hidden="true" /></template>
-        <template #actions>
-          <SButton variant="secondary" :to="dashPath('/leads')">Back to leads</SButton>
+        <template #eyebrow>
+          <nav class="s-breadcrumb" aria-label="Breadcrumb">
+            <NuxtLink :to="dashPath('/leads')" class="s-breadcrumb__link">Sales leads</NuxtLink>
+            <template v-if="lead">
+              <ChevronRight
+                class="s-breadcrumb__sep"
+                :size="14"
+                :stroke-width="2"
+                aria-hidden="true"
+              />
+              <span>{{ lead.customerName }}</span>
+            </template>
+          </nav>
         </template>
-      </SEmptyState>
-    </SCard>
+        <template v-if="lead" #description>
+          <span class="s-lead__summary">
+            <SBadge :tone="leadStatusTone(lead.status)" size="sm">
+              {{ SALES_LEAD_STATUS_LABELS[lead.status] }}
+            </SBadge>
+            <span>{{ lead.productName }}</span>
+            <span v-if="lead.estimatedValue && lead.estimatedValue > 0">
+              · Possible value {{ formatCurrency(lead.estimatedValue) }}
+            </span>
+          </span>
+        </template>
+        <template v-if="lead && canAccessLeads" #actions>
+          <SButton v-if="canDeleteLead" variant="ghost" @click="showDeleteConfirm = true">
+            <template #leading><Trash2 :size="16" :stroke-width="2" aria-hidden="true" /></template>
+            Delete
+          </SButton>
+          <SButton v-if="isOpenLead" variant="secondary" @click="showEditModal = true">
+            <template #leading><Pencil :size="16" :stroke-width="2" aria-hidden="true" /></template>
+            Edit
+          </SButton>
+          <SButton v-if="isOpenLead" @click="openConvertModal(lead)">
+            <template #leading
+              ><Receipt :size="16" :stroke-width="2" aria-hidden="true"
+            /></template>
+            Create sale
+          </SButton>
+        </template>
+      </SPageHeader>
 
-    <div v-else class="s-lead__layout">
-      <div class="s-lead__main">
-        <SCard title="Details">
-          <dl class="s-lead__facts">
-            <div>
-              <dt>Customer</dt>
-              <dd>
-                <span class="s-lead__fact-primary">{{ lead.customerName }}</span>
-                <a v-if="lead.customerPhone" :href="`tel:${lead.customerPhone}`" class="s-link">
-                  {{ lead.customerPhone }}
-                </a>
-                <a v-if="lead.customerEmail" :href="`mailto:${lead.customerEmail}`" class="s-link">
-                  {{ lead.customerEmail }}
-                </a>
-              </dd>
-            </div>
-            <div>
-              <dt>Source</dt>
-              <dd>{{ SALES_LEAD_SOURCE_LABELS[lead.source] }}</dd>
-            </div>
-            <div v-if="lead.status === 'won'">
-              <dt>Sale</dt>
-              <dd>
-                <NuxtLink
-                  v-if="lead.receiptId"
-                  :to="dashPath(`/receipts?highlight=${encodeURIComponent(lead.receiptId)}`)"
-                  class="s-link"
-                >
-                  View receipt
-                </NuxtLink>
-                <span v-if="lead.wonRevenue">{{ formatCurrency(lead.wonRevenue) }}</span>
-              </dd>
-            </div>
-            <div v-if="lead.status === 'lost' && lead.lostReason">
-              <dt>Reason lost</dt>
-              <dd>{{ lead.lostReason }}</dd>
-            </div>
-          </dl>
-        </SCard>
+      <PlanGate
+        v-if="!canAccessLeadsPlan"
+        feature="sales_leads"
+        description="Track interested customers, follow up, and turn them into sales."
+      />
 
-        <SCard title="Follow-up">
+      <SCard v-else-if="!canAccessLeads">
+        <SEmptyState
+          title="You don't have access to sales leads"
+          description="Ask your store owner to give you access."
+        >
+          <template #icon><Lock :size="24" :stroke-width="1.75" aria-hidden="true" /></template>
+        </SEmptyState>
+      </SCard>
+
+      <div
+        v-else-if="salesLeadsStore.detailLoading && !lead"
+        class="s-lead__layout"
+        aria-busy="true"
+      >
+        <SCard>
           <div class="s-form">
-            <div class="s-lead__controls">
-              <SSelect
-                v-if="isOpenLead"
-                :model-value="selectedStatus"
-                label="Status"
-                :options="openStatusOptions"
-                :disabled="statusSaving"
-                @update:model-value="onWebStatusChange"
-              />
-              <SSelect
-                :model-value="assignedToSelection"
-                label="Assigned to"
-                :options="assigneeOptions"
-                :disabled="assignSaving"
-                @update:model-value="onWebAssignChange"
-              />
-            </div>
-            <div v-if="isOpenLead">
-              <SButton variant="secondary" :disabled="statusSaving" @click="showLostModal = true">
-                Mark as lost
-              </SButton>
-            </div>
+            <SSkeleton width="40%" height="20px" />
+            <SSkeleton width="70%" height="16px" />
+            <SSkeleton width="55%" height="16px" />
           </div>
         </SCard>
-
-        <SCard title="Notes">
-          <form class="s-form" @submit.prevent="saveNote">
-            <p v-if="lead.notes" class="s-lead__note">{{ lead.notes }}</p>
-            <STextarea
-              v-model="noteDraft"
-              label="Add a note"
-              :rows="3"
-              :maxlength="500"
-              placeholder="What did you talk about? When should you follow up?"
-            />
-            <div class="s-lead__form-end">
-              <SButton
-                variant="primary"
-                type="submit"
-                :loading="noteSaving"
-                :disabled="!noteDraft.trim()"
-              >
-                Save note
-              </SButton>
-            </div>
-          </form>
+        <SCard>
+          <SSkeleton width="50%" height="16px" />
         </SCard>
       </div>
 
-      <SCard title="Activity" flush>
-        <ul v-if="salesLeadsStore.events.length" class="s-list">
-          <li v-for="event in salesLeadsStore.events" :key="event.id" class="s-list__item">
-            <div class="s-list__main">
-              <span class="s-lead__event">{{ event.description }}</span>
-              <span class="s-list__secondary">{{ formatWhen(event.createdAt) }}</span>
-            </div>
-          </li>
-        </ul>
-        <p v-else class="s-lead__empty">No activity yet.</p>
+      <SCard v-else-if="!lead">
+        <SEmptyState
+          title="Lead not found"
+          :description="salesLeadsStore.error || 'It may have been deleted.'"
+        >
+          <template #icon><SearchX :size="24" :stroke-width="1.75" aria-hidden="true" /></template>
+          <template #actions>
+            <SButton variant="secondary" :to="dashPath('/leads')">Back to leads</SButton>
+          </template>
+        </SEmptyState>
       </SCard>
-    </div>
 
-    <EditLeadModal v-model="showEditModal" :lead="lead" />
+      <div v-else class="s-lead__layout">
+        <div class="s-lead__main">
+          <SCard title="Details">
+            <dl class="s-lead__facts">
+              <div>
+                <dt>Customer</dt>
+                <dd>
+                  <span class="s-lead__fact-primary">{{ lead.customerName }}</span>
+                  <a v-if="lead.customerPhone" :href="`tel:${lead.customerPhone}`" class="s-link">
+                    {{ lead.customerPhone }}
+                  </a>
+                  <a
+                    v-if="lead.customerEmail"
+                    :href="`mailto:${lead.customerEmail}`"
+                    class="s-link"
+                  >
+                    {{ lead.customerEmail }}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt>Source</dt>
+                <dd>{{ SALES_LEAD_SOURCE_LABELS[lead.source] }}</dd>
+              </div>
+              <div v-if="lead.status === 'won'">
+                <dt>Sale</dt>
+                <dd>
+                  <NuxtLink
+                    v-if="lead.receiptId"
+                    :to="dashPath(`/receipts?highlight=${encodeURIComponent(lead.receiptId)}`)"
+                    class="s-link"
+                  >
+                    View receipt
+                  </NuxtLink>
+                  <span v-if="lead.wonRevenue">{{ formatCurrency(lead.wonRevenue) }}</span>
+                </dd>
+              </div>
+              <div v-if="lead.status === 'lost' && lead.lostReason">
+                <dt>Reason lost</dt>
+                <dd>{{ lead.lostReason }}</dd>
+              </div>
+            </dl>
+          </SCard>
+
+          <SCard title="Follow-up">
+            <div class="s-form">
+              <div class="s-lead__controls">
+                <SSelect
+                  v-if="isOpenLead"
+                  :model-value="selectedStatus"
+                  label="Status"
+                  :options="openStatusOptions"
+                  :disabled="statusSaving"
+                  @update:model-value="onWebStatusChange"
+                />
+                <SSelect
+                  :model-value="assignedToSelection"
+                  label="Assigned to"
+                  :options="assigneeOptions"
+                  :disabled="assignSaving"
+                  @update:model-value="onWebAssignChange"
+                />
+              </div>
+              <div v-if="isOpenLead">
+                <SButton variant="secondary" :disabled="statusSaving" @click="showLostModal = true">
+                  Mark as lost
+                </SButton>
+              </div>
+            </div>
+          </SCard>
+
+          <SCard title="Notes">
+            <form class="s-form" @submit.prevent="saveNote">
+              <p v-if="lead.notes" class="s-lead__note">{{ lead.notes }}</p>
+              <STextarea
+                v-model="noteDraft"
+                label="Add a note"
+                :rows="3"
+                :maxlength="500"
+                placeholder="What did you talk about? When should you follow up?"
+              />
+              <div class="s-lead__form-end">
+                <SButton
+                  variant="primary"
+                  type="submit"
+                  :loading="noteSaving"
+                  :disabled="!noteDraft.trim()"
+                >
+                  Save note
+                </SButton>
+              </div>
+            </form>
+          </SCard>
+        </div>
+
+        <SCard title="Activity" flush>
+          <ul v-if="salesLeadsStore.events.length" class="s-list">
+            <li v-for="event in salesLeadsStore.events" :key="event.id" class="s-list__item">
+              <div class="s-list__main">
+                <span class="s-lead__event">{{ event.description }}</span>
+                <span class="s-list__secondary">{{ formatWhen(event.createdAt) }}</span>
+              </div>
+            </li>
+          </ul>
+          <p v-else class="s-lead__empty">No activity yet.</p>
+        </SCard>
+      </div>
+    </template>
+    <EditLeadModal
+      :variant="isEditLeadPage ? 'page' : 'drawer'"
+      :back="{ to: editLeadBack, label: lead?.customerName || 'Sales lead' }"
+      v-model="showEditModal"
+      :lead="lead"
+    />
 
     <CreateReceiptModal
       v-model="showReceiptModal"
@@ -314,6 +330,9 @@ const deleteSaving = ref(false)
 const showLostModal = ref(false)
 const showDeleteConfirm = ref(false)
 const showEditModal = ref(false)
+const { isPage: isEditLeadPage, back: editLeadBack } = useRoutedFormPage(showEditModal, 'edit', {
+  fromUrl: false,
+})
 const lostReason = ref('')
 
 watch(

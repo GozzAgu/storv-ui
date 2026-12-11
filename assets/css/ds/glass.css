@@ -92,6 +92,18 @@ html:has(.s-shell.ds-root) body,
   backdrop-filter: blur(3px);
 }
 
+/* The phone side menu dims the page with a matte frost: blur first, then a soft wash so the
+   page stays recognisable without looking glossy. */
+.s-shell__scrim {
+  background: rgb(18 18 20 / 0.28);
+  -webkit-backdrop-filter: blur(18px) saturate(0.8);
+  backdrop-filter: blur(18px) saturate(0.8);
+}
+
+html.dark .s-shell__scrim {
+  background: rgb(0 0 0 / 0.38);
+}
+
 /* Phones keep a solid top bar (a blurred one samples the web view edge under the status bar). */
 @media (min-width: 640px) {
   .s-topbar {
@@ -121,5 +133,11 @@ html:has(.s-shell.ds-root) body,
     --s-overlay-bg: var(--s-surface);
     --s-glass-frost: none;
     --s-glass-frost-heavy: none;
+  }
+
+  .s-shell__scrim {
+    background: var(--s-scrim);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

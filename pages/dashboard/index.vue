@@ -131,16 +131,16 @@
           <SStat
             v-if="canViewFinancials"
             label="This month"
-            :value="formatCurrency(monthSales)"
+            :value="formatCurrency(monthSales, { wholeNoDecimals: true })"
             :delta="revenueDelta"
-            :hint="`${formatCurrency(totalRevenue)} all time`"
+            :hint="`${formatCurrency(totalRevenue, { wholeNoDecimals: true })} all time`"
             to="/dashboard/analytics"
           >
             <template #icon><Banknote :size="16" :stroke-width="2" /></template>
           </SStat>
           <SStat
             label="Outstanding"
-            :value="formatCurrency(outstandingBalanceTotal)"
+            :value="formatCurrency(outstandingBalanceTotal, { wholeNoDecimals: true })"
             :hint="`${outstandingCount} open balance${outstandingCount === 1 ? '' : 's'}`"
             :tone="outstandingCount > 0 ? 'warning' : undefined"
             to="/dashboard/receipts?tab=outstanding"

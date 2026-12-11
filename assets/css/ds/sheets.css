@@ -1832,3 +1832,180 @@
 .s-new-sale__total-row--grand dd {
   font: var(--s-text-heading);
 }
+
+/* ── Add subcategories: one card per new subcategory ─────────────────── */
+.s-subcat-rows__hint {
+  margin: 0;
+  color: var(--s-text-2);
+  font: var(--s-text-small);
+}
+
+.s-subcat-rows {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s-subcat-row {
+  --s-field-bg: var(--s-raised);
+  --s-field-bg-hover: var(--s-raised);
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  border-radius: 14px;
+  background: var(--s-fill);
+}
+
+.s-subcat-row__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+}
+
+.s-subcat-row__num {
+  color: var(--s-text-2);
+  font: var(--s-text-small);
+  font-weight: 600;
+}
+
+.s-subcat-row__top .s-icon-btn {
+  margin-right: -6px;
+  color: var(--s-text-muted);
+}
+
+.s-subcat-row__top .s-icon-btn:hover:not(:disabled) {
+  background: var(--s-error-soft);
+  color: var(--s-error);
+}
+
+/* "Add another": a compact pill under the cards, icon beside the label */
+.s-form-section > .s-btn.s-subcat-rows__add {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  width: auto;
+  height: 40px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+}
+
+.s-form-section > .s-btn.s-subcat-rows__add svg {
+  flex: none;
+  color: var(--s-accent);
+}
+
+/* Product columns as compact rows: grip, name, type, flags, remove on one line.
+   Drag the grip (or use the arrow keys on it) to reorder; narrow sheets wrap the flags under. */
+.s-inv-fields--rows {
+  container-type: inline-size;
+  gap: 6px;
+}
+
+.s-inv-fields--rows > .s-inv-field {
+  grid-template-columns: 28px minmax(0, 1fr) 9.5rem auto 4.5rem;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 4px;
+  border-radius: 12px;
+  transition: opacity var(--s-duration-fast) var(--s-ease),
+    box-shadow var(--s-duration-fast) var(--s-ease);
+}
+
+.s-inv-fields--rows > .s-inv-field > .s-field {
+  gap: 0;
+  margin: 0;
+}
+
+.s-inv-fields--rows .s-inv-field__flags {
+  flex-wrap: nowrap;
+  gap: 14px;
+  padding: 0 4px;
+}
+
+.s-inv-fields--rows .s-inv-field__locked,
+.s-inv-fields--rows .s-inv-field__remove {
+  justify-self: end;
+}
+
+.s-inv-fields--rows .s-inv-field__locked {
+  padding-right: 6px;
+}
+
+.s-inv-fields--rows .s-inv-field__remove.s-icon-btn {
+  color: var(--s-text-muted);
+}
+
+.s-inv-fields--rows .s-inv-field__remove.s-icon-btn:hover:not(:disabled) {
+  background: var(--s-error-soft);
+  color: var(--s-error);
+}
+
+.s-inv-field__grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--s-text-muted);
+  cursor: grab;
+}
+
+.s-inv-field__grip:hover {
+  background: var(--s-fill-2);
+  color: var(--s-text);
+}
+
+.s-inv-field__grip:active {
+  cursor: grabbing;
+}
+
+.s-inv-field__grip:focus-visible {
+  outline: 2px solid var(--s-accent);
+  outline-offset: 1px;
+}
+
+.s-inv-field__grip--pinned,
+.s-inv-field__grip--pinned:hover {
+  background: none;
+  color: var(--s-text-muted);
+  cursor: default;
+  opacity: 0.7;
+}
+
+.s-inv-field--dragging {
+  opacity: 0.45;
+}
+
+.s-inv-field--drop-before {
+  box-shadow: inset 0 2px 0 var(--s-accent);
+}
+
+.s-inv-field--drop-after {
+  box-shadow: inset 0 -2px 0 var(--s-accent);
+}
+
+@container (max-width: 640px) {
+  .s-inv-fields--rows > .s-inv-field {
+    grid-template-columns: 28px minmax(0, 1fr) 8rem;
+    row-gap: 6px;
+  }
+
+  .s-inv-fields--rows .s-inv-field__flags {
+    grid-column: 2;
+    flex-wrap: wrap;
+  }
+
+  .s-inv-fields--rows .s-inv-field__locked,
+  .s-inv-fields--rows .s-inv-field__remove {
+    grid-column: 3;
+  }
+}

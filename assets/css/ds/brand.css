@@ -392,9 +392,7 @@ html.dark .s-report-mono {
    The deep icon colours sink into the near-black surface, so in dark mode each one is lifted
    towards white. */
 
-html.dark .s-nav-item__tile,
-html.dark .s-bottomnav__tile-icon,
-html.dark .s-bottomnav__item--active {
+html.dark .s-bottomnav__tile-icon {
   color: color-mix(in srgb, var(--c, var(--s-accent)) 60%, #ffffff);
 }
 
@@ -416,6 +414,13 @@ html.dark .s-bottomnav__toggle {
   .s-shell {
     --s-frame: var(--s-raised);
     --s-frame-radius: 20px;
+  }
+
+  /* No rubber-band bounce past the top or bottom: it dragged the top bar down and showed the
+     grey canvas above it */
+  html:has(.s-shell),
+  html:has(.s-shell) body {
+    overscroll-behavior-y: none;
   }
 
   .s-shell .s-sidebar,
@@ -597,6 +602,64 @@ html.dark .s-bottomnav__toggle {
   background: transparent;
 }
 
+/* New sale: categories, subcategories and products as plain rows. No box and no lines: each
+   row is the name and its count beside a coloured icon, tinted only on hover or when picked. */
+:is(.s-dialog, .s-flow) .s-new-sale .s-pick {
+  border-radius: 0;
+  background: transparent;
+}
+
+:is(.s-dialog, .s-flow) .s-new-sale .s-pick__scroll {
+  gap: 2px;
+}
+
+:is(.s-dialog, .s-flow) .s-new-sale .s-pick__row {
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 12px;
+  border-bottom: 0;
+  border-radius: 14px;
+  background: transparent;
+}
+
+:is(.s-dialog, .s-flow) .s-new-sale .s-pick__row:hover {
+  background: var(--s-fill);
+}
+
+:is(.s-dialog, .s-flow) .s-new-sale .s-pick__row--selected,
+:is(.s-dialog, .s-flow) .s-new-sale .s-pick__row--selected:hover {
+  background: color-mix(in srgb, var(--s-btn-primary) 7%, var(--s-raised));
+  box-shadow: inset 0 0 0 1.5px var(--s-btn-primary);
+}
+
+:is(.s-dialog, .s-flow) .s-new-sale .s-pick__row--static,
+:is(.s-dialog, .s-flow) .s-new-sale .s-pick__row--static:hover {
+  background: var(--s-fill);
+}
+
+:is(.s-dialog, .s-flow) .s-new-sale .s-pick__row--selected .s-new-sale__mark {
+  background: none;
+  color: var(--s-btn-primary);
+}
+
+:is(.s-dialog, .s-flow) .s-new-sale .s-new-sale__mark svg {
+  width: 22px;
+  height: 22px;
+}
+
+:is(.s-dialog, .s-flow) .s-new-sale .s-new-sale__row-body {
+  gap: 2px;
+}
+
+:is(.s-dialog, .s-flow) .s-new-sale .s-new-sale__row-icon {
+  color: var(--s-text-muted);
+}
+
+/* Empty space under a short list stays plain page, not a grey panel */
+.s-new-sale > .s-form > .s-pick {
+  min-height: 0;
+}
+
 /* ── Staff permissions: one card per area ────────────────────────────────
    Name and what the current level means on top, the level picker across the full width under it,
    and any extra switches listed one per line below a hairline. */
@@ -682,4 +745,771 @@ html.dark .s-perm__levels .s-tabs__tab[aria-checked='true'] {
 .s-perm__actions > .s-check {
   padding: 0;
   min-height: 0;
+}
+
+/* ── View transitions (utils/view-transition.ts) ──────────────────────── */
+/* Page to page: only the page area moves. The old view fades out quickly and
+   the new one fades in, rising a few pixels. The rest of the screen stays put. */
+html.s-vt .s-shell__content {
+  view-transition-name: s-page;
+}
+
+/* Grid to table: only the list itself cross-fades */
+html.s-vt-view .s-view-swap {
+  view-transition-name: s-view;
+}
+
+::view-transition-old(s-view) {
+  animation: s-vt-out 120ms var(--s-ease-out, ease-out) both;
+}
+
+::view-transition-new(s-view) {
+  animation: s-vt-in 240ms var(--s-ease-emph, cubic-bezier(0.2, 0, 0, 1)) 40ms both;
+}
+
+::view-transition-group(s-view) {
+  animation-duration: 240ms;
+}
+
+::view-transition-group(s-page) {
+  animation-duration: 280ms;
+}
+
+::view-transition-old(s-page) {
+  animation: s-vt-out 140ms var(--s-ease-out, ease-out) both;
+}
+
+::view-transition-new(s-page) {
+  animation: s-vt-in 280ms var(--s-ease-emph, cubic-bezier(0.2, 0, 0, 1)) 60ms both;
+}
+
+/* The rest of the screen doesn't change: no cross-fade on it */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+@keyframes s-vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes s-vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ── Full-page flows (New sale and other drawers that became pages) ──────
+   The work sits in a wide white panel on the canvas. On wide screens a narrower panel beside it
+   holds the cart or summary with the buttons under it, and stays in view while the page scrolls.
+   Below that the buttons stick to the bottom of the screen. Fills inside match the drawers. */
+.s-flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-space-2);
+}
+
+.s-flow__grid {
+  display: grid;
+  gap: var(--s-space-2);
+  align-items: start;
+}
+
+.s-flow__panel {
+  --s-surface-2: var(--s-fill);
+  --s-surface-hover: var(--s-fill-2);
+  min-width: 0;
+  border-radius: 20px;
+  background: var(--s-raised);
+}
+
+.s-flow__main {
+  padding: clamp(18px, 2.4vw, 28px);
+}
+
+.s-flow__panel :is(.s-btn--secondary, .s-icon-btn--secondary) {
+  background: var(--s-fill);
+  box-shadow: none;
+}
+
+.s-flow__panel
+  :is(.s-btn--secondary, .s-icon-btn--secondary):hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--s-fill-2);
+  box-shadow: none;
+}
+
+.s-flow__aside {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -8px 24px -12px rgb(11 18 32 / 0.18);
+}
+
+.s-flow__aside-body {
+  display: none;
+}
+
+.s-flow__foot {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-space-1);
+  padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+.s-flow__foot > .s-step-summary {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.s-flow__foot > .s-dialog__foot-start {
+  margin-right: auto;
+}
+
+.s-flow__foot > .s-sale-dock {
+  flex: 1;
+}
+
+@media (min-width: 1024px) {
+  .s-flow--aside .s-flow__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  }
+
+  .s-flow--aside .s-flow__aside {
+    top: calc(var(--s-topbar-h) + var(--s-space-2));
+    bottom: auto;
+    max-height: calc(100dvh - var(--s-topbar-h) - var(--s-space-4));
+    box-shadow: none;
+  }
+
+  .s-flow__aside-body {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px 20px 8px;
+  }
+
+  .s-flow__foot {
+    padding: 14px 20px 18px;
+    border-top: 1px solid var(--s-fill);
+  }
+
+  .s-flow__foot > .s-step-summary {
+    order: 10;
+  }
+}
+
+/* The cart beside a New sale page */
+.s-flow-cart {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.s-flow-cart__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.s-flow-cart__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.s-flow-cart__count {
+  color: var(--s-text-muted);
+  font: var(--s-text-small);
+}
+
+.s-flow-cart__empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 12px;
+  border-radius: 14px;
+  background: var(--s-fill);
+  color: var(--s-text-muted);
+  font: var(--s-text-small);
+  text-align: center;
+}
+
+.s-flow-cart__empty svg {
+  color: var(--s-accent);
+}
+
+.s-flow-cart__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s-flow-cart__line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 28px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px 8px 10px;
+  border-radius: 12px;
+}
+
+.s-flow-cart__line:hover {
+  background: var(--s-fill);
+}
+
+.s-flow-cart__name {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s-flow-cart__meta {
+  display: block;
+  color: var(--s-text-muted);
+  font: var(--s-text-small);
+}
+
+.s-flow-cart__price {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.s-flow-cart__remove.s-icon-btn {
+  width: 28px;
+  height: 28px;
+  background: none;
+  box-shadow: none;
+  color: var(--s-text-muted);
+}
+
+.s-flow-cart__remove.s-icon-btn:hover:not(:disabled) {
+  background: var(--s-fill-2);
+  color: var(--s-danger, #d92d20);
+}
+
+.s-flow-cart__totals {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--s-fill);
+}
+
+.s-flow-cart__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--s-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.s-flow-cart__row--total {
+  color: var(--s-text);
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+/* Product details page: the product's history beside its details */
+.s-flow-history {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.s-flow-history .s-empty {
+  padding: 24px 12px;
+  border-radius: 14px;
+  background: var(--s-fill);
+}
+
+/* Customer details page: profile on the left, their sales across the rest */
+@media (min-width: 1024px) {
+  .s-customer--page {
+    display: grid;
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    grid-auto-rows: min-content;
+    gap: var(--s-space-3) clamp(24px, 3vw, 40px);
+    align-items: start;
+  }
+
+  .s-customer--page > * {
+    grid-column: 1;
+  }
+
+  .s-customer--page > .s-customer__history {
+    grid-row: 1 / span 20;
+    grid-column: 2;
+  }
+}
+
+/* Who can see a category: departments and extra people as a grid of tiles, no scroll box.
+   The whole tile is the checkbox; a ticked tile gets the same blue edge as a picked type. */
+.s-access-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s-access-tile {
+  border-radius: 14px;
+  background: var(--s-fill);
+  transition: background-color var(--s-duration-fast) var(--s-ease),
+    box-shadow var(--s-duration-fast) var(--s-ease);
+}
+
+.s-access-tile:hover {
+  background: var(--s-fill-2);
+}
+
+.s-access-tile > .s-check {
+  align-items: center;
+  height: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+}
+
+.s-access-tile .s-check__text {
+  min-width: 0;
+}
+
+.s-access-tile .s-check__label {
+  font-weight: 500;
+}
+
+.s-access-tile .s-check__description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.s-access-tile--on,
+.s-access-tile--on:hover {
+  background: color-mix(in srgb, var(--s-btn-primary) 5%, var(--s-raised));
+  box-shadow: inset 0 0 0 1.5px var(--s-btn-primary);
+}
+
+.s-access-tile:has(:focus-visible) {
+  outline: 2px solid var(--s-accent);
+  outline-offset: 2px;
+}
+
+/* Category set-up: a live sample of the product table above the column settings */
+.s-cols-preview {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--s-tint-bg);
+  box-shadow: inset 0 0 0 1px var(--s-tint-edge);
+}
+
+.s-cols-preview__caption {
+  display: flex;
+  padding: 2px 4px 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--s-accent);
+  font: var(--s-text-small);
+  font-weight: 600;
+}
+
+.s-cols-preview__scroll {
+  overflow-x: auto;
+  border-radius: 12px;
+  background: var(--s-raised);
+}
+
+.s-cols-preview__table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--s-text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.s-cols-preview__table th,
+.s-cols-preview__table td {
+  padding: 7px 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.s-cols-preview__table th {
+  border-bottom: 1px solid var(--s-fill);
+  color: var(--s-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.s-cols-preview__table tbody tr + tr td {
+  border-top: 1px solid var(--s-fill);
+}
+
+.s-cols-preview__table td {
+  color: var(--s-text);
+}
+
+.s-cols-preview__table .s-cols-preview__num {
+  text-align: right;
+}
+
+.s-cols-preview__head {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.s-cols-preview__req {
+  color: var(--s-danger, #d92d20);
+}
+
+.s-cols-preview__tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--s-fill);
+  color: var(--s-text-2);
+  font-size: 0.6875rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.s-cols-preview__note {
+  margin: 0;
+  padding: 0 4px 2px;
+  color: var(--s-text-muted);
+  font: var(--s-text-small);
+}
+
+.s-cols-preview__th--movable {
+  cursor: grab;
+}
+
+.s-cols-preview__th--movable:hover {
+  color: var(--s-accent);
+}
+
+.s-cols-preview__th--drop {
+  box-shadow: inset 2px 0 0 var(--s-accent);
+}
+
+/* ── Blue tint: one soft brand panel for "here's what this means" moments ──
+   Info notes, the live column preview, the chosen category type and the sale total
+   share it, so helpful bits read the same everywhere and the app has some colour. */
+:root {
+  --s-tint-bg: color-mix(in srgb, var(--s-btn-primary) 5%, var(--s-raised));
+  --s-tint-edge: color-mix(in srgb, var(--s-btn-primary) 18%, transparent);
+  --s-tint-text: var(--s-accent);
+}
+
+/* Dark surfaces need more blue to read as tinted at all */
+html.dark {
+  --s-tint-bg: color-mix(in srgb, var(--s-btn-primary) 11%, var(--s-raised));
+  --s-tint-edge: color-mix(in srgb, var(--s-btn-primary) 30%, transparent);
+}
+
+.s-callout {
+  border: 0;
+  border-radius: 14px;
+  background: var(--s-tint-bg);
+  box-shadow: inset 0 0 0 1px var(--s-tint-edge);
+  color: var(--s-text-2);
+}
+
+.s-callout .s-link,
+.s-callout a {
+  color: var(--s-tint-text);
+}
+
+/* A note that blocks the action stays a warning, not a hint */
+.s-callout[role='alert'] {
+  background: var(--s-warning-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-warning) 22%, transparent);
+  color: var(--s-warning);
+}
+
+.s-kind-picker__current {
+  border: 0;
+  border-radius: 14px;
+  background: var(--s-tint-bg);
+  box-shadow: inset 0 0 0 1px var(--s-tint-edge);
+}
+
+.s-flow-cart__totals {
+  padding: 12px 14px;
+  border-top: 0;
+  border-radius: 14px;
+  background: var(--s-tint-bg);
+  box-shadow: inset 0 0 0 1px var(--s-tint-edge);
+}
+
+.s-flow-cart__row--total {
+  color: var(--s-tint-text);
+}
+
+/* ── Full pages: inputs at a readable width ──
+   On a wide page a lone name box or note ran edge to edge (~1100px). Single fields and
+   searches stop at a comfortable width; paired fields get a little more. Drawers are unchanged. */
+.s-flow {
+  --s-flow-field-max: 36rem;
+  --s-flow-pair-max: 48rem;
+}
+
+.s-flow :is(.s-step__body, .s-form, .s-flow__main, .s-kind-picker, .s-sheet-section) > .s-field,
+.s-flow :is(.s-step__body, .s-form, .s-flow__main, .s-kind-picker, .s-sheet-section) > .s-search,
+.s-flow :is(.s-step__body, .s-form, .s-flow__main) > :is(.s-input, .s-select, textarea) {
+  width: 100%;
+  max-width: var(--s-flow-field-max);
+}
+
+.s-flow
+  :is(.s-step__body, .s-form, .s-flow__main)
+  > :is(.s-form-pair, .s-subcat-rows, .s-inv-serial-row) {
+  max-width: var(--s-flow-pair-max);
+}
+
+.s-flow .s-inv-fields--rows {
+  max-width: 56rem;
+}
+
+.s-flow .s-kind-picker__current {
+  max-width: var(--s-flow-field-max);
+}
+
+/* Single-column full pages (no cart or history beside the form): rather than a short form
+   hugging the left of a wide panel, the whole page (header, form, buttons) sits in a centered
+   column at a comfortable form width, and the fields fill that column. Pages with a side panel,
+   and the customer page with its own two-column layout, keep the full width. */
+@media (min-width: 1024px) {
+  .s-flow:not(.s-flow--aside, :has(.s-customer--page)) {
+    --s-flow-field-max: none;
+    --s-flow-pair-max: none;
+    width: 100%;
+    max-width: 50rem;
+    margin-inline: auto;
+  }
+
+  .s-flow:not(.s-flow--aside) .s-inv-fields--rows,
+  .s-flow:not(.s-flow--aside) .s-kind-picker__current {
+    max-width: none;
+  }
+}
+
+/* The current page in the side menu is a "this one" moment too: soft blue, not the plain fill */
+.s-sidebar__lens,
+.s-nav-item--active,
+.s-nav-item--active:hover {
+  background: color-mix(in srgb, var(--s-btn-primary) 9%, var(--s-raised));
+}
+
+html.dark :is(.s-sidebar__lens, .s-nav-item--active, .s-nav-item--active:hover) {
+  background: color-mix(in srgb, var(--s-btn-primary) 16%, var(--s-raised));
+}
+
+/* ── Side menu: one quiet icon colour; only the current page is blue ──
+   Per-area colours and the yellow marker made three colour stories next to the brand blue. */
+.s-nav-item__tile {
+  color: var(--s-text-muted);
+  transition: color var(--s-duration-fast) var(--s-ease);
+}
+
+.s-nav-item:hover .s-nav-item__tile {
+  color: var(--s-text-2);
+}
+
+:is(.s-nav-item--active, .s-sidebar--lens .s-nav-item--lensed) .s-nav-item__tile,
+:is(.s-nav-item--active, .s-sidebar--lens .s-nav-item--lensed):hover .s-nav-item__tile {
+  color: var(--s-accent);
+}
+
+:is(.s-nav-item--active, .s-sidebar--lens .s-nav-item--lensed) .s-nav-item__label {
+  text-decoration: none;
+}
+
+/* With the glide on, colour follows the highlight (which moves on press), not the page that is
+   still loading, so the old item lets go at the same moment the new one lights up. */
+.s-sidebar--lens .s-nav-item--active:not(.s-nav-item--lensed) .s-nav-item__tile {
+  color: var(--s-text-muted);
+}
+
+/* One motion for the whole switch: the highlight glides, easing in and out, and the
+   colours cross-fade over the same time, so the old item dims as the new one brightens. The
+   label weight never changes (a weight change can't animate; it snaps and shifts the text). */
+.s-sidebar {
+  --s-nav-fade: 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.s-sidebar--lens .s-nav-item,
+.s-sidebar--lens .s-nav-item:hover,
+.s-sidebar--lens .s-nav-item--active,
+.s-sidebar--lens .s-nav-item--active:hover,
+.s-sidebar--lens .s-nav-item--lensed,
+.s-sidebar--lens .s-nav-item--lensed:hover {
+  font-weight: 500;
+  transition: background-color 180ms var(--s-ease), color var(--s-nav-fade);
+  transition-delay: 0ms;
+}
+
+.s-sidebar--lens .s-nav-item__tile {
+  transition: color var(--s-nav-fade);
+}
+
+.s-sidebar__lens {
+  backface-visibility: hidden;
+  contain: layout paint;
+}
+
+/* Eases in and out (no lurch off the start) with a long, gentle landing. The time comes from
+   ShellSidebar (--s-lens-ms, set on the highlight): longer for a longer jump. */
+.s-sidebar__lens--animated {
+  transition: transform var(--s-lens-ms, 360ms) cubic-bezier(0.45, 0.05, 0.15, 1),
+    height var(--s-lens-ms, 360ms) cubic-bezier(0.45, 0.05, 0.15, 1),
+    opacity var(--s-duration-fast) var(--s-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-sidebar__lens--animated {
+    transition: none;
+  }
+}
+
+.s-bottomnav__item--active {
+  color: var(--s-accent);
+}
+
+/* ── Labels in sentence case ──
+   Capitals are kept for one level only, the side menu's section names (and printed receipts).
+   Everything else reads as a normal, slightly smaller label. */
+:is(
+    .s-table th,
+    .s-cols-preview__table th,
+    .s-category-card__label,
+    .s-category-card__status,
+    .s-metrics--inline .s-metrics__label,
+    .s-today__label,
+    .s-kind-picker__group-title,
+    .s-notify__group-label,
+    .s-new-sale__group-title,
+    .s-folder-drill__selected-label,
+    .s-help__note-label,
+    .s-profile__eyebrow,
+    .s-profile-perms__label,
+    .s-palette__caption,
+    .s-overview-quiet__eyebrow,
+    .s-onboarding__step-count,
+    .s-tour__step
+  ) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.s-table th,
+.s-cols-preview__table th {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.s-category-card__status {
+  font-size: 0.6875rem;
+}
+
+/* A short "what's this?" with the detail in its tooltip, so hints stay one line */
+.s-hint-tip {
+  color: var(--s-accent);
+  font-weight: 500;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+/* Category cards: the stock row is always there (quiet when there's nothing to show) */
+.s-category-card__stock--quiet {
+  color: var(--s-text-muted);
+}
+
+.s-category-card__stock--quiet .s-category-card__bar {
+  opacity: 0.7;
+}
+
+/* ── Small polish ── */
+
+/* Summary cards: a coloured pip only where the figure carries a tone (low stock, owed) */
+.s-metrics__item:not(
+    :has(.s-metrics__value--warning, .s-metrics__value--error, .s-metrics__value--success)
+  )
+  .s-metrics__label::before {
+  display: none;
+}
+
+/* Column rows: Product and Unit price already show a lock, so "Built-in" would say it twice */
+.s-inv-field:has(.s-inv-field__grip--pinned) .s-inv-field__locked {
+  visibility: hidden;
+}
+
+/* Category cards: a touch wider, so wide screens fill with fewer, roomier cards */
+.s-category-grid {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+@media (max-width: 639px) {
+  .s-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Page to page (plugins/09.view-transitions.client.ts): the page area fades in while the side menu
+   and top bar stay live. Opacity only, so nothing inside (sticky bars, fixed menus) shifts. */
+.s-shell__content.s-page-enter {
+  animation: s-page-fade-in 220ms var(--s-ease-out, ease-out) both;
+}
+
+@keyframes s-page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-shell__content.s-page-enter {
+    animation: none;
+  }
+}
+
+/* Hover in the side menu is a faint wash, so it never reads as a second current page */
+.s-sidebar--lens .s-nav-item:not(.s-nav-item--lensed):hover {
+  background: color-mix(in srgb, var(--s-fill) 55%, transparent);
+}
+
+/* Customer drawer: the sales list sits in the same soft box as Rewards and Balance */
+.s-card.s-customer__sales {
+  border: 1px solid var(--s-border);
+  background: var(--s-field-bg);
+  border-radius: var(--s-radius-lg);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.s-customer__sales .s-list__item {
+  padding-inline: var(--s-space-2);
+}
+
+.s-customer__sales .s-list > li + li {
+  border-top: 1px solid var(--s-border);
 }
