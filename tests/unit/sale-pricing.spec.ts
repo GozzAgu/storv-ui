@@ -125,8 +125,11 @@ describe('computeSaleTotals', () => {
     })
   })
 
-  it('adds commission on top', () => {
-    expect(computeSaleTotals([{ lineTotal: 100 }, { lineTotal: 50 }], 20, 10).total).toBe(140)
+  it('keeps commission off the customer total', () => {
+    expect(computeSaleTotals([{ lineTotal: 100 }, { lineTotal: 50 }], 20, 10)).toMatchObject({
+      commission: 10,
+      total: 130,
+    })
   })
 })
 

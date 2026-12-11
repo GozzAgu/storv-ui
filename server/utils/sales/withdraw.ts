@@ -343,11 +343,16 @@ export async function withdrawSale(
     const subtotal = roundMoney(
       remaining.reduce((sum, l) => sum + (Number(l.price) || 0) * lineQty(l), 0)
     )
-    const commission = whole ? 0 : roundMoney(Number(receipt.commissionAmount) || 0)
-    const newTotal = whole ? 0 : roundMoney(subtotal + commission)
-    // Paid: what was taken for the withdrawn items is owed back. Not paid: the customer only owes
-    // for what's left.
-    const nextPaid = moneyTaken ? paid : Math.min(paid, newTotal)
+    const commission = roundMoney(Number(receipt.commissionAmount) || 0)
+    const folded = receipt.commissionExcluded !== true && commission > 0
+    const newTotal = whole ? 0 : subtotal
+    // A fully paid older sale collected the commission inside its total. The refund follows the
+    // goods only, so that private amount is not handed back as if it were part of the price.
+    const paidBasis =
+      moneyTaken && folded && Math.abs(paid - oldTotal) < 0.01
+        ? roundMoney(Math.max(0, paid - commission))
+        : paid
+    const nextPaid = moneyTaken ? paidBasis : Math.min(paidBasis, newTotal)
     const due = roundMoney(newTotal - nextPaid)
 
     const withdrawnAt = Timestamp.fromMillis(now)
@@ -397,6 +402,7 @@ export async function withdrawSale(
           })),
         ],
         total: newTotal,
+        commissionExcluded: true,
         ...money,
         ...audit,
       })

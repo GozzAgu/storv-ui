@@ -36,7 +36,7 @@ import { usePreferences } from '~/composables/usePreferences'
 import { normalizeEntityName } from '~/utils/capitalize-text'
 import type { PaymentSummary } from '~/types/payments-v2'
 import { useLoyalty } from '~/composables/useLoyalty'
-import { roundMoney } from '~/utils/receipt-balance'
+import { receiptSaleTotal, roundMoney } from '~/utils/receipt-balance'
 import { resolveApiPath } from '~/utils/api-url'
 import { summarizeDaySales } from '~/utils/day-sales-summary'
 import { getPermissionAction, resolveStaffPermissions } from '~/utils/staff-permissions'
@@ -146,6 +146,32 @@ export function mapReceiptData(
         : undefined,
     refundReason: typeof data.refundReason === 'string' ? data.refundReason : undefined,
     tradeLoanId: typeof data.tradeLoanId === 'string' ? data.tradeLoanId : undefined,
+    commissionAmount:
+      typeof data.commissionAmount === 'number' && data.commissionAmount > 0
+        ? data.commissionAmount
+        : undefined,
+    commissionExcluded: data.commissionExcluded === true ? true : undefined,
+    commissionOwedToName:
+      typeof data.commissionOwedToName === 'string' && data.commissionOwedToName
+        ? data.commissionOwedToName
+        : undefined,
+    commissionOwedToUid:
+      typeof data.commissionOwedToUid === 'string' && data.commissionOwedToUid
+        ? data.commissionOwedToUid
+        : undefined,
+    commissionStatus:
+      data.commissionStatus === 'owed' ||
+      data.commissionStatus === 'paid' ||
+      data.commissionStatus === 'cancelled'
+        ? data.commissionStatus
+        : undefined,
+    commissionPaidAt: data.commissionPaidAt?.toDate
+      ? data.commissionPaidAt.toDate()
+      : data.commissionPaidAt
+      ? new Date(data.commissionPaidAt)
+      : undefined,
+    commissionPaidBy: typeof data.commissionPaidBy === 'string' ? data.commissionPaidBy : undefined,
+    commissionNotes: typeof data.commissionNotes === 'string' ? data.commissionNotes : undefined,
   } as Receipt
 }
 
@@ -322,9 +348,10 @@ export interface Receipt {
   /** Refunded, but some returned items are still held for inspection (set by the server). */
   inspectionPending?: boolean
   discountReason?: string // Reason for a checkout-time discount, required when any item has hasDiscount
-  // Commission fields (admin/owner only): a flat amount folded into `total` so the customer
-  // sees one clean number; the true subtotal is always recoverable as `total - commissionAmount`.
+  // Commission is private: owed to someone else, never part of the customer's total or sales figures.
+  // Older sales folded it into `total`. New sales set `commissionExcluded` and leave `total` as the goods.
   commissionAmount?: number
+  commissionExcluded?: boolean
   commissionOwedToName?: string // Free-text payee (often an external referral agent, not necessarily staff)
   commissionOwedToUid?: string // Optional staff uid, when the payee is a staff member
   /** `cancelled` when the sale was withdrawn before the commission was paid. */
@@ -373,7 +400,9 @@ export const useReceiptsStore = defineStore('receipts', {
   getters: {
     totalReceipts: (state) => state.receipts.length,
     totalSales: (state) =>
-      state.receipts.filter((r) => r.status === 'completed').reduce((sum, r) => sum + r.total, 0),
+      state.receipts
+        .filter((r) => r.status === 'completed')
+        .reduce((sum, r) => sum + receiptSaleTotal(r), 0),
     /** Same "sold today" as the Today tab: completed and part-paid sales. */
     todaySales: (state) => {
       const now = new Date()
@@ -396,7 +425,7 @@ export const useReceiptsStore = defineStore('receipts', {
             receiptDate.getFullYear() === now.getFullYear()
           )
         })
-        .reduce((sum, r) => sum + r.total, 0)
+        .reduce((sum, r) => sum + receiptSaleTotal(r), 0)
     },
   },
 

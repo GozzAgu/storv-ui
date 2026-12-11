@@ -6,6 +6,7 @@ import {
   paymentsForFirestore,
   receiptAmountPaid,
   receiptBalanceDue,
+  receiptSaleTotal,
 } from '~/utils/receipt-balance'
 
 describe('receipt-balance', () => {
@@ -27,6 +28,25 @@ describe('receipt-balance', () => {
       ],
     })
     expect(paid).toBe(75)
+  })
+
+  it('leaves a commission out of the sale total', () => {
+    expect(receiptSaleTotal({ total: 36_500, commissionAmount: 1_500 })).toBe(35_000)
+    expect(
+      receiptSaleTotal({ total: 35_000, commissionAmount: 1_500, commissionExcluded: true })
+    ).toBe(35_000)
+    expect(receiptSaleTotal({ total: 35_000 })).toBe(35_000)
+  })
+
+  it('does not leave a folded commission inside the balance still owed', () => {
+    expect(
+      receiptBalanceDue({
+        total: 36_500,
+        commissionAmount: 1_500,
+        amountPaid: 10_000,
+        balanceDue: 26_500,
+      })
+    ).toBe(25_000)
   })
 
   it('uses balanceDue field when set', () => {

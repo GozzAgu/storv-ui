@@ -2,7 +2,25 @@
   <ClientOnly>
     <div class="ds-root s-c">
       <!-- Initial loading -->
-      <template v-if="isInitialLoading">
+      <template v-if="!canViewSales">
+        <div class="s-page s-sales">
+          <SPageHeader :title="branchPageTitle('Sales')">
+            <template #eyebrow>
+              <p class="s-page-header__eyebrow">Sales</p>
+            </template>
+          </SPageHeader>
+          <SCard>
+            <SEmptyState
+              title="You don't have access to sales"
+              description="Ask the account owner to give you access to sales."
+            >
+              <template #icon><Lock :size="24" :stroke-width="1.75" /></template>
+            </SEmptyState>
+          </SCard>
+        </div>
+      </template>
+
+    <template v-else-if="isInitialLoading">
         <div class="s-page s-sales" aria-busy="true">
           <SPageHeader :title="branchPageTitle('Sales')">
             <template #eyebrow>
@@ -237,7 +255,7 @@
                             <span
                               class="s-list__value"
                               :class="{ 's-amount--void': receipt.status === 'refunded' }"
-                              >{{ formatCurrency(receipt.total) }}</span
+                              >{{ formatCurrency(receiptSaleTotal(receipt)) }}</span>
                             >
                             <SBadge
                               v-if="receipt.status !== 'completed'"
@@ -377,7 +395,7 @@
                               receipt.status === 'refunded' ? 'Refunded: not counted' : undefined
                             "
                           >
-                            {{ formatCurrency(receipt.total) }}
+                            {{ formatCurrency(receiptSaleTotal(receipt)) }}
                           </td>
                           <td class="s-hide-lg s-table__muted">
                             <PaymentMethodLabel :method="receipt.paymentMethod" />
@@ -564,7 +582,7 @@
                           </span>
                           <span v-else class="s-table__secondary">{{ EMPTY_CELL }}</span>
                         </td>
-                        <td class="s-table__num s-hide-sm">{{ formatCurrency(row.total) }}</td>
+                        <td class="s-table__num s-hide-sm">{{ formatCurrency(receiptSaleTotal(row)) }}</td>
                         <td class="s-table__num s-hide-sm">
                           {{ formatCurrency(outstandingAmountPaid(row)) }}
                         </td>
@@ -768,6 +786,7 @@ import {
   Eye,
   History,
   PackageCheck,
+  Lock,
   Plus,
   QrCode,
   ReceiptText,
@@ -838,7 +857,7 @@ import { EMPTY_CELL } from '~/utils/ui-empty'
 import BalanceDuePaymentModal from '~/components/receipts/BalanceDuePaymentModal.vue'
 import { isV2Sale } from '~/utils/payments-v2-tenders'
 import { useDashboardPageRefreshRegister } from '~/composables/useDashboardPageRefresh'
-import { receiptAmountPaid, receiptBalanceDue } from '~/utils/receipt-balance'
+import { receiptAmountPaid, receiptBalanceDue, receiptSaleTotal } from '~/utils/receipt-balance'
 import { formatSaleWhen, isWalkInCustomer, summarizeSaleItems } from '~/utils/sale-display'
 import PaymentMethodLabel from '~/components/receipts/PaymentMethodLabel.vue'
 import { maskPhone } from '~/utils/mask-phone'
@@ -1070,7 +1089,9 @@ const receipts = computed(() => {
 const totalSales = computed(() => {
   const storeId = currentStoreId.value
   if (!storeId) return 0
-  return receipts.value.filter((r) => r.status === 'completed').reduce((sum, r) => sum + r.total, 0)
+  return receipts.value
+    .filter((r) => r.status === 'completed')
+    .reduce((sum, r) => sum + receiptSaleTotal(r), 0)
 })
 
 /** Same "sold today" as the Today tab: completed and part-paid sales. */
@@ -1102,7 +1123,7 @@ const monthSales = computed(() => {
         receiptDate.getFullYear() === now.getFullYear()
       )
     })
-    .reduce((sum, r) => sum + r.total, 0)
+    .reduce((sum, r) => sum + receiptSaleTotal(r), 0)
 })
 
 const monthReceipts = computed(() => {
@@ -1174,10 +1195,10 @@ const filteredReceiptTotals = computed(() => {
   let outstanding = 0
   for (const receipt of sortedFilteredReceipts.value) {
     if (receipt.status === 'refunded') {
-      refunded += receipt.total || 0
+      refunded += receiptSaleTotal(receipt)
       continue
     }
-    total += receipt.total || 0
+    total += receiptSaleTotal(receipt)
   }
   // Money still owed lives on balance-due sales, which the Outstanding tab lists
   for (const receipt of outstandingReceipts.value) outstanding += outstandingBalanceDue(receipt)
@@ -1283,7 +1304,7 @@ const filteredOutstandingReceipts = computed(() => {
 const outstandingTotals = computed(() =>
   filteredOutstandingReceipts.value.reduce(
     (sum, row) => ({
-      total: sum.total + (row.total || 0),
+      total: sum.total + receiptSaleTotal(row),
       paid: sum.paid + outstandingAmountPaid(row),
       due: sum.due + outstandingBalanceDue(row),
     }),
@@ -1508,8 +1529,8 @@ const sortedFilteredReceipts = computed(() => {
         bValue = b.itemsCount
         break
       case 'total':
-        aValue = a.total
-        bValue = b.total
+        aValue = receiptSaleTotal(a)
+        bValue = receiptSaleTotal(b)
         break
       case 'paymentMethod':
         aValue = a.paymentMethod
@@ -1803,7 +1824,10 @@ const showQuickSaleModal = ref(false)
 
 /** Desktop opens the full New sale page; phones keep the full-screen drawer. */
 const isWideScreen = useMinWidthQuery(1024)
+const canViewSales = computed(() => can('receipts', 'view'))
+
 const openCreateReceiptModal = () => {
+  if (!canCreate.value) return
   if (isWideScreen.value) {
     void router.push(dashPath('sales/new'))
     return
@@ -1818,6 +1842,7 @@ const clearReceiptFilters = () => {
 }
 
 const openQuickSaleModal = () => {
+  if (!canCreate.value) return
   showQuickSaleModal.value = true
 }
 

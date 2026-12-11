@@ -8,28 +8,24 @@
     @pointerleave="hovering = false"
   >
     <div class="mk-container">
-      <!-- Four friendly cards docked on the foot of the hero: one sale, from the item to the receipt -->
+      <!-- One sale, from the item to the receipt, docked on the foot of the hero -->
       <ul class="mvpf__panel">
-        <li v-for="(tile, n) in tiles" :key="tile.id" class="mvpf__cell">
-          <div class="mvpf__meta" aria-hidden="true">
-            <span class="mvpf__step">{{ n + 1 }}</span>
-            <span class="mvpf__tag">
-              <component :is="tile.icon" :size="14" :stroke-width="2" />
-              {{ tile.tag }}
+        <li v-for="(tile, n) in tiles" :key="tile.id" class="mvpf__cell" :style="{ '--n': n }">
+          <p class="mvpf__tag">
+            <span class="mvpf__icon" aria-hidden="true">
+              <component :is="tile.icon" :size="15" :stroke-width="2" />
             </span>
-          </div>
+            {{ tile.tag }}
+          </p>
 
-          <!-- A readout of the real thing, so there is next to nothing to read -->
-          <!-- Keyed by the sample sale, so each new business replays the readout's entrance -->
-          <div :key="`${tile.id}-${saleIndex}`" class="mvpf__vis" aria-hidden="true">
+          <div :key="`${tile.id}-${saleIndex}`" class="mvpf__stage" aria-hidden="true">
             <template v-if="tile.id === 'serial'">
-              <span class="mvpf__barcode"><span class="mvpf__beam" /></span>
-              <span class="mvpf__readout">
-                <span>{{ sale.code }}</span>
-                <span class="mvpf__ok"
-                  ><Check :size="12" :stroke-width="3" /> Saved, no duplicates</span
-                >
+              <span class="mvpf__bars">
+                <i v-for="(w, i) in BARS" :key="i" :style="{ width: `${w}px` }" />
+                <span class="mvpf__beam" />
               </span>
+              <span class="mvpf__code">{{ sale.codeKind }} {{ sale.code }}</span>
+              <span class="mvpf__ok"><Check :size="12" :stroke-width="3" /> Saved, no duplicates</span>
             </template>
 
             <template v-else-if="tile.id === 'trade'">
@@ -50,49 +46,42 @@
             </template>
 
             <template v-else-if="tile.id === 'part'">
-              <span class="mvpf__figure"
-                ><b>{{ paidPercent }}%</b> paid</span
-              >
-              <span class="mvpf__meter">
-                <i
-                  v-for="s in SEGMENTS"
-                  :key="s"
-                  :class="{ 'is-on': s <= paidSegments }"
-                  :style="{ '--i': s }"
-                />
-              </span>
-              <span class="mvpf__readout">
-                <span>{{ short(sale.paid) }} of {{ short(toPay) }}</span>
-                <span class="mvpf__owed">{{ short(toPay - sale.paid) }} left to pay</span>
-              </span>
+              <p class="mvpf__figure">
+                <b>{{ paidPercent }}%</b>
+                <span>paid</span>
+              </p>
+              <span class="mvpf__bar"><i :style="{ width: `${paidPercent}%` }" /></span>
+              <p class="mvpf__split">
+                <span>{{ short(sale.paid) }} in</span>
+                <span>{{ short(toPay - sale.paid) }} left</span>
+              </p>
             </template>
 
             <template v-else>
-              <span class="mvpf__bubble">
+              <div class="mvpf__slip">
                 <b>Receipt #{{ receiptNo }}</b>
-                <span>{{ sale.short }} · {{ naira(toPay) }}</span>
-                <span>{{ sale.terms }}</span>
+                <span>{{ sale.short }}</span>
+                <strong>{{ naira(toPay) }}</strong>
+                <em>{{ sale.terms }}</em>
                 <span class="mvpf__file">
-                  <FileDown :size="14" :stroke-width="2" aria-hidden="true" />
+                  <FileDown :size="13" :stroke-width="2" />
                   receipt-{{ receiptNo }}.pdf
                 </span>
-              </span>
+              </div>
             </template>
           </div>
 
-          <h2 class="mvpf__label">{{ tile.label }}</h2>
+          <p class="mvpf__label">{{ tile.label }}</p>
           <p class="mvpf__line">{{ tile.line }}</p>
         </li>
       </ul>
 
-      <!-- Every kind of business: one card per group the app's categories are built for
-           (utils/category-kinds.ts), with real kinds from that group as examples -->
       <div class="mvpf__any">
         <div class="mvpf__any-head">
           <p class="mvpf__any-eyebrow">Phones · Fashion · Food · Cars · and more</p>
-          <h3 class="mvpf__any-title mv-mark-host">
+          <h2 id="mvpf-title" class="mvpf__any-title mv-mark-host">
             Whatever you sell, <MvMark>Storvv keeps count.</MvMark>
-          </h3>
+          </h2>
         </div>
         <ul class="mvpf__kinds" aria-label="Kinds of shops Storvv is set up for">
           <li v-for="k in shopKinds" :key="k.label" class="mvpf__kind" :style="{ '--k': k.color }">
@@ -142,22 +131,6 @@ import { useMarketingMotion } from '~/composables/useMarketingMotion'
 
 const signupUrl = useMarketingSignupUrl()
 
-// The category groups from utils/category-kinds.ts, each with kinds that sit in it
-const shopKinds = [
-  { label: 'Phones & gadgets', icon: Smartphone, color: '#3d63f2' },
-  { label: 'Fashion', icon: Shirt, color: '#e11d48' },
-  { label: 'Food & drinks', icon: ShoppingBasket, color: '#16a34a' },
-  { label: 'Pharmacy', icon: Pill, color: '#0891b2' },
-  { label: 'Hardware', icon: Wrench, color: '#ea580c' },
-  { label: 'Cars & auto', icon: Car, color: '#475569' },
-  { label: 'Home', icon: Sofa, color: '#a16207' },
-  { label: 'Books & school', icon: BookOpen, color: '#7c3aed' },
-  { label: 'Kids & sports', icon: Baby, color: '#db2777' },
-  { label: 'Farm & pets', icon: Sprout, color: '#15803d' },
-  { label: 'Wholesale', icon: Store, color: '#0f172a' },
-]
-
-// Four things every shop with stock needs, said the way a shop owner would; all in the app today
 const tiles = [
   {
     id: 'serial',
@@ -190,8 +163,8 @@ const tiles = [
 ]
 
 /*
- * Made-up sample sales from different shops, gadgets first. All four tiles show the same sale,
- * so the sums agree: price − trade-in credit = to pay, and paid + owed = to pay.
+ * Sample sales from different shops. All four cards show the same sale, so the sums agree:
+ * price − trade-in credit = to pay, and paid + left = to pay.
  */
 const SALES = [
   {
@@ -206,7 +179,7 @@ const SALES = [
     terms: 'Warranty: 6 months',
   },
   {
-    codeKind: 'CHASSIS NO.',
+    codeKind: 'CHASSIS',
     code: '4T1BF1FK8JU512947',
     item: 'Toyota Camry 2018',
     short: 'Toyota Camry',
@@ -251,22 +224,18 @@ const SALES = [
   },
 ]
 
+const BARS = [2, 3, 2, 2, 4, 2, 3, 2, 2, 4, 2, 3, 2, 2, 3, 4, 2, 2, 3, 2, 4, 2]
+
 const saleIndex = ref(0)
 const sale = computed(() => SALES[saleIndex.value]!)
 const toPay = computed(() => sale.value.price - sale.value.credit)
 const paidPercent = computed(() => Math.round((sale.value.paid / toPay.value) * 100))
 const receiptNo = computed(() => 1042 + saleIndex.value)
 
-// The balance meter: 24 segments, lit in proportion to what has been paid
-const SEGMENTS = 24
-const paidSegments = computed(() => Math.round((sale.value.paid / toPay.value) * SEGMENTS))
-
 const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`
-/** Whole millions read shorter (₦6m), so the balance line fits a narrow tile */
 const short = (n: number) =>
   n >= 1_000_000 && n % 1_000_000 === 0 ? `₦${n / 1_000_000}m` : naira(n)
 
-/* The console powers up once, when it first comes into view */
 const { still } = useMarketingMotion()
 const sectionEl = ref<HTMLElement | null>(null)
 const shown = ref(false)
@@ -283,15 +252,11 @@ onMounted(() => {
       shown.value = true
       observer?.disconnect()
     },
-    { threshold: 0.35 }
+    { threshold: 0.2 }
   )
   observer.observe(sectionEl.value)
 })
 
-/*
- * A new shop's sale every few seconds, once the console is in view. It holds while the pointer
- * is over it, and never runs for reduced motion or after the site-wide pause.
- */
 const hovering = ref(false)
 let timer: ReturnType<typeof setInterval> | undefined
 const cycling = computed(() => shown.value && !still.value && !hovering.value)
@@ -304,33 +269,330 @@ onBeforeUnmount(() => {
   observer?.disconnect()
   clearInterval(timer)
 })
+
+// The category groups from utils/category-kinds.ts, each with kinds that sit in it
+const shopKinds = [
+  { label: 'Phones & gadgets', icon: Smartphone, color: '#3d63f2' },
+  { label: 'Fashion', icon: Shirt, color: '#e11d48' },
+  { label: 'Food & drinks', icon: ShoppingBasket, color: '#16a34a' },
+  { label: 'Pharmacy', icon: Pill, color: '#0891b2' },
+  { label: 'Hardware', icon: Wrench, color: '#ea580c' },
+  { label: 'Cars & auto', icon: Car, color: '#475569' },
+  { label: 'Home', icon: Sofa, color: '#a16207' },
+  { label: 'Books & school', icon: BookOpen, color: '#7c3aed' },
+  { label: 'Kids & sports', icon: Baby, color: '#db2777' },
+  { label: 'Farm & pets', icon: Sprout, color: '#15803d' },
+  { label: 'Wholesale', icon: Store, color: '#0f172a' },
+]
 </script>
 
 <style>
-/* The console floats up over the foot of the hero, so it reads as part of it */
+/* Tuck the cards into the dark foot of the hero, leaving the dashboard clear */
 .mv .mv-section.mvpf {
   position: relative;
   z-index: 2;
-  margin-top: calc(-1 * clamp(36px, 5vw, 72px));
+  margin-top: calc(-1 * clamp(108px, 10vw, 148px));
   padding-top: 0;
-  padding-bottom: clamp(24px, 3vw, 40px);
+  padding-bottom: clamp(16px, 2vw, 28px);
 }
 
-/* Light, friendly cards in the page's own colours */
-.mv .mvpf {
-  --pf-bg: var(--mv-page);
-  --pf-cell: var(--mv-surface);
-  --pf-line: var(--mv-line);
-  --pf-ink: var(--mv-ink);
-  --pf-ink-2: var(--mv-ink-2);
-  --pf-ink-3: var(--mv-ink-3);
-  --pf-accent: var(--mv-accent);
-  --pf-green: var(--mv-success);
+.mv .mvpf__panel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* Any shop: a heading, then one card per kind of business */
+.mv .mvpf__cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px 16px 18px;
+  border-radius: 22px;
+  background: var(--mv-surface);
+  box-shadow: 0 0 0 1px rgb(11 18 32 / 0.06), 0 8px 16px -12px rgb(5 10 24 / 0.22);
+}
+
+.mv .mvpf__tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--mv-ink-2);
+  font: 600 0.75rem / 1 var(--s-font-sans);
+  letter-spacing: 0.01em;
+}
+
+.mv .mvpf__icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--mv-accent) 12%, var(--mv-surface));
+  color: var(--mv-accent);
+}
+
+/* Every demo occupies the same stage, so the four titles start on one line */
+.mv .mvpf__stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  height: 132px;
+  padding: 12px 12px;
+  border-radius: 14px;
+  background: var(--mv-page);
+}
+
+.mv .mvpf__bars {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  width: min(100%, 196px);
+  margin-inline: auto;
+  height: 44px;
+  overflow: hidden;
+}
+
+.mv .mvpf__bars i {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--mv-ink);
+}
+
+.mv .mvpf__beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  background: rgb(61 99 242 / 0.85);
+  box-shadow: 0 0 10px rgb(61 99 242 / 0.55);
+  animation: mvpf-scan 2.6s ease-in-out infinite;
+}
+
+.mv .mvpf__code,
+.mv .mvpf__split,
+.mv .mvpf__file {
+  color: var(--mv-ink-2);
+  font: 500 0.75rem / 1.2 var(--s-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.mv .mvpf__code {
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mv .mvpf__ok {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--mv-success);
+  font: 600 0.75rem / 1 var(--s-font-sans);
+}
+
+.mv .mvpf__ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+}
+
+.mv .mvpf__ledger div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.mv .mvpf__ledger dt {
+  overflow: hidden;
+  color: var(--mv-ink-2);
+  font: 500 0.8125rem / 1.2 var(--s-font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mv .mvpf__ledger dd {
+  margin: 0;
+  color: var(--mv-ink);
+  font: 600 0.8125rem / 1.2 var(--s-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.mv .mvpf__ledger-total {
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--mv-line);
+}
+
+.mv .mvpf__ledger-total dt,
+.mv .mvpf__ledger-total dd {
+  color: var(--mv-ink);
+  font-weight: 700;
+}
+
+.mv .mvpf__figure {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+}
+
+.mv .mvpf__figure b {
+  color: var(--mv-ink);
+  font: 700 1.75rem / 1 var(--mv-font-display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mv .mvpf__figure span {
+  color: var(--mv-ink-3);
+  font: 600 0.8125rem / 1 var(--s-font-sans);
+}
+
+.mv .mvpf__bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--mv-line);
+}
+
+.mv .mvpf__bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--mv-accent), var(--mv-accent-soft));
+}
+
+.mv .mvpf__split {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mv .mvpf__slip {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--mv-surface);
+  box-shadow: 0 0 0 1px var(--mv-hair);
+}
+
+.mv .mvpf__slip b,
+.mv .mvpf__slip strong {
+  color: var(--mv-ink);
+  font: 700 0.8125rem / 1.25 var(--s-font-sans);
+}
+
+.mv .mvpf__slip strong {
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mv .mvpf__slip span,
+.mv .mvpf__slip em {
+  color: var(--mv-ink-2);
+  font: 500 0.75rem / 1.3 var(--s-font-sans);
+  font-style: normal;
+}
+
+.mv .mvpf__file {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  color: var(--mv-accent);
+}
+
+.mv .mvpf__label {
+  margin: 14px 0 0;
+  color: var(--mv-ink);
+  font: 600 1.0625rem / 1.25 var(--mv-font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.mv .mvpf__line {
+  margin: 6px 0 0;
+  color: var(--mv-ink-2);
+  font: 400 0.875rem / 1.45 var(--s-font-sans);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .mv .mvpf__cell {
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+  }
+
+  .mv .mvpf__cell:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 0 1px rgb(11 18 32 / 0.08), 0 12px 20px -12px rgb(5 10 24 / 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mv .mvpf:not(.is-in):not(.is-still) .mvpf__cell {
+    opacity: 0;
+  }
+
+  .mv .mvpf.is-in .mvpf__cell {
+    animation: mvpf-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--n) * 70ms);
+  }
+
+  .mv .mvpf__stage {
+    animation: mvpf-in 0.4s ease;
+  }
+}
+
+@keyframes mvpf-rise {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mvpf-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mvpf-scan {
+  0% {
+    left: 0;
+  }
+  100% {
+    left: calc(100% - 2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv .mvpf__beam {
+    animation: none;
+  }
+}
+
 .mv .mvpf__any {
-  margin-top: clamp(56px, 7vw, 96px);
+  margin-top: clamp(72px, 8vw, 104px);
 }
 
 .mv .mvpf__any-head {
@@ -475,355 +737,25 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Four separate cards with room between them */
-.mv .mvpf__panel {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  color: var(--pf-ink);
-  list-style: none;
-}
-
-.mv .mvpf__cell {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding: 18px 20px 22px;
-  border-radius: var(--mv-radius-l);
-  background: var(--pf-cell);
-  box-shadow: 0 0 0 1px var(--mv-hair), 0 1px 2px rgb(11 18 32 / 0.04),
-    0 24px 48px -24px rgb(11 18 32 / 0.22);
-  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .mv .mvpf__cell:hover {
-    transform: translateY(-4px);
-  }
-}
-
-.mv .mvpf__meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-/* The step, as a round number */
-.mv .mvpf__step {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  background: var(--mv-ink);
-  color: var(--mv-page);
-  font: 700 0.8125rem / 1 var(--s-font-sans);
-}
-
-.mv .mvpf__tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--mv-accent) 10%, transparent);
-  color: var(--mv-accent);
-  font: 600 0.75rem / 1 var(--s-font-sans);
-}
-
-/* The readout: a fixed-height screen so the four labels line up */
-.mv .mvpf__vis {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 12px;
-  height: 132px;
-  margin: 16px 0 20px;
-  padding: 16px;
-  border-radius: 12px;
-  background: var(--mv-inset);
-  box-shadow: inset 0 0 0 1px var(--pf-line);
-}
-
-.mv .mvpf__label {
-  margin: 0;
-  color: var(--pf-ink);
-  font: 700 1.125rem / 1.2 var(--mv-font-display);
-  letter-spacing: -0.02em;
-}
-
-.mv .mvpf__line {
-  margin: 6px 0 0;
-  color: var(--pf-ink-2);
-  font: 400 0.875rem / 1.4 var(--s-font-sans);
-}
-
-.mv .mvpf__readout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-  color: var(--pf-ink-2);
-  font: 500 0.75rem / 1 var(--mv-font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-/* IMEI: a barcode a beam runs over, then the number and a saved mark */
-.mv .mvpf__barcode {
-  position: relative;
-  height: 40px;
-  overflow: hidden;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--pf-ink) 0 2px,
-    transparent 2px 4px,
-    var(--pf-ink) 4px 5px,
-    transparent 5px 8px,
-    var(--pf-ink) 8px 11px,
-    transparent 11px 13px,
-    var(--pf-ink) 13px 14px,
-    transparent 14px 17px
-  );
-  opacity: 0.88;
-}
-
-.mv .mvpf__beam {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 2px;
-  background: #ff5a5a;
-  box-shadow: 0 0 10px 2px rgb(255 90 90 / 0.65);
-  opacity: 0;
-}
-
-.mv .mvpf__ok {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--pf-green);
-  font-family: var(--s-font-sans);
-  font-weight: 700;
-}
-
-/* Trade-in: a three-line price ledger */
-.mv .mvpf__ledger {
-  display: grid;
-  gap: 7px;
-  margin: 0;
-  font: 500 0.75rem / 1 var(--mv-font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.mv .mvpf__ledger div {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.mv .mvpf__ledger dt {
-  color: var(--pf-ink-2);
-}
-
-.mv .mvpf__ledger dd {
-  margin: 0;
-  color: var(--pf-ink);
-}
-
-.mv .mvpf__ledger div:nth-child(2) dd {
-  color: var(--pf-green);
-}
-
-.mv .mvpf__ledger-total {
-  padding-top: 9px;
-  border-top: 1px dashed var(--mv-line);
-}
-
-.mv .mvpf__ledger-total dt {
-  color: var(--pf-ink) !important;
-}
-
-.mv .mvpf__ledger-total dd {
-  color: var(--pf-accent) !important;
-  font: 700 1.125rem / 1 var(--mv-font-display);
-  letter-spacing: -0.01em;
-}
-
-/* Part payments: the figure, a segmented meter, then what is still owed */
-.mv .mvpf__figure {
-  color: var(--pf-ink-2);
-  font: 500 0.8125rem / 1 var(--s-font-sans);
-}
-
-.mv .mvpf__figure b {
-  margin-right: 4px;
-  color: var(--pf-ink);
-  font: 700 1.75rem / 1 var(--mv-font-display);
-  letter-spacing: -0.03em;
-}
-
-.mv .mvpf__meter {
-  display: grid;
-  grid-template-columns: repeat(24, minmax(0, 1fr));
-  gap: 3px;
-  height: 14px;
-}
-
-.mv .mvpf__meter i {
-  border-radius: 1.5px;
-  background: var(--mv-line);
-}
-
-.mv .mvpf__meter i.is-on {
-  background: var(--pf-accent);
-}
-
-.mv .mvpf__owed {
-  color: var(--mv-warning);
-}
-
-/* The receipt as a PDF, ready to download or print */
-.mv .mvpf__vis:has(.mvpf__bubble) {
-  align-items: flex-start;
-}
-
-.mv .mvpf__bubble {
-  position: relative;
-  display: grid;
-  gap: 5px;
-  min-width: 78%;
-  padding: 10px 12px 10px;
-  border-radius: 10px;
-  background: var(--mv-surface);
-  box-shadow: 0 0 0 1px var(--mv-line), 0 6px 16px -10px rgb(11 18 32 / 0.3);
-  color: var(--mv-ink-2);
-  font: 400 0.75rem / 1.2 var(--s-font-sans);
-}
-
-.mv .mvpf__bubble b {
-  color: var(--mv-ink);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.mv .mvpf__file {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 3px;
-  color: var(--mv-accent);
-  font-weight: 500;
-}
-
-/* ── Power-up (the finished state is the default) ──────────────────────── */
-
-@media (prefers-reduced-motion: no-preference) {
-  .mv .mvpf:not(.is-in):not(.is-still) .mvpf__panel {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-
-  .mv .mvpf.is-in .mvpf__panel {
-    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-
-  .mv .mvpf.is-in:not(.is-still) .mvpf__beam {
-    animation: mvpf-beam 1.2s ease-in-out 0.5s both;
-  }
-
-  .mv .mvpf.is-in:not(.is-still) .mvpf__ok {
-    animation: mvpf-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3) 1.6s both;
-  }
-
-  .mv .mvpf.is-in:not(.is-still) .mvpf__ledger > div {
-    animation: mvpf-in 0.4s ease both;
-  }
-
-  .mv .mvpf.is-in:not(.is-still) .mvpf__ledger > div:nth-child(1) {
-    animation-delay: 0.6s;
-  }
-
-  .mv .mvpf.is-in:not(.is-still) .mvpf__ledger > div:nth-child(2) {
-    animation-delay: 0.8s;
-  }
-
-  .mv .mvpf.is-in:not(.is-still) .mvpf__ledger > div:nth-child(3) {
-    animation-delay: 1.05s;
-  }
-
-  /* Segments light up one after another */
-  .mv .mvpf.is-in:not(.is-still) .mvpf__meter i.is-on {
-    animation: mvpf-seg 0.2s ease both;
-    animation-delay: calc(0.7s + var(--i) * 0.045s);
-  }
-
-  .mv .mvpf.is-in:not(.is-still) .mvpf__bubble {
-    animation: mvpf-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3) 1.1s both;
-  }
-
-  .mv .mvpf.is-in:not(.is-still) .mvpf__ticks {
-    animation: mvpf-read 0.3s ease 1.9s both;
-  }
-}
-
-@keyframes mvpf-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
-@keyframes mvpf-seg {
-  from {
-    background: var(--mv-line);
-  }
-}
-
-@keyframes mvpf-beam {
-  0% {
-    opacity: 1;
-    left: 0;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    left: 100%;
-  }
-}
-
-/* Ticks go from grey (sent) to blue (read) */
-@keyframes mvpf-read {
-  from {
-    color: #8696a0;
-  }
-}
-
-/* ── Smaller screens ───────────────────────────────────────────────────── */
-
-@media (max-width: 1023px) {
+@media (max-width: 1099px) {
   .mv .mvpf__panel {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 479px) {
+@media (max-width: 639px) {
   .mv .mv-section.mvpf {
-    margin-top: -24px;
+    margin-top: -40px;
+    padding-top: 0;
   }
 
   .mv .mvpf__panel {
     grid-template-columns: 1fr;
   }
 
-  .mv .mvpf__cell {
-    padding: 18px 18px 20px;
+  .mv .mvpf__stage {
+    height: auto;
+    min-height: 120px;
   }
 }
 </style>

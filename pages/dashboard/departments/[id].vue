@@ -460,7 +460,7 @@ import {
 definePageMeta({
   layout: 'dashboard',
   key: (route) => `department-${route.params.id}`, // Force re-mount when ID changes
-  middleware: 'auth', // Ensure auth middleware runs
+  middleware: ['auth', 'owner'],
   ssr: false, // Disable SSR for client-side navigation
 })
 

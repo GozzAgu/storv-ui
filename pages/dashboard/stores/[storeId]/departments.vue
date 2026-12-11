@@ -426,7 +426,7 @@ import FullAccessStaffCard from '~/components/departments/FullAccessStaffCard.vu
 
 definePageMeta({
   layout: 'dashboard',
-  middleware: 'auth',
+  middleware: ['auth', 'owner'],
   ssr: false,
 })
 

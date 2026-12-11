@@ -90,7 +90,8 @@ export const usePermissions = () => {
     () => isPlanViewOnly.value || (isStaff.value && !hasAnyManageAccess.value)
   )
 
-  const canCreate = computed(() => !!authStore.currentUser && !isPlanViewOnly.value)
+  /** Recording a sale (Quick sale, New sale). Owners always can; staff need receipts.create. */
+  const canCreate = computed(() => can('receipts', 'create'))
 
   /** Owner-granted receipts access (cancel/refund) for a staff member (not everyone by default). */
   const hasReceiptsEditorAccess = computed(() => can('receipts', 'refund'))
@@ -126,7 +127,8 @@ export const usePermissions = () => {
     () => !isPlanViewOnly.value && (userStore.isSuperAdmin || isAdmin.value)
   )
 
-  const canCreateStaff = canManageStaff
+  /** Adding a person is the owner's for now. Branch admins cannot. */
+  const canCreateStaff = computed(() => !isPlanViewOnly.value && userStore.isSuperAdmin)
 
   const canRemoveStaff = canManageStaff
 

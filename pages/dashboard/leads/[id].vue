@@ -39,7 +39,7 @@
             <template #leading><Pencil :size="16" :stroke-width="2" aria-hidden="true" /></template>
             Edit
           </SButton>
-          <SButton v-if="isOpenLead" @click="openConvertModal(lead)">
+          <SButton v-if="isOpenLead && can('receipts', 'create')" @click="openConvertModal(lead)">
             <template #leading
               ><Receipt :size="16" :stroke-width="2" aria-hidden="true"
             /></template>

@@ -493,6 +493,7 @@ import TradeLoansCard from '~/components/trade/TradeLoansCard.vue'
 import TradeRequestsPanel from '~/components/trade/TradeRequestsPanel.vue'
 import TradeSalesCard from '~/components/trade/TradeSalesCard.vue'
 import { useAppToast } from '~/composables/useAppToast'
+import { usePermissions } from '~/composables/usePermissions'
 import { useCopy } from '~/composables/useCopy'
 import { tradeErrorMessage, useTradePartners } from '~/composables/useTradePartners'
 import type { ReceiptCreationPrefill } from '~/types/receipt-prefill'
@@ -516,6 +517,7 @@ if (!useRuntimeConfig().public.trade) {
 
 const route = useRoute()
 const toast = useAppToast()
+const { can } = usePermissions()
 const { copyToClipboard } = useCopy()
 const {
   overview,
@@ -616,7 +618,9 @@ async function reload() {
 }
 
 const canBill = computed(
-  () => overview.value.sellBlocker === null || overview.value.sellBlocker === 'no_payout'
+  () =>
+    can('receipts', 'create') &&
+    (overview.value.sellBlocker === null || overview.value.sellBlocker === 'no_payout')
 )
 const billing = ref<TradeRequestView | null>(null)
 const showSaleModal = ref(false)
@@ -633,6 +637,10 @@ const salePrefill = computed<ReceiptCreationPrefill | null>(() =>
 )
 
 function startBill(r: TradeRequestView) {
+  if (!can('receipts', 'create')) {
+    toast.error('You don’t have permission to record sales.')
+    return
+  }
   if (overview.value.sellBlocker === 'no_payout') {
     toast.error('Connect your payout account under Payment links before billing partners.')
     return

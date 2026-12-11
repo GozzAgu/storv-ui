@@ -5,7 +5,7 @@ import { useStoresStore } from '~/stores/stores'
 
 definePageMeta({
   layout: 'dashboard',
-  middleware: 'auth',
+  middleware: ['auth', 'owner'],
   ssr: false,
 })
 

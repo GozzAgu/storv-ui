@@ -6,25 +6,26 @@
       </template>
     </MkHero>
 
+    <!-- Is this for a shop like mine? -->
     <MvProof />
 
-    <MvConnect />
-
+    <!-- What a day in the product looks like, then the one screen that holds it -->
     <MvCapabilities />
-
     <MvProductivity />
 
+    <!-- How each counter records stock, once the product is clear -->
     <MkIntro />
 
-    <MvSetup />
+    <!-- What this replaces, and the questions owners ask before they switch -->
+    <MvConnect />
 
+    <!-- How fast it is to start, then whether the records are safe -->
+    <MvSetup />
     <MvTrust />
 
-    <MvGrowth />
-
-    <!-- Real customer quotes from utils/testimonials.ts; hidden when the list is empty -->
+    <!-- A real customer, the line that makes the price feel small, then the price -->
     <MkTestimonials />
-
+    <MvGrowth />
     <MvPricing />
 
     <section id="faq" class="mv-section mvq" aria-labelledby="mvq-title">

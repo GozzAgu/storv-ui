@@ -21,6 +21,7 @@ import { useUserStore } from './user'
 import { useStaffStore } from './staff'
 import { getCustomersCollection, getCustomerDocument } from '~/composables/useFirestorePaths'
 import { normalizeEntityName } from '~/utils/capitalize-text'
+import { receiptSaleTotal } from '~/utils/receipt-balance'
 import {
   CUSTOMER_LIST_TTL_MS,
   isStoreListFetchFresh,
@@ -288,7 +289,7 @@ export const useCustomersStore = defineStore('customers', {
             phone: receiptData.customerPhone || existingCustomer.phone,
             address: receiptData.customerAddress || existingCustomer.address,
             totalOrders: existingCustomer.totalOrders + 1,
-            totalSpent: existingCustomer.totalSpent + receiptData.total,
+            totalSpent: existingCustomer.totalSpent + receiptSaleTotal(receiptData),
             receipts: arrayUnion(receiptId),
             lastOrderDate:
               orderDate > existingCustomer.lastOrderDate
@@ -308,7 +309,7 @@ export const useCustomersStore = defineStore('customers', {
               phone: receiptData.customerPhone || existing.phone,
               address: receiptData.customerAddress || existing.address,
               totalOrders: existing.totalOrders + 1,
-              totalSpent: existing.totalSpent + receiptData.total,
+              totalSpent: existing.totalSpent + receiptSaleTotal(receiptData),
               receipts: [...existing.receipts, receiptId],
               lastOrderDate:
                 orderDate > existing.lastOrderDate ? orderDate : existing.lastOrderDate,
@@ -335,7 +336,7 @@ export const useCustomersStore = defineStore('customers', {
             phone: receiptData.customerPhone?.trim(),
             address: receiptData.customerAddress?.trim(),
             totalOrders: 1,
-            totalSpent: receiptData.total,
+            totalSpent: receiptSaleTotal(receiptData),
             receipts: [receiptId],
             storeId: storeId, // Add storeId
             lastOrderDate: orderDate,

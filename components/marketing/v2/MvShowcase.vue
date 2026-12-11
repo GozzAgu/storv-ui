@@ -57,7 +57,7 @@ const notes = [
   padding-bottom: 0;
 }
 
-/* No white band under the hero photo: the proof strip floats straight up into it */
+/* Dark shelf under the product picture. The cards tuck into it and leave the screen clear. */
 .mv .mkh {
   padding-bottom: 0;
 }
@@ -69,8 +69,7 @@ const notes = [
 
 .mv .mvs__frame {
   max-width: 1040px;
-  /* Room below the screen for the proof strip to float up into */
-  margin: 0 auto clamp(64px, 9vw, 120px);
+  margin: 0 auto clamp(148px, 14vw, 188px);
   overflow: hidden;
   border-radius: 14px;
   background: #ffffff;
@@ -243,6 +242,7 @@ const notes = [
 
 @media (max-width: 639px) {
   .mv .mvs__frame {
+    margin-bottom: 72px;
     border-radius: 10px;
   }
 

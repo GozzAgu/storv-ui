@@ -1100,7 +1100,7 @@ const paymentsV2 = usePaymentsV2()
 const { confirm: confirmSensitive } = useSensitiveAction()
 const salesApi = useSalesApi()
 const appToast = useAppToast()
-const { isStoreOwner, canEditReceipts } = usePermissions()
+const { isStoreOwner, canEditReceipts, can } = usePermissions()
 /** Owner or receipts editor (admins included): their own big discounts need no PIN. */
 const canApproveSales = computed(() => isStoreOwner.value || canEditReceipts.value)
 const approvalOpen = ref(false)
@@ -2156,6 +2156,10 @@ function buildSaleBody(): CreateSaleBody {
 
 /** Sends the sale to the server (or queues it offline); `approval` comes from the PIN dialog. */
 async function submitSale(approval?: SaleApproval) {
+  if (!can('receipts', 'create')) {
+    appToast.error('You don’t have permission to record sales.')
+    return
+  }
   if (isCreating.value) return
   isCreating.value = true
   approvalError.value = null

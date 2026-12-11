@@ -157,7 +157,7 @@
             </div>
             <div class="s-receipt-doc__grand">
               <span>{{ receiptTotalLabel }}</span>
-              <span>{{ formatCurrency(receipt.total) }}</span>
+              <span>{{ formatCurrency(customerTotal) }}</span>
             </div>
           </div>
         </section>
@@ -323,6 +323,7 @@ import { useReceiptPaperHeader } from '~/composables/useReceiptPaperHeader'
 import { usePermissions } from '~/composables/usePermissions'
 import { fetchProxiedImageDataUrl } from '~/utils/proxy-image-fetch'
 import { receiptGrossProfit, receiptLineCogs } from '~/utils/inventory-item-cost'
+import { receiptBalanceDue, receiptSaleTotal } from '~/utils/receipt-balance'
 
 interface Props {
   modelValue: boolean
@@ -417,8 +418,10 @@ const receiptGrossProfitAmount = computed(() => {
   return receiptGrossProfit(props.receipt, lookupInventoryItemForReceipt)
 })
 
+const customerTotal = computed(() => (props.receipt ? receiptSaleTotal(props.receipt) : 0))
+
 const receiptMarginPercent = computed(() => {
-  const total = props.receipt?.total ?? 0
+  const total = customerTotal.value
   if (!total || total <= 0) return null
   return Math.round((receiptGrossProfitAmount.value / total) * 100)
 })
@@ -762,11 +765,11 @@ async function receiptElementToJsPdf(el: HTMLElement) {
           : lineItemsNetTotal.value,
         ...(hasAnyDiscount.value && { discount: calculateTotalDiscount.value }),
         ...(showSwapCreditLine.value && { tradeInCredit: swapCreditAmount.value }),
-        total: receipt.total,
+        total: customerTotal.value,
         totalLabel: receiptTotalLabel.value,
         ...(isBalanceDue && {
           amountPaid: receipt.amountPaid ?? 0,
-          balanceDue: receipt.balanceDue ?? Math.max(0, receipt.total - (receipt.amountPaid ?? 0)),
+          balanceDue: receiptBalanceDue(receipt),
         }),
       },
       payment: {

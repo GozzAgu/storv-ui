@@ -139,15 +139,19 @@ export function planPriceCorrection(
     bad(`The trade-in credit (${fmt(credit)}) is more than the corrected price.`, 'CREDIT_TOO_HIGH')
   }
   const commission = roundMoney(Number(receipt.commissionAmount) || 0)
-  const total = roundMoney(subtotal - credit + commission)
+  const folded = receipt.commissionExcluded !== true && commission > 0
+  const total = roundMoney(subtotal - credit)
   const oldTotal = roundMoney(Number(receipt.total) || 0)
-  const paid = roundMoney(
+  let paid = roundMoney(
     typeof receipt.amountPaid === 'number'
       ? receipt.amountPaid
       : status === 'completed'
       ? oldTotal
       : 0
   )
+  if (folded && Math.abs(paid - oldTotal) < 0.01) {
+    paid = roundMoney(Math.max(0, paid - commission))
+  }
 
   let money: Record<string, unknown>
   if (status === 'balance_due') {
@@ -159,11 +163,12 @@ export function planPriceCorrection(
         'DEPOSIT_COVERS_TOTAL'
       )
     }
-    money = { total, balanceDue: roundMoney(total - paid) }
+    money = { total, commissionExcluded: true, balanceDue: roundMoney(total - paid) }
   } else {
     const due = roundMoney(total - paid)
     money = {
       total,
+      commissionExcluded: true,
       amountPaid: paid,
       correctionDue: Math.abs(due) < 0.005 ? FieldValue.delete() : due,
     }

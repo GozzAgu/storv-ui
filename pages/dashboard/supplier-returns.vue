@@ -326,7 +326,6 @@
 
         <StockOutLog
           v-else
-          :can-restore="can('products', 'create') && planHasStockOutHistory"
           :full-history="planHasStockOutHistory"
         />
       </template>

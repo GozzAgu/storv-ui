@@ -27,7 +27,7 @@
           </template>
           Add product
         </SButton>
-        <SButton variant="primary" to="/dashboard/receipts?new=1">
+        <SButton v-if="canCreate" variant="primary" to="/dashboard/receipts?new=1">
           <template #leading>
             <Plus :size="16" :stroke-width="2" aria-hidden="true" />
           </template>
@@ -176,7 +176,7 @@
 
           <div class="s-overview__col">
             <OverviewAttention :items="homeAttentionItems" />
-            <SCard title="Recent sales" flush>
+            <SCard v-if="canViewSales" title="Recent sales" flush>
               <template #actions>
                 <SButton variant="ghost" size="sm" to="/dashboard/receipts">View all</SButton>
               </template>
@@ -185,7 +185,7 @@
                 title="No sales yet"
                 description="Your latest sales will show up here."
               >
-                <template #actions>
+                <template v-if="canCreate" #actions>
                   <SButton variant="primary" size="sm" to="/dashboard/receipts?new=1">
                     New sale
                   </SButton>
@@ -478,7 +478,9 @@ const paymentLinksLive = computed(
   () => canShowPaymentLinksSummary.value && !showPaymentLinksComingSoon.value
 )
 const { canManageBranches } = useBusinessCapabilities()
-const { canManageInventoryItems, canViewFinancials, hasAnyManageAccess } = usePermissions()
+const { canManageInventoryItems, canViewFinancials, hasAnyManageAccess, canCreate, can } =
+  usePermissions()
+const canViewSales = computed(() => can('receipts', 'view'))
 const { isNativeApp } = useCapacitorNativeApp()
 const { formatGreeting, greeting } = useTimeGreeting()
 useDashboardPageRefreshRegister(async () => {
@@ -703,9 +705,10 @@ const quietPrimaryCta = computed(() => {
       label: gettingStartedNextStep.value.cta,
     }
   }
-  if (inventoryStore.totalItems === 0) {
+  if (inventoryStore.totalItems === 0 && canManageInventoryItems.value) {
     return { href: '/dashboard/inventory', label: 'Add product' }
   }
+  if (!canCreate.value) return null
   return { href: '/dashboard/receipts?new=1', label: 'New sale' }
 })
 
@@ -713,12 +716,12 @@ const quietShortcutLinks = computed(() => {
   if (quietPrimaryCta.value?.href === '/dashboard/inventory') {
     return [
       { href: '/dashboard/inventory', label: 'Add product' },
-      { href: '/dashboard/receipts', label: 'Sales' },
+      ...(canViewSales.value ? [{ href: '/dashboard/receipts', label: 'Sales' }] : []),
       { href: '/dashboard/analytics', label: 'Reports' },
     ]
   }
   return [
-    { href: '/dashboard/receipts?new=1', label: 'New sale' },
+    ...(canCreate.value ? [{ href: '/dashboard/receipts?new=1', label: 'New sale' }] : []),
     { href: '/dashboard/inventory', label: 'Inventory' },
     { href: '/dashboard/analytics', label: 'Reports' },
   ]

@@ -27,7 +27,7 @@ function generateTemporaryPassword(): string {
   return randomBytes(9).toString('base64url')
 }
 
-/** Owner or branch admin creates a staff login and record. Admins can't create admins. */
+/** The store owner creates a staff login and record. */
 export default defineEventHandler(async (event) => {
   let auth: Awaited<ReturnType<typeof requireAuth>>
   try {
@@ -63,6 +63,9 @@ export default defineEventHandler(async (event) => {
   }
 
   const manager = await resolveStaffManager(adminDb, auth, ownerUserId, storeId)
+  if (manager.kind !== 'owner') {
+    throw createError({ statusCode: 403, message: 'Only the store owner can add staff' })
+  }
   const fields = parseNewStaff({ ...body, email } as NewStaffInput)
   const permissions = permissionsForWrite(manager, body.permissions)
   await assertStaffCapacity(adminDb, ownerUserId, storeId)

@@ -8,8 +8,6 @@ export type DashboardNavDefinition = {
   segment: string
   iconKey: DashboardNavIconKey
   requiresSuperAdmin?: boolean
-  /** Store owner or a branch admin. */
-  requiresStaffManager?: boolean
   requiresManagerOrSuperAdmin?: boolean
   /** Staff need `view` on this module (super admins always pass). */
   permissionModule?: PermissionModule
@@ -40,6 +38,7 @@ export const DASHBOARD_NAV_DEFINITIONS: DashboardNavDefinition[] = [
     name: 'Sales',
     segment: '/receipts',
     iconKey: 'receipts',
+    permissionModule: 'receipts',
     subscriptionFeature: 'receipts',
   },
   {
@@ -107,7 +106,7 @@ export const DASHBOARD_NAV_DEFINITIONS: DashboardNavDefinition[] = [
     name: 'Departments',
     segment: '/departments',
     iconKey: 'departments',
-    requiresStaffManager: true,
+    requiresSuperAdmin: true,
     subscriptionFeature: 'departments',
     businessCapability: 'staffManagement',
   },
@@ -181,7 +180,6 @@ export function filterDashboardNavItems(
     if (item.requiresPaymentsConfirm && !options.canConfirmPayments) return false
     if (item.requiresTrade && !options.tradeEnabled) return false
     if (item.requiresSuperAdmin && !options.isSuperAdmin) return false
-    if (item.requiresStaffManager && !options.isSuperAdmin && !options.isAdmin) return false
     if (item.requiresManagerOrSuperAdmin && !canSeeManagerOnlyFeatures) return false
     if (item.permissionModule) {
       const canView =

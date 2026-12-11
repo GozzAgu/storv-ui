@@ -34,7 +34,7 @@
                 <component :is="app.icon" class="mvh__glyph" :size="44" :stroke-width="2" />
               </span>
               <span class="mvh__label">{{ app.label }}</span>
-              <span class="mvh__note" :class="`is-${app.at}`">
+              <span class="mvh__note" :class="`is-${app.at}`" :aria-hidden="!imagine">
                 <span class="ds-sr-only">Instead of </span>{{ app.note }}
                 <svg class="mvh__arrow" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
                   <path pathLength="1" d="M4 5C18 6 31 15 33 33" />
@@ -314,8 +314,8 @@ const apps = [
   },
 ]
 
-/* Notes start shown; their arrows draw in once the grid scrolls into view */
-const imagine = ref(true)
+/* Notes stay hidden until the switch is turned on; arrows draw in once the grid is in view */
+const imagine = ref(false)
 const hubEl = ref<HTMLElement | null>(null)
 const hubIn = ref(false)
 let hubObserver: IntersectionObserver | null = null
@@ -513,8 +513,13 @@ onBeforeUnmount(() => {
   row-gap: 64px;
   margin: 0 auto;
   max-width: 1040px;
-  padding: 72px 0 104px;
+  padding: 8px 0;
   list-style: none;
+  transition: padding 0.35s ease;
+}
+
+.mv .mvh.is-imagining .mvh__grid {
+  padding: 72px 0 104px;
 }
 
 .mv .mvh__app {
@@ -809,7 +814,7 @@ onBeforeUnmount(() => {
     padding: 24px 0 40px;
   }
 
-  .mv .mvh__note {
+  .mv .mvh.is-imagining .mvh__note {
     position: static;
     width: auto;
     max-width: 100%;
@@ -874,7 +879,8 @@ onBeforeUnmount(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .mv .mvh__note,
-  .mv .mvh__arrow path {
+  .mv .mvh__arrow path,
+  .mv .mvh__grid {
     transition: none;
   }
 }

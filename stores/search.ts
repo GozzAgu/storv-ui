@@ -22,6 +22,7 @@ import { useDepartmentsStore } from './departments'
 import { resolveStoreDepartmentsPath } from '~/utils/department-routes'
 import { useStaffStore } from './staff'
 import { useStoresStore } from './stores'
+import { receiptSaleTotal } from '~/utils/receipt-balance'
 import {
   transferMatchesQuery,
   transferSearchSummary,
@@ -306,14 +307,14 @@ export const useSearchStore = defineStore('search', {
                 type: 'receipts',
                 title: `Receipt #${receipt.receiptNumber}`,
                 subtitle: receipt.customerName,
-                description: `${receipt.itemsCount} items • $${receipt.total.toFixed(2)} • ${
+                description: `${receipt.itemsCount} items • $${receiptSaleTotal(receipt).toFixed(2)} • ${
                   receipt.status
                 }`,
                 icon: 'ReceiptPercentIcon',
                 url: `/dashboard/receipts?receipt=${receipt.id}`,
                 metadata: {
                   date: receipt.date,
-                  total: receipt.total,
+                  total: receiptSaleTotal(receipt),
                   status: receipt.status,
                 },
               })

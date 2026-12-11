@@ -8,6 +8,7 @@ import { usePreferences } from '~/composables/usePreferences'
 import { usePermissions } from '~/composables/usePermissions'
 import { isStorefrontDashboardHidden } from '~/utils/storefront-launch'
 import { summarizeDaySales } from '~/utils/day-sales-summary'
+import { receiptBalanceDue, receiptSaleTotal } from '~/utils/receipt-balance'
 import type { InventoryItem } from '~/stores/inventory'
 import type { Receipt } from '~/stores/receipts'
 import { receiptHasRefund, receiptRefundedAmount } from '~/utils/receipt-refunds'
@@ -207,10 +208,7 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
 
   const outstandingCount = computed(() => outstandingReceipts.value.length)
   const outstandingBalanceTotal = computed(() =>
-    outstandingReceipts.value.reduce((sum, r) => {
-      if (typeof r.balanceDue === 'number') return sum + r.balanceDue
-      return sum + Math.max(0, r.total - (r.amountPaid ?? 0))
-    }, 0)
+    outstandingReceipts.value.reduce((sum, r) => sum + receiptBalanceDue(r), 0)
   )
 
   const itemsSoldCount = computed(() => {
@@ -370,7 +368,7 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
       d.setHours(0, 0, 0, 0)
       if (d >= thirtyDaysAgo) {
         const dateKey = toIsoDateKey(d)
-        dailyTotals.set(dateKey, (dailyTotals.get(dateKey) || 0) + receipt.total)
+        dailyTotals.set(dateKey, (dailyTotals.get(dateKey) || 0) + receiptSaleTotal(receipt))
       }
     })
 
@@ -423,7 +421,7 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
           if (weekIndex >= 0 && weekIndex < 12) {
             const weekKey = `Week ${weekIndex + 1}`
             const weekData = weeklyTotals.get(weekKey)
-            if (weekData) weekData.revenue += receipt.total
+            if (weekData) weekData.revenue += receiptSaleTotal(receipt)
           }
         }
       })
@@ -473,7 +471,7 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
       d.setDate(1)
       const monthIndex = monthlyTotals.findIndex((month) => month.date.getTime() === d.getTime())
       if (monthIndex >= 0 && monthlyTotals[monthIndex]) {
-        monthlyTotals[monthIndex].revenue += receipt.total
+        monthlyTotals[monthIndex].revenue += receiptSaleTotal(receipt)
       }
     })
 
@@ -613,7 +611,7 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
       const key = raw.toLowerCase()
       const row = map.get(key) || { count: 0, revenue: 0 }
       row.count += 1
-      row.revenue += receipt.total
+      row.revenue += receiptSaleTotal(receipt)
       map.set(key, row)
     })
     const total = completedReceipts.value.length || 1
@@ -643,7 +641,7 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
           statusLabel: statusLabel(receipt.status),
           paymentMethod: formatPaymentMethod(receipt.paymentMethod),
           time: getTimeAgo(receiptDate(receipt)),
-          amount: isRefund ? `-${formatCurrency(receipt.total)}` : formatCurrency(receipt.total),
+          amount: isRefund ? `-${formatCurrency(receiptSaleTotal(receipt))}` : formatCurrency(receiptSaleTotal(receipt)),
           amountClass: isRefund
             ? 'text-red-600 dark:text-red-400'
             : 'text-gray-900 dark:text-gray-100',
@@ -664,7 +662,7 @@ export function useDashboardInsights(folderItems: Ref<Record<string, InventoryIt
     cutoff.setHours(0, 0, 0, 0)
     return completedReceipts.value
       .filter((r) => receiptDate(r) >= cutoff)
-      .reduce((s, r) => s + r.total, 0)
+      .reduce((s, r) => s + receiptSaleTotal(r), 0)
   })
 
   /** Short one-liner for the greeting row (orders · revenue · alerts). */

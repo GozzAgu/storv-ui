@@ -120,7 +120,7 @@
             <div>
               <dt class="s-record-totals__label">Total</dt>
               <dd class="s-record-totals__value">
-                {{ formatCurrency(receipt.total) }}
+                {{ formatCurrency(receiptSaleTotal(receipt)) }}
               </dd>
             </div>
             <div>
@@ -157,7 +157,7 @@
             <div class="s-record-row">
               <dt>Items</dt>
               <dd class="s-record-row__value">
-                {{ formatCurrency(receipt.total - (receipt.commissionAmount ?? 0)) }}
+                {{ formatCurrency(receiptSaleTotal(receipt)) }}
               </dd>
             </div>
             <div class="s-record-row">
@@ -168,6 +168,7 @@
               </dt>
               <dd class="s-record-row__value">
                 {{ formatCurrency(receipt.commissionAmount ?? 0) }}
+                <span class="s-form-meta"> · {{ commissionStatusLabel }}</span>
               </dd>
             </div>
           </template>
@@ -178,7 +179,7 @@
           <div class="s-record-row s-record-row--total">
             <dt>Total</dt>
             <dd class="s-record-row__value">
-              {{ formatCurrency(receipt.total) }}
+              {{ formatCurrency(receiptSaleTotal(receipt)) }}
             </dd>
           </div>
         </dl>
@@ -248,7 +249,7 @@ import SettleCorrectionCard from '~/components/receipts/SettleCorrectionCard.vue
 import { saleAllowsPriceCorrection, saleAllowsWithdrawal } from '~/utils/sale-corrections'
 import { isDemoModeActive } from '~/utils/demo-mode'
 import type { Receipt } from '~/stores/receipts'
-import { receiptAmountPaid, receiptBalanceDue } from '~/utils/receipt-balance'
+import { receiptAmountPaid, receiptBalanceDue, receiptSaleTotal } from '~/utils/receipt-balance'
 import { getReceiptDisplayStatus } from '~/utils/receipt-status'
 import { receiptRefundedAmount, type ReceiptRefundEntry } from '~/utils/receipt-refunds'
 import { usePermissions } from '~/composables/usePermissions'
@@ -301,6 +302,11 @@ const withdrawnCount = computed(() =>
 const showCommission = computed(
   () => canViewProfitAndCost.value && (props.receipt?.commissionAmount ?? 0) > 0
 )
+const commissionStatusLabel = computed(() => {
+  if (props.receipt?.commissionStatus === 'paid') return 'Paid'
+  if (props.receipt?.commissionStatus === 'cancelled') return 'Cancelled'
+  return 'Owed'
+})
 const { formatCurrency } = usePreferences()
 
 const isStockLoanSale = computed(() => props.receipt?.source === 'stock_loan')

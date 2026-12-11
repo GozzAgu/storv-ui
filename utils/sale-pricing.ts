@@ -146,7 +146,8 @@ export function computeSaleTotals(
     subtotal,
     swapInCredit: credit,
     commission: fee,
-    total: roundMoney(subtotal - credit + fee),
+    // The customer pays for the goods. Commission is recorded beside the sale, not added on.
+    total: roundMoney(subtotal - credit),
   }
 }
 

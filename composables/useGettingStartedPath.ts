@@ -95,7 +95,7 @@ export function useGettingStartedPath() {
         done: hasStaff.value,
       },
     ]
-    if (!canUseBusinessCapability('staffManagement')) {
+    if (!userStore.isSuperAdmin || !canUseBusinessCapability('staffManagement')) {
       return all.filter((step) => step.id !== 'staff')
     }
     return all

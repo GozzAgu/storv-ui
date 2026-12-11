@@ -5,7 +5,7 @@
         Everyone you've named on a sale, what they've bought and what they owe.
       </template>
       <template #actions>
-        <SButton variant="primary" :to="dashPath('/receipts?new=1')">
+        <SButton v-if="canCreate" variant="primary" :to="dashPath('/receipts?new=1')">
           <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
           New sale
         </SButton>
@@ -59,7 +59,7 @@
           description="Customers are added automatically when you put a name, phone number or email on a sale."
         >
           <template #icon><Users :size="24" :stroke-width="1.75" /></template>
-          <template #actions>
+          <template v-if="canCreate" #actions>
             <SButton variant="primary" :to="dashPath('/receipts?new=1')">
               <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
               New sale
@@ -354,7 +354,7 @@
                         's-amount--void':
                           receipt.status === 'refunded' || receipt.status === 'cancelled',
                       }"
-                      >{{ formatCurrency(receipt.total) }}</span
+                      >{{ formatCurrency(receiptSaleTotal(receipt)) }}</span>
                     >
                     <SBadge :tone="getReceiptStatusTone(receipt.status)">
                       {{ getReceiptStatusLabel(receipt.status) }}
@@ -403,9 +403,11 @@ import SSkeleton from '~/components/s/SSkeleton.vue'
 import STabs from '~/components/s/STabs.vue'
 import CustomerBalanceModal from '~/components/whatsapp/CustomerBalanceModal.vue'
 import { useReceiptsStore, type Receipt } from '~/stores/receipts'
+import { receiptSaleTotal } from '~/utils/receipt-balance'
 import { useAuthStore } from '~/stores/auth'
 import { useStoresStore } from '~/stores/stores'
 import { useCustomerAccountsStore } from '~/stores/customerAccounts'
+import { usePermissions } from '~/composables/usePermissions'
 import { usePreferences } from '~/composables/usePreferences'
 import { useWhatsAppMessaging } from '~/composables/useWhatsAppMessaging'
 import { useAnchoredRowMenu } from '~/composables/useAnchoredRowMenu'
@@ -432,6 +434,7 @@ const EMPTY_CELL = '-'
 const route = useRoute()
 const router = useRouter()
 const { dashPath } = useDashboardPaths()
+const { canCreate } = usePermissions()
 const receiptsStore = useReceiptsStore()
 const authStore = useAuthStore()
 const storesStore = useStoresStore()

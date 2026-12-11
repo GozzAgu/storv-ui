@@ -1,5 +1,10 @@
 import type { Receipt } from '~/stores/receipts'
-import { receiptAmountPaid, receiptBalanceDue, roundMoney } from '~/utils/receipt-balance'
+import {
+  receiptAmountPaid,
+  receiptBalanceDue,
+  receiptSaleTotal,
+  roundMoney,
+} from '~/utils/receipt-balance'
 import {
   receiptHasRefund,
   receiptRefundedAmount,
@@ -94,7 +99,7 @@ export function isSale(receipt: Receipt): boolean {
 }
 
 export function collectedOn(receipt: Receipt): number {
-  return receipt.status === 'completed' ? receipt.total || 0 : receiptAmountPaid(receipt)
+  return receipt.status === 'completed' ? receiptSaleTotal(receipt) : receiptAmountPaid(receipt)
 }
 
 /** How a sale's collected money splits across payment methods, after any partial refunds. */
@@ -117,7 +122,7 @@ function grossTendersOf(receipt: Receipt): DaySalesTender[] {
     return [
       {
         method: receipt.paymentMethod,
-        amount: (receipt.total || 0) + receiptRefundedAmount(receipt),
+        amount: receiptSaleTotal(receipt) + receiptRefundedAmount(receipt),
       },
     ]
   }
@@ -139,7 +144,7 @@ function soldBetween(receipts: Receipt[], from: Date, to: Date): number {
         const at = toDate(r.date)
         return isSale(r) && at !== null && at >= from && at < to
       })
-      .reduce((sum, r) => sum + (r.total || 0), 0)
+      .reduce((sum, r) => sum + receiptSaleTotal(r), 0)
   )
 }
 
@@ -172,7 +177,7 @@ export function summarizeDaySales(receipts: Receipt[], options: DaySalesOptions)
   let owed = 0
 
   for (const receipt of sales) {
-    sold += receipt.total || 0
+    sold += receiptSaleTotal(receipt)
     collected += collectedOn(receipt)
     if (receipt.status === 'balance_due') owed += receiptBalanceDue(receipt)
 
@@ -201,7 +206,7 @@ export function summarizeDaySales(receipts: Receipt[], options: DaySalesOptions)
         amount: 0,
       }))
       seller.count += 1
-      seller.amount += receipt.total || 0
+      seller.amount += receiptSaleTotal(receipt)
     }
   }
 

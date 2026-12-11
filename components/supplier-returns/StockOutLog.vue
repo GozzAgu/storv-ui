@@ -35,11 +35,15 @@
     </SCard>
 
     <template v-else>
-      <!-- Phone: tap a row for the full reason -->
+      <!-- Phone: tap a row to open the reason -->
       <SCard flush class="s-only-sm">
         <ul class="s-list">
           <li v-for="row in visible" :key="row.key">
-            <SHoverCard :label="`Why ${row.itemName} is out of stock`" :width="400">
+            <SHoverCard
+              :label="`Why ${row.itemName} is out of stock`"
+              :width="400"
+              open-on="click"
+            >
               <template #trigger>
                 <span class="s-list__item">
                   <span class="s-list__main">
@@ -63,7 +67,7 @@
         </ul>
       </SCard>
 
-      <!-- Tablet and desktop -->
+      <!-- Tablet and desktop: click a reason to open its card -->
       <div class="s-table-wrap s-hide-sm">
         <table class="s-table">
           <thead>
@@ -74,7 +78,6 @@
               <th scope="col" class="s-table__num s-hide-md">Cost</th>
               <th scope="col" class="s-hide-lg">By</th>
               <th scope="col">Date</th>
-              <th scope="col"><span class="ds-sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>
@@ -91,7 +94,11 @@
                 </div>
               </td>
               <td>
-                <SHoverCard :label="`Why ${row.itemName} is out of stock`" :width="400">
+                <SHoverCard
+                  :label="`Why ${row.itemName} is out of stock`"
+                  :width="400"
+                  open-on="click"
+                >
                   <template #trigger>
                     <span class="s-log__why">
                       <span class="s-log__type" :class="`s-log__type--${row.tone}`">{{
@@ -119,19 +126,6 @@
               <td class="s-table__nowrap s-table__muted" :title="formatSaleWhen(row.at).title">
                 {{ formatSaleWhen(row.at).label }}
               </td>
-              <td class="s-table__nowrap">
-                <SButton
-                  v-if="row.restorableId && canRestore"
-                  variant="secondary"
-                  size="sm"
-                  :loading="restoringId === row.restorableId"
-                  :disabled="!!restoringId"
-                  @click="restore(row.restorableId)"
-                >
-                  Restore
-                </SButton>
-                <span v-else-if="row.restored" class="s-log__muted">Restored</span>
-              </td>
             </tr>
           </tbody>
           <!-- What everything matching the search and type adds up to (not just what's shown) -->
@@ -152,7 +146,6 @@
                 }}</span>
               </td>
               <td class="s-hide-lg" />
-              <td />
               <td />
             </tr>
           </tfoot>
@@ -176,7 +169,6 @@
       >
     </p>
 
-    <p v-if="error" class="s-field__error s-log__error" role="alert">{{ error }}</p>
   </section>
 </template>
 
@@ -185,7 +177,6 @@ import { computed, ref, watch } from 'vue'
 import { History } from '~/icons'
 import SAvatar from '~/components/s/SAvatar.vue'
 import SBadge from '~/components/s/SBadge.vue'
-import SButton from '~/components/s/SButton.vue'
 import SCard from '~/components/s/SCard.vue'
 import SEmptyState from '~/components/s/SEmptyState.vue'
 import SPagination from '~/components/s/SPagination.vue'
@@ -220,7 +211,6 @@ import { STOCK_REMOVAL_KIND_LABELS, STOCK_REMOVAL_REASON_LABELS } from '~/types/
  */
 const props = withDefaults(
   defineProps<{
-    canRestore: boolean
     /** Full history is Medium and up; otherwise the last STOCK_OUT_LOG_FREE_DAYS days show. */
     fullHistory?: boolean
   }>(),
@@ -240,9 +230,7 @@ const { formatCurrency } = usePreferences()
 const search = ref('')
 const typeFilter = ref<'all' | StockOutEntryType>('all')
 const currentPage = ref(1)
-const { pageSize: rowsPerPage, pageSizeOptions } = useTablePageSize('stock-out-log', 'log')
-const restoringId = ref<string | null>(null)
-const error = ref('')
+const { pageSize: rowsPerPage, pageSizeOptions } = useTablePageSize('stock-out-log', 'list')
 
 const typeOptions = [
   { value: 'all', label: 'All types' },
@@ -415,7 +403,7 @@ const entries = computed<StockOutEntry[]>(() => {
       cost: r.costValue,
       by: r.createdByName,
       search: '',
-      restorableId: !count && !r.restoredAt ? r.id : null,
+      restorableId: null,
       restored: !!r.restoredAt,
       headline: count
         ? `Stock count lowered from ${r.before} to ${r.after}: ${STOCK_REMOVAL_REASON_LABELS[
@@ -482,18 +470,6 @@ watch([search, typeFilter], () => {
   currentPage.value = 1
 })
 
-async function restore(removalId: string) {
-  restoringId.value = removalId
-  error.value = ''
-  try {
-    await removals.restore(removalId)
-  } catch (err) {
-    error.value = (err as { message?: string })?.message || 'Couldn’t restore that product.'
-  } finally {
-    restoringId.value = null
-  }
-}
-
 // Write-offs and removals aren't loaded by the rest of the page.
 watch(
   () => storesStore.currentStoreId,
@@ -549,16 +525,6 @@ watch(
 
 .s-log__type--error {
   color: var(--s-error);
-}
-
-.s-log__muted {
-  color: var(--s-text-muted);
-  font: var(--s-text-small);
-}
-
-.s-log__error {
-  margin: 0;
-  padding: var(--s-space-2) var(--s-space-3);
 }
 
 .s-log__plan {

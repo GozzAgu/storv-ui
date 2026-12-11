@@ -645,6 +645,7 @@ export async function createSale(
     if (input.commission) {
       Object.assign(receipt, {
         commissionAmount: totals.commission,
+        commissionExcluded: true,
         commissionStatus: 'owed',
         ...(input.commission.owedToName && { commissionOwedToName: input.commission.owedToName }),
         ...(input.commission.owedToUid && { commissionOwedToUid: input.commission.owedToUid }),
