@@ -20,11 +20,20 @@ const toasts = ref<Toast[]>([])
 
 let toastIdCounter = 0
 
+/** A close delay in ms; anything that isn't a positive number (e.g. a stray description string) gets the default, so no toast is stuck open by mistake. */
+function closeAfter(duration: unknown, fallback: number): number {
+  return typeof duration === 'number' && Number.isFinite(duration) && duration > 0
+    ? duration
+    : fallback
+}
+
 const toastTimeouts = new Map<string, NodeJS.Timeout>()
 const pendingCommits = new Map<string, NodeJS.Timeout>()
 
 export const useAppToast = () => {
   const addToast = (message: string, type: ToastType = 'info', duration: number = 5000) => {
+    // 0 deliberately keeps a toast open; any other non-positive or non-number value means "default"
+    duration = duration === 0 ? 0 : closeAfter(duration, 5000)
     if (import.meta.server) {
       // console.log(`[Toast ${type}]: ${message}`)
       return ''
@@ -66,15 +75,15 @@ export const useAppToast = () => {
   }
 
   const success = (message: string, duration?: number) => {
-    return addToast(message, 'success', duration || 5000)
+    return addToast(message, 'success', closeAfter(duration, 5000))
   }
 
   const error = (message: string, duration?: number) => {
-    return addToast(message, 'error', duration || 7000)
+    return addToast(message, 'error', closeAfter(duration, 7000))
   }
 
   const warning = (message: string, duration?: number) => {
-    return addToast(message, 'warning', duration || 5000)
+    return addToast(message, 'warning', closeAfter(duration, 5000))
   }
 
   const info = (
@@ -93,7 +102,7 @@ export const useAppToast = () => {
       id,
       message: friendlyDisplayMessage(message),
       type: 'info',
-      duration: options.duration ?? 5000,
+      duration: options.duration === 0 ? 0 : closeAfter(options.duration, 5000),
       action: options.action,
     }
 

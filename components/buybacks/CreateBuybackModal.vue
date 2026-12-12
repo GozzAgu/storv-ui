@@ -172,6 +172,7 @@ import { useInventoryStore } from '~/stores/inventory'
 import { useCustomerBuybacksStore } from '~/stores/customerBuybacks'
 import { useInventoryItemCaptureForm } from '~/composables/useInventoryItemCaptureForm'
 import { useAppToast } from '~/composables/useAppToast'
+import { getApiErrorMessage } from '~/utils/api-error-message'
 
 const props = defineProps<{
   /** 'page' shows this as a full page (the list page's ?view=new on desktop). */
@@ -276,12 +277,11 @@ async function submit() {
       paymentMethod: paymentMethod.value,
       notes: notes.value,
     })
-    toast.success('Trade-in recorded', 'Item added to inventory and ready to sell.')
+    toast.success('Trade-in recorded. The item is in your inventory and ready to sell.')
     emit('created', buybackId)
     emit('update:modelValue', false)
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : 'Could not record trade-in'
-    toast.error('Trade-in failed', msg)
+    toast.error(getApiErrorMessage(e, 'Couldn’t record this trade-in. Please try again.'))
   } finally {
     submitting.value = false
   }

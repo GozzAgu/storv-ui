@@ -1025,6 +1025,12 @@ export const useReceiptsStore = defineStore('receipts', {
       const amount = roundMoney(Number(payment.amount))
       if (amount <= 0) throw new Error('Payment amount must be greater than zero')
       const method = payment.method.trim() || 'Cash'
+      const { isDemoModeActive } = await import('~/utils/demo-mode')
+      if (isDemoModeActive()) {
+        const { applyDemoBalancePayment } = await import('~/utils/demo-bridge')
+        const { completed } = await applyDemoBalancePayment(receiptId, amount, method)
+        return { completed }
+      }
       const { useSalesApi } = await import('~/composables/useSalesApi')
       const result = await useSalesApi().recordBalancePayment(receiptId, amount, method)
 

@@ -27,4 +27,20 @@ describe('isDashboardNavActive', () => {
     expect(isDashboardNavActive('/dashboard/departments/dept-9', deptHref, hrefs)).toBe(true)
     expect(isDashboardNavActive('/dashboard/receipts', deptHref, hrefs)).toBe(false)
   })
+
+  it('never highlights Overview on other pages, in the demo too', () => {
+    const demoHrefs = hrefs.map((h) => `/demo${h}`)
+    expect(
+      isDashboardNavActive('/demo/dashboard/departments/dept-9', '/demo/dashboard', demoHrefs)
+    ).toBe(false)
+    expect(
+      isDashboardNavActive(
+        '/demo/dashboard/departments/dept-9',
+        '/demo/dashboard/stores/store-1/departments',
+        demoHrefs
+      )
+    ).toBe(true)
+    expect(isDashboardNavActive('/demo/dashboard', '/demo/dashboard', demoHrefs)).toBe(true)
+    expect(isDashboardNavActive('/dashboard/departments/dept-9', '/dashboard', hrefs)).toBe(false)
+  })
 })

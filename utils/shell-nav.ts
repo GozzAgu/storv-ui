@@ -188,6 +188,9 @@ export function isDashboardNavActive(currentPath: string, href: string, visibleH
   })
   if (hasLongerMatch) return false
   if (currentPath === href) return true
-  if (href !== '/dashboard' && currentPath.startsWith(`${href}/`)) return true
+  // The Overview link ("/dashboard", or "/demo/dashboard" in the demo) only matches itself,
+  // otherwise every page no other link claims would light up Overview.
+  const isOverviewHref = /^(?:\/demo)?\/dashboard\/?$/.test(href)
+  if (!isOverviewHref && currentPath.startsWith(`${href}/`)) return true
   return false
 }
