@@ -426,6 +426,33 @@ export const useDemoAppStore = defineStore('demoApp', {
       return receipt
     },
 
+    /**
+     * Demo balance payment: same checks as the server (amount above zero, no more than what is
+     * owed), then the sale completes once nothing is left. Stock was already counted as sold.
+     */
+    recordBalancePayment(receiptId: string, amount: number, method: string) {
+      const receipt = this.allReceipts.find((r) => r.id === receiptId)
+      if (!receipt) throw new Error('Receipt not found')
+      if (receipt.status !== 'balance_due') throw new Error('This sale has no balance to pay.')
+      const owed = roundMoney(receipt.balanceDue ?? receipt.total - (receipt.amountPaid ?? 0))
+      const paid = roundMoney(amount)
+      if (!(paid > 0)) throw new Error('Payment amount must be greater than zero')
+      if (paid > owed) throw new Error('Payment is more than the balance due.')
+      receipt.amountPaid = roundMoney((receipt.amountPaid ?? 0) + paid)
+      receipt.balanceDue = roundMoney(owed - paid)
+      receipt.payments = [
+        ...(receipt.payments ?? []),
+        { amount: paid, method, paidAt: new Date().toISOString() },
+      ]
+      const completed = receipt.balanceDue <= 0
+      if (completed) {
+        receipt.status = 'completed'
+        receipt.paymentMethod = method
+      }
+      this.persist()
+      return { amountPaid: receipt.amountPaid, balanceDue: receipt.balanceDue, completed }
+    },
+
     importDashboardReceipt(
       receiptData: Omit<Receipt, 'id' | 'createdAt' | 'updatedAt' | 'createdBy'>
     ) {

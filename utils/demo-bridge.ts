@@ -259,6 +259,14 @@ export function demoReceiptToReceipt(r: DemoReceipt): Receipt {
     status,
     amountPaid: r.amountPaid,
     balanceDue: r.balanceDue,
+    ...(r.payments?.length && {
+      payments: r.payments.map((p) => ({
+        amount: p.amount,
+        method: p.method,
+        paidAt: new Date(p.paidAt),
+        recordedBy: DEMO_USER_UID,
+      })),
+    }),
     refundReason: r.refundReason,
     ...(r.inspectionPending && { inspectionPending: true }),
     ...(r.refundedItems?.length && {
@@ -573,6 +581,13 @@ export async function applyDemoPartialRefund(
 ) {
   useDemoAppStore().partlyRefundReceipt(receiptId, input)
   await syncDemoToPinia()
+}
+
+/** Demo balance payment: kept in the browser instead of the sales API. */
+export async function applyDemoBalancePayment(receiptId: string, amount: number, method: string) {
+  const result = useDemoAppStore().recordBalancePayment(receiptId, amount, method)
+  await syncDemoToPinia()
+  return result
 }
 
 export async function applyDemoReceiptUpdate(receiptId: string, updates: Partial<Receipt>) {

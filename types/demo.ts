@@ -54,6 +54,8 @@ export interface DemoReceipt {
   folderId: string
   amountPaid?: number
   balanceDue?: number
+  /** Payments toward a balance-due sale, oldest first. paidAt is an ISO date. */
+  payments?: Array<{ amount: number; method: string; paidAt: string }>
   refundReason?: string
   /** Refunded with items still held for inspection. */
   inspectionPending?: boolean
