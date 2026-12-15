@@ -485,6 +485,43 @@ html.dark {
   font-weight: 400;
 }
 
+/* Sale number: a reference, not the headline; quiet, compact, and click to copy */
+.s-sale-no {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--s-text-muted);
+  font: inherit;
+  font-size: 0.71875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  border-radius: var(--s-radius-sm);
+}
+
+button.s-sale-no {
+  cursor: copy;
+}
+
+button.s-sale-no:hover {
+  color: var(--s-text);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.s-sale-no:focus-visible {
+  outline: none;
+  box-shadow: var(--s-focus-ring);
+}
+
+/* Edited sale: a small pencil after the number; the tooltip says who and when */
+.s-sale-edited {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--s-warning);
+  cursor: help;
+}
+
 .s-table td > .s-walk-in {
   display: inline-block;
   padding-inline-start: 40px;
@@ -954,12 +991,18 @@ html.dark .s-user-menu__theme .s-tabs__tab[aria-checked='true'] {
   color: var(--s-accent);
 }
 
-.s-transfer-table tr.s-table__row--expanded td {
-  background: color-mix(in srgb, var(--s-accent) 4%, transparent);
+/* Hover and the row whose drawer is open share one soft tint, across the whole row */
+.s-transfer-table tr.s-transfer-table__row:hover td,
+.s-transfer-table tr.s-table__row--selected td {
+  background: color-mix(in srgb, var(--s-accent) 6%, transparent);
 }
 
-.s-transfer-table td.s-transfer-table__nested {
-  background: color-mix(in srgb, var(--s-accent) 2%, transparent);
+.s-transfer-table tr.s-transfer-table__row:focus-visible {
+  outline: none;
+}
+
+.s-transfer-table tr.s-transfer-table__row:focus-visible td {
+  background: color-mix(in srgb, var(--s-accent) 10%, transparent);
 }
 
 /* Branch reports: revenue share as a slim bar */

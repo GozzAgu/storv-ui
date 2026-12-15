@@ -84,15 +84,6 @@
   max-width: 440px;
 }
 
-.s-auth__pill {
-  margin: 0 0 var(--s-space-2);
-  padding: var(--s-space-half) var(--s-space-1-5);
-  background: color-mix(in srgb, var(--s-on-brand) 12%, transparent);
-  border-radius: var(--s-radius-full);
-  color: color-mix(in srgb, var(--s-on-brand) 85%, transparent);
-  font: var(--s-text-caption);
-}
-
 .s-auth__brand-title {
   margin: 0;
   color: var(--s-on-brand);
@@ -183,15 +174,6 @@
 .s-auth__mobile-logo img {
   width: auto;
   height: 22px;
-}
-
-.s-auth__mobile-logo-dark,
-html.dark .s-auth__mobile-logo-light {
-  display: none;
-}
-
-html.dark .s-auth__mobile-logo-dark {
-  display: block;
 }
 
 .s-auth-header {
@@ -987,7 +969,1085 @@ html.dark .s-auth__mobile-logo-dark {
   }
 }
 
-/* What keeps a store safe, under the signup form */
-.auth-trust {
-  margin: var(--s-space-2) 0;
+/* ══ Glass: one screen, no scrolling ═══════════════════════════════════════
+ * The page is the photo, blurred and softened. On wide screens the sharp photo sits on the
+ * left and the form on a frosted pane on the right. Depth comes from hairlines and the blur,
+ * never from drop shadows. Light only (useLightOnlyPage), so colours are the site's own.
+ */
+
+.s-auth {
+  --auth-navy: #0b1a3a;
+  --auth-accent: #3d63f2;
+  --auth-accent-hover: #2f54e4;
+  --auth-ink: #0b1220;
+  --auth-ink-2: #475069;
+  --auth-ink-3: #5d667c;
+  --auth-hair: rgb(11 18 32 / 0.1);
+  --auth-hair-2: rgb(11 18 32 / 0.16);
+  --auth-glass: rgb(250 251 255 / 0.62);
+  --auth-field: rgb(255 255 255 / 0.78);
+  position: relative;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #eef1f9;
+}
+
+.s-auth__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+
+.s-auth__backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  filter: blur(56px) saturate(0.6);
+  transform: scale(1.2);
+}
+
+/* A hint of the logo's blue over the blurred photo: mostly cool white, never loud */
+.s-auth__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60% 70% at 85% 8%, rgb(142 162 255 / 0.22), transparent 70%),
+    radial-gradient(55% 60% at 8% 96%, rgb(61 99 242 / 0.14), transparent 70%),
+    linear-gradient(
+      160deg,
+      rgb(242 245 252 / 0.9) 0%,
+      rgb(232 237 250 / 0.88) 60%,
+      rgb(224 230 249 / 0.9) 100%
+    );
+}
+
+.s-auth__frame {
+  grid-template-columns: minmax(0, 1fr) minmax(400px, 520px);
+  gap: 16px;
+  height: 100%;
+  min-height: 0;
+  padding: 16px;
+}
+
+/* ── Photo card ──────────────────────────────────────────────────────── */
+
+.s-auth__brand {
+  position: relative;
+  top: 0;
+  height: 100%;
+  margin: 0;
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 24px;
+  background: var(--auth-navy);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.s-auth__brand::after {
+  border-radius: inherit;
+  /* A soft shade behind the logo, and a plain dark fade at the foot for the words */
+  background: radial-gradient(50% 30% at 0% 0%, rgb(0 0 0 / 0.45), transparent 75%),
+    linear-gradient(
+      180deg,
+      rgb(0 0 0 / 0.5) 0%,
+      rgb(0 0 0 / 0.18) 12%,
+      rgb(0 0 0 / 0) 24%,
+      rgb(0 0 0 / 0) 46%,
+      rgb(8 10 16 / 0.72) 74%,
+      rgb(8 10 16 / 0.88) 100%
+    );
+}
+
+.s-auth__brand-photo {
+  object-position: 30% 20%;
+}
+
+.s-auth__brand-logo img {
+  height: 36px;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
+}
+
+.s-auth__brand-body {
+  max-width: 440px;
+}
+
+.s-auth__brand-title {
+  color: #fff;
+  font: 600 clamp(1.75rem, 1.6vw + 0.9rem, 2.375rem) / 1.15 var(--s-font-sans);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.s-auth__brand-copy {
+  margin-top: 10px;
+  color: rgb(255 255 255 / 0.78);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* Steps as a plain list with fine rules: no box, no badges */
+.s-auth__steps {
+  gap: 0;
+  margin-top: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.s-auth__step {
+  gap: 14px;
+  padding: 11px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+  color: rgb(255 255 255 / 0.68);
+}
+
+.s-auth__step + .s-auth__step {
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.s-auth__step-index {
+  width: auto;
+  min-width: 14px;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: rgb(255 255 255 / 0.5);
+  font: 500 0.8125rem/1 var(--s-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.s-auth__step-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.s-auth__step--active,
+.s-auth__step--active .s-auth__step-index {
+  color: #fff;
+}
+
+.s-auth__step--active .s-auth__step-index {
+  background: none;
+}
+
+.s-auth__step--active .s-auth__step-label {
+  font-weight: 600;
+}
+
+/* ── Frosted form pane ───────────────────────────────────────────────── */
+
+.s-auth__main {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 0;
+  padding: 20px clamp(24px, 3vw, 40px);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  border-radius: 24px;
+  background: var(--auth-glass);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: 0 0 0 1px var(--auth-hair);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.s-auth__main::-webkit-scrollbar {
+  display: none;
+}
+
+.s-auth__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+}
+
+.s-auth__mobile-logo {
+  display: inline-flex;
+}
+
+.s-auth__mobile-logo img {
+  height: 22px;
+}
+
+.s-auth__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 7px 12px;
+  border: 1px solid var(--auth-hair);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.5);
+  color: var(--auth-ink-2);
+  font: 600 0.8125rem/1 var(--s-font-sans);
+  text-decoration: none;
+  transition: background-color var(--s-duration-fast) var(--s-ease),
+    color var(--s-duration-fast) var(--s-ease);
+}
+
+.s-auth__back:hover {
+  background: rgb(255 255 255 / 0.85);
+  color: var(--auth-ink);
+}
+
+.s-auth__back:focus-visible,
+.s-auth__legal a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(61 99 242 / 0.3);
+}
+
+.s-auth__content {
+  align-self: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 380px;
+}
+
+.s-auth__content--wide {
+  max-width: 400px;
+}
+
+.s-auth__legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 16px;
+  color: var(--auth-ink-3);
+  font: 500 0.75rem/1.4 var(--s-font-sans);
+}
+
+.s-auth__legal a {
+  border-radius: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.s-auth__legal a:hover {
+  color: var(--auth-ink);
+}
+
+/* Header */
+.s-auth-header {
+  gap: 6px;
+}
+
+.s-auth-header__title {
+  color: var(--auth-ink);
+  font: 700 1.75rem/1.15 var(--s-font-sans);
+  letter-spacing: -0.022em;
+}
+
+.s-auth-header__subtitle {
+  color: var(--auth-ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+/* Characters: a compact pair above the heading, sized for one-screen fit. Real sizes
+   (not a transform) so the space they take is exactly what you see. */
+.s-auth {
+  --buddy-face: 76px;
+  --buddy-lift: 26px;
+}
+
+.s-auth .s-buddies__stage {
+  gap: 8px;
+  max-width: 380px;
+  min-height: calc(var(--buddy-face) + var(--buddy-lift));
+  margin: 0 auto -4px;
+}
+
+.s-auth .s-buddies__face {
+  width: var(--buddy-face);
+  height: var(--buddy-face);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgb(11 18 32 / 0.08);
+}
+
+.s-auth .s-buddies__face--left {
+  margin-top: var(--buddy-lift);
+}
+
+.s-auth .s-buddies__face--right {
+  margin-bottom: var(--buddy-lift);
+  margin-left: calc(var(--buddy-face) * -0.16);
+}
+
+.s-auth .s-buddies__say--left {
+  padding-bottom: 2px;
+}
+
+.s-auth .s-buddies__say--right {
+  padding-top: 0;
+}
+
+.s-auth .s-buddies__bubble {
+  padding: 6px 10px;
+  border-color: var(--auth-hair);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: none;
+  color: var(--auth-ink);
+  font: 500 0.8125rem/1.35 var(--s-font-sans);
+}
+
+.s-auth .s-buddies__bubble--left {
+  border-bottom-right-radius: 4px;
+}
+
+.s-auth .s-buddies__bubble--right {
+  border-top-left-radius: 4px;
+}
+
+/* The form sits straight on the glass: no card inside the pane */
+.s-auth-body {
+  --s-auth-card-pad: 0px;
+  gap: 16px;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.s-auth-body .auth-form-panel {
+  gap: 16px;
+}
+
+.s-auth .auth-form {
+  gap: 14px;
+}
+
+/* Sign in / Create account: a small, centred switch. Equal halves, a hairline track,
+   and a white pill with a crisp edge for the current page. */
+.s-auth-body .s-auth-segment.s-tabs {
+  display: inline-grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  align-self: center;
+  gap: 2px;
+  width: auto;
+  padding: 2px;
+  border: 1px solid var(--auth-hair);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.45);
+}
+
+.s-auth-segment .s-tabs__tab {
+  min-height: 28px;
+  padding: 0 14px;
+  border-radius: 999px;
+  color: var(--auth-ink-3);
+  font: 600 0.8125rem/1 var(--s-font-sans);
+  letter-spacing: 0;
+  white-space: nowrap;
+  transition: color var(--s-duration-fast) var(--s-ease),
+    background-color var(--s-duration-fast) var(--s-ease);
+}
+
+.s-auth-segment .s-tabs__tab:hover {
+  color: var(--auth-ink);
+}
+
+.s-auth-segment .s-tabs__tab[aria-current='page'] {
+  background: #fff;
+  color: var(--auth-ink);
+  box-shadow: 0 0 0 1px var(--auth-hair-2);
+}
+
+.s-auth-segment .s-tabs__tab:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgb(61 99 242 / 0.35);
+}
+
+/* Fields: translucent white, hairline, blue line and ring on focus */
+.s-auth .s-field {
+  gap: 6px;
+}
+
+.s-auth .s-field__label {
+  color: var(--auth-ink);
+  font: 600 0.8125rem/1.3 var(--s-font-sans);
+}
+
+.s-auth .s-control {
+  border-color: var(--auth-hair);
+  background: var(--auth-field);
+  box-shadow: none;
+}
+
+.s-auth .s-control:hover {
+  border-color: var(--auth-hair-2);
+  background: rgb(255 255 255 / 0.9);
+}
+
+.s-auth .s-control:focus-within:not(.s-control--invalid, .s-control--disabled) {
+  border-color: var(--auth-accent);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgb(61 99 242 / 0.16);
+}
+
+.s-auth .s-control--lg {
+  min-height: 46px;
+  border-radius: 12px;
+}
+
+.s-auth .s-control--lg .s-control__input {
+  height: 44px;
+}
+
+.s-auth .s-control__input::placeholder {
+  color: #7e879c;
+}
+
+.s-auth .s-auth-field__icon {
+  color: #7e879c;
+}
+
+.s-auth .s-control:focus-within .s-auth-field__icon {
+  color: var(--auth-accent);
+}
+
+/* Buttons: flat and crisp */
+.s-auth .s-btn--lg {
+  height: 46px;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.s-auth .s-btn--primary {
+  border: 0;
+  background: var(--auth-accent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 0 0 1px rgb(11 26 58 / 0.12);
+  color: #fff;
+  transition: background-color var(--s-duration-fast) var(--s-ease),
+    transform var(--s-duration-fast) var(--s-ease);
+}
+
+.s-auth .s-btn--primary:hover:not(:disabled) {
+  background: var(--auth-accent-hover);
+}
+
+.s-auth .s-btn--primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.s-auth .s-btn--primary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(61 99 242 / 0.3);
+}
+
+.s-auth-oauth {
+  gap: 16px;
+  margin-bottom: 0;
+}
+
+.s-auth-oauth__btn {
+  height: 46px;
+  border-color: var(--auth-hair);
+  border-radius: 12px;
+  background: var(--auth-field);
+  box-shadow: none;
+  color: var(--auth-ink);
+  font-size: 0.9375rem;
+}
+
+.s-auth-oauth__btn:hover:not(:disabled) {
+  border-color: var(--auth-hair-2);
+  background: #fff;
+}
+
+.s-auth-oauth__divider {
+  color: var(--auth-ink-3);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.s-auth-oauth__divider::before,
+.s-auth-oauth__divider::after {
+  background: var(--auth-hair);
+}
+
+.s-auth-oauth__terms {
+  margin: 0;
+  color: var(--auth-ink-3);
+  font-size: 0.75rem;
+}
+
+/* Links */
+.s-auth .auth-link,
+.s-auth .auth-auth-footer-link a {
+  color: var(--auth-accent);
+  text-decoration-color: transparent;
+}
+
+.s-auth .auth-link:hover,
+.s-auth .auth-auth-footer-link a:hover {
+  color: var(--auth-accent-hover);
+  text-decoration-color: currentColor;
+}
+
+/* "Don't have an account?": a plain line, no band */
+.s-auth-body__footer,
+.s-auth-body > .auth-auth-footer-link:last-child,
+.s-auth-body > :last-child > .auth-auth-footer-link:last-child {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--auth-ink-2);
+}
+
+.s-auth .s-check__box {
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.8);
+}
+
+.s-auth .s-check__input:checked + .s-check__box {
+  border-color: var(--auth-accent);
+  background: var(--auth-accent);
+}
+
+.s-auth .s-auth-alert {
+  border: 1px solid rgb(194 39 45 / 0.18);
+}
+
+/* ── Short screens: drop the extras before anything scrolls ─────────────── */
+
+@media (max-height: 940px) {
+  .s-auth {
+    --buddy-face: 60px;
+    --buddy-lift: 20px;
+  }
+
+  .s-auth__content {
+    gap: 14px;
+  }
+
+  .s-auth-body,
+  .s-auth-body .auth-form-panel,
+  .s-auth-oauth {
+    gap: 12px;
+  }
+
+  .s-auth .auth-form {
+    gap: 10px;
+  }
+}
+
+@media (max-height: 780px) {
+  .s-auth {
+    --buddy-face: 50px;
+    --buddy-lift: 14px;
+  }
+
+  .s-auth .s-buddies__bubble {
+    padding: 4px 8px;
+    font-size: 0.6875rem;
+  }
+}
+
+@media (max-height: 720px) {
+  .s-auth-header__subtitle,
+  .s-auth__brand-copy {
+    display: none;
+  }
+
+  .s-auth__steps {
+    margin-top: 16px;
+  }
+}
+
+@media (max-height: 640px) {
+  .s-auth__steps {
+    display: none;
+  }
+}
+
+/* ── Phones and tablets: the frosted pane fills the screen ─────────────── */
+
+@media (max-width: 959px) {
+  .s-auth__frame {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0;
+  }
+
+  .s-auth__brand {
+    display: none;
+  }
+
+  .s-auth__main {
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 20px
+      calc(14px + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    border-radius: 0;
+    background: rgb(250 251 255 / 0.45);
+    box-shadow: none;
+  }
+
+  .s-auth__mobile-logo img {
+    height: 24px;
+  }
+
+  .s-auth__main {
+    gap: 12px;
+  }
+
+  .s-auth__content {
+    gap: 16px;
+  }
+
+  .s-auth-header__title {
+    font-size: 1.5rem;
+  }
+
+  /* Centre the form in the space under the top bar, whatever is hidden below it */
+  .s-auth__content {
+    margin-block: auto;
+  }
+
+  .s-auth-body,
+  .s-auth-body .auth-form-panel,
+  .s-auth-oauth {
+    gap: 14px;
+  }
+
+  .s-auth .auth-form {
+    gap: 12px;
+  }
+}
+
+/* Short phones: the legal links live on the site; the form gets the room */
+@media (max-width: 959px) and (max-height: 760px) {
+  .s-auth__legal {
+    display: none;
+  }
+}
+
+/* Wide screens: the photo card shows the logo, so the pane only needs "Back to site" */
+@media (min-width: 960px) {
+  .s-auth__mobile-logo {
+    display: none;
+  }
+}
+
+/* Very short screens: drop the lines that repeat something already on screen
+   (the Sign in / Create account switch covers "Already have an account?") */
+@media (max-height: 780px) {
+  .s-auth-segment ~ .auth-form-panel > .auth-auth-footer-link,
+  .s-auth__legal {
+    display: none;
+  }
+
+  .s-auth .s-control--lg,
+  .s-auth .s-btn--lg,
+  .s-auth-oauth__btn {
+    min-height: 42px;
+    height: 42px;
+  }
+
+  .s-auth .s-control--lg .s-control__input {
+    height: 40px;
+  }
+
+  .s-auth .auth-form {
+    gap: 10px;
+  }
+
+  .s-auth__main {
+    gap: 10px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .s-auth__content {
+    gap: 14px;
+  }
+}
+
+/* Characters: tinted backdrops so both faces stand out on the white ring */
+.s-auth .s-buddy--ada {
+  --buddy-bg: #e7ecfd;
+}
+
+.s-auth .s-buddy--tunde {
+  --buddy-bg: #dfe5f6;
+}
+
+/* Short phones: a little less air between sections */
+@media (max-width: 959px) and (max-height: 780px) {
+  .s-auth__content {
+    gap: 12px;
+  }
+
+  .s-auth-body,
+  .s-auth-body .auth-form-panel,
+  .s-auth-oauth {
+    gap: 12px;
+  }
+}
+
+/* Wide screens: give the form column more room so the portrait photo isn't stretched */
+@media (min-width: 1440px) {
+  .s-auth__frame {
+    grid-template-columns: minmax(0, 1fr) minmax(520px, 0.82fr);
+  }
+
+  .s-auth__brand-photo {
+    object-position: 40% 18%;
+  }
+}
+
+@media (min-width: 1800px) {
+  .s-auth__frame {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+}
+
+/* ── Compact and borderless ─────────────────────────────────────────────
+   Back to site shares the characters' row on desktop, type is a step
+   smaller, and soft fills replace every hairline. */
+.s-auth__back,
+.s-auth__back:hover {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+}
+
+.s-auth__back {
+  gap: 5px;
+  color: var(--auth-ink-3);
+  font: 500 0.75rem/1 var(--s-font-sans);
+}
+
+.s-auth__back:hover {
+  color: var(--auth-ink);
+}
+
+.s-auth__back--inline {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .s-auth__topbar {
+    display: none;
+  }
+
+  .s-auth__content {
+    position: relative;
+    margin-block: auto;
+  }
+
+  .s-auth__back--inline {
+    display: inline-flex;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    margin: 0;
+  }
+
+  /* Screens without the characters: leave the link its own line */
+  .s-auth__content:not(:has(.s-buddies)) {
+    padding-top: 32px;
+  }
+
+  .s-auth-header__title {
+    font-size: 1.5rem;
+  }
+
+  .s-auth-header__subtitle {
+    font-size: 0.875rem;
+  }
+
+  .s-auth .s-field__label {
+    font-size: 0.75rem;
+  }
+
+  .s-auth .s-control--lg .s-control__input {
+    font-size: 0.875rem;
+  }
+
+  .s-auth .s-btn--lg,
+  .s-auth-oauth__btn {
+    font-size: 0.875rem;
+  }
+
+  .s-auth-segment .s-tabs__tab {
+    font-size: 0.75rem;
+  }
+
+  .s-auth .s-buddies__bubble {
+    font-size: 0.75rem;
+  }
+
+  .s-auth-oauth__terms,
+  .s-auth .auth-auth-footer-link {
+    font-size: 0.75rem;
+  }
+}
+
+/* No hairlines: the pane, tabs, fields and buttons sit on soft fills */
+.s-auth__main {
+  box-shadow: none;
+}
+
+.s-auth-body .s-auth-segment.s-tabs {
+  border: 0;
+  background: rgb(11 18 32 / 0.05);
+}
+
+.s-auth-segment .s-tabs__tab[aria-current='page'] {
+  box-shadow: 0 1px 2px rgb(11 18 32 / 0.06);
+}
+
+.s-auth .s-control,
+.s-auth-oauth__btn {
+  border-color: transparent;
+  background: rgb(11 18 32 / 0.045);
+}
+
+.s-auth .s-control:hover,
+.s-auth-oauth__btn:hover:not(:disabled) {
+  border-color: transparent;
+  background: rgb(11 18 32 / 0.07);
+}
+
+.s-auth .s-control:focus-within:not(.s-control--invalid, .s-control--disabled) {
+  background: #fff;
+}
+
+.s-auth .s-buddies__bubble {
+  border-color: transparent;
+}
+
+.s-auth .s-buddies__face {
+  box-shadow: 0 0 0 3px #fff;
+}
+
+@media (min-width: 960px) and (min-height: 781px) {
+  .s-auth .s-control--lg,
+  .s-auth .s-btn--lg,
+  .s-auth-oauth__btn {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  .s-auth .s-control--lg .s-control__input {
+    height: 42px;
+  }
+}
+
+/* ── Tab switch animation ───────────────────────────────────────────────
+   One white pill glides between the tabs with a soft overshoot, the labels
+   cross-fade, and the form slides in from the side of the tab you picked. */
+.s-auth-body .s-auth-segment.s-tabs {
+  position: relative;
+  isolation: isolate;
+}
+
+.s-auth-segment__pill {
+  position: absolute;
+  z-index: 0;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(11 18 32 / 0.08);
+  transform: translateX(0);
+  pointer-events: none;
+}
+
+.s-auth-segment__pill--right {
+  transform: translateX(calc(100% + 2px));
+}
+
+.s-auth-segment--animated .s-auth-segment__pill {
+  transition: transform 520ms cubic-bezier(0.34, 1.45, 0.5, 1);
+  animation: s-auth-pill-stretch 520ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+@keyframes s-auth-pill-stretch {
+  0% {
+    scale: 1 1;
+  }
+  35% {
+    scale: 1.14 0.86;
+  }
+  70% {
+    scale: 0.97 1.03;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+
+.s-auth-segment .s-tabs__tab,
+.s-auth-segment .s-tabs__tab[aria-current='page'] {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  box-shadow: none;
+  transition: color 320ms ease;
+}
+
+.s-auth-segment--animated .s-tabs__tab[aria-current='page'] {
+  transition-delay: 120ms;
+}
+
+/* The form glides in towards the chosen tab */
+html[data-auth-switch] .s-auth-body .auth-form-panel,
+html[data-auth-switch] .s-auth-header,
+html[data-auth-switch] .s-buddies__bubble {
+  animation: s-auth-form-in 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+html[data-auth-switch] .s-auth-header {
+  animation-delay: 40ms;
+}
+
+html[data-auth-switch] .s-auth-body .auth-form-panel {
+  animation-delay: 90ms;
+}
+
+html[data-auth-switch='forward'] {
+  --auth-switch-from: 18px;
+}
+
+html[data-auth-switch='back'] {
+  --auth-switch-from: -18px;
+}
+
+@keyframes s-auth-form-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateX(var(--auth-switch-from, 0));
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s-auth-segment--animated .s-auth-segment__pill {
+    transition: none;
+    animation: none;
+  }
+
+  html[data-auth-switch] .s-auth-body .auth-form-panel,
+  html[data-auth-switch] .s-auth-header,
+  html[data-auth-switch] .s-buddies__bubble {
+    animation: none;
+  }
+}
+
+/* Browser autofill: keep the field's own fill and ink instead of the browser's
+   grey-blue block. The long transition stops Chrome, Brave and Edge painting it. */
+.s-auth .s-control__input:-webkit-autofill,
+.s-auth .s-control__input:-webkit-autofill:hover,
+.s-auth .s-control__input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--auth-ink);
+  caret-color: var(--auth-ink);
+  -webkit-box-shadow: 0 0 0 1000px transparent inset;
+  transition: background-color 99999s ease-out 0s, color 99999s ease-out 0s;
+}
+
+.s-auth .s-control__input:autofill {
+  background: transparent;
+}
+
+.s-auth .s-control__input::selection {
+  background: rgb(61 99 242 / 0.18);
+}
+
+/* ── One clean column ───────────────────────────────────────────────────
+   Every block shares the form's width, fields are solid instead of
+   see-through, and Back to site sits quietly in the pane's corner so the
+   characters and heading stay centred and uncluttered. */
+.s-auth {
+  --auth-glass: rgb(255 255 255 / 0.76);
+}
+
+@media (min-width: 960px) {
+  .s-auth__main {
+    position: relative;
+  }
+
+  .s-auth__content {
+    position: static;
+  }
+
+  .s-auth__back--inline {
+    top: 22px;
+    left: clamp(24px, 3vw, 40px);
+  }
+
+  .s-auth__content:not(:has(.s-buddies)) {
+    padding-top: 0;
+  }
+}
+
+/* Tabs: full form width, compact height */
+.s-auth-body .s-auth-segment.s-tabs {
+  display: grid;
+  align-self: stretch;
+  width: 100%;
+}
+
+.s-auth-segment .s-tabs__tab {
+  min-height: 32px;
+}
+
+/* Fields and the Google button: solid, light and even */
+.s-auth .s-control,
+.s-auth-oauth__btn {
+  background: #f1f3f8;
+}
+
+.s-auth .s-control:hover,
+.s-auth-oauth__btn:hover:not(:disabled) {
+  background: #eaedf4;
+}
+
+.s-auth .s-control:focus-within:not(.s-control--invalid, .s-control--disabled) {
+  background: #fff;
+}
+
+.s-auth-body .s-auth-segment.s-tabs {
+  background: #f1f3f8;
+}
+
+/* Even rhythm on desktop: field to field 14px */
+@media (min-width: 960px) and (min-height: 781px) {
+  .s-auth .auth-form {
+    gap: 14px;
+  }
+}
+
+.s-auth .auth-form-meta {
+  align-items: center;
+}
+
+.s-auth .s-auth-check {
+  align-items: center;
+  padding: 0;
 }

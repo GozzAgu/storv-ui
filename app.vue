@@ -5,12 +5,14 @@
   </NuxtLayout>
   <ClientOnly>
     <ToastContainer />
+    <WelcomeIntro />
   </ClientOnly>
 </template>
 
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import ToastContainer from '~/components/ui/ToastContainer.vue'
+import WelcomeIntro from '~/components/auth/WelcomeIntro.vue'
 import { isCapacitorNative, markCapacitorDocument } from '~/utils/capacitor-env'
 import { dismissNativeBootSplash, hasNativeBootSplash } from '~/utils/native-boot-splash'
 import { captureException } from '~/utils/observability'

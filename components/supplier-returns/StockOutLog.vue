@@ -80,9 +80,7 @@
             <tr v-for="row in visible" :key="row.key">
               <td>
                 <div class="s-team__cell">
-                  <span class="s-dept-table__mark" aria-hidden="true">
-                    {{ nameInitials(row.itemName) }}
-                  </span>
+                  <SEntityIcon kind="item" />
                   <span class="s-team__cell-text">
                     <span class="s-table__primary">{{ row.itemName }}</span>
                     <span class="s-table__secondary">{{ row.itemLine }}</span>
@@ -168,6 +166,7 @@
 </template>
 
 <script setup lang="ts">
+import SEntityIcon from '~/components/s/SEntityIcon.vue'
 import { computed, ref, watch } from 'vue'
 import { History } from '~/icons'
 import SAvatar from '~/components/s/SAvatar.vue'
@@ -190,7 +189,6 @@ import { useUserStore } from '~/stores/user'
 import { STOCK_OUT_LOG_FREE_DAYS } from '~/types/subscription'
 import { usePreferences } from '~/composables/usePreferences'
 import { EMPTY_CELL } from '~/utils/ui-empty'
-import { nameInitials } from '~/utils/name-initials'
 import { formatSaleWhen } from '~/utils/sale-display'
 import { stockItemDetailSummary } from '~/utils/stock-item-details'
 import {

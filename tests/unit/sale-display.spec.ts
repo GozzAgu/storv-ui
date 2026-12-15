@@ -14,9 +14,9 @@ describe('formatSaleWhen', () => {
     expect(formatSaleWhen(new Date(2026, 10, 24, 9, 4), now).label).toBe('Yesterday, 9:04 am')
   })
 
-  it('shows a short date this year and adds the year for older sales', () => {
-    expect(formatSaleWhen(new Date(2026, 10, 21, 10, 0), now).label).toBe('Nov 21')
-    expect(formatSaleWhen(new Date(2025, 0, 3, 10, 0), now).label).toBe('Jan 3, 2025')
+  it('shows a short date with the time, and adds the year for older sales', () => {
+    expect(formatSaleWhen(new Date(2026, 10, 21, 10, 0), now).label).toBe('Nov 21, 10:00 am')
+    expect(formatSaleWhen(new Date(2025, 0, 3, 16, 30), now).label).toBe('Jan 3, 2025, 4:30 pm')
   })
 
   it('keeps the full timestamp for the tooltip and copes with missing dates', () => {

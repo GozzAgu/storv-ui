@@ -58,12 +58,13 @@ export function formatSaleWhen(
   if (days === 1) return { label: `Yesterday, ${timeLabel(date)}`, title }
 
   const sameYear = date.getFullYear() === now.getFullYear()
-  const label = date.toLocaleDateString('en-US', {
+  const day = date.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     ...(sameYear ? {} : { year: 'numeric' }),
   })
-  return { label, title }
+  // Older entries keep their time too, so two sales on the same day can be told apart
+  return { label: `${day}, ${timeLabel(date)}`, title }
 }
 
 /** First item name plus how many more, so one long name never hides the size of the basket. */

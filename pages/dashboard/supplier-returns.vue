@@ -197,10 +197,10 @@
                       <tr>
                         <th scope="col">Item</th>
                         <th scope="col" class="s-hide-md">Fault</th>
-                        <th scope="col">Supplier</th>
-                        <th scope="col" class="s-hide-lg">Returned on</th>
                         <th scope="col" class="s-table__num">Cost</th>
+                        <th scope="col">Supplier</th>
                         <th scope="col">Status</th>
+                        <th scope="col" class="s-hide-lg">Returned on</th>
                         <th scope="col"><span class="ds-sr-only">Actions</span></th>
                       </tr>
                     </thead>
@@ -208,9 +208,7 @@
                       <tr v-for="row in filteredReturns" :key="row.id">
                         <td>
                           <div class="s-team__cell">
-                            <span class="s-dept-table__mark" aria-hidden="true">
-                              {{ nameInitials(row.item.name) }}
-                            </span>
+                            <SEntityIcon kind="item" />
                             <span class="s-team__cell-text">
                               <button
                                 type="button"
@@ -226,18 +224,6 @@
                         <td class="s-hide-md">
                           <span class="s-dept-table__type">{{ row.defect || 'Faulty' }}</span>
                         </td>
-                        <td>
-                          <span class="s-table__primary">{{ row.supplierName || EMPTY_CELL }}</span>
-                          <span v-if="row.supplierReference" class="s-table__secondary">{{
-                            row.supplierReference
-                          }}</span>
-                        </td>
-                        <td
-                          class="s-hide-lg s-table__nowrap s-table__muted"
-                          :title="formatSaleWhen(row.createdAt).title"
-                        >
-                          {{ formatSaleWhen(row.createdAt).label }}
-                        </td>
                         <td
                           class="s-table__num s-dept-table__money"
                           :class="{ 's-amount--void': row.status === 'rejected' }"
@@ -246,9 +232,21 @@
                           {{ moneyOrDash(row.costValue) }}
                         </td>
                         <td>
+                          <span class="s-table__primary">{{ row.supplierName || EMPTY_CELL }}</span>
+                          <span v-if="row.supplierReference" class="s-table__secondary">{{
+                            row.supplierReference
+                          }}</span>
+                        </td>
+                        <td>
                           <SBadge :tone="STATUS_TONES[row.status]" size="sm" dot>
                             {{ statusText(row) }}
                           </SBadge>
+                        </td>
+                        <td
+                          class="s-hide-lg s-table__nowrap s-table__muted"
+                          :title="formatSaleWhen(row.createdAt).title"
+                        >
+                          {{ formatSaleWhen(row.createdAt).label }}
                         </td>
                         <td class="s-table__nowrap s-sr-actions">
                           <SButton
@@ -299,6 +297,11 @@
                           </span>
                         </td>
                         <td class="s-hide-md" />
+                        <td class="s-table__num s-dept-table__money">
+                          <span class="s-table__totals-value">{{
+                            moneyOrDash(filteredReturnTotals.cost)
+                          }}</span>
+                        </td>
                         <td>
                           <span
                             v-if="filteredReturnTotals.rejected !== null"
@@ -307,13 +310,8 @@
                             {{ formatCurrency(filteredReturnTotals.rejected) }} rejected
                           </span>
                         </td>
-                        <td class="s-hide-lg" />
-                        <td class="s-table__num s-dept-table__money">
-                          <span class="s-table__totals-value">{{
-                            moneyOrDash(filteredReturnTotals.cost)
-                          }}</span>
-                        </td>
                         <td />
+                        <td class="s-hide-lg" />
                         <td />
                       </tr>
                     </tfoot>
@@ -667,6 +665,7 @@
 </template>
 
 <script setup lang="ts">
+import SEntityIcon from '~/components/s/SEntityIcon.vue'
 import { useFirstLoad } from '~/composables/useFirstLoad'
 import { computed, reactive, ref, watch } from 'vue'
 import { Lock, PackageX, Plus, SearchX, Store, TriangleAlert } from '~/icons'
@@ -700,7 +699,6 @@ import type { InspectionHold } from '~/types/inspection-holds'
 import { useStoresStore } from '~/stores/stores'
 import { usePreferences } from '~/composables/usePreferences'
 import { EMPTY_CELL } from '~/utils/ui-empty'
-import { nameInitials } from '~/utils/name-initials'
 import { stockItemDetailChips, stockItemDetailSummary } from '~/utils/stock-item-details'
 import { daysInStock, supplierReturnOriginFacts } from '~/utils/supplier-return-display'
 import { formatSaleWhen } from '~/utils/sale-display'

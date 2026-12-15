@@ -228,6 +228,8 @@ export default defineNuxtConfig({
           content:
             'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=overlays-content',
         },
+        // Browser bar colour on phones; stores/theme.ts keeps it in step with light or dark.
+        { id: 'theme-color-meta', name: 'theme-color', content: '#f3f4f7' },
       ],
       script: [
         {

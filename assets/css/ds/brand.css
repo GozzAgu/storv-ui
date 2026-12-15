@@ -1312,15 +1312,12 @@ html.dark {
   }
 }
 
-/* The current page in the side menu is a "this one" moment too: soft blue, not the plain fill */
+/* The current page in the side menu: the same grey as the branch card above it, so the
+   sidebar has one fill colour; the blue icon still marks where you are */
 .s-sidebar__lens,
 .s-nav-item--active,
 .s-nav-item--active:hover {
-  background: color-mix(in srgb, var(--s-btn-primary) 9%, var(--s-raised));
-}
-
-html.dark :is(.s-sidebar__lens, .s-nav-item--active, .s-nav-item--active:hover) {
-  background: color-mix(in srgb, var(--s-btn-primary) 16%, var(--s-raised));
+  background: var(--s-surface-2);
 }
 
 /* ── Side menu: one quiet icon colour; only the current page is blue ──

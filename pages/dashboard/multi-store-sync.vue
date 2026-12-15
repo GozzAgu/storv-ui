@@ -362,8 +362,8 @@
                       <button
                         type="button"
                         class="s-list__main s-list__hit"
-                        :aria-expanded="expandedTransferIds.has(transfer.id)"
-                        @click="toggleTransferItems(transfer.id)"
+                        aria-haspopup="dialog"
+                        @click="openTransfer(transfer.id)"
                       >
                         <span class="s-list__secondary">
                           <span class="s-transfer-ref">{{ transferRef(transfer) }}</span> ·
@@ -409,15 +409,6 @@
                         </SIconButton>
                       </div>
                     </div>
-                    <div v-if="expandedTransferIds.has(transfer.id)" class="s-transfer-expand">
-                      <TransferDetailsPanel
-                        :rows="transferItemRows(transfer)"
-                        :facts="transferFacts(transfer)"
-                        :route="transferRouteEnds(transfer)"
-                        :steps="transferSteps(transfer)"
-                        :label="`Items in transfer ${transferRef(transfer)}`"
-                      />
-                    </div>
                   </li>
                 </ul>
               </SCard>
@@ -426,7 +417,6 @@
               <div class="s-table-wrap s-hide-sm">
                 <table class="s-table s-transfer-table">
                   <colgroup>
-                    <col class="s-transfer-table__col-toggle" />
                     <col class="s-transfer-table__col-ref" />
                     <col class="s-transfer-table__col-end" />
                     <col class="s-transfer-table__col-arrow" />
@@ -437,9 +427,6 @@
                   </colgroup>
                   <thead>
                     <tr>
-                      <th scope="col" class="s-transfer-table__toggle">
-                        <span class="ds-sr-only">Details</span>
-                      </th>
                       <th scope="col">Transfer</th>
                       <th scope="col">From</th>
                       <th scope="col" class="s-transfer-table__arrow">
@@ -457,31 +444,13 @@
                     <template v-for="transfer in transferHistory" :key="transfer.id">
                       <tr
                         :data-transfer-id="transfer.id"
-                        class="s-transfer-table__row"
-                        :class="{ 's-table__row--expanded': expandedTransferIds.has(transfer.id) }"
+                        class="s-transfer-table__row s-table__row--interactive"
+                        :class="{ 's-table__row--selected': openTransferId === transfer.id }"
+                        tabindex="0"
+                        :aria-label="`Open transfer ${transferRef(transfer)}`"
                         @click="onTransferRowClick($event, transfer.id)"
+                        @keydown.enter.self="openTransfer(transfer.id)"
                       >
-                        <td class="s-transfer-table__toggle">
-                          <SIconButton
-                            :label="`${
-                              expandedTransferIds.has(transfer.id) ? 'Hide' : 'Show'
-                            } details for transfer ${transferRef(transfer)}`"
-                            size="sm"
-                            :aria-expanded="expandedTransferIds.has(transfer.id)"
-                            @click="toggleTransferItems(transfer.id)"
-                          >
-                            <ChevronRight
-                              :size="16"
-                              :stroke-width="2"
-                              class="s-transfer-table__chevron"
-                              :class="{
-                                's-transfer-table__chevron--open': expandedTransferIds.has(
-                                  transfer.id
-                                ),
-                              }"
-                            />
-                          </SIconButton>
-                        </td>
                         <td class="s-table__nowrap">
                           <span class="s-table__primary s-transfer-ref">{{
                             transferRef(transfer)
@@ -538,17 +507,6 @@
                           >
                             <EllipsisVertical :size="16" :stroke-width="2" />
                           </SIconButton>
-                        </td>
-                      </tr>
-                      <tr v-if="expandedTransferIds.has(transfer.id)">
-                        <td colspan="8" class="s-table__nested s-transfer-table__nested">
-                          <TransferDetailsPanel
-                            :rows="transferItemRows(transfer)"
-                            :facts="transferFacts(transfer)"
-                            :route="transferRouteEnds(transfer)"
-                            :steps="transferSteps(transfer)"
-                            :label="`Items in transfer ${transferRef(transfer)}`"
-                          />
                         </td>
                       </tr>
                     </template>
@@ -734,6 +692,61 @@
         />
       </SMenu>
 
+      <!-- Transfer details: route, timeline and items, with the actions this user can take -->
+      <SDialog
+        placement="right"
+        :open="Boolean(openedTransfer)"
+        :title="openedTransfer ? `Transfer ${transferRef(openedTransfer)}` : 'Transfer'"
+        @update:open="(value: boolean) => !value && closeTransferDrawer()"
+      >
+        <TransferDrawerContent
+          v-if="openedTransfer"
+          :status-label="getTransferStatusLabel(openedTransfer.status)"
+          :status-tone="transferStatusTone(openedTransfer.status)"
+          :decision="transferDecision(openedTransfer)"
+          :units-label="transferUnitLabel(openedTransfer)"
+          :route="transferRouteEnds(openedTransfer)"
+          :steps="transferSteps(openedTransfer)"
+          :facts="transferFacts(openedTransfer)"
+          :rows="transferItemRows(openedTransfer)"
+          :label="`Items in transfer ${transferRef(openedTransfer)}`"
+        />
+        <template v-if="openedTransferActions.length" #footer>
+          <SButton
+            v-if="openedTransferActions.includes('cancel')"
+            variant="secondary"
+            class="s-transfer-drawer__danger"
+            @click="drawerAskCancel"
+            >Cancel transfer</SButton
+          >
+          <SButton
+            v-if="openedTransferActions.includes('reject')"
+            variant="secondary"
+            class="s-transfer-drawer__danger"
+            @click="drawerAskReject"
+            >Reject</SButton
+          >
+          <SButton
+            v-if="openedTransferActions.includes('track')"
+            variant="secondary"
+            @click="drawerOpenTracking"
+            >Add tracking</SButton
+          >
+          <SButton
+            v-if="openedTransferActions.includes('dispatch')"
+            variant="primary"
+            @click="runDrawerAction(dispatchTransfer)"
+            >Dispatch</SButton
+          >
+          <SButton
+            v-if="openedTransferActions.includes('receive')"
+            variant="primary"
+            @click="runDrawerAction(receiveTransfer)"
+            >Approve into inventory</SButton
+          >
+        </template>
+      </SDialog>
+
       <SDialog
         v-model:open="showTrackingModal"
         title="Shipment tracking"
@@ -829,7 +842,6 @@ import {
   ArrowRight,
   BarChart3,
   Check,
-  ChevronRight,
   CircleX,
   Download,
   EllipsisVertical,
@@ -855,7 +867,7 @@ import SSelect from '~/components/s/SSelect.vue'
 import STabs from '~/components/s/STabs.vue'
 import STextarea from '~/components/s/STextarea.vue'
 import PlanGate from '~/components/subscription/PlanGate.vue'
-import TransferDetailsPanel from '~/components/transfers/TransferDetailsPanel.vue'
+import TransferDrawerContent from '~/components/transfers/TransferDrawerContent.vue'
 import { transferReference } from '~/utils/transfer-search'
 import { useStockItemDetailsLookup } from '~/composables/useStockItemDetailsLookup'
 import {
@@ -2400,16 +2412,48 @@ function transferDecision(transfer: TransferRecord & { status?: string }): strin
 function onTransferRowClick(event: MouseEvent, transferId: string) {
   if ((event.target as HTMLElement | null)?.closest('button, a, input')) return
   if (window.getSelection()?.toString()) return
-  toggleTransferItems(transferId)
+  openTransfer(transferId)
 }
 
-const expandedTransferIds = ref<Set<string>>(new Set())
+/** The transfer shown in the details drawer. */
+const openTransferId = ref<string | null>(null)
+const openedTransfer = computed(
+  () => transferHistory.value.find((t) => t.id === openTransferId.value) ?? null
+)
+const openedTransferActions = computed<TransferAction[]>(() =>
+  openedTransfer.value ? transferActions(openedTransfer.value) : []
+)
 
-function toggleTransferItems(transferId: string) {
-  const next = new Set(expandedTransferIds.value)
-  if (next.has(transferId)) next.delete(transferId)
-  else next.add(transferId)
-  expandedTransferIds.value = next
+function openTransfer(transferId: string) {
+  closeTransferMenu()
+  openTransferId.value = transferId
+}
+
+function closeTransferDrawer() {
+  openTransferId.value = null
+}
+
+/** Footer buttons in the drawer run the same actions as the row menu. */
+function runDrawerAction(action: (transfer: any) => unknown) {
+  const transfer = openedTransfer.value
+  if (transfer) void action(transfer)
+}
+
+function drawerOpenTracking() {
+  const transfer = openedTransfer.value
+  closeTransferDrawer()
+  if (transfer) openTrackingModal(transfer)
+}
+
+function drawerAskReject() {
+  transferToReject.value = openedTransfer.value
+  rejectReason.value = ''
+  closeTransferDrawer()
+}
+
+function drawerAskCancel() {
+  transferToCancel.value = openedTransfer.value
+  closeTransferDrawer()
 }
 
 interface TransferLine {
@@ -2524,14 +2568,12 @@ async function confirmCancelTransfer() {
 // Lifecycle
 const pageRoute = useRoute()
 
-/** Search links here with ?transfer=<id>: open History with that transfer expanded and in view. */
+/** Search links here with ?transfer=<id>: open History with that transfer's drawer, row in view. */
 function focusTransferFromQuery() {
   const id = typeof pageRoute.query.transfer === 'string' ? pageRoute.query.transfer : ''
   if (!id || !transferHistory.value.some((t) => t.id === id)) return
   activeTab.value = 'history'
-  if (!expandedTransferIds.value.has(id)) {
-    expandedTransferIds.value = new Set([...expandedTransferIds.value, id])
-  }
+  openTransferId.value = id
   void nextTick(() => {
     // Only the visible layout (table on wide screens, list on phones) has a box to scroll to
     const target = [

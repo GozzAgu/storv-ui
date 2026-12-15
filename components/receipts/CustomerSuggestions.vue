@@ -13,7 +13,7 @@
       aria-selected="false"
       @mousedown.prevent="emit('pick', customer)"
     >
-      <SAvatar :name="customer.name" size="sm" />
+      <SCustomerAvatar :name="customer.name" size="sm" />
       <span class="s-menu-row__text">
         <span class="s-menu-row__label">{{ customer.name }}</span>
         <span v-if="customer.email || customer.phone" class="s-menu-row__meta">
@@ -32,7 +32,7 @@
   lang="ts"
   generic="T extends { id: string; name: string; email?: string; phone?: string; totalOrders: number }"
 >
-import SAvatar from '~/components/s/SAvatar.vue'
+import SCustomerAvatar from '~/components/s/SCustomerAvatar.vue'
 
 defineProps<{ customers: T[] }>()
 const emit = defineEmits<{ pick: [customer: T] }>()

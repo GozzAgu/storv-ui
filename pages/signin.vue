@@ -1,8 +1,8 @@
 <template>
   <AuthShell
     panel-eyebrow="Welcome back"
-    panel-title="Your store, in one place"
-    panel-description="Stock, sales, and every branch in one workspace."
+    panel-title="Good to see you again."
+    panel-description="Your sales, stock and branches are right where you left them."
     :steps="signInHighlights"
     steps-label="What you can do in Storvv"
   >
@@ -148,6 +148,7 @@ import AuthSegmentToggle from '~/components/auth/AuthSegmentToggle.vue'
 import AuthPrimaryButton from '~/components/auth/AuthPrimaryButton.vue'
 import AuthCheckbox from '~/components/auth/AuthCheckbox.vue'
 import AuthBuddies from '~/components/auth/AuthBuddies.vue'
+import { useWelcomeIntro, welcomeFirstName } from '~/composables/useWelcomeIntro'
 import AuthGoogleButton from '~/components/auth/AuthGoogleButton.vue'
 import { useFirebaseAuth } from '~/composables/useFirebaseAuth'
 import { useGoogleSignIn } from '~/composables/useGoogleSignIn'
@@ -177,7 +178,7 @@ const route = useRoute()
 
 const signInHighlights = [
   { label: "Check today's sales" },
-  { label: 'Restock what is running low' },
+  { label: 'Restock what’s running low' },
   { label: 'Keep every branch in sync' },
 ]
 
@@ -307,6 +308,7 @@ async function resumePendingTwoFactorSignIn() {
 }
 
 const { signIn, signOut } = useFirebaseAuth()
+const welcomeIntro = useWelcomeIntro()
 const {
   available: googleAvailable,
   loading: googleLoading,
@@ -358,6 +360,9 @@ async function finishAuthenticatedSession(credentials: { email: string; password
     await recordMilestone('firstLoginAt', { role: userData.role })
   }
 
+  welcomeIntro.play(
+    welcomeFirstName({ name: userData.name, email: userData.email || form.value.email })
+  )
   await navigateTo(resolvePostSignInDestination(userData))
 }
 

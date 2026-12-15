@@ -666,33 +666,11 @@ html.dark .s-help__card:hover {
   transition: background var(--s-duration-fast) var(--s-ease);
 }
 
-.s-transfer-table__row:hover {
-  background: var(--s-surface-hover);
-}
-
-.s-transfer-table .s-transfer-table__toggle {
-  width: 40px;
-  padding-right: 0;
-}
-
-.s-transfer-table__chevron {
-  color: var(--s-text-muted);
-  transition: transform var(--s-duration-fast) var(--s-ease);
-}
-
-.s-transfer-table__chevron--open {
-  transform: rotate(90deg);
-}
-
 .s-transfer-table {
   table-layout: fixed;
   width: 100%;
   /* Below this the wrapper scrolls sideways instead of crushing the branch columns. */
   min-width: 900px;
-}
-
-.s-transfer-table__col-toggle {
-  width: 44px;
 }
 
 .s-transfer-table__col-ref {
@@ -737,7 +715,7 @@ html.dark .s-help__card:hover {
   vertical-align: middle;
 }
 
-/* One line per value; the full text is in the expanded details. */
+/* One line per value; the full text is in the details drawer. */
 .s-transfer-table__clip {
   display: block;
   overflow: hidden;
@@ -745,23 +723,9 @@ html.dark .s-help__card:hover {
   white-space: nowrap;
 }
 
-.s-transfer-table tr.s-table__row--expanded td {
-  border-bottom-color: transparent;
-}
-
-.s-transfer-table td.s-transfer-table__nested {
-  height: auto;
-  padding: 0 var(--s-space-3) var(--s-space-2) 44px;
-  background: none;
-}
-
 /* Collapsed rows: same calm height as the other tables */
 .s-transfer-table .s-transfer-table__row td {
   height: 52px;
-}
-
-.s-transfer-expand {
-  padding: 0 var(--s-space-1-5) var(--s-space-1-5);
 }
 
 /* ── Reports ─────────────────────────────────────────────── */
@@ -2518,4 +2482,9 @@ html.dark .s-report-best .s-report-hero__icon {
   max-width: 40ch;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+/* Transfer details drawer: destructive actions in red */
+.s-btn.s-transfer-drawer__danger {
+  color: var(--s-error);
 }

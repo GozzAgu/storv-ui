@@ -336,41 +336,28 @@
                           </td>
                           <td>
                             <span class="s-table__inline">
-                              <span class="s-table__primary">#{{ receipt.receiptNumber }}</span>
-                              <SIconButton
-                                label="Copy receipt number"
-                                size="sm"
-                                class="s-table__reveal"
+                              <!-- The number copies itself: no separate copy button taking width -->
+                              <button
+                                type="button"
+                                class="s-sale-no"
+                                title="Copy sale number"
+                                :aria-label="`Copy sale number ${receipt.receiptNumber}`"
                                 @click.stop="copyReceiptNumber(receipt.receiptNumber)"
+                                @keydown.enter.stop
                               >
-                                <CopyIcon :size="14" :stroke-width="1.75" aria-hidden="true" />
-                              </SIconButton>
+                                {{ receipt.receiptNumber }}
+                              </button>
                               <SBadge v-if="receipt.isSwapIn" tone="info" size="sm">Swap</SBadge>
-                              <SBadge
+                              <span
                                 v-if="receipt.edited"
-                                tone="warning"
-                                size="sm"
+                                class="s-sale-edited"
+                                role="img"
+                                :aria-label="editedTitle(receipt)"
                                 :title="editedTitle(receipt)"
-                                >Edited</SBadge
                               >
+                                <PencilLine :size="12" :stroke-width="2" aria-hidden="true" />
+                              </span>
                             </span>
-                          </td>
-                          <td>
-                            <span v-if="isWalkInCustomer(receipt.customerName)" class="s-walk-in">
-                              Walk-in
-                            </span>
-                            <span v-else class="s-team__cell">
-                              <SAvatar :name="receipt.customerName" />
-                              <span class="s-table__primary s-table__clip">{{
-                                receipt.customerName
-                              }}</span>
-                            </span>
-                          </td>
-                          <td
-                            class="s-hide-md s-table__muted s-table__nowrap"
-                            :title="formatSaleWhen(receipt.date).title"
-                          >
-                            {{ formatSaleWhen(receipt.date).label }}
                           </td>
                           <td class="s-hide-lg s-table__muted">
                             <span
@@ -398,6 +385,21 @@
                           >
                             {{ formatCurrency(receiptSaleTotal(receipt)) }}
                           </td>
+                          <td>
+                            <span
+                              v-if="isWalkInCustomer(receipt.customerName)"
+                              class="s-team__cell"
+                            >
+                              <SCustomerAvatar walk-in />
+                              <span class="s-walk-in">Walk-in</span>
+                            </span>
+                            <span v-else class="s-team__cell">
+                              <SCustomerAvatar :name="receipt.customerName" />
+                              <span class="s-table__primary s-table__clip">{{
+                                receipt.customerName
+                              }}</span>
+                            </span>
+                          </td>
                           <td class="s-hide-lg s-table__muted">
                             <PaymentMethodLabel :method="receipt.paymentMethod" />
                           </td>
@@ -405,6 +407,12 @@
                             <SBadge :tone="getReceiptDisplayStatus(receipt).tone" dot>
                               {{ getReceiptDisplayStatus(receipt).label }}
                             </SBadge>
+                          </td>
+                          <td
+                            class="s-hide-md s-table__muted s-table__nowrap"
+                            :title="formatSaleWhen(receipt.date).title"
+                          >
+                            {{ formatSaleWhen(receipt.date).label }}
                           </td>
                           <td v-if="showCreatedByColumn" class="s-hide-lg">
                             <span class="s-dept-table__manager">
@@ -529,8 +537,8 @@
                   <table class="s-table">
                     <thead>
                       <tr>
-                        <th scope="col">Customer</th>
                         <th scope="col" class="s-hide-sm">Sale</th>
+                        <th scope="col">Customer</th>
                         <th scope="col" class="s-hide-md">Items</th>
                         <th scope="col" class="s-table__num s-hide-sm">Total</th>
                         <th scope="col" class="s-table__num s-hide-sm">Paid</th>
@@ -547,6 +555,14 @@
                         @click="viewOutstandingReceipt(row)"
                         @keydown.enter.self="viewOutstandingReceipt(row)"
                       >
+                        <td class="s-hide-sm">
+                          <span class="s-sale-no">{{ row.receiptNumber }}</span>
+                          <span
+                            class="s-table__secondary"
+                            :title="formatSaleWhen(row.date).title"
+                            >{{ formatSaleWhen(row.date).label }}</span
+                          >
+                        </td>
                         <td>
                           <span v-if="isWalkInCustomer(row.customerName)" class="s-walk-in"
                             >Walk-in</span
@@ -560,14 +576,6 @@
                               row.customerPhone ? maskPhone(row.customerPhone) : row.customerEmail
                             }}
                           </span>
-                        </td>
-                        <td class="s-hide-sm">
-                          <span class="s-table__primary">#{{ row.receiptNumber }}</span>
-                          <span
-                            class="s-table__secondary"
-                            :title="formatSaleWhen(row.date).title"
-                            >{{ formatSaleWhen(row.date).label }}</span
-                          >
                         </td>
                         <td class="s-hide-md">
                           <span v-if="summarizeSaleItems(row.items).first" class="s-items-cell">
@@ -614,6 +622,7 @@
                     </tbody>
                     <tfoot class="s-table__totals">
                       <tr>
+                        <td class="s-hide-sm" />
                         <td>
                           <span class="s-table__totals-label">
                             {{ filteredOutstandingReceipts.length }}
@@ -624,7 +633,6 @@
                             }}
                           </span>
                         </td>
-                        <td class="s-hide-sm" />
                         <td class="s-hide-md" />
                         <td class="s-table__num s-hide-sm">
                           {{ formatCurrency(outstandingTotals.total) }}
@@ -783,8 +791,8 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { PencilSquareIcon, ChevronRightIcon } from '~/utils/app-icons'
 import {
   CircleCheck,
-  Copy as CopyIcon,
   Download,
+  PencilLine,
   EllipsisVertical,
   Eye,
   History,
@@ -799,6 +807,7 @@ import {
   Undo2,
 } from '~/icons'
 import SAvatar from '~/components/s/SAvatar.vue'
+import SCustomerAvatar from '~/components/s/SCustomerAvatar.vue'
 import SBadge from '~/components/s/SBadge.vue'
 import SButton from '~/components/s/SButton.vue'
 import SCard from '~/components/s/SCard.vue'
@@ -1150,6 +1159,8 @@ const receiptStatusFilterOptions = [
   { value: 'completed', label: 'Completed' },
   { value: 'pending', label: 'Pending' },
   { value: 'refunded', label: 'Refunded' },
+  // Not a status: sales changed after they were made (the pencil in the Sale column)
+  { value: 'edited', label: 'Edited' },
 ]
 
 const receiptDateFilterSelectOptions = [
@@ -1165,13 +1176,14 @@ const receiptTableColumns: Array<{
   class?: string
   align?: 'start' | 'end'
 }> = [
+  // Reference, what, money, who, how it was paid, status, when, by whom
   { key: 'receiptNumber', label: 'Sale' },
-  { key: 'customerName', label: 'Customer' },
-  { key: 'date', label: 'Date', class: 's-hide-md' },
   { key: 'itemsCount', label: 'Items', class: 's-hide-lg' },
   { key: 'total', label: 'Total', class: 's-table__num', align: 'end' },
+  { key: 'customerName', label: 'Customer' },
   { key: 'paymentMethod', label: 'Payment', class: 's-hide-lg' },
   { key: 'status', label: 'Status' },
+  { key: 'date', label: 'Date', class: 's-hide-md' },
   { key: 'createdBy', label: 'Created by', class: 's-hide-lg' },
 ]
 
@@ -1479,7 +1491,10 @@ const filteredReceipts = computed(() => {
 
   // Status filter
   if (statusFilter.value !== 'all') {
-    result = result.filter((r) => r.status === statusFilter.value)
+    result =
+      statusFilter.value === 'edited'
+        ? result.filter((r) => r.edited === true)
+        : result.filter((r) => r.status === statusFilter.value)
   }
 
   // Date filter

@@ -27,7 +27,7 @@
         <section class="s-form-section">
           <h3 class="s-form-section__title">Borrower</h3>
           <div class="s-record-party s-record-party--avatar">
-            <SAvatar :name="loan.partyName || 'Borrower'" size="sm" />
+            <SCustomerAvatar :name="loan.partyName || 'Borrower'" size="sm" />
             <div class="s-record-party__text">
               <p class="s-record-party__name">{{ loan.partyName || 'Borrower' }}</p>
               <p v-if="loan.partyPhone" class="s-record-party__meta">{{ loan.partyPhone }}</p>
@@ -96,9 +96,9 @@
 </template>
 
 <script setup lang="ts">
+import SCustomerAvatar from '~/components/s/SCustomerAvatar.vue'
 import { computed } from 'vue'
 import { Undo2 } from '~/icons'
-import SAvatar from '~/components/s/SAvatar.vue'
 import SBadge from '~/components/s/SBadge.vue'
 import SButton from '~/components/s/SButton.vue'
 import SDialog from '~/components/s/SDialog.vue'

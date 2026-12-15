@@ -166,9 +166,7 @@
                         (checked) => toggleDepartmentSelection(department, checked)
                       "
                     />
-                    <span class="s-dept-table__mark" aria-hidden="true">
-                      {{ nameInitials(department.name) }}
-                    </span>
+                    <SEntityIcon kind="department" />
                     <button
                       type="button"
                       class="s-list__main s-list__hit"
@@ -243,9 +241,7 @@
                     </td>
                     <td>
                       <div class="s-team__cell">
-                        <span class="s-dept-table__mark" aria-hidden="true">
-                          {{ nameInitials(department.name) }}
-                        </span>
+                        <SEntityIcon kind="department" />
                         <span class="s-team__cell-text">
                           <span class="s-table__primary">{{ department.name }}</span>
                           <span v-if="department.description?.trim()" class="s-table__secondary">
@@ -389,6 +385,7 @@
 </template>
 
 <script setup lang="ts">
+import SEntityIcon from '~/components/s/SEntityIcon.vue'
 import { useFirstLoad } from '~/composables/useFirstLoad'
 import { useTablePageSize } from '~/composables/useTablePageSize'
 import BulkDeleteConfirmModal from '~/components/dashboard/BulkDeleteConfirmModal.vue'
@@ -405,7 +402,6 @@ import {
   TriangleAlert,
 } from '~/icons'
 import SAvatar from '~/components/s/SAvatar.vue'
-import { nameInitials } from '~/utils/name-initials'
 import SBadge from '~/components/s/SBadge.vue'
 import SButton from '~/components/s/SButton.vue'
 import SCard from '~/components/s/SCard.vue'

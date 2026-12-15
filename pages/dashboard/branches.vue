@@ -123,9 +123,7 @@
               <ul class="s-list">
                 <li v-for="store in visibleStores" :key="store.id">
                   <div class="s-list__item">
-                    <span class="s-dept-table__mark" aria-hidden="true">
-                      {{ nameInitials(store.name) }}
-                    </span>
+                    <SEntityIcon kind="branch" />
                     <span class="s-list__main">
                       <span class="s-list__primary">{{ store.name }}</span>
                       <span class="s-list__secondary">{{ branchSummary(store) }}</span>
@@ -168,9 +166,7 @@
                   <tr v-for="store in visibleStores" :key="store.id">
                     <td>
                       <div class="s-team__cell">
-                        <span class="s-dept-table__mark" aria-hidden="true">
-                          {{ nameInitials(store.name) }}
-                        </span>
+                        <SEntityIcon kind="branch" />
                         <span class="s-team__cell-text">
                           <span class="s-table__primary">{{ store.name }}</span>
                           <span v-if="store.description" class="s-table__secondary">{{
@@ -389,6 +385,7 @@
 </template>
 
 <script setup lang="ts">
+import SEntityIcon from '~/components/s/SEntityIcon.vue'
 import { useFirstLoad } from '~/composables/useFirstLoad'
 import { computed, nextTick, onMounted } from 'vue'
 import { ArrowLeftRight, EllipsisVertical, Pencil, Plus, Store, Trash2 } from '~/icons'
@@ -416,7 +413,6 @@ import { useAnchoredRowMenu } from '~/composables/useAnchoredRowMenu'
 import type { Store as Branch } from '~/composables/useStores'
 import { getVisibleMenuAnchorElement } from '~/utils/menuAnchor'
 import { EMPTY_CELL } from '~/utils/ui-empty'
-import { nameInitials } from '~/utils/name-initials'
 
 definePageMeta({
   layout: 'dashboard',
