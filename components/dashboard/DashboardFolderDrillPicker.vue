@@ -1,6 +1,13 @@
 <template>
   <div class="s-c s-folder-drill" role="group">
-    <div v-if="browseParent" class="s-folder-drill__nav">
+    <SSearch
+      v-if="showSearch"
+      v-model="query"
+      class="s-folder-drill__search"
+      placeholder="Search categories"
+    />
+
+    <div v-if="browseParent && !searching" class="s-folder-drill__nav">
       <button type="button" class="s-folder-drill__back" @click="goBack">
         <ChevronLeft :size="14" :stroke-width="2" aria-hidden="true" />
         All categories
@@ -15,7 +22,13 @@
     </div>
 
     <p v-if="visibleFolders.length === 0" class="s-pick__empty">
-      {{ browseParent ? 'No subcategories in this category.' : emptyLabel }}
+      {{
+        searching
+          ? `No categories match “${query.trim()}”.`
+          : browseParent
+          ? 'No subcategories in this category.'
+          : emptyLabel
+      }}
     </p>
 
     <div v-else :class="pickListClass">
@@ -30,11 +43,7 @@
           <div class="s-folder-drill__text">
             <p :class="pickRowTitleClass">{{ folder.name }}</p>
             <p :class="pickRowMetaClass">
-              {{
-                hasChildren(folder)
-                  ? `${childCount(folder)} subcategor${childCount(folder) === 1 ? 'y' : 'ies'}`
-                  : 'Select to use this category'
-              }}
+              {{ rowMeta(folder) }}
             </p>
           </div>
           <ChevronRight
@@ -60,6 +69,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { ChevronLeft, ChevronRight, CircleCheck } from '~/icons'
+import SSearch from '~/components/s/SSearch.vue'
 import type { InventoryFolder } from '~/stores/inventory'
 import {
   folderHasChildren,
@@ -74,9 +84,12 @@ const props = withDefaults(
     folders: InventoryFolder[]
     modelValue: string
     emptyLabel?: string
+    /** Show a search box once the branch has more categories than this. */
+    searchThreshold?: number
   }>(),
   {
     emptyLabel: 'No categories on this branch yet.',
+    searchThreshold: 6,
   }
 )
 
@@ -95,12 +108,34 @@ const {
 } = useDashboardDrawerChrome()
 
 const browseParentId = ref<string | null>(null)
+const query = ref('')
+
+const showSearch = computed(() => props.folders.length > props.searchThreshold)
+const searching = computed(() => showSearch.value && query.value.trim() !== '')
+
+function parentName(folder: InventoryFolder) {
+  if (!folder.parentId) return ''
+  return props.folders.find((entry) => entry.id === folder.parentId)?.name ?? ''
+}
 
 const browseParent = computed(
   () => props.folders.find((folder) => folder.id === browseParentId.value) ?? null
 )
 
 const visibleFolders = computed(() => {
+  if (searching.value) {
+    // Search every level, so a subcategory is found without opening its parent first
+    const needle = query.value.trim().toLowerCase()
+    return props.folders
+      .filter((folder) => `${folder.name} ${parentName(folder)}`.toLowerCase().includes(needle))
+      .sort(
+        (a, b) =>
+          Number(!a.name.toLowerCase().startsWith(needle)) -
+            Number(!b.name.toLowerCase().startsWith(needle)) ||
+          a.name.localeCompare(b.name) ||
+          parentName(a).localeCompare(parentName(b))
+      )
+  }
   const list = browseParentId.value
     ? getChildFolders(props.folders, browseParentId.value)
     : getRootFolders(props.folders)
@@ -135,11 +170,22 @@ function setValue(value: string) {
   emit('change', value)
 }
 
+function rowMeta(folder: InventoryFolder) {
+  const what = hasChildren(folder)
+    ? `${childCount(folder)} subcategor${childCount(folder) === 1 ? 'y' : 'ies'}`
+    : 'Select to use this category'
+  // While searching, say where each match lives so same-named categories can be told apart
+  const parent = searching.value ? parentName(folder) : ''
+  return parent ? `In ${parent} · ${what}` : what
+}
+
 function onPick(folder: InventoryFolder) {
+  query.value = ''
   if (hasChildren(folder)) {
     browseParentId.value = folder.id
     return
   }
+  if (folder.parentId) browseParentId.value = folder.parentId
   setValue(folder.id)
 }
 

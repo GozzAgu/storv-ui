@@ -58,6 +58,10 @@
   gap: var(--s-space-1);
 }
 
+.s-folder-drill__search {
+  width: 100%;
+}
+
 .s-folder-drill__nav {
   display: flex;
   flex-wrap: wrap;
