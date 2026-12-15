@@ -18,11 +18,18 @@
       <SStep :number="1" :title="itemStepTitle" :hint="itemStepHint" :done="itemStepDone">
         <!-- Pick the item when the dialog wasn't opened from one -->
         <template v-if="!props.item && !props.hold">
-          <SField label="Category" required>
-            <SSelect
+          <SField
+            v-slot="{ labelId, describedBy }"
+            label="Category"
+            required
+            hint="If the category has subcategories, open it and pick the one the item is in."
+          >
+            <DashboardFolderDrillPicker
               v-model="pickedFolderId"
-              :options="folderOptions"
-              placeholder="Choose a category"
+              :aria-labelledby="labelId"
+              :aria-describedby="describedBy"
+              :folders="inventoryStore.folders"
+              empty-label="This branch has no categories yet."
             />
           </SField>
           <SField
@@ -195,6 +202,7 @@ import SField from '~/components/s/SField.vue'
 import SForm from '~/components/s/SForm.vue'
 import SInput from '~/components/s/SInput.vue'
 import SSelect from '~/components/s/SSelect.vue'
+import DashboardFolderDrillPicker from '~/components/dashboard/DashboardFolderDrillPicker.vue'
 import SStep from '~/components/s/SStep.vue'
 import SStepSummary from '~/components/s/SStepSummary.vue'
 import STextarea from '~/components/s/STextarea.vue'
@@ -275,11 +283,6 @@ const available = computed(() => (item.value ? stockOf(item.value) : 0))
 const blockedReason = computed(() => (item.value ? unavailableReason(item.value) : ''))
 const quantityNumber = computed(() => (serial.value ? 1 : Math.floor(Number(quantity.value) || 0)))
 
-const folderOptions = computed(() =>
-  inventoryStore.folders
-    .map((f) => ({ value: f.id, label: f.name }))
-    .sort((a, b) => a.label.localeCompare(b.label))
-)
 const itemOptions = computed(() =>
   folderItems.value
     .filter((i) => !unavailableReasonFor(i))
