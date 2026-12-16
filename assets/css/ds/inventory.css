@@ -647,26 +647,26 @@ html.dark .s-category-card:hover {
 
   /* The grid's cards rise in one after another */
   .s-category-grid > * {
-    animation: s-rise 420ms var(--s-ease-emph, ease) both;
+    animation: s-rise 240ms var(--s-ease-emph, ease) both;
   }
 
   .s-category-grid > :nth-child(2) {
-    animation-delay: 30ms;
+    animation-delay: 15ms;
   }
   .s-category-grid > :nth-child(3) {
-    animation-delay: 60ms;
+    animation-delay: 30ms;
   }
   .s-category-grid > :nth-child(4) {
-    animation-delay: 90ms;
+    animation-delay: 45ms;
   }
   .s-category-grid > :nth-child(5) {
-    animation-delay: 120ms;
+    animation-delay: 60ms;
   }
   .s-category-grid > :nth-child(6) {
-    animation-delay: 150ms;
+    animation-delay: 75ms;
   }
   .s-category-grid > :nth-child(n + 7) {
-    animation-delay: 180ms;
+    animation-delay: 90ms;
   }
 }
 

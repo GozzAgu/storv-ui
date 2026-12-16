@@ -157,6 +157,7 @@ import {
   type ShellNavSourceItem,
 } from '~/utils/shell-nav'
 import { usePageRefreshAction } from '~/composables/usePageRefreshAction'
+import { useSmoothScroll } from '~/composables/useSmoothScroll'
 import DemoModeBanner from '~/components/demo/DemoModeBanner.vue'
 import BookWalkthroughDialog from '~/components/demo/BookWalkthroughDialog.vue'
 import SubscriptionBillingBanner from '~/components/dashboard/SubscriptionBillingBanner.vue'
@@ -374,6 +375,15 @@ const shellNavSections = computed(() => buildShellNavSections(shellNavSource.val
 const shellFooterNav = computed(() => buildShellFooterNav(shellNavSource.value))
 
 const route = useRoute()
+
+/* Smooth wheel and trackpad scrolling; pauses while a dialog locks the page */
+// Quick to respond, with just a short glide at the end: smooth without feeling slow
+const smoothScroll = useSmoothScroll({ followScrollLocks: true, lerp: 0.2, wheelMultiplier: 1.2 })
+// The router jumps to the top on a new page; line the smooth scroller up with it at once
+watch(
+  () => route.path,
+  () => nextTick(() => smoothScroll.resync())
+)
 
 /** Below lg the sidebar is a slide-in menu, opened from the top bar. */
 const mobileNavOpen = ref(false)

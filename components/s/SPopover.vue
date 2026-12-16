@@ -1,7 +1,7 @@
 <template>
   <div ref="rootRef" class="s-c s-pop-anchor">
     <slot name="trigger" :open="open" :toggle="toggle" :close="close" />
-    <Transition name="s-pop">
+    <SGrowTransition :anchor="triggerEl">
       <div
         v-if="open"
         :class="[
@@ -16,13 +16,14 @@
       >
         <slot :close="close" />
       </div>
-    </Transition>
+    </SGrowTransition>
   </div>
 </template>
 
 <script setup lang="ts">
 import { nextTick, watch } from 'vue'
 import { useShellPopover } from '~/composables/useShellPopover'
+import SGrowTransition from '~/components/s/SGrowTransition.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -42,6 +43,9 @@ const props = withDefaults(
 const emit = defineEmits<{ 'update:open': [open: boolean] }>()
 
 const { open, rootRef, toggle, close } = useShellPopover(props.headerMenuId)
+
+/** The trigger is the anchor's first child; the panel grows out of it */
+const triggerEl = () => rootRef.value?.firstElementChild ?? rootRef.value
 
 const ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"], [role="option"]'
 

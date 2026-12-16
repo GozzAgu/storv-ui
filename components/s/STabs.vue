@@ -10,6 +10,7 @@
     <!-- One highlight that glides to the selected tab, instead of each tab lighting up on its own -->
     <span
       v-if="indicator.ready"
+      ref="indicatorEl"
       class="s-tabs__indicator"
       aria-hidden="true"
       :style="{
@@ -83,6 +84,16 @@ const listEl = ref<HTMLElement | null>(null)
 const baseId = useId()
 
 const indicator = reactive({ ready: false, x: 0, y: 0, w: 0, h: 0 })
+const indicatorEl = ref<HTMLElement | null>(null)
+
+/** Replays the squash-and-stretch as the highlight sets off for a new tab */
+function stretchIndicator() {
+  const el = indicatorEl.value
+  if (!el) return
+  el.classList.remove('s-tabs__indicator--moving')
+  void el.offsetWidth
+  el.classList.add('s-tabs__indicator--moving')
+}
 
 /** Moves the highlight onto the selected tab; hides it when nothing is selected. */
 function placeIndicator() {
@@ -111,6 +122,10 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => resizeObserver?.disconnect())
+
+watch(model, (next, previous) => {
+  if (previous !== undefined && next !== previous) stretchIndicator()
+})
 
 watch(
   () => [

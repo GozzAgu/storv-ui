@@ -106,7 +106,7 @@ html:has(.s-shell.ds-root) body {
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  animation: s-page-in var(--s-duration) var(--s-ease-out);
+  animation: s-page-in 160ms var(--s-ease-out);
 }
 
 .s-shell__page > :is(.s-page, .ds-root),
@@ -1406,4 +1406,27 @@ html.dark .s-bottomnav__backdrop {
 
 .s-shell__content:focus {
   outline: none;
+}
+
+/* ── Scrolling ─────────────────────────────────────────────────────────────
+   Thin, quiet scrollbars on everything that scrolls inside the app (tables, drawers, menus),
+   darkening only when you reach for them. Zero specificity, so a part that hides its
+   scrollbar on purpose still wins. */
+:where(.ds-root) * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--s-text) 18%, transparent) transparent;
+}
+
+:where(.ds-root) *:hover {
+  scrollbar-color: color-mix(in srgb, var(--s-text) 32%, transparent) transparent;
+}
+
+/* Scroll areas inside the app stop at their own edge instead of dragging the page with them */
+:where(.ds-root) :where(.s-drawer__body, .s-sheet__body, .s-dialog__body) {
+  overscroll-behavior: contain;
+}
+
+/* Sideways swipes on a wide table scroll the table, never the browser's back gesture */
+:where(.ds-root) :where(.s-table-wrap) {
+  overscroll-behavior-x: contain;
 }
