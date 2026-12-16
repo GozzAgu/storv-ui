@@ -3,10 +3,10 @@ import { getAdminAuth, getAdminFirestore } from '~/server/utils/firebase-admin'
 import { rethrowFirebaseAdminSetupError } from '~/server/utils/firebase-admin-errors'
 import {
   generateStaffPasswordResetLink,
-  isResendConfigured,
   sendStaffCredentialsInviteEmail,
   sendStaffResetLinkInviteEmail,
 } from '~/server/utils/staff-invite-email'
+import { isResendConfigured } from '~/server/utils/delivery-config'
 import { assertRateLimit } from '~/server/utils/rate-limit'
 import { requireAuth } from '~/server/utils/store-auth'
 import { assertStaffLoginTarget } from '~/server/utils/staff-login-target'
@@ -136,6 +136,28 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    // The saved address must be the staff login's own email, and the login a staff account of
+    // this business, before anything is sent. Otherwise an edited staff record could point a
+    // password link or credentials email at any address.
+    const loginUid = staff.authUid?.trim()
+    if (!loginUid) {
+      throw createError({
+        statusCode: 409,
+        message: 'This staff member has no login yet, so there is nothing to invite them to.',
+      })
+    }
+    const adminAuth = getAdminAuth()
+    const loginExists = await assertStaffLoginTarget(adminDb, adminAuth, loginUid, staffEmail, {
+      ownerUserId,
+      staffCreatedAt: staff.createdAt,
+    })
+    if (!loginExists) {
+      throw createError({
+        statusCode: 409,
+        message: 'This staff member’s login no longer exists. Remove and add them again.',
+      })
+    }
+
     const [ownerSnap, departmentSnap] = await Promise.all([ownerRef.get(), departmentRef.get()])
     const owner = ownerSnap.data() as
       | { name?: string; storeDetails?: { storeName?: string } }
@@ -202,21 +224,10 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const authUid = staff.authUid?.trim()
-    if (authUid) {
-      try {
-        const adminAuth = getAdminAuth()
-        if (
-          await assertStaffLoginTarget(adminDb, adminAuth, authUid, staff.email, {
-            ownerUserId,
-            staffCreatedAt: staff.createdAt,
-          })
-        ) {
-          await adminAuth.updateUser(authUid, { emailVerified: true })
-        }
-      } catch (err) {
-        console.warn('[staff invite email] Could not mark staff email verified:', err)
-      }
+    try {
+      await adminAuth.updateUser(loginUid, { emailVerified: true })
+    } catch (err) {
+      console.warn('[staff invite email] Could not mark staff email verified:', err)
     }
 
     return {

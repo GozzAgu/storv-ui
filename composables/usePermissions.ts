@@ -161,6 +161,19 @@ export const usePermissions = () => {
   /** Unit cost, margin, COGS, gross profit, and P&L. Same audience as `canViewFinancials`. */
   const canViewProfitAndCost = canViewFinancials
 
+  /** Business expenses on the profit and loss page. Mirrors canChangeExpenses in firestore.rules. */
+  function canChangeExpenses(action: 'create' | 'edit' | 'delete') {
+    return computed(() => {
+      if (!isStaff.value) return userStore.userData?.role === 'superAdmin'
+      return (
+        permissions.value.financials.view === true && permissions.value.financials[action] === true
+      )
+    })
+  }
+  const canRecordExpenses = canChangeExpenses('create')
+  const canEditExpenses = canChangeExpenses('edit')
+  const canDeleteExpenses = canChangeExpenses('delete')
+
   /** Paystack upgrades, plan banners, and billing. Super admin (account owner) only. */
   const canManageBilling = computed(() => userStore.isSuperAdmin)
 
@@ -195,6 +208,9 @@ export const usePermissions = () => {
     canEditStaffPermissions,
     canViewFinancials,
     canViewProfitAndCost,
+    canRecordExpenses,
+    canEditExpenses,
+    canDeleteExpenses,
     canManageBilling,
     canManageCommissions,
   }

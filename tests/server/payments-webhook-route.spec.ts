@@ -18,6 +18,7 @@ const m = vi.hoisted(() => ({
   paystackRequest: vi.fn(),
   emailReady: false,
   sendReceiptEmail: vi.fn(),
+  noSecret: false,
 }))
 
 vi.mock('h3', () => ({
@@ -32,7 +33,10 @@ vi.mock('~/server/utils/payment-links', async () => {
     '~/server/utils/payment-links'
   )
   return {
-    getPaystackSecret: () => SECRET,
+    getPaystackSecret: () => {
+      if (m.noSecret) throw new Error('missing key')
+      return SECRET
+    },
     isValidPaystackSignature: actual.isValidPaystackSignature,
     paystackRequest: m.paystackRequest,
   }
@@ -90,6 +94,7 @@ describe('Paystack webhook dispatch', () => {
     m.legacyEnabled = false
     m.gateEnabled = true
     m.ipAllowed = true
+    m.noSecret = false
     m.extract.mockReturnValue({})
     m.findAddOn.mockResolvedValue(null)
     m.findUser.mockResolvedValue(null)
@@ -190,5 +195,24 @@ describe('Paystack webhook dispatch', () => {
     m.legacyEnabled = true
     await run(legacy)
     expect(m.settlePaymentLink).toHaveBeenCalledTimes(1)
+  })
+
+  it('asks Paystack to resend when the secret key is missing, instead of dropping the event', async () => {
+    m.noSecret = true
+    const res = await run({ event: 'charge.success', data: { reference: 'sub_ref_1' } })
+    expect(m.status).toHaveBeenLastCalledWith(503)
+    expect(res).toEqual({ received: false })
+    expect(m.extract).not.toHaveBeenCalled()
+  })
+
+  it('asks Paystack to resend when a subscription step fails', async () => {
+    m.findUser.mockRejectedValue(new Error('firestore deadline exceeded'))
+    await run({ event: 'subscription.disable', data: { subscription_code: 'SUB_1' } })
+    expect(m.status).toHaveBeenLastCalledWith(500)
+  })
+
+  it('answers 200 when every step succeeded', async () => {
+    await run({ event: 'subscription.disable', data: { subscription_code: 'SUB_1' } })
+    expect(m.status).toHaveBeenLastCalledWith(200)
   })
 })

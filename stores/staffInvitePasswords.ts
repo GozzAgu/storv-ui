@@ -7,8 +7,6 @@ import {
   type StaffInvitePasswordEntry,
 } from '~/utils/staff-invite-passwords-storage'
 
-export type { StaffInvitePasswordEntry }
-
 const MAX_ENTRIES = 30
 
 export const useStaffInvitePasswordsStore = defineStore('staffInvitePasswords', () => {

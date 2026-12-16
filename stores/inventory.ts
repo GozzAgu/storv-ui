@@ -82,8 +82,6 @@ import {
 } from '~/utils/store-data-cache'
 import { itemChanges, itemEditDetails, itemSnapshotFacts } from '~/utils/inventory-activity'
 
-export { INVENTORY_FIRESTORE_PAGE_SIZE }
-
 /** Keep folderProfitStats in sync when track profit is toggled or folder totals change. */
 function syncFolderProfitStatsEntry(
   state: {

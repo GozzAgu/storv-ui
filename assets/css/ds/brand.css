@@ -7,40 +7,45 @@
  * this file puts the app back to the lively layer underneath.
  */
 
-/* ── Tabs: a pill track with a pill highlight, like the pricing period switch ── */
+/* ── Tabs: a soft grey track with the selected tab raised as a white tile (as in Staff & roles
+   permissions). Slightly rounded corners, never pills. ── */
 
 .s-tabs {
-  border-radius: var(--s-radius-full);
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--s-fill-2);
+  box-shadow: none;
 }
 
 .s-tabs__tab,
 .s-tabs__indicator {
-  border-radius: var(--s-radius-full);
+  border-radius: 8px;
+}
+
+.s-tabs__tab {
+  color: var(--s-text-2);
+  font-weight: 500;
 }
 
 .s-tabs__tab:is([aria-selected='true'], [aria-checked='true']),
 .s-tabs__indicator {
-  box-shadow: 0 1px 2px rgb(11 18 32 / 0.08), 0 2px 6px -2px rgb(16 24 40 / 0.08);
+  background: var(--s-raised);
+  box-shadow: 0 1px 2px rgb(16 18 24 / 0.08);
+  color: var(--s-text);
+  font-weight: 600;
 }
 
 .s-tabs--sliding .s-tabs__tab:is([aria-selected='true'], [aria-checked='true']) {
+  background: transparent;
   box-shadow: none;
 }
 
+/* In dark mode the raised colour is darker than the track, so the selected tab takes the
+   lighter fill instead. */
 html.dark .s-tabs__tab:is([aria-selected='true'], [aria-checked='true']),
 html.dark .s-tabs__indicator {
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
-}
-
-html.dark .s-tabs--sliding .s-tabs__tab:is([aria-selected='true'], [aria-checked='true']) {
+  background: var(--s-fill);
   box-shadow: none;
-}
-
-/* The selected tab is the raised colour in light mode (white on the fill track). In dark mode the
-   raised colour is darker than the track, so the selected tab takes the next step up instead. */
-html.dark .s-tabs__tab:is([aria-selected='true'], [aria-checked='true']),
-html.dark .s-tabs__indicator {
-  background: var(--s-fill-2);
 }
 
 html.dark .s-tabs--sliding .s-tabs__tab:is([aria-selected='true'], [aria-checked='true']) {
@@ -1312,15 +1317,12 @@ html.dark {
   }
 }
 
-/* The current page in the side menu is a "this one" moment too: soft blue, not the plain fill */
+/* The current page in the side menu: the same grey as the branch card above it, so the
+   sidebar has one fill colour; the blue icon still marks where you are */
 .s-sidebar__lens,
 .s-nav-item--active,
 .s-nav-item--active:hover {
-  background: color-mix(in srgb, var(--s-btn-primary) 9%, var(--s-raised));
-}
-
-html.dark :is(.s-sidebar__lens, .s-nav-item--active, .s-nav-item--active:hover) {
-  background: color-mix(in srgb, var(--s-btn-primary) 16%, var(--s-raised));
+  background: var(--s-surface-2);
 }
 
 /* ── Side menu: one quiet icon colour; only the current page is blue ──
@@ -1512,4 +1514,91 @@ html.dark :is(.s-sidebar__lens, .s-nav-item--active, .s-nav-item--active:hover) 
 
 .s-customer__sales .s-list > li + li {
   border-top: 1px solid var(--s-border);
+}
+
+/* ── Buttons: soft-cornered and premium ─────────────────────────────────────
+   Slightly rounded corners everywhere (never pills). The main action has a faint top sheen,
+   a crisp inner highlight and a soft blue lift (its own `--s-btn-sheen`, so selected nav items,
+   step markers and other things sharing the primary colour stay flat), and rises a touch on hover; secondary
+   buttons get a hairline edge and a gentle shadow. `.s-c.s-btn` outranks the older pill rules
+   in other layers (including the iOS one). */
+
+:root {
+  --s-btn-radius: 10px;
+  --s-btn-radius-sm: 8px;
+  --s-btn-radius-lg: 12px;
+  --s-btn-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 60%);
+  --s-btn-primary-edge: inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 0 rgb(8 20 80 / 0.18);
+  --s-btn-primary-lift: 0 1px 2px rgb(16 24 64 / 0.1), 0 3px 8px -4px rgb(61 99 242 / 0.3);
+  --s-btn-primary-lift-hover: 0 1px 2px rgb(16 24 64 / 0.12), 0 5px 12px -6px rgb(61 99 242 / 0.38);
+  --s-btn-sec-edge: 0 0 0 1px rgb(16 24 40 / 0.08), 0 1px 1px rgb(16 24 40 / 0.03);
+  --s-btn-sec-edge-hover: 0 0 0 1px rgb(16 24 40 / 0.12), 0 1px 3px -1px rgb(16 24 40 / 0.08);
+}
+
+html.dark {
+  --s-btn-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 60%);
+  --s-btn-primary-edge: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(0 0 0 / 0.2);
+  --s-btn-primary-lift: 0 1px 2px rgb(0 0 0 / 0.3), 0 3px 8px -5px rgb(142 162 255 / 0.28);
+  --s-btn-primary-lift-hover: 0 1px 3px rgb(0 0 0 / 0.32), 0 5px 12px -6px rgb(142 162 255 / 0.36);
+  --s-btn-sec-edge: 0 0 0 1px rgb(255 255 255 / 0.08);
+  --s-btn-sec-edge-hover: 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+
+.s-c.s-btn {
+  border-radius: var(--s-btn-radius);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.s-c.s-btn.s-btn--sm {
+  border-radius: var(--s-btn-radius-sm);
+}
+
+.s-c.s-btn.s-btn--lg {
+  border-radius: var(--s-btn-radius-lg);
+}
+
+.s-c.s-btn:is(.s-btn--primary, .s-btn--danger) {
+  background-image: var(--s-btn-sheen);
+  box-shadow: var(--s-btn-primary-edge), var(--s-btn-primary-lift);
+}
+
+.s-c.s-btn.s-btn--danger {
+  --s-btn-primary-lift: 0 1px 2px rgb(64 16 16 / 0.12), 0 3px 8px -4px rgb(217 45 32 / 0.28);
+  --s-btn-primary-lift-hover: 0 1px 2px rgb(64 16 16 / 0.14), 0 5px 12px -6px rgb(217 45 32 / 0.34);
+}
+
+.s-c.s-btn:is(.s-btn--primary, .s-btn--danger):hover:not(:disabled, [aria-disabled='true']) {
+  box-shadow: var(--s-btn-primary-edge), var(--s-btn-primary-lift-hover);
+}
+
+.s-c.s-btn:is(.s-btn--primary, .s-btn--danger):focus-visible {
+  box-shadow: var(--s-focus-ring), var(--s-btn-primary-edge);
+}
+
+.s-c.s-btn:is(.s-btn--primary, .s-btn--danger):disabled {
+  box-shadow: var(--s-btn-primary-edge);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .s-c.s-btn:is(.s-btn--primary, .s-btn--danger, .s-btn--secondary) {
+    transition: background-color var(--s-duration-fast) var(--s-ease),
+      box-shadow 180ms var(--s-ease), translate 180ms var(--s-ease), transform 120ms var(--s-ease);
+  }
+
+  .s-c.s-btn:is(.s-btn--primary, .s-btn--danger, .s-btn--secondary):hover:not(
+      :disabled,
+      [aria-disabled='true']
+    ) {
+    translate: 0 -1px;
+  }
+
+  .s-c.s-btn:active:not(:disabled, [aria-disabled='true']) {
+    translate: 0 0;
+  }
+}
+
+/* The dialog close button is a soft square like the rest */
+.s-dialog__close.s-icon-btn {
+  border-radius: var(--s-btn-radius-sm);
 }

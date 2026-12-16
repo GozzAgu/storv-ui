@@ -1,4 +1,5 @@
 import { createError, defineEventHandler, readBody } from 'h3'
+import { logServerError } from '~/server/utils/log-server-error'
 import { getAdminFirestore } from '~/server/utils/firebase-admin'
 import { requireAuth, requireFreshTotp } from '~/server/utils/store-auth'
 import { resolvePaystackSecretKey } from '~/server/utils/paystack-validation'
@@ -79,10 +80,8 @@ export default defineEventHandler(async (event) => {
   } catch (err: unknown) {
     const e = err as { statusCode?: number; message?: string }
     if (e.statusCode) throw err
-    console.error('[paystack/cancel-subscription] error:', err)
-    throw createError({
-      statusCode: 500,
-      message: e.message || 'Failed to cancel subscription',
-    })
+    // Details go to the logs only: Paystack and Firestore messages aren't for the browser.
+    logServerError('paystack/cancel-subscription', err)
+    throw createError({ statusCode: 500, message: 'Failed to cancel subscription' })
   }
 })

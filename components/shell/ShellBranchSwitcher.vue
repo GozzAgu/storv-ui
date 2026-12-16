@@ -20,7 +20,7 @@
         >
           <span class="s-branch__mark" aria-hidden="true">
             <SSpinner v-if="switchingStore" />
-            <template v-else>{{ initial }}</template>
+            <Store v-else :size="16" :stroke-width="2" />
           </span>
           <span v-if="!compact" class="s-branch__text">
             <span class="s-branch__eyebrow">Branch</span>
@@ -50,7 +50,7 @@
               @click="select(store.id, close)"
             >
               <span class="s-branch__mark s-branch__mark--sm" aria-hidden="true">
-                {{ markFor(store.name) }}
+                <Store :size="14" :stroke-width="2" />
               </span>
               <span class="s-menu-row__text">
                 <span class="s-menu-row__label">{{ storePrimaryLabel(store) }}</span>
@@ -83,7 +83,9 @@
     </SPopover>
 
     <div v-else class="s-branch__trigger s-branch__trigger--static" :aria-label="triggerLabel">
-      <span class="s-branch__mark" aria-hidden="true">{{ initial }}</span>
+      <span class="s-branch__mark" aria-hidden="true">
+        <Store :size="16" :stroke-width="2" />
+      </span>
       <span v-if="!compact" class="s-branch__text">
         <span class="s-branch__eyebrow">{{ isStaff ? 'Your branch' : 'Branch' }}</span>
         <span class="s-branch__name">{{ name }}</span>
@@ -94,7 +96,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { Check, ChevronsUpDown, Settings2 } from '~/icons'
+import { Check, ChevronsUpDown, Settings2, Store } from '~/icons'
 import SPopover from '~/components/s/SPopover.vue'
 import SSpinner from '~/components/s/SSpinner.vue'
 import { useStoresStore } from '~/stores/stores'
@@ -120,15 +122,9 @@ const {
 } = useBranchSwitcher()
 
 const name = computed(() => getStoreBranchShortLabel(currentStore.value?.name) || 'No branch')
-const initial = computed(() => markFor(currentStore.value?.name))
 const triggerLabel = computed(() =>
   switchingStore.value ? 'Switching branch' : `Current branch: ${name.value}. Change branch`
 )
-
-function markFor(storeName: string | null | undefined) {
-  const label = getStoreBranchShortLabel(storeName) || storeName || ''
-  return label.trim().charAt(0).toUpperCase() || 'S'
-}
 
 async function select(storeId: string, close: () => void) {
   close()

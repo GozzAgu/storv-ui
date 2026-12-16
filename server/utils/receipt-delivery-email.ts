@@ -1,8 +1,6 @@
 import { escapeHtml, generateReceiptEmailHTML } from '~/server/utils/receipt-email-html'
-import { getResendConfig, isResendConfigured } from '~/server/utils/delivery-config'
+import { getResendConfig } from '~/server/utils/delivery-config'
 import type { ReceiptView } from '~/server/utils/receipt-view'
-
-export { isResendConfigured }
 
 const MAX_CAPTION = 500
 

@@ -12,8 +12,6 @@ import { resolveEffectiveSubscriptionPlan, planHasFeature } from '~/types/subscr
 import type { SubscriptionPlan } from '~/types/subscription'
 import { sanitizeActivityDetails, type ActivityDetails } from '~/utils/activity-details'
 
-export type { ActivityDetails } from '~/utils/activity-details'
-
 export type ActivityAction = 'created' | 'updated' | 'deleted'
 export type ActivityEntityType =
   | 'folder'

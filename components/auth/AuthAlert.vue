@@ -6,9 +6,6 @@
       <div class="s-auth-alert__body">
         <slot>{{ message }}</slot>
       </div>
-      <NuxtLink v-if="showFirestoreGuide" to="/QUICK_FIX.md" target="_blank" class="auth-link">
-        View setup guide
-      </NuxtLink>
       <div v-if="$slots.actions" class="s-auth-alert__actions">
         <slot name="actions" />
       </div>
@@ -23,11 +20,9 @@ withDefaults(
   defineProps<{
     message?: string
     title?: string
-    showFirestoreGuide?: boolean
   }>(),
   {
     title: 'Error',
-    showFirestoreGuide: false,
   }
 )
 </script>

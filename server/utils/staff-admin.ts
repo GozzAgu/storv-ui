@@ -353,6 +353,24 @@ export interface StaffUpdateParams {
   departmentId: string
   staffId: string
   updates: StaffUpdateInput
+  /**
+   * Runs before a change to what the staff member may do is saved (the route asks for a fresh
+   * authenticator code there). Not called for name, phone or other profile edits.
+   */
+  confirmPermissionChange?: () => Promise<void>
+}
+
+/** Key-order-independent comparison of two permission maps. */
+function samePermissions(a: unknown, b: unknown): boolean {
+  const stable = (v: unknown): unknown =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.keys(v as Record<string, unknown>)
+            .sort()
+            .map((k) => [k, stable((v as Record<string, unknown>)[k])])
+        )
+      : v
+  return JSON.stringify(stable(a ?? null)) === JSON.stringify(stable(b ?? null))
 }
 
 /**
@@ -422,6 +440,9 @@ export async function applyStaffUpdate(
       }
     : {}
   if (permissions) fields.permissions = permissions
+  if (permissions && !samePermissions(permissions, staff.permissions)) {
+    await params.confirmPermissionChange?.()
+  }
 
   const nextDepartmentId = text(updates.departmentId, 'departmentId') || departmentId
   const moving = nextDepartmentId !== departmentId

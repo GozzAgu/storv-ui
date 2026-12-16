@@ -55,3 +55,10 @@ firestore-debug.log
 ui-debug.log
 scripts/video/out/
 scripts/icons/out/
+
+# Test output (regenerated on every run)
+playwright-report/
+test-results/
+
+# Capacitor copies the built web app here; the link points at a local build folder
+android/app/src/main/assets/public

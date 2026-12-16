@@ -17,7 +17,8 @@ import {
 } from '~/server/utils/payments/links'
 import { OPS_ALERTS_COLLECTION } from '~/server/utils/payments/ops-alert'
 import { buildReceiptView } from '~/server/utils/receipt-view'
-import { PAYOUTS_COLLECTION, payoutDocId, type PaystackCall } from '~/server/utils/payments/payout'
+import { PAYOUTS_COLLECTION, type PaystackCall } from '~/server/utils/payments/payout'
+import { payoutDocId } from '~/server/utils/payment-links'
 
 const ORIGIN = 'https://app.example.test'
 const ENV = { PAYMENTS_V2_LINK_PLANS: 'all' } as NodeJS.ProcessEnv

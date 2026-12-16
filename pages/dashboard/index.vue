@@ -198,7 +198,7 @@
                     class="s-list__item s-list__item--interactive"
                     @click="openHomeReceipt(tx.id)"
                   >
-                    <SAvatar :name="tx.customerName" />
+                    <SCustomerAvatar :name="tx.customerName" :walk-in="!tx.customerName" />
                     <span class="s-list__main">
                       <span class="s-list__primary">{{ tx.customerName }}</span>
                       <span class="s-list__secondary">
@@ -311,6 +311,7 @@
 </template>
 
 <script setup lang="ts">
+import SCustomerAvatar from '~/components/s/SCustomerAvatar.vue'
 import { ref, computed, onMounted, watch, defineAsyncComponent, nextTick } from 'vue'
 import { Banknote, ChevronRight, Clock, Download, Mail, Plus, Store, TriangleAlert } from '~/icons'
 
@@ -320,7 +321,6 @@ const GettingStartedChecklist = defineAsyncComponent(
 )
 import type { TutorialStep } from '~/components/Tutorial.vue'
 import { MARKETING_FEATURE_ICONS } from '~/utils/marketing-feature-icons'
-import SAvatar from '~/components/s/SAvatar.vue'
 import SBadge from '~/components/s/SBadge.vue'
 import SButton from '~/components/s/SButton.vue'
 import SCard from '~/components/s/SCard.vue'

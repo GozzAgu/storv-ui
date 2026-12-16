@@ -1,3 +1,4 @@
+import { safeSocialLinks } from '~/utils/storefront-social-links'
 import type { InventoryFolder, InventoryItem, TemplateField } from '~/stores/inventory'
 import { getItemSellPrice } from '~/utils/inventory-item-cost'
 import { isSpecificCategoryKind, resolveCategoryKind } from '~/utils/category-kinds'
@@ -211,7 +212,7 @@ export function buildStorefrontPublicProfile(params: {
     phonePublic: config.phonePublic || undefined,
     whatsappE164: config.whatsappE164 || undefined,
     emailPublic: config.emailPublic || undefined,
-    social: config.social || {},
+    social: safeSocialLinks(config.social),
     collectionInfo: config.collectionInfo || undefined,
     warrantyInfo: config.warrantyInfo || undefined,
     currency,

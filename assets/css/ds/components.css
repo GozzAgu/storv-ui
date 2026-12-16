@@ -383,6 +383,17 @@
   font-size: 0.625rem;
 }
 
+/* Customers show a person icon: brand tint when named, muted for walk-ins */
+.s-avatar--person {
+  background: var(--s-accent-soft);
+  color: var(--s-accent-soft-text);
+}
+
+.s-avatar--person.s-avatar--walk-in {
+  background: var(--s-surface-2);
+  color: var(--s-text-muted);
+}
+
 .s-avatar--lg {
   width: 40px;
   height: 40px;
@@ -1072,13 +1083,13 @@ textarea.s-control__input {
   display: inline-flex;
   align-self: flex-start;
   gap: var(--s-space-half);
+  /* Tabs that don't fit wrap onto another line: the list never scrolls or drags sideways */
+  flex-wrap: wrap;
   max-width: 100%;
   padding: var(--s-space-half);
-  overflow-x: auto;
   border-radius: var(--s-radius);
   background: var(--s-surface-2);
   font-family: var(--s-font-sans);
-  scrollbar-width: none;
 }
 
 .s-tabs__tab {
@@ -1998,4 +2009,22 @@ html.dark a.s-stat:hover {
     height: max(100%, var(--s-touch));
     transform: translate(-50%, -50%);
   }
+}
+
+/* Item, department and branch mark (SEntityIcon): an icon in a circle, like the person avatars */
+.s-item-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--s-radius-full);
+  background: var(--s-surface-2);
+  color: var(--s-text-muted);
+}
+
+.s-item-icon--sm {
+  width: 24px;
+  height: 24px;
 }

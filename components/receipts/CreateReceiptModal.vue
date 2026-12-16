@@ -988,7 +988,8 @@ import SDialogActions from '~/components/s/SDialogActions.vue'
 import SSlideToConfirm from '~/components/s/SSlideToConfirm.vue'
 import { useHaptics } from '~/composables/useHaptics'
 import { useMinWidthQuery } from '~/composables/useMinWidthQuery'
-import { STAFF_DISCOUNT_LIMIT_PERCENT, useSensitiveAction } from '~/composables/useSensitiveAction'
+import { useSensitiveAction } from '~/composables/useSensitiveAction'
+import { STAFF_DISCOUNT_LIMIT_PERCENT } from '~/utils/sale-pricing'
 import ApprovalPinDialog from '~/components/receipts/ApprovalPinDialog.vue'
 import {
   useSalesApi,

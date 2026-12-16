@@ -12,8 +12,9 @@ import { isDevPlanSwitcherAllowed } from '~/server/utils/dev-plan-switcher'
 
 /**
  * Dev/QA only: set the account owner’s plan without Paystack.
- * Enabled in NODE_ENV=development or when NUXT_PUBLIC_ALLOW_DEV_PLAN_SWITCHER=1,
- * and never on Vercel production or when a live Paystack key is configured.
+ * Enabled locally, on the emulators, or with NUXT_PUBLIC_ALLOW_DEV_PLAN_SWITCHER=1 on a Firebase
+ * project listed in DEV_PLAN_SWITCHER_PROJECT_IDS; never on Vercel production or with a live
+ * Paystack key (server/utils/dev-plan-switcher.ts).
  */
 export default defineEventHandler(async (event) => {
   if (!isDevPlanSwitcherAllowed(process.env, resolvePaystackSecretKey(useRuntimeConfig()))) {

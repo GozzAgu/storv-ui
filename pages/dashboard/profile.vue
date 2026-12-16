@@ -1107,10 +1107,10 @@ import { getTrialSummary } from '~/utils/subscription-billing-ui'
 import { isCloudinaryUrl } from '~/utils/cloudinary'
 import { prepareImageUpload } from '~/utils/image-upload'
 import {
-  BILLING_BLOCKED_USER_MESSAGE,
   extractUploadFailureMessage,
   isBillingDelinquentMessage,
 } from '~/utils/storage-billing-errors'
+import { BILLING_BLOCKED_USER_MESSAGE } from '~/utils/cloud-user-messages'
 import { isDemoModeActive } from '~/utils/demo-mode'
 import {
   PASSWORD_MIN_LENGTH,

@@ -3,7 +3,7 @@ import { STAFF_OWNER_CLAIM } from '~/server/utils/staff-login-target'
 import { createError, defineEventHandler, readBody } from 'h3'
 import { getAdminAuth, getAdminFirestore } from '~/server/utils/firebase-admin'
 import { rethrowFirebaseAdminSetupError } from '~/server/utils/firebase-admin-errors'
-import { requireAuth } from '~/server/utils/store-auth'
+import { requireAuth, requireFreshTotp } from '~/server/utils/store-auth'
 import { syncPlanTiersQuietly } from '~/server/utils/plan-tiers'
 import {
   assertStaffCapacity,
@@ -19,7 +19,12 @@ interface CreateStaffBody extends Partial<NewStaffInput> {
   storeId?: string
   departmentId?: string
   password?: string
+  /** Fresh authenticator code (accounts with 2FA): adding a login is a sensitive action. */
+  totpCode?: string
 }
+
+/** Staff logins can sell and see the books, so no short or guessable passwords. */
+export const MIN_STAFF_PASSWORD_LENGTH = 10
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -51,8 +56,11 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, message: 'Enter a valid email address' })
   }
   const password = body.password?.trim() || generateTemporaryPassword()
-  if (password.length < 6) {
-    throw createError({ statusCode: 400, message: 'Password must be at least 6 characters' })
+  if (password.length < MIN_STAFF_PASSWORD_LENGTH) {
+    throw createError({
+      statusCode: 400,
+      message: `Password must be at least ${MIN_STAFF_PASSWORD_LENGTH} characters`,
+    })
   }
 
   let adminDb: ReturnType<typeof getAdminFirestore>
@@ -66,6 +74,7 @@ export default defineEventHandler(async (event) => {
   if (manager.kind !== 'owner') {
     throw createError({ statusCode: 403, message: 'Only the store owner can add staff' })
   }
+  await requireFreshTotp(auth, body.totpCode)
   const fields = parseNewStaff({ ...body, email } as NewStaffInput)
   const permissions = permissionsForWrite(manager, body.permissions)
   await assertStaffCapacity(adminDb, ownerUserId, storeId)

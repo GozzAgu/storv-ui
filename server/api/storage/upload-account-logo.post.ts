@@ -1,11 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { readMultipartFormData } from 'h3'
-import { getAdminAuth, getAdminStorageBucket } from '~/server/utils/firebase-admin'
+import { getAdminStorageBucket } from '~/server/utils/firebase-admin'
+import { requireAuth } from '~/server/utils/store-auth'
 import { logServerError } from '~/server/utils/log-server-error'
-import {
-  BILLING_BLOCKED_USER_MESSAGE,
-  isBillingDelinquentMessage,
-} from '~/utils/storage-billing-errors'
+import { isBillingDelinquentMessage } from '~/utils/storage-billing-errors'
+import { BILLING_BLOCKED_USER_MESSAGE } from '~/utils/cloud-user-messages'
 import {
   IMAGE_CACHE_CONTROL,
   IMAGE_UPLOAD_MAX_BYTES,
@@ -18,19 +17,9 @@ import {
  * (storage/unknown from bucket/CORS/App Check). Client falls back here after client upload fails.
  */
 export default defineEventHandler(async (event) => {
-  const authHeader = getHeader(event, 'authorization')
-  const raw = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : ''
-  if (!raw) {
-    throw createError({ statusCode: 401, message: 'Missing Authorization Bearer token' })
-  }
-
-  let uid: string
-  try {
-    const decoded = await getAdminAuth().verifyIdToken(raw)
-    uid = decoded.uid
-  } catch {
-    throw createError({ statusCode: 401, message: 'Invalid or expired session. Sign in again.' })
-  }
+  // requireAuth, not a bare token check: a signed-out or disabled login, or a sign-in still
+  // waiting at the 2FA prompt, can't upload.
+  const { uid } = await requireAuth(event)
 
   const parts = await readMultipartFormData(event)
   const part = parts?.find((p) => p.name === 'file' && p.filename !== undefined)

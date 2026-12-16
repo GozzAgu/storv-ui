@@ -129,8 +129,44 @@ describe('isDevPlanSwitcherAllowed', () => {
       isDevPlanSwitcherAllowed({
         NODE_ENV: 'production',
         NUXT_PUBLIC_ALLOW_DEV_PLAN_SWITCHER: 'true',
+        NUXT_PUBLIC_FIREBASE_PROJECT_ID: 'storvv-staging',
+        DEV_PLAN_SWITCHER_PROJECT_IDS: 'storvv-dev, storvv-staging',
       } as never)
     ).toBe(true)
+    expect(
+      isDevPlanSwitcherAllowed({
+        NODE_ENV: 'production',
+        FIRESTORE_EMULATOR_HOST: '127.0.0.1:8080',
+      } as never)
+    ).toBe(true)
+  })
+
+  it('refuses a flagged deploy whose Firebase project is not on the dev allowlist', () => {
+    expect(
+      isDevPlanSwitcherAllowed({
+        VERCEL_ENV: 'preview',
+        NUXT_PUBLIC_ALLOW_DEV_PLAN_SWITCHER: '1',
+        NUXT_PUBLIC_FIREBASE_PROJECT_ID: 'storv-ux',
+      } as never)
+    ).toBe(false)
+    expect(
+      isDevPlanSwitcherAllowed({
+        VERCEL_ENV: 'preview',
+        NUXT_PUBLIC_ALLOW_DEV_PLAN_SWITCHER: '1',
+        NUXT_PUBLIC_FIREBASE_PROJECT_ID: 'storv-ux',
+        DEV_PLAN_SWITCHER_PROJECT_IDS: 'storvv-dev',
+      } as never)
+    ).toBe(false)
+  })
+
+  it('does not treat a development build on Vercel as local', () => {
+    expect(
+      isDevPlanSwitcherAllowed({
+        VERCEL: '1',
+        VERCEL_ENV: 'preview',
+        NODE_ENV: 'development',
+      } as never)
+    ).toBe(false)
   })
 
   it('refuses in production without the flag', () => {
@@ -162,6 +198,8 @@ describe('isDevPlanSwitcherAllowed', () => {
       isDevPlanSwitcherAllowed({
         VERCEL_ENV: 'preview',
         NUXT_PUBLIC_ALLOW_DEV_PLAN_SWITCHER: '1',
+        NUXT_PUBLIC_FIREBASE_PROJECT_ID: 'storvv-dev',
+        DEV_PLAN_SWITCHER_PROJECT_IDS: 'storvv-dev',
       } as never)
     ).toBe(true)
   })

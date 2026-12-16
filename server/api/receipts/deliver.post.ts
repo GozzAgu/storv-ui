@@ -5,12 +5,14 @@ import { normalizeWhatsAppPhone } from '~/utils/whatsapp'
 import { sendReceiptEmail } from '~/server/utils/receipt-delivery-email'
 import { isResendConfigured } from '~/server/utils/delivery-config'
 import { getAdminFirestore } from '~/server/utils/firebase-admin'
-import { isWhatsAppCloudConfigured, sendWhatsAppCloudMedia } from '~/server/utils/whatsapp-cloud'
+import { sendWhatsAppCloudMedia } from '~/server/utils/whatsapp-cloud'
+import { isWhatsAppCloudConfigured } from '~/server/utils/delivery-config'
 import { assertWhatsAppSendAllowed, incrementWhatsAppUsage } from '~/server/utils/whatsapp-usage'
 import { assertReceiptDeliveryAccess } from '~/server/utils/receipt-access'
 import { checkReceiptAttachment } from '~/server/utils/receipt-attachment'
 import { buildReceiptView, type ReceiptView } from '~/server/utils/receipt-view'
 import { formatNaira } from '~/server/utils/payments/records'
+import { consumeReceiptEmailAllowance } from '~/server/utils/email-usage'
 import { assertRateLimit } from '~/server/utils/rate-limit'
 
 interface DeliverBody {
@@ -95,6 +97,7 @@ export default defineEventHandler(async (event) => {
           'Email sending is not configured on the server. Add RESEND_API_KEY and RESEND_FROM_EMAIL, or send to a WhatsApp number instead.',
       })
     }
+    await consumeReceiptEmailAllowance(access.ownerUserId, auth.uid)
     // A V2 sale's email carries the server-built payments section instead of the browser's file.
     const sendFile = !view.v2
     await sendReceiptEmail({

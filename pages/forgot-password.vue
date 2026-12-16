@@ -1,8 +1,8 @@
 <template>
   <AuthShell
     panel-eyebrow="Account recovery"
-    panel-title="Back to work in minutes"
-    panel-description="Your store data stays safe, and you keep the same workspace."
+    panel-title="It happens to everyone."
+    panel-description="We’ll email you a link to choose a new password. Your store and its data stay exactly as they are."
     :steps="recoverySteps"
     :active-step="emailSent ? 1 : 0"
     steps-label="Resetting your password"

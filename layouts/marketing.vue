@@ -351,7 +351,7 @@ useHead({
     {
       key: 'mk-prepaint',
       tagPosition: 'head',
-      innerHTML: `(function(){try{var h=document.documentElement;h.dataset.lightOnly='1';h.classList.remove('dark');h.style.colorScheme='only light';if(localStorage.getItem('${TOP_BAR_DISMISS_KEY}'))h.classList.add('mk-topbar-off')}catch(e){}})();`,
+      innerHTML: `(function(){try{var h=document.documentElement;h.dataset.lightOnly='1';h.classList.remove('dark');h.style.colorScheme='only light';var m=document.getElementById('theme-color-meta');if(m)m.setAttribute('content','#ffffff');if(localStorage.getItem('${TOP_BAR_DISMISS_KEY}'))h.classList.add('mk-topbar-off')}catch(e){}})();`,
     },
   ],
 })

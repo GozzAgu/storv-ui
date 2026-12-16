@@ -148,9 +148,9 @@ describe('firestore.rules: staff loopholes', () => {
       )
     })
 
-    it('a partner-loan sale cannot be deleted from the app', async () => {
+    it('no sale is deleted from the app directly; POST /api/receipts/delete does it', async () => {
       await assertFails(deleteDoc(doc(as('owner1'), `${STORE}/receipts/loanSale`)))
-      await assertSucceeds(deleteDoc(doc(as('owner1'), `${STORE}/receipts/plain`)))
+      await assertFails(deleteDoc(doc(as('owner1'), `${STORE}/receipts/plain`)))
     })
   })
 })

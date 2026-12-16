@@ -6,6 +6,7 @@ import type {
 } from '~/types/storefront'
 import { legacyPaymentLinksEnabled } from '~/server/utils/legacy-payment-links'
 import { resolveCategoryKind } from '~/utils/category-kinds'
+import { safeSocialLinks } from '~/utils/storefront-social-links'
 import { effectiveListingAvailability } from '~/server/utils/storefront-reservation'
 
 /** Listings carry their writer's owner and store; only the storefront owner's own items count. */
@@ -33,7 +34,7 @@ export function publicStorefrontProfileDto(
     phonePublic: profile.phonePublic || null,
     whatsappE164: profile.whatsappE164 || null,
     emailPublic: profile.emailPublic || null,
-    social: profile.social || {},
+    social: safeSocialLinks(profile.social),
     collectionInfo: profile.collectionInfo || null,
     warrantyInfo: profile.warrantyInfo || null,
     currency: profile.currency || null,

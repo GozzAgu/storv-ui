@@ -137,7 +137,7 @@
               <ul class="s-list">
                 <li v-for="loan in paginatedLoans" :key="loan.id">
                   <div class="s-list__item">
-                    <SAvatar :name="loan.partyName" size="sm" />
+                    <SCustomerAvatar :name="loan.partyName" size="sm" />
                     <button
                       type="button"
                       class="s-list__main s-list__hit"
@@ -181,12 +181,12 @@
               <table class="s-table">
                 <thead>
                   <tr>
-                    <th scope="col">Borrower</th>
                     <th scope="col">Items</th>
                     <th scope="col" class="s-table__num">Units</th>
+                    <th scope="col">Borrower</th>
+                    <th scope="col">Status</th>
                     <th scope="col">Lent</th>
                     <th scope="col" class="s-hide-md">Closed</th>
-                    <th scope="col">Status</th>
                     <th scope="col" class="s-table__actions">
                       <span class="ds-sr-only">Actions</span>
                     </th>
@@ -204,7 +204,16 @@
                   >
                     <td>
                       <div class="s-table__inline">
-                        <SAvatar :name="loan.partyName" size="sm" />
+                        <SEntityIcon kind="item" />
+                        <span class="s-table__primary s-loan__items">{{
+                          loanItemNames(loan)
+                        }}</span>
+                      </div>
+                    </td>
+                    <td class="s-table__num">{{ loan.lines.length }}</td>
+                    <td>
+                      <div class="s-table__inline">
+                        <SCustomerAvatar :name="loan.partyName" size="sm" />
                         <span>
                           <span class="s-table__primary">{{ loan.partyName }}</span>
                           <span
@@ -215,24 +224,6 @@
                           </span>
                         </span>
                       </div>
-                    </td>
-                    <td>
-                      <span class="s-table__secondary s-loan__items">{{
-                        loanItemNames(loan)
-                      }}</span>
-                    </td>
-                    <td class="s-table__num">{{ loan.lines.length }}</td>
-                    <td class="s-table__nowrap" :title="formatSaleWhen(loan.createdAt).title">
-                      {{ formatSaleWhen(loan.createdAt).label }}
-                    </td>
-                    <td
-                      class="s-hide-md s-table__nowrap"
-                      :title="formatSaleWhen(loanClosedAt(loan)).title || undefined"
-                    >
-                      <span v-if="loanClosedAt(loan)">{{
-                        formatSaleWhen(loanClosedAt(loan)).label
-                      }}</span>
-                      <span v-else class="s-table__muted">{{ EMPTY_CELL }}</span>
                     </td>
                     <td>
                       <span class="s-loan__badges">
@@ -246,6 +237,18 @@
                       <span v-if="loanDecision(loan)" class="s-table__secondary">{{
                         loanDecision(loan)
                       }}</span>
+                    </td>
+                    <td class="s-table__nowrap" :title="formatSaleWhen(loan.createdAt).title">
+                      {{ formatSaleWhen(loan.createdAt).label }}
+                    </td>
+                    <td
+                      class="s-hide-md s-table__nowrap"
+                      :title="formatSaleWhen(loanClosedAt(loan)).title || undefined"
+                    >
+                      <span v-if="loanClosedAt(loan)">{{
+                        formatSaleWhen(loanClosedAt(loan)).label
+                      }}</span>
+                      <span v-else class="s-table__muted">{{ EMPTY_CELL }}</span>
                     </td>
                     <td class="s-table__actions" @click.stop @keydown.stop>
                       <SIconButton
@@ -534,6 +537,8 @@
 </template>
 
 <script setup lang="ts">
+import SCustomerAvatar from '~/components/s/SCustomerAvatar.vue'
+import SEntityIcon from '~/components/s/SEntityIcon.vue'
 import { useFirstLoad } from '~/composables/useFirstLoad'
 import { useTablePageSize } from '~/composables/useTablePageSize'
 import { computed, ref, watch, onMounted, nextTick, onBeforeUnmount } from 'vue'
@@ -548,7 +553,6 @@ import {
   TriangleAlert,
   Undo2,
 } from '~/icons'
-import SAvatar from '~/components/s/SAvatar.vue'
 import SBadge from '~/components/s/SBadge.vue'
 import SButton from '~/components/s/SButton.vue'
 import SCard from '~/components/s/SCard.vue'

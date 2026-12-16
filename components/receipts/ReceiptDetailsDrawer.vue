@@ -41,7 +41,11 @@
         <section class="s-form-section">
           <h3 class="s-form-section__title">Customer</h3>
           <div class="s-record-party s-record-party--avatar">
-            <SAvatar :name="receipt.customerName || 'Walk-in customer'" size="sm" />
+            <SCustomerAvatar
+              :name="receipt.customerName"
+              :walk-in="!receipt.customerName"
+              size="sm"
+            />
             <div class="s-record-party__text">
               <p class="s-record-party__name">{{ receipt.customerName || 'Walk-in customer' }}</p>
               <p v-if="receipt.customerPhone || receipt.customerEmail" class="s-record-party__meta">
@@ -237,9 +241,9 @@
 </template>
 
 <script setup lang="ts">
+import SCustomerAvatar from '~/components/s/SCustomerAvatar.vue'
 import SDialog from '~/components/s/SDialog.vue'
 import { computed } from 'vue'
-import SAvatar from '~/components/s/SAvatar.vue'
 import SBadge from '~/components/s/SBadge.vue'
 import SButton from '~/components/s/SButton.vue'
 import ReceiptTableLineItems from '~/components/receipts/ReceiptTableLineItems.vue'

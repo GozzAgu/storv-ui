@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { randomUUID } from 'node:crypto'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { deleteApp, initializeApp, type App } from 'firebase-admin/app'
 import { getFirestore, type Firestore } from 'firebase-admin/firestore'
 import {
@@ -264,6 +264,35 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
       const member = (await s1.collection('members').doc('staff1').get()).data()!
       expect(member.permissions.payments).toEqual({ view: true, confirm: true })
       expect(member.permissions.financials.view).toBe(true)
+    })
+
+    it('asks for confirmation only when the edit changes permissions', async () => {
+      const { ownerId } = await workspace()
+      const owner: StaffManager = { kind: 'owner', uid: ownerId }
+      const confirm = vi.fn(async () => undefined)
+      const base = { ownerUserId: ownerId, storeId: 's1', departmentId: 'd1', staffId: 'st1' }
+      await applyStaffUpdate(db, owner, {
+        ...base,
+        updates: { position: 'Lead' },
+        confirmPermissionChange: confirm,
+      })
+      expect(confirm).not.toHaveBeenCalled()
+
+      await applyStaffUpdate(db, owner, {
+        ...base,
+        updates: { permissions: { products: { view: true, edit: true } } },
+        confirmPermissionChange: confirm,
+      })
+      expect(confirm).toHaveBeenCalledTimes(1)
+
+      const refused = applyStaffUpdate(db, owner, {
+        ...base,
+        updates: { permissions: { products: { view: true, edit: false } } },
+        confirmPermissionChange: async () => {
+          throw Object.assign(new Error('code needed'), { statusCode: 400 })
+        },
+      })
+      expect(await statusOf(refused)).toBe(400)
     })
 
     it('admin cannot edit another admin or themselves', async () => {

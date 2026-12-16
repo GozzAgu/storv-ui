@@ -44,7 +44,28 @@ export async function resolveTwoFactorEnabled(decoded: DecodedIdToken): Promise<
   if (decoded[TFA_ENABLED_CLAIM] === true) return true
 
   const userSnap = await getAdminFirestore().collection('users').doc(decoded.uid).get()
-  return userSnap.data()?.twoFactorEnabled === true
+  const enabled = userSnap.data()?.twoFactorEnabled === true
+  // firestore.rules and storage.rules only see the claim, so an account that turned 2FA on
+  // before the claim existed would reach its data with a password alone. Stamp the claim now;
+  // it reaches the rules at the next token refresh (scripts/security/backfill-2fa-claims.mjs
+  // does this for every such account at once).
+  if (enabled) await stampTwoFactorEnabledClaim(decoded.uid)
+  return enabled
+}
+
+async function stampTwoFactorEnabledClaim(uid: string): Promise<void> {
+  try {
+    const auth = getAdminAuth()
+    const user = await auth.getUser(uid)
+    const claims = { ...(user.customClaims || {}) }
+    if (claims[TFA_ENABLED_CLAIM] === true) return
+    claims[TFA_ENABLED_CLAIM] = true
+    await auth.setCustomUserClaims(uid, claims)
+  } catch (err) {
+    console.error(
+      JSON.stringify({ tag: 'security', alert: 'tfa-claim-stamp-failed', uid, error: String(err) })
+    )
+  }
 }
 
 export async function requireAuth(

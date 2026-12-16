@@ -1,8 +1,8 @@
 <template>
   <AuthShell
     panel-eyebrow="Join Storvv"
-    panel-title="Start your journey"
-    panel-description="Follow these simple steps to set up your store workspace."
+    panel-title="Set up your shop in a minute."
+    panel-description="Add your stock, bring in your staff and record your first sale today. Free for one store."
     :active-step="registrationComplete ? 1 : 0"
   >
     <AuthBuddies
@@ -64,14 +64,7 @@
           :loading="googleLoading"
           :disabled="isLoading"
           @click="handleGoogleSignUp()"
-        >
-          <p class="s-auth-oauth__terms">
-            By continuing with Google you agree to our
-            <NuxtLink to="/terms" class="auth-link">terms</NuxtLink>
-            and
-            <NuxtLink to="/privacy" class="auth-link">privacy policy</NuxtLink>.
-          </p>
-        </AuthGoogleButton>
+        />
         <AuthAlert v-if="googleError" :message="googleError" />
         <form class="auth-form" @submit.prevent="handleSignUp">
           <AuthField
@@ -127,14 +120,12 @@
           />
 
           <p class="s-auth-oauth__terms">
-            By creating an account you agree to our
+            By signing up, with Google or email, you agree to our
             <NuxtLink to="/terms" class="auth-link">terms</NuxtLink>
             and
             <NuxtLink to="/privacy" class="auth-link">privacy policy</NuxtLink>.
           </p>
         </form>
-
-        <MkTrustStrip compact class="auth-trust" />
 
         <p class="auth-auth-footer-link">
           Already have an account?
@@ -160,7 +151,6 @@ import AuthPasswordStrength from '~/components/auth/AuthPasswordStrength.vue'
 import SButton from '~/components/s/SButton.vue'
 import AuthBuddies from '~/components/auth/AuthBuddies.vue'
 import AuthGoogleButton from '~/components/auth/AuthGoogleButton.vue'
-import MkTrustStrip from '~/components/marketing/MkTrustStrip.vue'
 import { useFirebaseAuth } from '~/composables/useFirebaseAuth'
 import { useGoogleSignIn } from '~/composables/useGoogleSignIn'
 import { useUserStore } from '~/stores/user'

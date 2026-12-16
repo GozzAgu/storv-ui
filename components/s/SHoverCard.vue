@@ -19,25 +19,28 @@
   </span>
 
   <Teleport to="body">
-    <div
-      v-if="open"
-      :id="panelId"
-      ref="panelRef"
-      role="dialog"
-      :aria-label="label"
-      class="ds-root s-c s-hovercard"
-      :style="panelStyle"
-      @mouseenter="onHoverEnter"
-      @mouseleave="hoverClose"
-      @click.stop
-    >
-      <slot :close="dismiss" />
-    </div>
+    <SGrowTransition :anchor="() => triggerRef">
+      <div
+        v-if="open"
+        :id="panelId"
+        ref="panelRef"
+        role="dialog"
+        :aria-label="label"
+        class="ds-root s-c s-hovercard"
+        :style="panelStyle"
+        @mouseenter="onHoverEnter"
+        @mouseleave="hoverClose"
+        @click.stop
+      >
+        <slot :close="dismiss" />
+      </div>
+    </SGrowTransition>
   </Teleport>
 </template>
 
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue'
+import SGrowTransition from '~/components/s/SGrowTransition.vue'
 
 /**
  * A card that opens beside its trigger on hover or keyboard focus, and pins open on tap (for

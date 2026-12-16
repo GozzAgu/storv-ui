@@ -581,12 +581,6 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.s-tab-panel__head::-webkit-scrollbar {
-  display: none;
 }
 
 .s-tab-panel__body {

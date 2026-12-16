@@ -24,6 +24,7 @@ import {
   ShoppingBag,
   UserPlus,
   UsersRound,
+  Wallet,
 } from '~/icons'
 
 export type DashboardNavIconKey =
@@ -41,6 +42,7 @@ export type DashboardNavIconKey =
   | 'customers'
   | 'departments'
   | 'analytics'
+  | 'profit-loss'
   | 'activity'
   | 'sync'
   | 'help'
@@ -72,6 +74,7 @@ export const DASHBOARD_NAV_ICONS: Record<DashboardNavIconKey, Component> = {
   customers: UsersRound,
   departments: Building2,
   analytics: ChartNoAxesColumnIncreasing,
+  'profit-loss': Wallet,
   // The conventional "history" glyph reads as an audit trail more instantly than a scroll.
   activity: History,
   sync: RefreshCcwDot,
@@ -105,6 +108,7 @@ export const DASHBOARD_NAV_COLORS: Record<DashboardNavIconKey, string> = {
   'sales-leads': '#c026d3',
   departments: '#4f46e5',
   analytics: '#059669',
+  'profit-loss': '#0f766e',
   activity: '#64748b',
   sync: '#0ea5e9',
   help: '#e11d48',

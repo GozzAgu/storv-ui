@@ -503,7 +503,7 @@ import { EMPTY_CELL } from '~/utils/ui-empty'
 import { isStorefrontDashboardHidden } from '~/utils/storefront-launch'
 import {
   ADD_ON_ELIGIBLE_PLAN,
-  formatNaira,
+  formatNairaWhole,
   getLiveSubscriptionAddOns,
   SUBSCRIPTION_ADD_ON_LABELS,
   SUBSCRIPTION_PLANS,
@@ -538,10 +538,10 @@ import TotpConfirmModal from '~/components/security/TotpConfirmModal.vue'
 import { useTotpConfirmModal } from '~/composables/useTotpConfirmModal'
 import { resolveTotpForSensitiveAction } from '~/utils/security-api-errors'
 import {
-  BILLING_BLOCKED_USER_MESSAGE,
   extractUploadFailureMessage,
   isBillingDelinquentMessage,
 } from '~/utils/storage-billing-errors'
+import { BILLING_BLOCKED_USER_MESSAGE } from '~/utils/cloud-user-messages'
 import { isCloudinaryUrl, optimizeCloudinaryLogo } from '~/utils/cloudinary'
 import { prepareImageUpload } from '~/utils/image-upload'
 import {
@@ -962,8 +962,8 @@ const addOnsAvailable = computed(
 )
 
 const addOnPriceLabels = computed(() => ({
-  store: formatNaira(getAddOnAmountKobo('store') / 100),
-  staff: formatNaira(getAddOnAmountKobo('staff') / 100),
+  store: formatNairaWhole(getAddOnAmountKobo('store') / 100),
+  staff: formatNairaWhole(getAddOnAmountKobo('staff') / 100),
 }))
 
 /** Monthly price of each plan for the comparison, from the amounts Paystack charges. */
@@ -972,7 +972,7 @@ const comparePlanPrices = computed(() => {
   for (const plan of ['storvv_medium', 'storvv_enterprise'] as const) {
     // The demo and a slow pricing call fall back to the published Nigerian price.
     const published = NAIRA_PRICES[plan === 'storvv_medium' ? 'medium' : 'enterprise']
-    out[plan] = formatPlanPrice(plan, 'monthly') ?? `${formatNaira(published.monthly)} / month`
+    out[plan] = formatPlanPrice(plan, 'monthly') ?? `${formatNairaWhole(published.monthly)} / month`
   }
   return out
 })

@@ -2,6 +2,7 @@ import type { SubscriptionPlan } from '~/types/subscription'
 import type { SubscriptionBillingCycle } from '~/types/subscription-billing'
 import { isSubscriptionBillingCycle } from '~/types/subscription-billing'
 import { createError, defineEventHandler, readBody } from 'h3'
+import { logServerError } from '~/server/utils/log-server-error'
 import { getAdminFirestore } from '~/server/utils/firebase-admin'
 import { requireAuth, requireFreshTotp } from '~/server/utils/store-auth'
 import {
@@ -78,10 +79,9 @@ export default defineEventHandler(async (event) => {
         config as Record<string, unknown>
       )
     } catch (err: unknown) {
-      throw createError({
-        statusCode: 503,
-        message: err instanceof Error ? err.message : 'Paystack plan is not configured.',
-      })
+      // The detail names server settings: log it, don't send it.
+      logServerError('paystack/initialize.config', err)
+      throw createError({ statusCode: 503, message: 'Paystack plan is not configured.' })
     }
 
     const amount = getExpectedPlanAmount(planId, config as Record<string, unknown>, billingCycle)

@@ -123,9 +123,7 @@
                   :to="dashPath(`/leads/${lead.id}`)"
                   class="s-list__item s-list__item--interactive"
                 >
-                  <span class="s-dept-table__mark" aria-hidden="true">
-                    {{ nameInitials(lead.customerName) }}
-                  </span>
+                  <SCustomerAvatar :name="lead.customerName" size="sm" />
                   <span class="s-list__main">
                     <span class="s-list__primary">{{ lead.customerName }}</span>
                     <span class="s-list__secondary">{{ lead.productName }}</span>
@@ -165,9 +163,7 @@
                 >
                   <td>
                     <div class="s-team__cell">
-                      <span class="s-dept-table__mark" aria-hidden="true">
-                        {{ nameInitials(lead.customerName) }}
-                      </span>
+                      <SCustomerAvatar :name="lead.customerName" size="sm" />
                       <span class="s-team__cell-text">
                         <NuxtLink
                           :to="dashPath(`/leads/${lead.id}`)"
@@ -229,6 +225,7 @@
 </template>
 
 <script setup lang="ts">
+import SCustomerAvatar from '~/components/s/SCustomerAvatar.vue'
 import { useFirstLoad } from '~/composables/useFirstLoad'
 import { computed, onMounted, ref, watch } from 'vue'
 import { Inbox, Lock, Plus, SearchX, Store, TriangleAlert } from '~/icons'
@@ -254,7 +251,6 @@ import type { SalesLead, SalesLeadStatus } from '~/types/leads'
 import { isOpenSalesLeadStatus } from '~/types/leads'
 import { leadStatusTone } from '~/utils/lead-status'
 import { EMPTY_CELL } from '~/utils/ui-empty'
-import { nameInitials } from '~/utils/name-initials'
 import { formatSaleWhen } from '~/utils/sale-display'
 
 definePageMeta({

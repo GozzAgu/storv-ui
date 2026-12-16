@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   sendReceiptEmail: vi.fn(),
   sendWhatsApp: vi.fn(),
   buildReceiptView: vi.fn(),
+  consumeEmail: vi.fn(),
 }))
 
 vi.mock('h3', async () => {
@@ -20,7 +21,10 @@ vi.mock('h3', async () => {
 vi.mock('~/server/utils/store-auth', () => ({ requireAuth: async () => ({ uid: 'cashier' }) }))
 vi.mock('~/server/utils/rate-limit', () => ({ assertRateLimit: async () => undefined }))
 vi.mock('~/server/utils/firebase-admin', () => ({ getAdminFirestore: () => ({}) }))
-vi.mock('~/server/utils/delivery-config', () => ({ isResendConfigured: () => true }))
+vi.mock('~/server/utils/delivery-config', () => ({
+  isResendConfigured: () => true,
+  isWhatsAppCloudConfigured: () => true,
+}))
 vi.mock('~/server/utils/receipt-access', () => ({
   assertReceiptDeliveryAccess: async () => ({
     ownerUserId: 'o1',
@@ -32,9 +36,9 @@ vi.mock('~/server/utils/receipt-access', () => ({
 vi.mock('~/server/utils/receipt-view', () => ({ buildReceiptView: m.buildReceiptView }))
 vi.mock('~/server/utils/receipt-delivery-email', () => ({ sendReceiptEmail: m.sendReceiptEmail }))
 vi.mock('~/server/utils/whatsapp-cloud', () => ({
-  isWhatsAppCloudConfigured: () => true,
   sendWhatsAppCloudMedia: m.sendWhatsApp,
 }))
+vi.mock('~/server/utils/email-usage', () => ({ consumeReceiptEmailAllowance: m.consumeEmail }))
 vi.mock('~/server/utils/whatsapp-usage', () => ({
   assertWhatsAppSendAllowed: async () => undefined,
   incrementWhatsAppUsage: async () => undefined,
@@ -189,6 +193,25 @@ describe('/api/receipts/send-email', () => {
     })
     expect(error?.statusCode).toBe(400)
     expect(m.sendReceiptEmail).not.toHaveBeenCalled()
+  })
+
+  it("counts the email against the business's daily allowance and stops when it's used up", async () => {
+    m.buildReceiptView.mockResolvedValue(LEGACY_VIEW)
+    const body = {
+      ownerUserId: 'o1',
+      storeId: 's1',
+      receiptId: 'r1',
+      customerEmail: 'b@example.com',
+    }
+    await callRoute('~/server/api/receipts/send-email.post', body)
+    expect(m.consumeEmail).toHaveBeenCalledWith('o1', 'cashier')
+    expect(m.sendReceiptEmail).toHaveBeenCalledTimes(1)
+
+    const { createError } = await import('h3')
+    m.consumeEmail.mockRejectedValueOnce(createError({ statusCode: 429, message: 'limit' }))
+    const { error } = await callRoute('~/server/api/receipts/send-email.post', body)
+    expect(error?.statusCode).toBe(429)
+    expect(m.sendReceiptEmail).toHaveBeenCalledTimes(1)
   })
 })
 

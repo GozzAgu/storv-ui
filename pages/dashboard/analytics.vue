@@ -712,6 +712,7 @@ import { formatSaleWhen } from '~/utils/sale-display'
 import {
   DS_CHART_PALETTE_FALLBACK,
   mergeDsApexChartTheme,
+  mixColor,
   readDsChartPalette,
   type DsChartPalette,
 } from '~/utils/ds-apex-chart'
@@ -2045,18 +2046,21 @@ const heatmapChartOptions = computed(() => {
   const q1 = max * 0.25
   const q2 = max * 0.5
   const q3 = max * 0.75
+  // Solid hex only: ApexCharts can't read `rgb(r g b / a)` and crashes on it.
+  const heatShade = (amount: number) =>
+    mixColor(isDark ? '#8ea2ff' : '#3d63f2', isDark ? '#374151' : '#e5e7eb', amount)
   const ranges = [
     { from: 0, to: 0, color: isDark ? '#374151' : '#E5E7EB' },
     // Storvv blue, deepening with revenue
     {
       from: 0.01,
       to: max > 0 ? q1 : scaleMax,
-      color: isDark ? 'rgb(142 162 255 / 0.3)' : 'rgb(61 99 242 / 0.2)',
+      color: heatShade(0.3),
     },
     ...(max > 0
       ? [
-          { from: q1, to: q2, color: isDark ? 'rgb(142 162 255 / 0.5)' : 'rgb(61 99 242 / 0.45)' },
-          { from: q2, to: q3, color: isDark ? 'rgb(142 162 255 / 0.75)' : 'rgb(61 99 242 / 0.7)' },
+          { from: q1, to: q2, color: heatShade(0.5) },
+          { from: q2, to: q3, color: heatShade(0.75) },
           { from: q3, to: max + 1, color: isDark ? '#8ea2ff' : '#3d63f2' },
         ]
       : []),

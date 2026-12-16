@@ -1,8 +1,6 @@
-import { getResendConfig, isResendConfigured } from '~/server/utils/delivery-config'
+import { getResendConfig } from '~/server/utils/delivery-config'
 import { getAdminAuth } from '~/server/utils/firebase-admin'
 import { getAuthActionContinueUrl } from '~/utils/firebase-auth-action'
-
-export { isResendConfigured }
 
 function escapeHtml(text: string): string {
   return text

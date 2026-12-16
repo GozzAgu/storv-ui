@@ -6,7 +6,7 @@ import {
   deriveBillingAmount,
   deriveBillingListAmount,
   type SubscriptionBillingCycle,
-} from '~/utils/subscription-billing'
+} from '~/types/subscription-billing'
 import { SUBSCRIPTION_ADD_ON_PRICES_NGN, type SubscriptionAddOnKind } from '~/types/subscription'
 import { fullMoneyFractionDigits } from '~/utils/format-money'
 

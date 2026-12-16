@@ -450,6 +450,32 @@ describe('firestore.rules: Payments V2', () => {
       )
     })
 
+    it.each([
+      'sale_completed',
+      'sale_cancelled',
+      'settings_changed',
+      'till_counted',
+      'proof_attached',
+    ])('a member cannot forge a %s notification either', async (type) => {
+      await assertFails(
+        setDoc(doc(as('cashier1'), `${STORE}/notifications/f-${type}`), {
+          ...base,
+          type,
+          actorId: 'cashier1',
+        })
+      )
+    })
+
+    it('a member cannot raise a notification in someone else’s name', async () => {
+      await assertFails(
+        setDoc(doc(as('cashier1'), `${STORE}/notifications/n-impersonate`), {
+          ...base,
+          type: 'lead_created',
+          actorId: 'owner1',
+        })
+      )
+    })
+
     it('clients cannot claim the payments source or target recipients', async () => {
       await assertFails(
         setDoc(doc(as('cashier1'), `${STORE}/notifications/n1`), {
@@ -479,6 +505,7 @@ describe('firestore.rules: Payments V2', () => {
         setDoc(doc(as('cashier1'), `${STORE}/notifications/n3`), {
           ...base,
           type: 'item_created',
+          actorId: 'cashier1',
         })
       )
       await assertFails(

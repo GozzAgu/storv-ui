@@ -1,10 +1,5 @@
 import { sendEmailVerification, type User } from 'firebase/auth'
-import {
-  getFirebaseAuthActionCodeSettings,
-  getFirebaseAuthActionUrl,
-} from '~/utils/firebase-auth-action'
-
-export { getFirebaseAuthActionUrl }
+import { getFirebaseAuthActionCodeSettings } from '~/utils/firebase-auth-action'
 
 /**
  * Sends Firebase verification email. Tries with in-app action handler first; if Firebase rejects

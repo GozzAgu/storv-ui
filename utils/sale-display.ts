@@ -58,12 +58,13 @@ export function formatSaleWhen(
   if (days === 1) return { label: `Yesterday, ${timeLabel(date)}`, title }
 
   const sameYear = date.getFullYear() === now.getFullYear()
-  const label = date.toLocaleDateString('en-US', {
+  const day = date.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     ...(sameYear ? {} : { year: 'numeric' }),
   })
-  return { label, title }
+  // Older entries keep their time too, so two sales on the same day can be told apart
+  return { label: `${day}, ${timeLabel(date)}`, title }
 }
 
 /** First item name plus how many more, so one long name never hides the size of the basket. */
@@ -75,10 +76,10 @@ export function summarizeSaleItems(items: Array<{ itemName?: string | null }> | 
   return { first: names[0] ?? '', more: Math.max(0, names.length - 1) }
 }
 
-export type PaymentKind = 'cash' | 'card' | 'transfer' | 'mobile' | 'ussd' | 'split' | 'other'
+export type SalePaymentKind = 'cash' | 'card' | 'transfer' | 'mobile' | 'ussd' | 'split' | 'other'
 
 /** Groups a free-text tender ("Card (POS)", "OPay", "Bank Transfer") by kind, for its icon. */
-export function paymentKind(method: string | null | undefined): PaymentKind {
+export function paymentKind(method: string | null | undefined): SalePaymentKind {
   const m = String(method ?? '').toLowerCase()
   if (!m.trim()) return 'other'
   if (/split|\+|,|multiple|mixed/.test(m)) return 'split'

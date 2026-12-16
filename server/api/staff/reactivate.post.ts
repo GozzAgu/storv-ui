@@ -1,4 +1,5 @@
 import { createError, defineEventHandler, readBody } from 'h3'
+import { logServerError } from '~/server/utils/log-server-error'
 import { FieldValue } from 'firebase-admin/firestore'
 import { getAdminAuth, getAdminFirestore } from '~/server/utils/firebase-admin'
 import { rethrowFirebaseAdminSetupError } from '~/server/utils/firebase-admin-errors'
@@ -118,11 +119,8 @@ export default defineEventHandler(async (event) => {
       } catch (err: unknown) {
         const code = (err as { code?: string })?.code
         if (code !== 'auth/user-not-found') {
-          const message = err instanceof Error ? err.message : 'Failed to enable staff login'
-          throw createError({
-            statusCode: 502,
-            message: `Failed to enable staff login: ${message}`,
-          })
+          logServerError('staff/reactivate.enable_login', err)
+          throw createError({ statusCode: 502, message: 'Failed to enable staff login' })
         }
       }
     }

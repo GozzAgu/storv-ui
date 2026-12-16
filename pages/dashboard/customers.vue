@@ -92,7 +92,11 @@
                 class="s-list__item s-list__item--interactive"
                 @click="openCustomer(customer)"
               >
-                <SAvatar v-if="!isWalkInCustomer(customer.name)" :name="customer.name" size="sm" />
+                <SCustomerAvatar
+                  :name="customer.name"
+                  :walk-in="isWalkInCustomer(customer.name)"
+                  size="sm"
+                />
                 <span class="s-list__main">
                   <span
                     class="s-list__primary"
@@ -138,9 +142,12 @@
                 @keydown.enter.self="openCustomer(customer)"
               >
                 <td>
-                  <span v-if="isWalkInCustomer(customer.name)" class="s-walk-in">Walk-in</span>
+                  <div v-if="isWalkInCustomer(customer.name)" class="s-team__cell">
+                    <SCustomerAvatar walk-in />
+                    <span class="s-walk-in">Walk-in</span>
+                  </div>
                   <div v-else class="s-team__cell">
-                    <SAvatar :name="customer.name" />
+                    <SCustomerAvatar :name="customer.name" />
                     <span class="s-table__primary">{{ customer.name }}</span>
                   </div>
                 </td>
@@ -385,7 +392,7 @@ import { useTablePageSize } from '~/composables/useTablePageSize'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { EllipsisVertical, Eye, Mail, MapPin, Phone, Plus, SearchX, Users, Wallet } from '~/icons'
-import SAvatar from '~/components/s/SAvatar.vue'
+import SCustomerAvatar from '~/components/s/SCustomerAvatar.vue'
 import LoyaltyCustomerRewards from '~/components/loyalty/LoyaltyCustomerRewards.vue'
 import LoyaltyTopCustomers from '~/components/loyalty/LoyaltyTopCustomers.vue'
 import SBadge from '~/components/s/SBadge.vue'

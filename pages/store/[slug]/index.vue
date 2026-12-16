@@ -222,7 +222,7 @@
               v-if="store.whatsappE164"
               :href="whatsappHref"
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               class="s-sf-contact"
             >
               <MessageCircle :size="16" aria-hidden="true" />WhatsApp
@@ -237,7 +237,7 @@
               v-if="store.social?.instagram"
               :href="store.social.instagram"
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               class="s-sf-contact"
             >
               <ArrowUpRight :size="16" aria-hidden="true" />Instagram

@@ -240,7 +240,12 @@ describe('phone "More" menu (iOS and narrow web)', () => {
       'Operations',
       'Organization',
     ])
-    expect(sections[0]!.items.map((item) => item.label)).toEqual(['Reports', 'Help', 'Settings'])
+    expect(sections[0]!.items.map((item) => item.label)).toEqual([
+      'Reports',
+      'Profit & loss',
+      'Help',
+      'Settings',
+    ])
 
     const grouped = sections.flatMap((section) => section.items.map((item) => item.name)).sort()
     const flat = buildShellMoreNav(items)

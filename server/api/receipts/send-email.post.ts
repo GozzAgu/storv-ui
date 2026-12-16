@@ -7,6 +7,7 @@ import { assertReceiptDeliveryAccess } from '~/server/utils/receipt-access'
 import { checkReceiptAttachment } from '~/server/utils/receipt-attachment'
 import { buildReceiptView } from '~/server/utils/receipt-view'
 import { assertRateLimit } from '~/server/utils/rate-limit'
+import { consumeReceiptEmailAllowance } from '~/server/utils/email-usage'
 import { isValidContactEmail } from '~/utils/contact-detect'
 
 interface SendEmailBody {
@@ -64,6 +65,8 @@ export default defineEventHandler(async (event) => {
     !view.v2 && body.pdfBase64
       ? checkReceiptAttachment(body.pdfBase64, view.receiptNumber, ['application/pdf'])
       : null
+
+  await consumeReceiptEmailAllowance(access.ownerUserId, auth.uid)
 
   await sendReceiptEmail({
     toEmail: customerEmail,

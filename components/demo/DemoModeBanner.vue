@@ -10,7 +10,7 @@
     </div>
     <div class="s-banner__actions">
       <!-- Everything but sign-up folds into one menu, so the strip stays one slim line -->
-      <details ref="optionsEl" class="s-demo-banner__options">
+      <details ref="optionsEl" class="s-demo-banner__options" @toggle="onOptionsToggle">
         <summary class="s-demo-banner__toggle">
           Demo options
           <ChevronDown :size="14" :stroke-width="2" aria-hidden="true" />
@@ -37,6 +37,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { CalendarDays, ChevronDown, FlaskConical } from '~/icons'
 import SButton from '~/components/s/SButton.vue'
 import { useDemoAppStore } from '~/stores/demoApp'
+import { growIn } from '~/utils/origin-grow'
 
 /** Which demo this is: the one-shop quick look or the full tour. */
 const variantLabel = computed(() =>
@@ -53,6 +54,13 @@ const { open } = useWalkthrough()
 const { requestExit } = useDemoConversionNudge({ watchRoute: false })
 
 const optionsEl = ref<HTMLDetailsElement | null>(null)
+
+/** The options menu grows out of the spot that opened it */
+function onOptionsToggle() {
+  const details = optionsEl.value
+  const menu = details?.querySelector('.s-demo-banner__menu')
+  if (details?.open && menu) growIn(menu, details.querySelector('summary'))
+}
 
 function closeOptions() {
   if (optionsEl.value) optionsEl.value.open = false

@@ -136,9 +136,11 @@ const LEVELS: Array<{ value: Level; label: string }> = [
   { value: 'custom', label: 'Custom' },
 ]
 
+/** Financial figures: hidden, visible, or visible and able to record business expenses. */
 const VISIBILITY_LEVELS: Array<{ value: Level; label: string }> = [
   { value: 'none', label: 'Hidden' },
   { value: 'view', label: 'Visible' },
+  { value: 'manage', label: 'Manage' },
 ]
 
 function levelsFor(key: PermissionModule) {
@@ -203,8 +205,8 @@ const modules: Array<{
   {
     key: 'financials',
     title: 'Financial figures',
-    viewHint: 'Revenue, sales totals, stock value, cost, profit, and Reports.',
-    manageHint: 'Revenue, sales totals, stock value, cost, profit, and Reports.',
+    viewHint: 'Revenue, sales totals, stock value, cost, profit, Reports, and Profit & loss.',
+    manageHint: 'Everything in Visible, and they can record, edit, and delete business expenses.',
   },
 ]
 
@@ -231,7 +233,7 @@ function levelHint(module: (typeof modules)[number]): string {
   const level = levelOf(module.key)
   if (level === 'none') {
     return module.key === 'financials'
-      ? 'Money totals, cost, and profit are hidden. Reports is hidden.'
+      ? 'Money totals, cost, and profit are hidden. Reports and Profit & loss are hidden.'
       : 'No access.'
   }
   if (level === 'view') return module.viewHint

@@ -158,10 +158,24 @@ html.dark {
     translate: 2px 0;
   }
 
-  /* Tabs: one highlight glides between tabs (STabs adds .s-tabs--sliding once measured) */
+  /* Tabs: one highlight glides between tabs with a soft overshoot, squashing a little as it
+     sets off, and the labels swap colour as it passes (the same feel as the sign-in tabs).
+     STabs adds .s-tabs--sliding once measured, and replays --moving on every change. */
   .s-tabs__indicator {
-    transition: transform 380ms var(--s-ease-emph), width 380ms var(--s-ease-emph),
-      height 380ms var(--s-ease-emph);
+    transition: transform 520ms cubic-bezier(0.34, 1.45, 0.5, 1),
+      width 420ms cubic-bezier(0.34, 1.3, 0.5, 1), height 420ms var(--s-ease-emph);
+  }
+
+  .s-tabs__indicator--moving {
+    animation: s-tabs-stretch 520ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+
+  .s-tabs--sliding .s-tabs__tab {
+    transition: color 320ms ease;
+  }
+
+  .s-tabs--sliding .s-tabs__tab:is([aria-selected='true'], [aria-checked='true']) {
+    transition-delay: 120ms;
   }
 
   /* Checkbox: the tick pops in */
@@ -192,35 +206,36 @@ html.dark {
     transform: translateY(-6px) scale(0.96);
   }
 
-  /* Pages: the page fades up, and its first sections follow one after another */
+  /* Pages: a quick fade, with the first sections following close behind. Short enough
+     that moving between pages feels instant, with just a hint of flow. */
   .s-shell__page {
-    animation: s-page-in 320ms var(--s-ease-emph);
+    animation: s-page-in 160ms var(--s-ease-out);
   }
 
   .s-shell__page .s-page > * {
-    animation: s-rise 420ms var(--s-ease-emph) both;
+    animation: s-rise 240ms var(--s-ease-emph) both;
   }
 
   .s-shell__page .s-page > :nth-child(2) {
-    animation-delay: 40ms;
+    animation-delay: 20ms;
   }
 
   .s-shell__page .s-page > :nth-child(3) {
-    animation-delay: 80ms;
+    animation-delay: 40ms;
   }
 
   .s-shell__page .s-page > :nth-child(4) {
-    animation-delay: 120ms;
+    animation-delay: 60ms;
   }
 
   .s-shell__page .s-page > :nth-child(n + 5) {
-    animation-delay: 160ms;
+    animation-delay: 80ms;
   }
 
   /* Stat numbers settle into place */
   .s-stat__value {
-    animation: s-rise 480ms var(--s-ease-emph) both;
-    animation-delay: 80ms;
+    animation: s-rise 280ms var(--s-ease-emph) both;
+    animation-delay: 40ms;
   }
 }
 
@@ -231,10 +246,25 @@ html.dark {
   }
 }
 
+@keyframes s-tabs-stretch {
+  0% {
+    scale: 1 1;
+  }
+  35% {
+    scale: 1.14 0.86;
+  }
+  70% {
+    scale: 0.97 1.03;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+
 @keyframes s-rise {
   from {
     opacity: 0;
-    translate: 0 8px;
+    translate: 0 6px;
   }
 }
 
@@ -485,6 +515,43 @@ html.dark {
   font-weight: 400;
 }
 
+/* Sale number: a reference, not the headline; quiet, compact, and click to copy */
+.s-sale-no {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--s-text-muted);
+  font: inherit;
+  font-size: 0.71875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  border-radius: var(--s-radius-sm);
+}
+
+button.s-sale-no {
+  cursor: copy;
+}
+
+button.s-sale-no:hover {
+  color: var(--s-text);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.s-sale-no:focus-visible {
+  outline: none;
+  box-shadow: var(--s-focus-ring);
+}
+
+/* Edited sale: a small pencil after the number; the tooltip says who and when */
+.s-sale-edited {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--s-warning);
+  cursor: help;
+}
+
 .s-table td > .s-walk-in {
   display: inline-block;
   padding-inline-start: 40px;
@@ -523,7 +590,7 @@ html.dark {
 }
 
 /* Totals row: what the filtered rows add up to */
-.s-table__totals td {
+.s-table__totals :is(td, th) {
   height: 44px;
   border-top: 1px solid var(--s-divider);
   border-bottom: 0;
@@ -572,7 +639,7 @@ html.dark {
     box-shadow: inset 0 -1px 0 var(--s-divider);
   }
 
-  .s-shell__page .s-table-wrap--fits tfoot td {
+  .s-shell__page .s-table-wrap--fits tfoot :is(td, th) {
     position: sticky;
     bottom: var(--s-table-sticky-bottom);
     z-index: 3;
@@ -954,12 +1021,18 @@ html.dark .s-user-menu__theme .s-tabs__tab[aria-checked='true'] {
   color: var(--s-accent);
 }
 
-.s-transfer-table tr.s-table__row--expanded td {
-  background: color-mix(in srgb, var(--s-accent) 4%, transparent);
+/* Hover and the row whose drawer is open share one soft tint, across the whole row */
+.s-transfer-table tr.s-transfer-table__row:hover td,
+.s-transfer-table tr.s-table__row--selected td {
+  background: color-mix(in srgb, var(--s-accent) 6%, transparent);
 }
 
-.s-transfer-table td.s-transfer-table__nested {
-  background: color-mix(in srgb, var(--s-accent) 2%, transparent);
+.s-transfer-table tr.s-transfer-table__row:focus-visible {
+  outline: none;
+}
+
+.s-transfer-table tr.s-transfer-table__row:focus-visible td {
+  background: color-mix(in srgb, var(--s-accent) 10%, transparent);
 }
 
 /* Branch reports: revenue share as a slim bar */

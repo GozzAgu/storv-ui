@@ -8,7 +8,8 @@ async function optionalCallerUid(event: H3Event): Promise<string | null> {
   const [scheme, token] = (getHeader(event, 'authorization') || '').split(' ')
   if (scheme?.toLowerCase() !== 'bearer' || !token) return null
   try {
-    return (await getAdminAuth().verifyIdToken(token)).uid
+    // checkRevoked: a disabled or signed-out login counts as anonymous straight away.
+    return (await getAdminAuth().verifyIdToken(token, true)).uid
   } catch {
     return null
   }

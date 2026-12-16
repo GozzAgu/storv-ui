@@ -1602,6 +1602,7 @@ import { useUserStore } from '~/stores/user'
 import { useStoresStore } from '~/stores/stores'
 import { usePermissions } from '~/composables/usePermissions'
 import { planGateMessage } from '~/utils/plan-gate-message'
+import { compareSortValues, sortableTime } from '~/utils/table-sort'
 import { useSubscriptionFeatures } from '~/composables/useSubscriptionFeatures'
 import { resolveEffectiveSubscriptionPlan } from '~/types/subscription'
 import { useAppToast } from '~/composables/useAppToast'
@@ -2459,6 +2460,36 @@ let searchLoadTimer: ReturnType<typeof setTimeout> | null = null
 const fullItemsForSerialDup = ref<InventoryItem[] | null>(null)
 
 const isSearchActive = computed(() => searchQuery.value.trim().length > 0)
+/** Set once someone picks a sort: the whole category loads so the sort covers every page. */
+const sortedByUser = ref(false)
+/** Rows come from the full category list and are paged here, not by the server. */
+const isClientPaging = computed(
+  () => isSearchActive.value || (sortedByUser.value && folderSearchItems.value !== null)
+)
+
+// While a sort is on, keep the whole category loaded, and reload it when the visible page refreshes
+// (after an add, edit, sale or write-off) so the sorted list doesn't go stale.
+let sortedLoadTimer: ReturnType<typeof setTimeout> | null = null
+watch([sortedByUser, folderId, () => inventoryStore.items[folderId.value]], ([sorted]) => {
+  if (!sorted || isSearchActive.value) return
+  if (sortedLoadTimer) clearTimeout(sortedLoadTimer)
+  sortedLoadTimer = setTimeout(async () => {
+    const fid = folderId.value
+    if (!fid || !sortedByUser.value || isSearchActive.value) return
+    // Already holding every item (small categories, the demo): no extra fetch needed
+    if (inventoryStore.itemsLoadedFully[fid]) {
+      folderSearchItems.value = inventoryStore.items[fid] ?? []
+      return
+    }
+    const token = ++searchItemsLoadToken
+    try {
+      const list = await inventoryStore.fetchItemsAllChunked(fid, { force: true })
+      if (token === searchItemsLoadToken && fid === folderId.value) folderSearchItems.value = list
+    } catch (e) {
+      console.warn('[inventory] Loading the whole category for sorting failed:', e)
+    }
+  }, 250)
+})
 
 // Highlight an item deep-linked from global search (?item=<id>) - the folder list is
 // server-paginated, so we can't just jump to "the right page"; instead load the whole
@@ -2612,8 +2643,9 @@ watch(searchQuery, () => {
       clearTimeout(searchLoadTimer)
       searchLoadTimer = null
     }
-    folderSearchItems.value = null
     isSearchItemsLoading.value = false
+    if (sortedByUser.value) return
+    folderSearchItems.value = null
     if (!isLoadingFolder.value && fid) {
       inventoryStore
         .fetchItemsPage(fid, currentPage.value, itemsPerPage.value, { force: true })
@@ -3155,11 +3187,7 @@ const columns = computed(() => {
     }
   }
 
-  // Always add Date In, Date Out, and Availability columns at the end
-  templateColumns.push(
-    { key: 'dateIn', label: 'Date In', sortable: true, type: 'date' },
-    { key: 'dateOut', label: 'Date Out', sortable: true, type: 'date' }
-  )
+  // After the category's own fields: money (cost, margin), availability, then when, then where from
   if (canShowProfitAndCost.value) {
     if (!templateHasCostPriceField(fieldSource)) {
       templateColumns.push({
@@ -3172,8 +3200,10 @@ const columns = computed(() => {
     templateColumns.push({ key: 'margin', label: 'Margin', sortable: false, type: 'margin' })
   }
   templateColumns.push(
-    { key: 'source', label: 'Source', sortable: false, type: 'source' },
-    { key: 'availability', label: 'Availability', sortable: true, type: 'availability' }
+    { key: 'availability', label: 'Availability', sortable: true, type: 'availability' },
+    { key: 'dateIn', label: 'Date In', sortable: true, type: 'date' },
+    { key: 'dateOut', label: 'Date Out', sortable: true, type: 'date' },
+    { key: 'source', label: 'Source', sortable: false, type: 'source' }
   )
 
   return templateColumns
@@ -3198,6 +3228,7 @@ const baseItems = computed(() => {
   if (isSearchActive.value) {
     return folderSearchItems.value ?? []
   }
+  if (sortedByUser.value && folderSearchItems.value) return folderSearchItems.value
   return items.value
 })
 
@@ -3536,19 +3567,21 @@ const doSort = (list: InventoryItem[]) => {
       const bIndex = order.indexOf(bAvail)
       return currentSort.value.order === 'asc' ? aIndex - bIndex : bIndex - aIndex
     }
-    let aValue = a[currentSort.value.key]
-    let bValue = b[currentSort.value.key]
-    if (aValue === undefined || aValue === null) return 1
-    if (bValue === undefined || bValue === null) return -1
-    if (typeof aValue === 'string' && typeof bValue === 'string') {
-      return currentSort.value.order === 'asc'
-        ? aValue.localeCompare(bValue)
-        : bValue.localeCompare(aValue)
-    }
-    const aNum = typeof aValue === 'number' ? aValue : parseFloat(aValue) || 0
-    const bNum = typeof bValue === 'number' ? bValue : parseFloat(bValue) || 0
-    return currentSort.value.order === 'asc' ? aNum - bNum : bNum - aNum
+    const key = currentSort.value.key
+    return compareSortValues(itemSortValue(a, key), itemSortValue(b, key), currentSort.value.order)
   })
+}
+
+/** The value a column sorts by: what the cell shows, as a number or time where it is one. */
+function itemSortValue(item: InventoryItem, key: string): unknown {
+  if (key === 'dateIn' || key === 'dateOut') return sortableTime(item[key])
+  if (key === 'unitCost') return getItemCostForDisplay(item)
+  if (key === columns.value[0]?.key) return getItemPrimaryLabel(item)
+  if (key === 'stock' && item.stock == null) {
+    const qk = quantityFieldKeyForFolder()
+    return qk ? item[qk] : undefined
+  }
+  return item[key]
 }
 
 watch(
@@ -3569,7 +3602,8 @@ watch(
     }
     displayItems.value = list
   },
-  { immediate: true }
+  // deep: clicking a header changes currentSort.key / .order in place
+  { immediate: true, deep: true }
 )
 
 const sortedFilteredItems = computed(() => displayItems.value)
@@ -3582,7 +3616,7 @@ const itemForOpenMenu = computed(() => {
 
 /** Total rows for pagination (server count when not searching; filtered count when searching). */
 const paginationTotal = computed(() => {
-  if (isSearchActive.value) {
+  if (isClientPaging.value) {
     return sortedFilteredItems.value.length
   }
   const fid = folderId.value
@@ -3592,7 +3626,7 @@ const paginationTotal = computed(() => {
 
 const paginatedItems = computed(() => {
   const list = sortedFilteredItems.value
-  if (isSearchActive.value) {
+  if (isClientPaging.value) {
     const start = (currentPage.value - 1) * itemsPerPage.value
     return list.slice(start, start + itemsPerPage.value)
   }
@@ -3603,7 +3637,7 @@ const paginatedItems = computed(() => {
 watch([searchQuery, currentSort, availabilityFilter], () => {
   currentPage.value = 1
   const fid = folderId.value
-  if (fid && !searchQuery.value.trim() && !isLoadingFolder.value) {
+  if (fid && !searchQuery.value.trim() && !sortedByUser.value && !isLoadingFolder.value) {
     inventoryStore.fetchItemsPage(fid, 1, itemsPerPage.value, { force: true }).catch((err) => {
       console.warn('[inventory] Refetch page 1 after sort/filter change failed:', err)
     })
@@ -3611,6 +3645,7 @@ watch([searchQuery, currentSort, availabilityFilter], () => {
 })
 
 const toggleSort = (key: string) => {
+  sortedByUser.value = true
   if (currentSort.value.key === key) {
     currentSort.value.order = currentSort.value.order === 'asc' ? 'desc' : 'asc'
   } else {
@@ -3656,6 +3691,7 @@ function isNumericItemColumn(column: { key: string; type?: string }) {
 }
 
 const handleSortByChange = () => {
+  sortedByUser.value = true
   // Update currentSort when dropdown changes
   if (currentSort.value.key === sortBy.value) {
     // Toggle order if same key
@@ -3810,6 +3846,7 @@ const resetFilters = () => {
   searchQuery.value = ''
   sortBy.value = 'name'
   currentSort.value = { key: 'name', order: 'asc' }
+  sortedByUser.value = false
   currentPage.value = 1
   if (import.meta.client) {
     try {
@@ -3852,7 +3889,7 @@ const handlePageChange = async (page: number) => {
     }
   }
   const fid = folderId.value
-  if (fid && !searchQuery.value.trim()) {
+  if (fid && !isClientPaging.value) {
     isLoadingItems.value = true
     try {
       await inventoryStore.fetchItemsPage(fid, page, itemsPerPage.value, { force: true })

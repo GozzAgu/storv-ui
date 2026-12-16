@@ -1,24 +1,27 @@
 <template>
   <Teleport to="body">
-    <div
-      v-if="open && style"
-      ref="panelRef"
-      v-bind="$attrs"
-      :data-context-menu="menuId"
-      class="ds-root s-c s-popover s-menu"
-      role="menu"
-      :aria-label="label"
-      :style="style"
-      @click.stop
-      @keydown="onKeydown"
-    >
-      <slot />
-    </div>
+    <SGrowTransition :anchor="() => trigger">
+      <div
+        v-if="open && style"
+        ref="panelRef"
+        v-bind="$attrs"
+        :data-context-menu="menuId"
+        class="ds-root s-c s-popover s-menu"
+        role="menu"
+        :aria-label="label"
+        :style="style"
+        @click.stop
+        @keydown="onKeydown"
+      >
+        <slot />
+      </div>
+    </SGrowTransition>
   </Teleport>
 </template>
 
 <script setup lang="ts">
 import { nextTick, ref, watch, type CSSProperties } from 'vue'
+import SGrowTransition from '~/components/s/SGrowTransition.vue'
 
 /**
  * Row action menu positioned by the caller (fixed coordinates next to its trigger).

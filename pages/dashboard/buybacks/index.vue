@@ -136,9 +136,9 @@
                 <thead>
                   <tr>
                     <th scope="col">Item</th>
-                    <th scope="col">Customer</th>
                     <th scope="col" class="s-table__num">Paid</th>
                     <th scope="col" class="s-hide-md">Method</th>
+                    <th scope="col">Customer</th>
                     <th scope="col">Date</th>
                   </tr>
                 </thead>
@@ -150,12 +150,6 @@
                       </NuxtLink>
                       <span class="s-table__secondary">{{ folderName(row.folderId) }}</span>
                     </td>
-                    <td>
-                      <span class="s-table__primary">{{ row.customerName }}</span>
-                      <span v-if="row.customerPhone" class="s-table__secondary">{{
-                        row.customerPhone
-                      }}</span>
-                    </td>
                     <td
                       class="s-table__num"
                       :class="{ 's-amount--void': row.status === 'cancelled' }"
@@ -166,6 +160,12 @@
                     <td class="s-hide-md">
                       <PaymentMethodLabel v-if="row.paymentMethod" :method="row.paymentMethod" />
                       <template v-else>{{ EMPTY_CELL }}</template>
+                    </td>
+                    <td>
+                      <span class="s-table__primary">{{ row.customerName }}</span>
+                      <span v-if="row.customerPhone" class="s-table__secondary">{{
+                        row.customerPhone
+                      }}</span>
                     </td>
                     <td class="s-table__nowrap" :title="formatSaleWhen(row.createdAt).title">
                       {{ formatSaleWhen(row.createdAt).label }}
@@ -181,13 +181,13 @@
                         {{ filteredBuybacks.length === 1 ? 'trade-in' : 'trade-ins' }}
                       </span>
                     </td>
-                    <td />
                     <td class="s-table__num">
                       <span class="s-table__totals-value">{{
                         formatCurrency(filteredTotalPaid)
                       }}</span>
                     </td>
                     <td class="s-hide-md" />
+                    <td />
                     <td />
                   </tr>
                 </tfoot>

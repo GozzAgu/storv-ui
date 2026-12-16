@@ -933,10 +933,15 @@ describe('firestore.rules', () => {
     })
 
     const anon = testEnv.unauthenticatedContext().firestore()
-    await assertSucceeds(getDoc(doc(anon, 'storefronts/demo-shop')))
+    // Shoppers read through /api/storefront, so direct reads (which would show the owner and
+    // store ids) are closed even for published shops, signed in or not.
+    await assertFails(getDoc(doc(anon, 'storefronts/demo-shop')))
     await assertFails(getDoc(doc(anon, 'storefronts/hidden-shop')))
-    await assertSucceeds(getDoc(doc(anon, 'storefrontListings/demo-shop/items/i1')))
+    await assertFails(getDoc(doc(anon, 'storefrontListings/demo-shop/items/i1')))
     await assertFails(getDoc(doc(anon, 'storefrontListings/demo-shop/items/i2')))
+    const stranger = testEnv.authenticatedContext('someone-else').firestore()
+    await assertFails(getDoc(doc(stranger, 'storefronts/demo-shop')))
+    await assertFails(getDoc(doc(stranger, 'storefrontListings/demo-shop/items/i1')))
 
     const owner = testEnv.authenticatedContext('u1').firestore()
     await assertSucceeds(getDoc(doc(owner, 'storefronts/hidden-shop')))
@@ -1005,6 +1010,40 @@ describe('firestore.rules', () => {
         searchText: 'item',
         sortPrice: 10,
       })
+    )
+  })
+
+  it('only lets a branch publish the storefront name its own settings chose', async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await seedOwner(context, 'u1', 'storvv_micro')
+      await seedStore(context, 'u1', 's1')
+      await setDoc(doc(context.firestore(), 'users/u1/stores/s1/storefrontConfig/settings'), {
+        enabled: true,
+        slug: 'owner-shop',
+      })
+      await seedOwner(context, 'u2', 'storvv_micro')
+    })
+    const profile = (slug: string, ownerUid: string, storeId: string) => ({
+      slug,
+      isPublished: true,
+      ownerUid,
+      storeId,
+      displayName: 'Shop',
+    })
+    const owner = testEnv.authenticatedContext('u1').firestore()
+    // A brand name the branch never chose, or a reserved word
+    await assertFails(
+      setDoc(doc(owner, 'storefronts/victimbrand'), profile('victimbrand', 'u1', 's1'))
+    )
+    await assertFails(setDoc(doc(owner, 'storefronts/admin'), profile('admin', 'u1', 's1')))
+    // A store that doesn't exist (a fresh sign-up squatting with a made-up store id)
+    const squatter = testEnv.authenticatedContext('u2').firestore()
+    await assertFails(
+      setDoc(doc(squatter, 'storefronts/victimbrand'), profile('victimbrand', 'u2', 'x'))
+    )
+    // The name the settings chose works
+    await assertSucceeds(
+      setDoc(doc(owner, 'storefronts/owner-shop'), profile('owner-shop', 'u1', 's1'))
     )
   })
 
@@ -1421,7 +1460,7 @@ describe('firestore.rules', () => {
       await assertFails(deleteDoc(doc(db, 'users/u1/stores/s1/receipts/r1')))
     })
 
-    it('deletes sales once the owner grants it, but never payment-backed ones', async () => {
+    it('never deletes sales directly, even with the grant (the server route does it)', async () => {
       await testEnv.withSecurityRulesDisabled(async (context) => {
         await seedBranches(context, { adminGrants: { deleteSales: true } })
         await setDoc(doc(context.firestore(), 'users/u1/stores/s1/receipts/r2'), {
@@ -1430,8 +1469,13 @@ describe('firestore.rules', () => {
         })
       })
       const db = testEnv.authenticatedContext('admin1').firestore()
-      await assertSucceeds(deleteDoc(doc(db, 'users/u1/stores/s1/receipts/r1')))
+      await assertFails(deleteDoc(doc(db, 'users/u1/stores/s1/receipts/r1')))
       await assertFails(deleteDoc(doc(db, 'users/u1/stores/s1/receipts/r2')))
+      await assertFails(
+        deleteDoc(
+          doc(testEnv.authenticatedContext('u1').firestore(), 'users/u1/stores/s1/receipts/r1')
+        )
+      )
     })
 
     it('loses everything once deactivated', async () => {
