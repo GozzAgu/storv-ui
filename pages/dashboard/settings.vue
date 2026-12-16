@@ -402,6 +402,99 @@
           </template>
         </SCard>
 
+        <SCard
+          v-else-if="activeSettingsTab === 'tax'"
+          title="Tax & VAT"
+          description="Add a Nigerian VAT line to receipts and invoices. Default rate is 7.5%."
+        >
+          <form id="settings-tax-form" class="s-settings__rows" @submit.prevent="saveTaxSettings">
+            <div class="s-settings__row">
+              <SCheckbox
+                v-model="taxSettings.vatEnabled"
+                variant="switch"
+                label="Charge VAT on sales"
+                description="Show a VAT line on receipts, PDFs and emailed invoices."
+                :disabled="!canEditSharedSettings"
+              />
+            </div>
+            <template v-if="taxSettings.vatEnabled">
+              <div class="s-settings__row">
+                <div class="s-settings__row-text">
+                  <label class="s-settings__row-label" for="settings-vat-rate">VAT rate (%)</label>
+                  <p class="s-settings__row-hint">Nigeria's standard rate is 7.5%.</p>
+                </div>
+                <div class="s-settings__control s-settings__control--narrow">
+                  <SInput
+                    id="settings-vat-rate"
+                    v-model="taxSettings.vatRate"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    :disabled="!canEditSharedSettings"
+                  />
+                </div>
+              </div>
+              <div class="s-settings__row">
+                <div class="s-settings__row-text">
+                  <label class="s-settings__row-label" for="settings-vat-mode">How VAT applies</label>
+                  <p class="s-settings__row-hint">
+                    Inclusive keeps your current prices and shows the VAT already inside them.
+                    Exclusive adds VAT on top at checkout.
+                  </p>
+                </div>
+                <div class="s-settings__control">
+                  <SSelect
+                    id="settings-vat-mode"
+                    v-model="taxSettings.vatMode"
+                    :options="vatModeOptions"
+                    :disabled="!canEditSharedSettings"
+                  />
+                </div>
+              </div>
+              <div class="s-settings__row">
+                <div class="s-settings__row-text">
+                  <label class="s-settings__row-label" for="settings-vat-tin"
+                    >Tax Identification Number (TIN)</label
+                  >
+                  <p class="s-settings__row-hint">Printed on the invoice for registered buyers.</p>
+                </div>
+                <div class="s-settings__control s-settings__control--narrow">
+                  <SInput
+                    id="settings-vat-tin"
+                    v-model="taxSettings.tin"
+                    placeholder="e.g. 01234567-0001"
+                    :disabled="!canEditSharedSettings"
+                  />
+                </div>
+              </div>
+              <div class="s-settings__row">
+                <div class="s-settings__row-text">
+                  <label class="s-settings__row-label" for="settings-vat-regname"
+                    >Registered business name</label
+                  >
+                  <p class="s-settings__row-hint">
+                    Optional. Use when your registered name differs from your store name.
+                  </p>
+                </div>
+                <div class="s-settings__control">
+                  <SInput
+                    id="settings-vat-regname"
+                    v-model="taxSettings.businessRegName"
+                    :disabled="!canEditSharedSettings"
+                  />
+                </div>
+              </div>
+            </template>
+          </form>
+          <template v-if="canEditSharedSettings" #footer>
+            <SButton variant="primary" type="submit" form="settings-tax-form"
+              >Save tax settings</SButton
+            >
+          </template>
+        </SCard>
+
         <LoyaltySettingsCard v-else-if="activeSettingsTab === 'rewards'" />
 
         <DailySummarySettingsCard v-else-if="activeSettingsTab === 'daily-summary'" />
@@ -1190,6 +1283,7 @@ const settingsTabs = computed(() => {
   }
   tabs.push({ value: 'payments', label: 'Checkout payments' })
   tabs.push({ value: 'sales-receipts', label: 'Sales & receipts' })
+  if (canEditSharedSettings.value) tabs.push({ value: 'tax', label: 'Tax & VAT' })
   if (userStore.isSuperAdmin && loyaltyUiFlag()) {
     tabs.push({ value: 'rewards', label: 'Customer rewards' })
   }
@@ -1363,6 +1457,36 @@ const receiptSettings = reactive({
   autoPrint: false,
 })
 
+// Tax / VAT settings (Nigerian output VAT, default 7.5%)
+const taxSettings = reactive({
+  vatEnabled: false,
+  vatRate: 7.5,
+  vatMode: 'inclusive' as 'inclusive' | 'exclusive',
+  tin: '',
+  businessRegName: '',
+})
+
+const vatModeOptions = [
+  { value: 'inclusive', label: 'Prices include VAT (extract from total)' },
+  { value: 'exclusive', label: 'Add VAT on top of prices' },
+]
+
+function hydrateTaxSettings(raw: unknown) {
+  if (!raw || typeof raw !== 'object') return
+  const tax = raw as {
+    vatEnabled?: boolean
+    vatRate?: number
+    vatMode?: string
+    tin?: string
+    businessRegName?: string
+  }
+  taxSettings.vatEnabled = tax.vatEnabled === true
+  taxSettings.vatRate = typeof tax.vatRate === 'number' ? tax.vatRate : 7.5
+  taxSettings.vatMode = tax.vatMode === 'exclusive' ? 'exclusive' : 'inclusive'
+  taxSettings.tin = tax.tin ?? ''
+  taxSettings.businessRegName = tax.businessRegName ?? ''
+}
+
 const paymentTenders = ref<string[]>([...DEFAULT_PAYMENT_TENDERS])
 const newPaymentTender = ref('')
 
@@ -1431,6 +1555,7 @@ async function loadSettingsFromFirestore() {
         if (settings?.payment?.paymentMethods) {
           paymentTenders.value = normalizePaymentTenderList(settings.payment.paymentMethods)
         }
+        hydrateTaxSettings((settings as { tax?: unknown } | undefined)?.tax)
         Object.assign(backupStoreInfo, { ...storeInfo })
       }
       return
@@ -1485,6 +1610,7 @@ async function loadSettingsFromFirestore() {
         if (settings.payment?.paymentMethods) {
           paymentTenders.value = normalizePaymentTenderList(settings.payment.paymentMethods)
         }
+        hydrateTaxSettings((settings as { tax?: unknown }).tax)
       }
     }
   } catch (error) {
@@ -1618,7 +1744,7 @@ const updateStoreSettings = async (settings: any) => {
   }
 
   if (savesAsAdmin.value) {
-    for (const section of ['inventory', 'receipt', 'payment'] as const) {
+    for (const section of ['inventory', 'receipt', 'payment', 'tax'] as const) {
       if (settings[section] && !(await saveSharedSection(section, settings[section]))) return
     }
     return
@@ -1777,6 +1903,27 @@ const saveReceiptSettings = async () => {
       prefix: receiptSettings.prefix,
       nextNumber: receiptSettings.nextNumber,
       autoPrint: receiptSettings.autoPrint,
+    },
+  })
+}
+
+const saveTaxSettings = async () => {
+  if (!canEditSharedSettings.value) {
+    toast.error('Only super admins can edit settings')
+    return
+  }
+  if (taxSettings.vatEnabled && !(Number(taxSettings.vatRate) > 0)) {
+    toast.error('Enter a VAT rate greater than 0 to turn VAT on.')
+    return
+  }
+
+  await updateStoreSettings({
+    tax: {
+      vatEnabled: taxSettings.vatEnabled,
+      vatRate: Number(taxSettings.vatRate),
+      vatMode: taxSettings.vatMode,
+      tin: taxSettings.tin.trim(),
+      businessRegName: taxSettings.businessRegName.trim(),
     },
   })
 }

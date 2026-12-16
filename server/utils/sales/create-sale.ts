@@ -19,6 +19,7 @@ import { hasSaleUnitPrice } from '~/utils/inventory-item-price'
 import { resolveItemUnitCost } from '~/utils/inventory-item-cost'
 import { folderHasSerialNumbers } from '~/utils/receipt-multi-folder'
 import { computeBalanceDue, roundMoney } from '~/utils/receipt-balance'
+import { computeVat, receiptVatFields, resolveStoreTaxConfig } from '~/utils/sale-tax'
 import {
   SalePricingError,
   computeSaleTotals,
@@ -560,11 +561,24 @@ export async function createSale(
     }
     const anyCheckoutDiscount = lines.some((l) => l.priced.discountPerUnit > 0)
     if (anyCheckoutDiscount && !input.discountReason) bad('Give a reason for the discount.')
+
+    // VAT (Phase 0). `inclusive` (default): the total is unchanged and VAT is extracted for the
+    // invoice. `exclusive`: VAT is added on top, so the customer pays `vatGross` — use that total
+    // everywhere downstream (deposits, split, balance-due). VAT is computed off the goods total
+    // (net of trade-in; commission is kept beside the sale and is not taxed here).
+    const taxCfg = resolveStoreTaxConfig(
+      (ownerSnap!.data()?.storeDetails as { settings?: { tax?: unknown } } | undefined)?.settings
+        ?.tax
+    )
+    const vat = computeVat(totals.total, taxCfg)
+    const effectiveTotal = vat && vat.vatMode === 'exclusive' ? vat.vatGross : totals.total
+    const vatFields = receiptVatFields(vat, taxCfg.tin)
+
     const deposit = isBalanceDue ? input.deposit ?? 0 : 0
-    if (isBalanceDue && deposit >= totals.total) {
+    if (isBalanceDue && deposit >= effectiveTotal) {
       bad('The deposit covers the whole sale. Record it as paid in full instead.')
     }
-    if (input.payment?.split && !splitPaymentsMatch(input.payment.split, totals.total)) {
+    if (input.payment?.split && !splitPaymentsMatch(input.payment.split, effectiveTotal)) {
       bad('The split payments don’t add up to the total.')
     }
 
@@ -577,7 +591,7 @@ export async function createSale(
     const priceChangedOffline =
       input.offlineReplay === true &&
       input.clientTotal !== undefined &&
-      Math.abs(input.clientTotal - totals.total) >= 0.01
+      Math.abs(input.clientTotal - effectiveTotal) >= 0.01
 
     const receipt: Record<string, unknown> = {
       receiptNumber: receiptNumberFor(input.saleId),
@@ -588,7 +602,8 @@ export async function createSale(
       date: Timestamp.fromDate(saleDate),
       items: lines.map((l) => receiptLine(l, actor)),
       itemsCount: lines.reduce((n, l) => n + l.priced.quantity, 0),
-      total: totals.total,
+      total: effectiveTotal,
+      ...(vatFields ?? {}),
       paymentMethod: input.payment?.split ? 'Split Payment' : input.payment?.method || 'Cash',
       status: isBalanceDue ? 'balance_due' : 'completed',
       notes: input.source === 'quick_sale' && !input.notes ? 'Quick Sale' : input.notes || '',
@@ -613,10 +628,10 @@ export async function createSale(
       Object.assign(
         receipt,
         v2
-          ? { amountPaid: 0, balanceDue: totals.total, payments: [] }
+          ? { amountPaid: 0, balanceDue: effectiveTotal, payments: [] }
           : {
               amountPaid: deposit,
-              balanceDue: computeBalanceDue(totals.total, deposit),
+              balanceDue: computeBalanceDue(effectiveTotal, deposit),
               payments:
                 deposit > 0
                   ? [

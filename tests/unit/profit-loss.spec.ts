@@ -171,6 +171,25 @@ describe('buildProfitLoss', () => {
     expect(s.uncostedUnits).toBe(1)
   })
 
+  it('reports output VAT as a memo from counted sales, not touching profit', () => {
+    const vatStatement = buildProfitLoss(
+      {
+        receipts: [
+          sale([11, 3], 'completed', [{ price: 10750, unitCost: 4000 }], { vatAmount: 750 }),
+          sale([11, 5], 'balance_due', [{ price: 21500 }], { vatAmount: 1500, amountPaid: 0 }),
+          sale([11, 9], 'refunded', [{ price: 10750 }], { vatAmount: 750 }),
+        ],
+        writeOffs: [],
+        expenses: [],
+      },
+      new Date(2026, 11, 1),
+      new Date(2027, 0, 1)
+    )
+    expect(vatStatement.outputVat).toBe(2250)
+    // VAT is a liability, so gross profit is still sales minus cost of goods.
+    expect(vatStatement.grossProfit).toBe(vatStatement.sales - vatStatement.costOfGoods)
+  })
+
   it('takes off stock losses at cost and expenses by category', () => {
     expect(s.stockLosses).toBe(1500)
     expect(s.stockLossCount).toBe(2)

@@ -72,6 +72,12 @@
               {{ formatCurrency(summary.owed, { wholeNoDecimals: true }) }}
             </dd>
           </div>
+          <div v-if="summary.vat > 0" class="s-metrics__item">
+            <dt class="s-metrics__label">VAT collected</dt>
+            <dd class="s-metrics__value">
+              {{ formatCurrency(summary.vat, { wholeNoDecimals: true }) }}
+            </dd>
+          </div>
           <div class="s-metrics__item">
             <dt class="s-metrics__label">Refunds</dt>
             <dd class="s-metrics__value">

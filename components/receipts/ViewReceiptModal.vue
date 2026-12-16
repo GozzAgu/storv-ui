@@ -187,6 +187,10 @@
               <span>Trade-in credit</span>
               <span>−{{ formatCurrency(swapCreditAmount) }}</span>
             </div>
+            <div v-if="receiptVat" class="s-receipt-inv__row">
+              <span>VAT ({{ receiptVat.rate }}%){{ receiptVat.mode === 'inclusive' ? ' incl.' : '' }}</span>
+              <span>{{ formatCurrency(receiptVat.amount) }}</span>
+            </div>
             <div class="s-receipt-inv__row s-receipt-inv__grand">
               <span>{{ receiptTotalLabel }}</span>
               <span>{{ formatCurrency(customerTotal) }}</span>
@@ -648,6 +652,18 @@ const receiptGrossProfitAmount = computed(() => {
 
 const customerTotal = computed(() => (props.receipt ? receiptSaleTotal(props.receipt) : 0))
 
+/** VAT breakdown for display, present only when this sale was taxed. */
+const receiptVat = computed(() => {
+  const r = props.receipt
+  if (!r || typeof r.vatAmount !== 'number' || r.vatAmount <= 0) return null
+  return {
+    rate: Number(r.vatRate) || 0,
+    amount: r.vatAmount,
+    net: Number(r.vatNet) || 0,
+    mode: r.vatMode === 'exclusive' ? ('exclusive' as const) : ('inclusive' as const),
+  }
+})
+
 const receiptMarginPercent = computed(() => {
   const total = customerTotal.value
   if (!total || total <= 0) return null
@@ -1085,6 +1101,13 @@ async function receiptElementToJsPdf(el: HTMLElement) {
           : lineItemsNetTotal.value,
         ...(hasAnyDiscount.value && { discount: calculateTotalDiscount.value }),
         ...(showSwapCreditLine.value && { tradeInCredit: swapCreditAmount.value }),
+        ...(receiptVat.value && {
+          vat: {
+            rate: receiptVat.value.rate,
+            amount: receiptVat.value.amount,
+            mode: receiptVat.value.mode,
+          },
+        }),
         total: customerTotal.value,
         totalLabel: receiptTotalLabel.value,
         ...(isBalanceDue && {

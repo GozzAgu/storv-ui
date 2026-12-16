@@ -83,6 +83,22 @@ describe('daily summary email', () => {
     expect(email.text).toContain('Turn it off in Settings')
   })
 
+  it('shows VAT collected when a branch has it, and omits it otherwise', () => {
+    const vatEmail = buildDailySummaryEmail({
+      businessName: 'Ada Phones',
+      dayKey: '2026-12-11',
+      branches: [
+        { name: 'Lekki', summary: lagosDay([sale('2026-12-11T10:00:00Z', 450000, { vatAmount: 31395 })]) },
+      ],
+      formatMoney: money,
+      appUrl: 'https://app.storvv.com/dashboard/receipts',
+      settingsUrl: 'https://app.storvv.com/dashboard/settings?tab=daily-summary',
+    })
+    expect(vatEmail.text).toContain('VAT collected: ₦31,395')
+    // The default fixture has no VAT, so the line never appears.
+    expect(email.text).not.toContain('VAT collected')
+  })
+
   it('escapes shop names in the HTML', () => {
     expect(email.html).toContain('Ada &lt;Phones&gt;')
     expect(email.html).not.toContain('Ada <Phones>')

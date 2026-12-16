@@ -210,6 +210,24 @@ describe('summarizeDaySales', () => {
     ])
   })
 
+  it('sums output VAT across sales only, not refunded or pending ones', () => {
+    const withVat = summarizeDaySales(
+      [
+        sale({ total: 10750, vatAmount: 750 }),
+        sale({ total: 21500, vatAmount: 1500 }),
+        sale({ total: 10750, vatAmount: 750, status: 'refunded' }),
+        sale({ total: 10750, vatAmount: 750, status: 'pending' }),
+        sale({ total: 5000 }),
+      ],
+      owner
+    )
+    expect(withVat.vat).toBe(2250)
+  })
+
+  it('reports zero VAT when no sale carried a VAT line', () => {
+    expect(summary.vat).toBe(0)
+  })
+
   it('reads Firestore timestamps and date strings', () => {
     const mixed = summarizeDaySales(
       [

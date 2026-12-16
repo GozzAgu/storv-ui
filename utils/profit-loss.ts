@@ -87,6 +87,11 @@ export interface ProfitLossStatement {
   stillOwed: number
   /** Units sold with no unit cost on the sale or the product: their cost counts as 0. */
   uncostedUnits: number
+  /**
+   * Output VAT contained in the period's sales. A memo figure: it is money owed to the tax
+   * authority, not revenue or profit, so it does not feed into any total above.
+   */
+  outputVat: number
 }
 
 export function buildProfitLoss(
@@ -101,6 +106,7 @@ export function buildProfitLoss(
   let refunds = 0
   let stillOwed = 0
   let uncostedUnits = 0
+  let outputVat = 0
 
   for (const receipt of input.receipts) {
     const at = receiptSoldAt(receipt)
@@ -109,6 +115,7 @@ export function buildProfitLoss(
     if (!countsAsSale(receipt)) continue
     salesCount += 1
     sales += receiptLineRevenue(receipt)
+    outputVat += Number(receipt.vatAmount) || 0
     discounts += receiptDiscountTotal(receipt)
     for (const line of receipt.items ?? []) {
       const qty = line.quantity || 1
@@ -180,6 +187,7 @@ export function buildProfitLoss(
     refunds: roundMoney(refunds),
     stillOwed: roundMoney(stillOwed),
     uncostedUnits,
+    outputVat: roundMoney(outputVat),
   }
 }
 

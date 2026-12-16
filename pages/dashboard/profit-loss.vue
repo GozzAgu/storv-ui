@@ -269,6 +269,10 @@
               <span>Of sales, still owed by customers</span>
               <strong>{{ money(statement.stillOwed) }}</strong>
             </li>
+            <li v-if="statement.outputVat > 0">
+              <span>Output VAT in sales (to remit, not profit)</span>
+              <strong>{{ money(statement.outputVat) }}</strong>
+            </li>
             <li>
               <span>Expenses recorded</span>
               <strong>{{ expensesInRange.length }}</strong>

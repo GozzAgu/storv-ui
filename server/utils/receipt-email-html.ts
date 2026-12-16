@@ -137,6 +137,15 @@ export function generateReceiptEmailHTML(
  </thead>
  <tbody>${itemsHtml}</tbody>
  </table>
+ ${
+   Number(receiptData.vatAmount) > 0
+     ? `<p style="font-size: 13px; color: #555; text-align: right; margin: 0 0 4px;">VAT (${
+         Number(receiptData.vatRate) || 0
+       }%)${receiptData.vatMode === 'inclusive' ? ' incl.' : ''}: ${formatCurrency(
+         Number(receiptData.vatAmount) || 0
+       )}</p>`
+     : ''
+ }
  <p style="font-size: 18px; font-weight: bold; text-align: right;">Total: ${formatCurrency(
    Number(receiptData.total) || 0
  )}</p>${paymentsHtml}

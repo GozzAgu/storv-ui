@@ -67,6 +67,15 @@ export function mapReceiptData(
     total: data.total || 0,
     paymentMethod: data.paymentMethod || '',
     status: data.status || 'completed',
+    ...(typeof data.vatAmount === 'number' && data.vatAmount > 0
+      ? {
+          vatRate: Number(data.vatRate) || 0,
+          vatMode: data.vatMode === 'exclusive' ? 'exclusive' : 'inclusive',
+          vatNet: Number(data.vatNet) || 0,
+          vatAmount: Number(data.vatAmount) || 0,
+          ...(typeof data.tin === 'string' && data.tin ? { tin: data.tin } : {}),
+        }
+      : {}),
     ...(data.inspectionPending === true && { inspectionPending: true }),
     notes: data.notes || '',
     folderId: data.folderId || '',
@@ -373,6 +382,14 @@ export interface Receipt {
   swapInItemId?: string // Inventory item ID of the swapped-in device
   /** Credit value of the trade-in (sum of currency fields on swap-in item); amount due = items total − this */
   swapInCredit?: number
+  // VAT (Phase 0). Snapshotted at sale time; present only when the store had VAT on.
+  // In the default `inclusive` mode `total` already contains `vatAmount` (vatNet + vatAmount = sale total);
+  // in `exclusive` mode VAT was added on top, so it is already part of `total`.
+  vatRate?: number // percentage, e.g. 7.5
+  vatMode?: 'inclusive' | 'exclusive'
+  vatNet?: number // taxable base
+  vatAmount?: number
+  tin?: string // store Tax Identification Number, snapshot
   /** When payment is split across methods; amounts should sum to `total` */
   splitPayments?: Array<{ method: string; amount: number }>
   /** Origin channel: payment_link | storefront | storefront_inquiry | undefined (POS) */
