@@ -11,12 +11,116 @@ import { CLIENT_ONLY_ROUTE_PATTERNS, MARKETING_PAGE_PATHS } from './utils/market
 import { GUIDE_PATHS } from './utils/guides'
 import { buildSitemapXml } from './utils/sitemap'
 export default defineNuxtConfig({
+  // Dev gate: nuxt-security can't hash/nonce inline scripts under Vite dev, so its CSP would
+  // block them and the app never mounts. Disable it in dev (prod build still emits hashed CSP).
+  $development: { security: { enabled: false } },
   compatibilityDate: '2025-07-15',
   // Off by default so the Nuxt badge never shows on screen; run with NUXT_DEVTOOLS=true to use it.
   devtools: {
     enabled: process.env.NODE_ENV === 'development' && process.env.NUXT_DEVTOOLS === 'true',
   },
-  modules: ['@pinia/nuxt'],
+  modules: ['@pinia/nuxt', 'nuxt-security'],
+  /*
+   * nuxt-security owns ONLY the Content-Security-Policy. It computes hashes for our inline scripts
+   * at prerender time (ssg.hashScripts) so script-src can drop 'unsafe-inline'. Every other security
+   * header is handled by vercel.json and is disabled here on purpose: nuxt-security's defaults
+   * (COEP require-corp, COOP same-origin, a restrictive Permissions-Policy) would break the Google
+   * sign-in popup, Cloudinary/Firebase resource loads and the html5-qrcode camera scanner.
+   * Note: 2.5.0 has no report-only mode, so validate on a Vercel preview deploy before promoting.
+   */
+  security: {
+    // All request-time middlewares off: /api/* auth, CORS (see server/middleware/00-capacitor-cors.ts),
+    // rate limiting and payload limits are already handled by the app.
+    rateLimiter: false,
+    requestSizeLimiter: false,
+    xssValidator: false,
+    corsHandler: false,
+    allowedMethodsRestricter: false,
+    csrf: false,
+    hidePoweredBy: false,
+    // nonce covers inline scripts on SSR/dev responses; prerendered pages swap it for the
+    // per-script hashes from ssg.hashScripts. Without it, dev SSR blocks its own inline scripts.
+    nonce: true,
+    sri: false,
+    removeLoggers: false,
+    headers: {
+      // Non-CSP headers stay owned by vercel.json; disable so nuxt-security emits no duplicates/defaults.
+      crossOriginResourcePolicy: false,
+      crossOriginOpenerPolicy: false,
+      crossOriginEmbedderPolicy: false,
+      originAgentCluster: false,
+      referrerPolicy: false,
+      strictTransportSecurity: false,
+      xContentTypeOptions: false,
+      xDNSPrefetchControl: false,
+      xDownloadOptions: false,
+      xFrameOptions: false,
+      xPermittedCrossDomainPolicies: false,
+      xXSSProtection: false,
+      permissionsPolicy: false,
+      // Mirrors the previous vercel.json CSP, minus 'unsafe-inline' in script-src (now covered by
+      // per-script hashes). style-src keeps 'unsafe-inline' because Vue/Tailwind inject inline styles.
+      contentSecurityPolicy: {
+        'default-src': ["'self'"],
+        'base-uri': ["'self'"],
+        'object-src': ["'none'"],
+        'frame-ancestors': ["'none'"],
+        'form-action': ["'self'"],
+        'script-src': [
+          "'self'",
+          "'wasm-unsafe-eval'",
+          'https://apis.google.com',
+          'https://www.gstatic.com',
+          'https://www.google.com',
+          'https://www.googletagmanager.com',
+          'https://vercel.live',
+        ],
+        'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
+        'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+        'media-src': ["'self'", 'data:', 'blob:'],
+        'connect-src': [
+          "'self'",
+          'https://app.storvv.com',
+          'https://*.googleapis.com',
+          'https://*.firebaseio.com',
+          'wss://*.firebaseio.com',
+          'https://*.firebaseapp.com',
+          'https://api.cloudinary.com',
+          'https://res.cloudinary.com',
+          'https://*.sentry.io',
+          'https://www.google-analytics.com',
+          'https://*.google-analytics.com',
+          'https://*.analytics.google.com',
+          'https://www.googletagmanager.com',
+          'https://api.exchangerate-api.com',
+          'https://open.er-api.com',
+          'https://vercel.live',
+          'wss://ws-us3.pusher.com',
+        ],
+        'frame-src': [
+          "'self'",
+          'https://*.firebaseapp.com',
+          'https://accounts.google.com',
+          'https://www.google.com',
+          'https://recaptcha.google.com',
+          'https://forms.fillout.com',
+          'https://vercel.live',
+        ],
+        'worker-src': ["'self'", 'blob:'],
+        'manifest-src': ["'self'"],
+      },
+    },
+    ssg: {
+      // Web only: never bake the web CSP into the Capacitor native shell (NUXT_SPA=1), whose
+      // WebView origin/schemes differ. The native app keeps its own platform CSP as before.
+      meta: process.env.NUXT_SPA !== '1',
+      hashScripts: true,
+      hashStyles: false,
+      exportToPresets: true,
+      nitroHeaders: true,
+    },
+  },
   css: ['~/assets/css/main.css'],
   // Optimize CSS loading to prevent FOUC
   experimental: {
