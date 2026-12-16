@@ -334,7 +334,17 @@
         @select="runStaffMenuAction(openReactivateStaffModal)"
       />
       <template v-else>
-        <SMenuItem label="Edit" :icon="Pencil" @select="runStaffMenuAction(handleEditStaff)" />
+        <SMenuItem
+          label="Edit details"
+          :icon="Pencil"
+          @select="runStaffMenuAction(handleEditStaff)"
+        />
+        <SMenuItem
+          v-if="staffForOpenMenu && canOpenStaffPermissions(staffForOpenMenu)"
+          label="Permissions"
+          :icon="ShieldCheck"
+          @select="runStaffMenuAction(handleEditStaffPermissions)"
+        />
         <SMenuItem
           v-if="canMoveStaff"
           label="Move to another department"
@@ -383,6 +393,7 @@
       v-model="showStaffModal"
       :department-id="departmentId"
       :staff="editingStaff"
+      :section="staffModalSection"
       @success="handleStaffSuccess"
       @error="handleStaffError"
     />
@@ -407,6 +418,7 @@ import {
   Pencil,
   RotateCcw,
   SearchX,
+  ShieldCheck,
   UserMinus,
   UserPlus,
   Users,
@@ -704,6 +716,7 @@ const isStaff = computed(() => userStore.userData?.role === 'staff')
 // Get permissions
 const {
   canCreateStaff,
+  canEditStaffPermissions,
   canManageStaff,
   canManageStaffMember,
   canRemoveStaff,
@@ -1038,9 +1051,24 @@ const openCreateStaffModal = () => {
   showStaffModal.value = true
 }
 
+/** Which part of the staff form is open: their details or their permissions. */
+const staffModalSection = ref<'details' | 'permissions'>('details')
+
 const handleEditStaff = (staffMember: Staff) => {
+  staffModalSection.value = 'details'
   editingStaff.value = staffMember
   showStaffModal.value = true
+}
+
+const handleEditStaffPermissions = (staffMember: Staff) => {
+  staffModalSection.value = 'permissions'
+  editingStaff.value = staffMember
+  showStaffModal.value = true
+}
+
+/** Same rule as the form's access step: you can edit permissions, or they have a sign-in. */
+function canOpenStaffPermissions(staffMember: Staff): boolean {
+  return canEditStaffPermissions.value || !!staffMember.authUid
 }
 
 // Legacy field, no longer written on new staff. degrades to "Not assigned" once every staff

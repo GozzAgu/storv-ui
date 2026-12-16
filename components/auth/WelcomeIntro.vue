@@ -100,16 +100,25 @@ function clearTimers() {
   cancelAnimationFrame(readyFrame)
 }
 
-/** The signed-in app has rendered its first page (not the sign-in screen or a boot spinner) */
+/**
+ * The signed-in app has rendered its first page's own content: not the sign-in screen, the boot
+ * spinner, the empty page frame or the loading placeholder (aria-busy). Lifting the cover any
+ * earlier showed the sidebar over a blank page while the page was still being built.
+ */
 function appReady() {
-  return !!document.querySelector('.s-shell__page') && !document.querySelector('.s-boot')
+  if (document.querySelector('.s-boot')) return false
+  return !!document.querySelector(
+    ".s-shell__page :is(.s-page, .s-page-header):not([aria-busy='true'])"
+  )
 }
 
 function whenAppReady(then: () => void) {
   const giveUpAt = performance.now() + READY_WAIT_MAX_MS
   const check = () => {
-    if (appReady() || performance.now() > giveUpAt) then()
-    else readyFrame = requestAnimationFrame(check)
+    if (appReady() || performance.now() > giveUpAt) {
+      // One more frame so the page has painted before the entrance starts
+      readyFrame = requestAnimationFrame(() => then())
+    } else readyFrame = requestAnimationFrame(check)
   }
   check()
 }
@@ -373,14 +382,15 @@ onBeforeUnmount(() => {
 }
 
 /* ── The app flows in as the cover lifts ───────────────────────────────────
-   Sidebar glides in from the left, the top bar settles down, then the page's
-   sections rise one after another. */
+   The sidebar and top bar (one frame) arrive together straight away, then the page's sections
+   rise one after another. No delay on the frame: a delayed part stays invisible until its turn,
+   and a busy first render could hold the top bar back, leaving only the sidebar on screen. */
 html[data-welcome-reveal] .s-sidebar {
-  animation: s-reveal-side 900ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+  animation: s-reveal-side 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 html[data-welcome-reveal] .s-topbar {
-  animation: s-reveal-down 800ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+  animation: s-reveal-down 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 html[data-welcome-reveal] .s-bottomnav {
@@ -443,15 +453,15 @@ html[data-welcome-reveal] .s-shell__page {
   }
 }
 
+/* Opacity and transform only: a blur here was repainted for every section on every frame, which
+   stalled the first render and left the page blank under the lifting cover. */
 @keyframes s-reveal-up {
   from {
     opacity: 0;
-    filter: blur(6px);
     transform: translateY(22px) scale(0.985);
   }
   to {
     opacity: 1;
-    filter: blur(0);
     transform: none;
   }
 }
