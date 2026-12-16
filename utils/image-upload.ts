@@ -4,13 +4,6 @@
  */
 import { IMAGE_UPLOAD_MAX_BYTES, IMAGE_UPLOAD_TYPE } from './image-upload-rules'
 
-export {
-  IMAGE_CACHE_CONTROL,
-  IMAGE_UPLOAD_MAX_BYTES,
-  IMAGE_UPLOAD_TYPE,
-  isWebpBytes,
-} from './image-upload-rules'
-
 const QUALITIES = [0.8, 0.65, 0.5, 0.38]
 const MAX_ROUNDS = 8
 const MIN_EDGE = 64

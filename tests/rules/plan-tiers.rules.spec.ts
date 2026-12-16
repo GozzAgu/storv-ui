@@ -90,6 +90,25 @@ describe('firestore.rules: view only past the plan (planTier)', () => {
     await assertSucceeds(sale('u1', 's3'))
   })
 
+  it('does not unfreeze a branch past the plan when its store doc is deleted', async () => {
+    await seed()
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await setDoc(doc(context.firestore(), 'users/u1/stores/s2/members/staff2'), {
+        authUid: 'staff2',
+        storeId: 's2',
+        status: 'active',
+        role: 'manager',
+        planTier: 0,
+      })
+    })
+    await assertFails(sale('staff2', 's2'))
+    await assertSucceeds(
+      deleteDoc(doc(testEnv.authenticatedContext('u1').firestore(), 'users/u1/stores/s2'))
+    )
+    await assertFails(sale('u1', 's2'))
+    await assertFails(sale('staff2', 's2', 'c2'))
+  })
+
   it('stops staff past the staff count, keeps the rest', async () => {
     await seed({ subscription: 'storvv_medium' })
     await assertSucceeds(sale('staff1', 's1'))

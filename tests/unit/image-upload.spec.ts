@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  IMAGE_UPLOAD_MAX_BYTES,
-  fitWithin,
-  isUploadReadyImage,
-  isWebpBytes,
-  nextShrink,
-  prepareImageUpload,
-} from '~/utils/image-upload'
+import { fitWithin, isUploadReadyImage, nextShrink, prepareImageUpload } from '~/utils/image-upload'
+import { IMAGE_UPLOAD_MAX_BYTES, isWebpBytes } from '~/utils/image-upload-rules'
 
 const bytes = (text: string) => new TextEncoder().encode(text)
 

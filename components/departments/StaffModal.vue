@@ -234,6 +234,13 @@
         @cancel="handleClose"
         @primary="handleSubmit"
       />
+      <TotpConfirmModal
+        v-model="totpModalOpen"
+        title="Confirm with authenticator"
+        description="Enter your 6-digit code to add this staff member or change what they can do."
+        @confirm="confirmTotp"
+        @cancel="cancelTotp"
+      />
     </template>
   </component>
 </template>
@@ -268,6 +275,9 @@ import { useProductAnalytics } from '~/composables/useProductAnalytics'
 import StaffPermissionsPanel from '~/components/departments/StaffPermissionsPanel.vue'
 import StaffPaymentPermissions from '~/components/payments/StaffPaymentPermissions.vue'
 import StaffAdminAccess from '~/components/departments/StaffAdminAccess.vue'
+import TotpConfirmModal from '~/components/security/TotpConfirmModal.vue'
+import { useTotpConfirmModal } from '~/composables/useTotpConfirmModal'
+import { resolveTotpForSensitiveAction } from '~/utils/security-api-errors'
 import type {
   PermissionModule,
   StaffAdminAccessResult,
@@ -303,6 +313,25 @@ const { sendStaffInviteEmail } = useStaffInviteEmail()
 const authStore = useAuthStore()
 const userStore = useUserStore()
 const toast = useAppToast()
+const {
+  open: totpModalOpen,
+  prompt: promptTotp,
+  confirm: confirmTotp,
+  cancel: cancelTotp,
+} = useTotpConfirmModal()
+
+/** Key-order-independent form of a permission map, to tell whether it changed. */
+function stablePermissionsKey(value: unknown): string {
+  const stable = (v: unknown): unknown =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.keys(v as Record<string, unknown>)
+            .sort()
+            .map((k) => [k, stable((v as Record<string, unknown>)[k])])
+        )
+      : v
+  return JSON.stringify(stable(value ?? null))
+}
 const { plan, canAddStaff, staffLimitForStore } = useSubscriptionFeatures()
 const onTrial = computed(() => isTrialActive(userStore.userData))
 const { canEditStaffPermissions, isStoreOwner } = usePermissions()
@@ -629,32 +658,50 @@ const handleSubmit = async () => {
 
   try {
     if (isEdit.value && props.staff) {
-      await staffStore.updateStaff(props.staff.id, {
-        firstName: formData.value.firstName,
-        lastName: formData.value.lastName,
-        phone: formData.value.phone.trim(),
-        position: formData.value.position,
-        ...(canEditStaffPermissions.value ? { permissions: formData.value.permissions } : {}),
-        hireDate: formData.value.hireDate,
-        salary: formData.value.salary,
-        ...(formData.value.status !== props.staff.status ? { status: formData.value.status } : {}),
-      })
+      // Changing what someone may do is confirmed with the authenticator, like deactivating.
+      const permissionsChanged =
+        canEditStaffPermissions.value &&
+        stablePermissionsKey(formData.value.permissions) !==
+          stablePermissionsKey(props.staff.permissions)
+      const totpCode = permissionsChanged
+        ? await resolveTotpForSensitiveAction(promptTotp)
+        : undefined
+      await staffStore.updateStaff(
+        props.staff.id,
+        {
+          firstName: formData.value.firstName,
+          lastName: formData.value.lastName,
+          phone: formData.value.phone.trim(),
+          position: formData.value.position,
+          ...(canEditStaffPermissions.value ? { permissions: formData.value.permissions } : {}),
+          hireDate: formData.value.hireDate,
+          salary: formData.value.salary,
+          ...(formData.value.status !== props.staff.status
+            ? { status: formData.value.status }
+            : {}),
+        },
+        totpCode
+      )
     } else {
-      const result = await staffStore.createStaff({
-        departmentId: props.departmentId,
-        firstName: formData.value.firstName,
-        lastName: formData.value.lastName,
-        email: formData.value.email,
-        password: generatedPassword.value,
-        phone: formData.value.phone.trim() || undefined,
-        position: formData.value.position,
-        permissions: canEditStaffPermissions.value
-          ? formData.value.permissions
-          : deriveDefaultPermissions({}),
-        hireDate: formData.value.hireDate,
-        salary: formData.value.salary,
-        status: formData.value.status,
-      })
+      const totpCode = await resolveTotpForSensitiveAction(promptTotp)
+      const result = await staffStore.createStaff(
+        {
+          departmentId: props.departmentId,
+          firstName: formData.value.firstName,
+          lastName: formData.value.lastName,
+          email: formData.value.email,
+          password: generatedPassword.value,
+          phone: formData.value.phone.trim() || undefined,
+          position: formData.value.position,
+          permissions: canEditStaffPermissions.value
+            ? formData.value.permissions
+            : deriveDefaultPermissions({}),
+          hireDate: formData.value.hireDate,
+          salary: formData.value.salary,
+          status: formData.value.status,
+        },
+        totpCode
+      )
       const created = result as { staffId: string; temporaryPassword?: string }
       if (created?.temporaryPassword) {
         const dept =

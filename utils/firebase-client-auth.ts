@@ -12,8 +12,6 @@ let primaryAuth: Auth | null = null
 import { isCapacitorNative } from '~/utils/capacitor-env'
 import { withAuthEmulator } from '~/utils/firebase-emulators'
 
-export { isCapacitorNative }
-
 function initAuthForApp(app: FirebaseApp): Auth {
   // IndexedDB persistence can hang on Capacitor WKWebView - use localStorage only on native.
   const persistence = isCapacitorNative()

@@ -18,7 +18,8 @@ import {
   resolveLinkExpiry,
 } from './link-token'
 import { notifyLinkSaleCancelled } from './notify'
-import { PAYOUTS_COLLECTION, payoutDocId, type PaystackCall, type StoredPayout } from './payout'
+import { PAYOUTS_COLLECTION, type PaystackCall, type StoredPayout } from './payout'
+import { payoutDocId } from '~/server/utils/payment-links'
 import {
   PaymentServiceError,
   readReceiptContext,

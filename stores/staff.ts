@@ -550,7 +550,9 @@ export const useStaffStore = defineStore('staff', {
       staffData: Omit<
         Staff,
         'id' | 'createdAt' | 'updatedAt' | 'createdBy' | 'departmentName' | 'storeId'
-      > & { password: string }
+      > & { password: string },
+      /** Fresh authenticator code when the owner has 2FA on (the server asks for it). */
+      totpCode?: string
     ) {
       assertPlanWritable()
       const authStore = useAuthStore()
@@ -661,6 +663,7 @@ export const useStaffStore = defineStore('staff', {
             salary: staffData.salary,
             status,
             permissions,
+            totpCode,
           },
         })
       } catch (error: unknown) {
@@ -722,7 +725,9 @@ export const useStaffStore = defineStore('staff', {
     // Update a staff member
     async updateStaff(
       staffId: string,
-      updates: Partial<Omit<Staff, 'id' | 'createdAt' | 'createdBy' | 'departmentName'>>
+      updates: Partial<Omit<Staff, 'id' | 'createdAt' | 'createdBy' | 'departmentName'>>,
+      /** Fresh authenticator code, needed when the edit changes the staff member's permissions. */
+      totpCode?: string
     ) {
       assertPlanWritable()
       const db = useFirestore().getFirestoreInstance()
@@ -801,6 +806,7 @@ export const useStaffStore = defineStore('staff', {
                 permissions: updates.permissions,
                 departmentId: updates.departmentId,
               },
+              totpCode,
             },
           })
         } catch (error: unknown) {

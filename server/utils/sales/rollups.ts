@@ -70,7 +70,7 @@ export interface RollupRefreshResult {
   recomputedDays: number
 }
 
-export function storeRef(db: Firestore, ownerUserId: string, storeId: string): DocumentReference {
+function rollupStoreRef(db: Firestore, ownerUserId: string, storeId: string): DocumentReference {
   return db.collection('users').doc(ownerUserId).collection('stores').doc(storeId)
 }
 
@@ -236,7 +236,7 @@ export async function refreshSalesRollups(
   storeId: string
 ): Promise<RollupRefreshResult> {
   const startedAtMs = Date.now()
-  const store = storeRef(db, ownerUserId, storeId)
+  const store = rollupStoreRef(db, ownerUserId, storeId)
   const metaRef = salesRollupsCollection(store).doc(META_ID)
   const meta = ((await metaRef.get()).data() ?? {}) as RollupMeta
 

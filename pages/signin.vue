@@ -78,11 +78,7 @@
             {{ actionSuccessBody }}
           </AuthSuccessPanel>
 
-          <AuthAlert
-            v-if="errorMessage"
-            :message="errorMessage"
-            :show-firestore-guide="errorMessage.includes('PERMISSION_DENIED')"
-          />
+          <AuthAlert v-if="errorMessage" :message="errorMessage" />
 
           <div v-if="awaitingTwoFactor" class="auth-form">
             <p class="s-auth-note">

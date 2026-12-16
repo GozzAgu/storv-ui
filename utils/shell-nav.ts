@@ -65,7 +65,14 @@ const SHELL_SECTIONS: ReadonlyArray<{
   {
     id: 'primary',
     label: null,
-    items: ['Dashboard', 'Inventory', 'Sales', SHELL_CUSTOMERS_NAV_NAME, 'Analytics'],
+    items: [
+      'Dashboard',
+      'Inventory',
+      'Sales',
+      SHELL_CUSTOMERS_NAV_NAME,
+      'Analytics',
+      'Profit & loss',
+    ],
   },
   {
     id: 'operations',

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   DS_CHART_PALETTE_FALLBACK as palette,
   mergeDsApexChartTheme,
-  withAlpha,
+  mixColor,
+  solidColor,
 } from '~/utils/ds-apex-chart'
 
 describe('mergeDsApexChartTheme', () => {
@@ -51,15 +52,20 @@ describe('mergeDsApexChartTheme', () => {
       palette
     ) as any
     const ranges = merged.plotOptions.heatmap.colorScale.ranges
-    expect(ranges[0].color).toBe(palette.surface)
-    expect(ranges[1].color).toBe(withAlpha(palette.accent, 1))
+    expect(ranges[0].color).toBe(solidColor(palette.surface, '#e9edf5'))
+    expect(ranges[1].color).toBe(mixColor(palette.accent, palette.surface, 1))
     expect(ranges[1].from).toBe(1)
   })
 })
 
-describe('withAlpha', () => {
-  it('converts hex colours and leaves other formats alone', () => {
-    expect(withAlpha('#143f8d', 0.5)).toBe('rgb(20 63 141 / 0.5)')
-    expect(withAlpha('rgb(1 2 3)', 0.5)).toBe('rgb(1 2 3)')
+describe('mixColor', () => {
+  it('mixes to a solid hex that ApexCharts can read', () => {
+    expect(mixColor('#143f8d', '#ffffff', 1)).toBe('#143f8d')
+    expect(mixColor('#143f8d', '#ffffff', 0)).toBe('#ffffff')
+    expect(mixColor('#000000', '#ffffff', 0.5)).toBe('#808080')
+    expect(mixColor('rgb(0 0 0)', 'rgb(255, 255, 255)', 0.5)).toBe('#808080')
+    expect(mixColor('#ffffff', 'oklch(0.2 0 0)', 1)).toBe('#ffffff')
+    expect(solidColor('rgb(1 2 3 / 0.5)', '#000000')).toBe('#010203')
+    expect(solidColor('color-mix(in srgb, red, blue)', '#e9edf5')).toBe('#e9edf5')
   })
 })

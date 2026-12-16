@@ -72,9 +72,11 @@ export default defineEventHandler(async (event) => {
   try {
     secretKey = getPaystackSecret(config)
   } catch {
+    // Not 200: Paystack treats 200 as delivered and never resends. 503 makes it retry (for up to
+    // 72 hours), so payments made while the key is missing are applied once it's back.
     console.error(JSON.stringify({ tag: 'payments-alert', alert: 'webhook-without-secret-key' }))
-    setResponseStatus(event, 200)
-    return { received: true }
+    setResponseStatus(event, 503)
+    return { received: false }
   }
 
   const raw = (await readRawBody(event)) || ''
@@ -104,6 +106,10 @@ export default defineEventHandler(async (event) => {
   }
 
   const emailReady = isResendConfigured()
+  // Set when a step failed in a way a resend could fix (a Firestore or Paystack hiccup). The
+  // handlers below are idempotent (subscriptionCharges/{reference}, completed checkouts, status
+  // writes), so answering 500 and letting Paystack resend is safe and loses no renewals.
+  let retry = false
 
   if (eventName === 'charge.success' && data && isLinkReference(data.reference)) {
     const gate = await getPaymentsV2Gate()
@@ -163,6 +169,7 @@ export default defineEventHandler(async (event) => {
         }
       } catch (err) {
         logServerError('paystack/webhook.addon_charge', err)
+        retry = true
       }
     }
 
@@ -226,6 +233,7 @@ export default defineEventHandler(async (event) => {
         }
       } catch (err) {
         console.error('[paystack/webhook] subscription renewal failed', err)
+        retry = true
       }
     }
   }
@@ -235,6 +243,7 @@ export default defineEventHandler(async (event) => {
       await attachSubscriptionFromWebhook(adminDb, data)
     } catch (err) {
       logServerError('paystack/webhook.subscription_create', err)
+      retry = true
     }
   }
 
@@ -257,6 +266,7 @@ export default defineEventHandler(async (event) => {
       }
     } catch (err) {
       logServerError('paystack/webhook.subscription_disable', err)
+      retry = true
     }
   }
 
@@ -277,9 +287,14 @@ export default defineEventHandler(async (event) => {
       }
     } catch (err) {
       logServerError('paystack/webhook.invoice_payment_failed', err)
+      retry = true
     }
   }
 
+  if (retry) {
+    setResponseStatus(event, 500)
+    return { received: false }
+  }
   setResponseStatus(event, 200)
   return { received: true }
 })

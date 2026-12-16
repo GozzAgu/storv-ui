@@ -159,6 +159,24 @@ export function getStockRemovalsCollection(
   return collection(db, 'users', userId, 'stores', storeId, 'stockRemovals')
 }
 
+/** Business expenses for the profit and loss page. */
+export function getExpensesCollection(
+  db: Firestore,
+  userId: string,
+  storeId: string
+): CollectionReference {
+  return collection(db, 'users', userId, 'stores', storeId, 'expenses')
+}
+
+/** Expenses that repeat every month (rent, salaries...). */
+export function getRecurringExpensesCollection(
+  db: Firestore,
+  userId: string,
+  storeId: string
+): CollectionReference {
+  return collection(db, 'users', userId, 'stores', storeId, 'recurringExpenses')
+}
+
 export function getStockWriteOffsCollection(
   db: Firestore,
   userId: string,

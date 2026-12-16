@@ -1,7 +1,5 @@
 import { normalizeWhatsAppPhone } from '~/utils/whatsapp'
-import { getWhatsAppCloudConfig, isWhatsAppCloudConfigured } from '~/server/utils/delivery-config'
-
-export { isWhatsAppCloudConfigured }
+import { getWhatsAppCloudConfig } from '~/server/utils/delivery-config'
 
 export async function sendWhatsAppCloudMedia(params: {
   toPhone: string

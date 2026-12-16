@@ -1,7 +1,10 @@
 import { defineEventHandler, getRequestHeader, sendNoContent, setResponseHeaders } from 'h3'
 import { isCapacitorOrigin } from '~/utils/capacitor-cors-origins'
 
-/** Allow iOS/Android shells to call hosted `/api/*` on app.storvv.com. */
+/**
+ * Allow iOS/Android shells to call hosted `/api/*` on app.storvv.com. The API authenticates with a
+ * Bearer token, never cookies, so credentialed CORS is not needed and stays off.
+ */
 export default defineEventHandler((event) => {
   const path = event.path || ''
   if (!path.startsWith('/api/')) return
@@ -13,7 +16,6 @@ export default defineEventHandler((event) => {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept',
-    'Access-Control-Allow-Credentials': 'true',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   })

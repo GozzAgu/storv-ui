@@ -1,9 +1,6 @@
 import { useHaptics } from '~/composables/useHaptics'
 import { isCapacitorNative } from '~/utils/capacitor-env'
 
-/** Checkout discounts above this percentage of the unit price need a manager's approval. */
-export { STAFF_DISCOUNT_LIMIT_PERCENT } from '~/utils/sale-pricing'
-
 export type SensitiveAction = 'refund' | 'void' | 'discount' | 'export-data' | 'reveal-customer'
 
 const REASONS: Record<SensitiveAction, string> = {

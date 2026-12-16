@@ -70,10 +70,8 @@ import { Check, Copy, KeyRound, Mail, Trash2 } from '~/icons'
 import SButton from '~/components/s/SButton.vue'
 import SCard from '~/components/s/SCard.vue'
 import SIconButton from '~/components/s/SIconButton.vue'
-import {
-  useStaffInvitePasswordsStore,
-  type StaffInvitePasswordEntry,
-} from '~/stores/staffInvitePasswords'
+import { useStaffInvitePasswordsStore } from '~/stores/staffInvitePasswords'
+import { type StaffInvitePasswordEntry } from '~/utils/staff-invite-passwords-storage'
 import { useStaffStore } from '~/stores/staff'
 import { useStaffInviteEmail } from '~/composables/useStaffInviteEmail'
 import { useAuthStore } from '~/stores/auth'

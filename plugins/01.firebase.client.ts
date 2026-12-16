@@ -7,7 +7,7 @@ import {
   persistentMultipleTabManager,
 } from 'firebase/firestore'
 import { getFirebaseConfig } from '~/config/firebase.config'
-import { isCapacitorNative } from '~/utils/firebase-client-auth'
+import { isCapacitorNative } from '~/utils/capacitor-env'
 import { isFirebaseEmulatorMode } from '~/utils/firebase-emulator-config'
 import {
   firebaseEmulatorsEnabled,

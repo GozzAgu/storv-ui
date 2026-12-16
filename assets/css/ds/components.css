@@ -1083,13 +1083,13 @@ textarea.s-control__input {
   display: inline-flex;
   align-self: flex-start;
   gap: var(--s-space-half);
+  /* Tabs that don't fit wrap onto another line: the list never scrolls or drags sideways */
+  flex-wrap: wrap;
   max-width: 100%;
   padding: var(--s-space-half);
-  overflow-x: auto;
   border-radius: var(--s-radius);
   background: var(--s-surface-2);
   font-family: var(--s-font-sans);
-  scrollbar-width: none;
 }
 
 .s-tabs__tab {

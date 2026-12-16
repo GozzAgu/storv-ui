@@ -34,8 +34,6 @@ export interface PayoutView {
   percentageCharge: number
 }
 
-export { payoutDocId }
-
 export function payoutLast4(data: Partial<StoredPayout> | undefined): string {
   return String(data?.accountNumberLast4 || data?.accountNumber || '').slice(-4)
 }

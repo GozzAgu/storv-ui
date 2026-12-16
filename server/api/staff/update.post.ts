@@ -1,7 +1,7 @@
 import { createError, defineEventHandler, readBody } from 'h3'
 import { getAdminFirestore } from '~/server/utils/firebase-admin'
 import { rethrowFirebaseAdminSetupError } from '~/server/utils/firebase-admin-errors'
-import { requireAuth } from '~/server/utils/store-auth'
+import { requireAuth, requireFreshTotp } from '~/server/utils/store-auth'
 import { syncPlanTiersQuietly } from '~/server/utils/plan-tiers'
 import {
   applyStaffUpdate,
@@ -15,6 +15,8 @@ interface UpdateStaffBody {
   departmentId?: string
   staffId?: string
   updates?: StaffUpdateInput
+  /** Needed (with 2FA on) only when the edit changes what the staff member may do. */
+  totpCode?: string
 }
 
 /** Owner or branch admin edits a staff record. Admins can't edit admins or themselves. */
@@ -52,6 +54,7 @@ export default defineEventHandler(async (event) => {
     departmentId,
     staffId,
     updates: body.updates,
+    confirmPermissionChange: () => requireFreshTotp(auth, body.totpCode),
   })
   await syncPlanTiersQuietly(adminDb, ownerUserId)
   return { ok: true, ...result }

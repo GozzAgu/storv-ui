@@ -276,7 +276,7 @@ import SCard from '~/components/s/SCard.vue'
 import SSelect from '~/components/s/SSelect.vue'
 import GrowthSupportLink from '~/components/growth/GrowthSupportLink.vue'
 import {
-  formatNaira,
+  formatNairaWhole,
   getPlanDisplayName,
   getPlanLimits,
   SUBSCRIPTION_ADD_ON_PRICES_NGN,
@@ -365,8 +365,8 @@ const planCards = computed(() =>
 const addOnPriceLabels = computed(
   () =>
     props.addOnPrices ?? {
-      store: formatNaira(SUBSCRIPTION_ADD_ON_PRICES_NGN.store),
-      staff: formatNaira(SUBSCRIPTION_ADD_ON_PRICES_NGN.staff),
+      store: formatNairaWhole(SUBSCRIPTION_ADD_ON_PRICES_NGN.store),
+      staff: formatNairaWhole(SUBSCRIPTION_ADD_ON_PRICES_NGN.staff),
     }
 )
 const seatStoreOptions = computed(() => props.addOnStoreOptions ?? [])

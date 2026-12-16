@@ -6,7 +6,7 @@ describe('firebase-client-auth', () => {
   })
 
   it('isCapacitorNative is false without Capacitor on window', async () => {
-    const { isCapacitorNative } = await import('~/utils/firebase-client-auth')
+    const { isCapacitorNative } = await import('~/utils/capacitor-env')
     expect(isCapacitorNative()).toBe(false)
   })
 })

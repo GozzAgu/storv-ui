@@ -1,4 +1,6 @@
 import { createError, defineEventHandler, getQuery } from 'h3'
+import { resolvePaymentsAccess } from '~/server/utils/payments/access'
+import { toHttpError } from '~/server/utils/payments/http'
 import { getAdminFirestore } from '~/server/utils/firebase-admin'
 import { requireAuth, requireStoreReadAccess } from '~/server/utils/store-auth'
 import {
@@ -38,6 +40,15 @@ export default defineEventHandler(async (event) => {
   await requireStoreReadAccess(auth.uid, ownerUserId, storeId)
 
   const adminDb = getAdminFirestore()
+  // Settlement totals are the business's money: owner or the payments-view permission only.
+  const access = await resolvePaymentsAccess(adminDb, auth.uid, ownerUserId, storeId).catch(
+    (err) => {
+      throw toHttpError(err)
+    }
+  )
+  if (!access.canView) {
+    throw createError({ statusCode: 403, message: 'You do not have access to payments' })
+  }
   const payoutSnap = await adminDb
     .collection('merchantPayouts')
     .doc(payoutDocId(ownerUserId, storeId))

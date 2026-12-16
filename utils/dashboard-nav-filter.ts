@@ -118,6 +118,13 @@ export const DASHBOARD_NAV_DEFINITIONS: DashboardNavDefinition[] = [
     permissionModule: 'financials',
   },
   {
+    name: 'Profit & loss',
+    segment: '/profit-loss',
+    iconKey: 'profit-loss',
+    subscriptionFeature: 'analytics',
+    permissionModule: 'financials',
+  },
+  {
     name: 'Activity Logs',
     segment: '/activity',
     iconKey: 'activity',

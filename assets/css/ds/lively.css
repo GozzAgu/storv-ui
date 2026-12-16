@@ -590,7 +590,7 @@ button.s-sale-no:hover {
 }
 
 /* Totals row: what the filtered rows add up to */
-.s-table__totals td {
+.s-table__totals :is(td, th) {
   height: 44px;
   border-top: 1px solid var(--s-divider);
   border-bottom: 0;
@@ -639,7 +639,7 @@ button.s-sale-no:hover {
     box-shadow: inset 0 -1px 0 var(--s-divider);
   }
 
-  .s-shell__page .s-table-wrap--fits tfoot td {
+  .s-shell__page .s-table-wrap--fits tfoot :is(td, th) {
     position: sticky;
     bottom: var(--s-table-sticky-bottom);
     z-index: 3;

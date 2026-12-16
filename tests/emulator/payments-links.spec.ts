@@ -23,9 +23,9 @@ import {
 import {
   connectPayout,
   PAYOUTS_COLLECTION,
-  payoutDocId,
   type PaystackCall,
 } from '~/server/utils/payments/payout'
+import { payoutDocId } from '~/server/utils/payment-links'
 import { PaymentServiceError } from '~/server/utils/payments/records'
 
 const FULL_RECEIPTS = { view: true, create: true, edit: false, delete: false, refund: false }

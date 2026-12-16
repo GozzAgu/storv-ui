@@ -1,4 +1,5 @@
 import { createError, defineEventHandler, getRequestURL, readBody } from 'h3'
+import { logServerError } from '~/server/utils/log-server-error'
 import {
   ADD_ON_ELIGIBLE_PLAN,
   isTrialActive,
@@ -86,10 +87,9 @@ export default defineEventHandler(async (event) => {
       planCode = getAddOnPlanCode(kind, config as Record<string, unknown>)
       amount = getAddOnAmountKobo(kind, config as Record<string, unknown>)
     } catch (err: unknown) {
-      throw createError({
-        statusCode: 503,
-        message: err instanceof Error ? err.message : 'Add-on billing is not configured.',
-      })
+      // The detail names server settings: log it, don't send it.
+      logServerError('paystack/addons/initialize.config', err)
+      throw createError({ statusCode: 503, message: 'Add-on billing is not configured.' })
     }
 
     const email = (auth.email || userData.email || '').trim().toLowerCase()
@@ -166,7 +166,7 @@ export default defineEventHandler(async (event) => {
   } catch (err: unknown) {
     const e = err as { statusCode?: number; message?: string }
     if (e.statusCode) throw err
-    console.error('[paystack/addons/initialize] error:', err)
-    throw createError({ statusCode: 500, message: e.message || 'Failed to start add-on checkout' })
+    logServerError('paystack/addons/initialize', err)
+    throw createError({ statusCode: 500, message: 'Failed to start add-on checkout' })
   }
 })

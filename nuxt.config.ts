@@ -271,6 +271,9 @@ export default defineNuxtConfig({
             ...page,
             name: page.name ? `demo-${String(page.name)}` : undefined,
             path: page.path.replace(/^\/dashboard/, '/demo/dashboard'),
+            alias: ([] as string[])
+              .concat(page.alias ?? [])
+              .map((p) => p.replace(/^\/dashboard/, '/demo/dashboard')),
           })
         }
       }

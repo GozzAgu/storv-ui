@@ -8,6 +8,8 @@ const m = vi.hoisted(() => ({
   sendReset: vi.fn(),
   resetLink: vi.fn(),
   rateLimit: vi.fn(),
+  loginCheck: vi.fn(),
+  updateUser: vi.fn(),
 }))
 
 vi.mock('h3', async (importOriginal) => ({
@@ -21,10 +23,10 @@ vi.mock('~/server/utils/staff-admin', () => ({
   assertCanManageTarget: () => undefined,
 }))
 vi.mock('~/server/utils/staff-login-target', () => ({
-  assertStaffLoginTarget: async () => false,
+  assertStaffLoginTarget: m.loginCheck,
 }))
+vi.mock('~/server/utils/delivery-config', () => ({ isResendConfigured: () => true }))
 vi.mock('~/server/utils/staff-invite-email', () => ({
-  isResendConfigured: () => true,
   sendStaffCredentialsInviteEmail: m.sendCredentials,
   sendStaffResetLinkInviteEmail: m.sendReset,
   generateStaffPasswordResetLink: m.resetLink,
@@ -41,7 +43,7 @@ function fakeCollection(path: string) {
 }
 vi.mock('~/server/utils/firebase-admin', () => ({
   getAdminFirestore: () => ({ collection: (name: string) => fakeCollection(name) }),
-  getAdminAuth: () => ({}),
+  getAdminAuth: () => ({ updateUser: m.updateUser }),
 }))
 vi.stubGlobal('useRuntimeConfig', () => ({ public: { appOrigin: 'https://app.storvv.com' } }))
 
@@ -64,8 +66,15 @@ describe('POST /api/staff/send-invite-email', () => {
     m.docs = {
       'users/owner1': { name: 'Ada', storeDetails: { storeName: 'Ada Phones' } },
       'users/owner1/stores/s1/departments/d1': { name: 'Sales floor' },
-      [STAFF]: { email: 'Staff@Example.com', firstName: 'Tunde', lastName: 'Bello' },
+      [STAFF]: {
+        email: 'Staff@Example.com',
+        firstName: 'Tunde',
+        lastName: 'Bello',
+        authUid: 'login1',
+      },
     }
+    m.loginCheck.mockReset()
+    m.loginCheck.mockResolvedValue(true)
     m.body = {
       ownerUserId: 'owner1',
       storeId: 's1',
@@ -124,5 +133,29 @@ describe('POST /api/staff/send-invite-email', () => {
     const sendErr = await handler(event).catch((err) => err)
     expect(sendErr.statusCode).toBe(502)
     expect(sendErr.message).not.toContain('secret-domain')
+  })
+
+  it('checks the staff login before sending, and refuses an address that is not the login’s', async () => {
+    const { createError } = await import('h3')
+    m.loginCheck.mockRejectedValueOnce(
+      createError({
+        statusCode: 403,
+        message: 'This login does not match the staff member’s email',
+      })
+    )
+    m.sendCredentials.mockClear()
+    expect(await statusOf(handler(event))).toBe(403)
+    expect(m.sendCredentials).not.toHaveBeenCalled()
+    expect(m.loginCheck.mock.calls[0]!.slice(2, 4)).toEqual(['login1', 'staff@example.com'])
+  })
+
+  it('refuses staff without a login, or whose login is gone', async () => {
+    m.sendCredentials.mockClear()
+    m.docs[STAFF] = { email: 'staff@example.com', firstName: 'Tunde' }
+    expect(await statusOf(handler(event))).toBe(409)
+    m.docs[STAFF] = { email: 'staff@example.com', firstName: 'Tunde', authUid: 'gone' }
+    m.loginCheck.mockResolvedValueOnce(false)
+    expect(await statusOf(handler(event))).toBe(409)
+    expect(m.sendCredentials).not.toHaveBeenCalled()
   })
 })

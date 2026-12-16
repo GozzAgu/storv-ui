@@ -7,7 +7,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
+import { deleteDoc, deleteField, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
 
 const STORE = 'users/u1/stores/s1'
 
@@ -93,6 +93,64 @@ describe('firestore.rules: security hardening', () => {
       )
     })
 
+    it('stock edits cannot mark a unit sold, unsold or held, even for the owner', async () => {
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        const db = context.firestore()
+        await setDoc(doc(db, `${STORE}/members/editor`), {
+          authUid: 'editor',
+          status: 'active',
+          permissions: { products: { view: true, create: false, edit: true, delete: false } },
+        })
+        await setDoc(doc(db, `${STORE}/inventoryItems/phone`), {
+          storeId: 's1',
+          name: 'iPhone 13',
+          price: 500000,
+        })
+        await setDoc(doc(db, `${STORE}/inventoryItems/held`), {
+          storeId: 's1',
+          name: 'iPhone 14',
+          pendingSaleReceiptId: 'r-held',
+        })
+      })
+      for (const uid of ['editor', 'u1']) {
+        const db = testEnv.authenticatedContext(uid).firestore()
+        await assertFails(
+          updateDoc(doc(db, `${STORE}/inventoryItems/phone`), { dateOut: new Date() })
+        )
+        await assertFails(
+          updateDoc(doc(db, `${STORE}/inventoryItems/phone`), {
+            soldReceiptId: 'fake',
+            soldPrice: 1,
+          })
+        )
+        await assertFails(
+          updateDoc(doc(db, `${STORE}/inventoryItems/held`), {
+            pendingSaleReceiptId: deleteField(),
+          })
+        )
+        await assertFails(
+          updateDoc(doc(db, `${STORE}/inventoryItems/phone`), { sellerLoanOutId: 'loan1' })
+        )
+      }
+      // Ordinary edits still work
+      await assertSucceeds(
+        updateDoc(
+          doc(testEnv.authenticatedContext('editor').firestore(), `${STORE}/inventoryItems/phone`),
+          {
+            price: 480000,
+          }
+        )
+      )
+      await assertSucceeds(
+        updateDoc(
+          doc(testEnv.authenticatedContext('u1').firestore(), `${STORE}/inventoryItems/held`),
+          {
+            name: 'iPhone 14 Pro',
+          }
+        )
+      )
+    })
+
     it('nobody creates a receipt directly, not even the owner', async () => {
       await assertFails(setDoc(doc(cashier(), `${STORE}/receipts/r2`), { storeId: 's1', total: 1 }))
       await assertFails(
@@ -100,6 +158,51 @@ describe('firestore.rules: security hardening', () => {
           storeId: 's1',
           total: 1,
         })
+      )
+    })
+  })
+
+  describe('records stay as written', () => {
+    it('buybacks and sync history cannot be edited or removed, even by the owner', async () => {
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        const db = context.firestore()
+        await setDoc(doc(db, `${STORE}/customerBuybacks/b1`), {
+          storeId: 's1',
+          status: 'completed',
+          purchasePrice: 90000,
+          createdBy: 'u1',
+        })
+        await setDoc(doc(db, 'users/u1/storeSyncs/sync1'), {
+          createdBy: 'u1',
+          sourceStoreId: 's1',
+          status: 'completed',
+        })
+      })
+      const owner = testEnv.authenticatedContext('u1').firestore()
+      await assertFails(
+        updateDoc(doc(owner, `${STORE}/customerBuybacks/b1`), { purchasePrice: 900000 })
+      )
+      await assertFails(updateDoc(doc(owner, 'users/u1/storeSyncs/sync1'), { status: 'failed' }))
+      await assertFails(deleteDoc(doc(owner, 'users/u1/storeSyncs/sync1')))
+    })
+
+    it('a lead keeps who created it, while its status can still move', async () => {
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        await setDoc(doc(context.firestore(), `${STORE}/salesLeads/l1`), {
+          storeId: 's1',
+          status: 'new',
+          createdBy: 'u1',
+          customerName: 'Ada',
+          productName: 'iPhone',
+          source: 'walk_in',
+        })
+      })
+      const owner = testEnv.authenticatedContext('u1').firestore()
+      await assertFails(
+        updateDoc(doc(owner, `${STORE}/salesLeads/l1`), { storeId: 's1', createdBy: 'someone' })
+      )
+      await assertSucceeds(
+        updateDoc(doc(owner, `${STORE}/salesLeads/l1`), { storeId: 's1', status: 'won' })
       )
     })
   })

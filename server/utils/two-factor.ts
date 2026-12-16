@@ -19,10 +19,42 @@ export async function getTwoFactorSecret(uid: string): Promise<string | null> {
     if (typeof secret === 'string' && secret.length > 0) return secret
   }
 
-  // Legacy field on the user doc (pre-migration).
-  const userSnap = await adminDb.collection('users').doc(uid).get()
+  // Legacy field on the user doc (pre-migration). The owner can read that doc with a password
+  // alone, so move the secret to security/ (which clients can't read) the first time it's used.
+  const userRef = adminDb.collection('users').doc(uid)
+  const userSnap = await userRef.get()
   const legacy = userSnap.data()?.twoFactorSecret
-  return typeof legacy === 'string' && legacy.length > 0 ? legacy : null
+  if (typeof legacy !== 'string' || legacy.length === 0) return null
+  await moveLegacyTwoFactorSecret(uid, legacy, userSnap.data()?.twoFactorMethod)
+  return legacy
+}
+
+async function moveLegacyTwoFactorSecret(
+  uid: string,
+  secret: string,
+  method: unknown
+): Promise<void> {
+  const adminDb = getAdminFirestore()
+  const userRef = adminDb.collection('users').doc(uid)
+  const batch = adminDb.batch()
+  batch.set(
+    userRef.collection('security').doc(SECURITY_DOC_ID),
+    {
+      secret,
+      method: method === 'phone' ? 'phone' : 'totp',
+      updatedAt: FieldValue.serverTimestamp(),
+    },
+    { merge: true }
+  )
+  batch.update(userRef, { twoFactorSecret: FieldValue.delete() })
+  try {
+    await batch.commit()
+  } catch (err) {
+    // Not fatal for this sign-in: the code can still be checked; the next lookup retries.
+    console.error(
+      JSON.stringify({ tag: 'security', alert: 'legacy-2fa-move-failed', uid, error: String(err) })
+    )
+  }
 }
 
 export async function saveTwoFactorSecret(

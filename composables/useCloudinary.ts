@@ -1,10 +1,6 @@
 import { computed } from 'vue'
-import {
-  IMAGE_UPLOAD_MAX_BYTES,
-  IMAGE_UPLOAD_TYPE,
-  ensureImageUpload,
-  type PrepareImageOptions,
-} from '~/utils/image-upload'
+import { ensureImageUpload, type PrepareImageOptions } from '~/utils/image-upload'
+import { IMAGE_UPLOAD_MAX_BYTES, IMAGE_UPLOAD_TYPE } from '~/utils/image-upload-rules'
 
 type CloudinaryUploadJson = {
   secure_url?: string

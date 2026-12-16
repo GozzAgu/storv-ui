@@ -49,13 +49,42 @@ export function readDsChartPalette(
 const GREEN_SERIES = new Set(['#059669', '#34d399'])
 const AMBER_SERIES = new Set(['#b45309', '#fbbf24'])
 
-/** `#rrggbb` plus an alpha, for heatmap steps. Other colour formats are returned unchanged. */
-export function withAlpha(hex: string, alpha: number): string {
-  const match = /^#([0-9a-f]{6})$/i.exec(hex.trim())
-  if (!match) return hex
-  const value = parseInt(match[1]!, 16)
-  return `rgb(${(value >> 16) & 255} ${(value >> 8) & 255} ${value & 255} / ${alpha})`
+/** A CSS colour as [r, g, b], for `#rgb`, `#rrggbb` and `rgb()` in either syntax; else null. */
+function parseRgb(color: string): [number, number, number] | null {
+  const c = color.trim()
+  let m = /^#([0-9a-f]{3})$/i.exec(c)
+  if (m) return [...m[1]!].map((d) => parseInt(d + d, 16)) as [number, number, number]
+  m = /^#([0-9a-f]{6})$/i.exec(c)
+  if (m) {
+    const v = parseInt(m[1]!, 16)
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255]
+  }
+  const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(c)
+  return rgb ? [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])] : null
 }
+
+const toHex = (rgb: [number, number, number]) =>
+  `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`
+
+/** `color` as a solid `#rrggbb` ApexCharts can read, or `fallback` when it can't be parsed. */
+export function solidColor(color: string, fallback: string): string {
+  const rgb = parseRgb(color)
+  return rgb ? toHex(rgb) : fallback
+}
+
+/**
+ * A solid `#rrggbb` part way from `base` to `color` (0 = base, 1 = color), for heatmap steps.
+ * ApexCharts only reads `#rrggbb` and `rgb(r,g,b)`: `rgb(r g b / a)` crashes it.
+ */
+export function mixColor(color: string, base: string, amount: number): string {
+  const a = parseRgb(color) ?? parseRgb(HEATMAP_ACCENT)!
+  const b = parseRgb(base) ?? parseRgb(HEATMAP_BASE)!
+  const t = Math.min(1, Math.max(0, amount))
+  return toHex([0, 1, 2].map((i) => b[i]! + (a[i]! - b[i]!) * t) as [number, number, number])
+}
+
+const HEATMAP_ACCENT = '#3d63f2'
+const HEATMAP_BASE = '#e9edf5'
 
 function seriesColors(original: unknown, palette: DsChartPalette): string[] {
   const list = Array.isArray(original) ? original.map((c) => String(c).toLowerCase()) : []
@@ -106,8 +135,8 @@ export function mergeDsApexChartTheme<T extends Record<string, unknown>>(
             ...range,
             color:
               index === 0
-                ? palette.surface
-                : withAlpha(palette.accent, steps > 0 ? index / steps : 1),
+                ? solidColor(palette.surface, HEATMAP_BASE)
+                : mixColor(palette.accent, palette.surface, steps > 0 ? index / steps : 1),
           })),
         },
       },

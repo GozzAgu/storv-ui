@@ -13,13 +13,12 @@ import { getFirebaseClientAuth } from '~/utils/firebase-client-auth'
 import { withStorageEmulator } from '~/utils/firebase-emulators'
 import { useFirebase } from './useFirebase'
 import { UPLOAD_UNAVAILABLE_MESSAGE } from '~/utils/cloud-user-messages'
+import { ensureImageUpload, type PrepareImageOptions } from '~/utils/image-upload'
 import {
   IMAGE_CACHE_CONTROL,
   IMAGE_UPLOAD_MAX_BYTES,
   IMAGE_UPLOAD_TYPE,
-  ensureImageUpload,
-  type PrepareImageOptions,
-} from '~/utils/image-upload'
+} from '~/utils/image-upload-rules'
 
 /**
  * Human-readable message for Firebase Storage failures (storage/unknown is often config/network).

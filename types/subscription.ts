@@ -230,7 +230,8 @@ export const SUBSCRIPTION_ADD_ON_PRICES_NGN: Record<SubscriptionAddOnKind, numbe
   staff: 1000,
 }
 
-export function formatNaira(amount: number): string {
+/** Whole-naira price for plan and add-on labels (no kobo). Full amounts use utils/naira. */
+export function formatNairaWhole(amount: number): string {
   return `₦${amount.toLocaleString('en-NG')}`
 }
 
@@ -337,9 +338,9 @@ export function storeLimitReachedMessage(
   if (plan === 'storvv_medium') {
     return `Storvv Medium allows up to ${maxStores} stores. Upgrade to Enterprise for up to ${
       LIMITS_BY_PLAN.storvv_enterprise.maxStores
-    }, and add more for ${formatNaira(SUBSCRIPTION_ADD_ON_PRICES_NGN.store)}/month each.`
+    }, and add more for ${formatNairaWhole(SUBSCRIPTION_ADD_ON_PRICES_NGN.store)}/month each.`
   }
-  return `You're using all ${maxStores} stores on your plan. Add another store for ${formatNaira(
+  return `You're using all ${maxStores} stores on your plan. Add another store for ${formatNairaWhole(
     SUBSCRIPTION_ADD_ON_PRICES_NGN.store
   )}/month in Settings → Plan & billing.`
 }
@@ -354,11 +355,11 @@ export function staffLimitReachedMessage(
     return `Storvv Micro allows up to ${maxStaff} staff per store. Upgrade to Medium or Enterprise for more.`
   }
   if (plan === 'storvv_medium') {
-    return `Storvv Medium allows up to ${maxStaff} staff per store. On Enterprise you can add staff seats for ${formatNaira(
+    return `Storvv Medium allows up to ${maxStaff} staff per store. On Enterprise you can add staff seats for ${formatNairaWhole(
       SUBSCRIPTION_ADD_ON_PRICES_NGN.staff
     )}/month each.`
   }
-  return `This store is using all ${maxStaff} staff seats. Add a seat for ${formatNaira(
+  return `This store is using all ${maxStaff} staff seats. Add a seat for ${formatNairaWhole(
     SUBSCRIPTION_ADD_ON_PRICES_NGN.staff
   )}/month in Settings → Plan & billing.`
 }
@@ -405,8 +406,8 @@ export function getEligibleStoresForPlan<T extends { id: string; createdAt?: unk
  */
 export function getPlanFeatureSummary(
   addOnPrices: Record<SubscriptionAddOnKind, string> = {
-    store: formatNaira(SUBSCRIPTION_ADD_ON_PRICES_NGN.store),
-    staff: formatNaira(SUBSCRIPTION_ADD_ON_PRICES_NGN.staff),
+    store: formatNairaWhole(SUBSCRIPTION_ADD_ON_PRICES_NGN.store),
+    staff: formatNairaWhole(SUBSCRIPTION_ADD_ON_PRICES_NGN.staff),
   }
 ): Record<SubscriptionPlan, string[]> {
   return {

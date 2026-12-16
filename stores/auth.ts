@@ -126,6 +126,12 @@ export const useAuthStore = defineStore('auth', {
           )
           markSignOutPending()
           clearCachedUserProfile()
+          // Recently viewed products belong to this business: don't leave them on a shared till.
+          try {
+            localStorage.removeItem('recent-items')
+          } catch {
+            /* storage unavailable */
+          }
           const { clearNativeBiometricLogin } = await import(
             '~/composables/useNativeBiometricLogin'
           )

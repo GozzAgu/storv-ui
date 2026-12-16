@@ -76,10 +76,10 @@ export function summarizeSaleItems(items: Array<{ itemName?: string | null }> | 
   return { first: names[0] ?? '', more: Math.max(0, names.length - 1) }
 }
 
-export type PaymentKind = 'cash' | 'card' | 'transfer' | 'mobile' | 'ussd' | 'split' | 'other'
+export type SalePaymentKind = 'cash' | 'card' | 'transfer' | 'mobile' | 'ussd' | 'split' | 'other'
 
 /** Groups a free-text tender ("Card (POS)", "OPay", "Bank Transfer") by kind, for its icon. */
-export function paymentKind(method: string | null | undefined): PaymentKind {
+export function paymentKind(method: string | null | undefined): SalePaymentKind {
   const m = String(method ?? '').toLowerCase()
   if (!m.trim()) return 'other'
   if (/split|\+|,|multiple|mixed/.test(m)) return 'split'

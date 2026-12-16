@@ -317,7 +317,7 @@ import {
   BILLING_CYCLE_LABELS,
   SUBSCRIPTION_BILLING_CYCLES,
   type SubscriptionBillingCycle,
-} from '~/utils/subscription-billing'
+} from '~/types/subscription-billing'
 
 definePageMeta({ layout: 'marketing' })
 

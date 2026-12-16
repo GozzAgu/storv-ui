@@ -224,7 +224,9 @@ service cloud.firestore {
 
     // Over the plan's limits the extra stores, and the extra staff in a store, are view only.
     // The server saves `planTier` on each store doc and member doc: the lowest plan that keeps it
-    // fully usable (0 Micro, 1 Medium, 2 Enterprise). Missing means no limit yet. Compared with the
+    // fully usable (0 Micro, 1 Medium, 2 Enterprise). A missing `planTier` means no limit yet, but
+    // a missing store doc means no writes: branches are only created by the server, and deleting
+    // a frozen branch's doc must not unfreeze what's left under it. Compared with the
     // owner's plan here, so upgrades, downgrades and trial ends apply at once.
     // Mirrors utils/plan-access.ts#planTierForPosition and server/utils/plan-tiers.ts.
     function ownerPlanRank(userId) {
@@ -233,7 +235,7 @@ service cloud.firestore {
     }
 
     function storeWithinPlan(userId, storeId) {
-      return !exists(/databases/$(database)/documents/users/$(userId)/stores/$(storeId)) ||
+      return exists(/databases/$(database)/documents/users/$(userId)/stores/$(storeId)) &&
         get(/databases/$(database)/documents/users/$(userId)/stores/$(storeId)).data.get('planTier', 0)
           <= ownerPlanRank(userId);
     }
@@ -351,6 +353,25 @@ service cloud.firestore {
       return request.resource.data.get('inspectionHoldId', null) == resource.data.get('inspectionHoldId', null);
     }
 
+    // Stock fields only the server routes write: selling (dateOut, sold-price stamp), balance-due
+    // holds (pendingSale*), stock loans (sellerLoan*), inspection holds, supplier returns and
+    // transfers. Mirrors SERVER_SALE_AND_TRANSFER_FIELDS in stores/inventory.ts, which the app
+    // already strips from its own edits. Without this a products.edit member could mark a unit
+    // sold to hide a theft, or clear a hold so it sells twice, with no sale on record.
+    function serverStockFieldsUntouched() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+        'dateOut', 'dateIn', 'originalDateIn',
+        'pendingSaleReceiptId', 'pendingSaleAt',
+        'sellerLoanOutId', 'sellerLoanPartyName', 'sellerLoanPartyPhone', 'sellerLoanOutAt',
+        'sellerLoanPending',
+        'soldPrice', 'soldReceiptId', 'soldReceiptNumber', 'soldAt', 'listPriceAtSale',
+        'priceChangedBy', 'priceChangedByName',
+        'inspectionHoldId', 'returnedFromSupplier',
+        'transferId', 'receivedBy', 'receivedByName',
+        'swapIn', 'swapInReceiptId'
+      ]);
+    }
+
     function partnerLoanUntouched() {
       return (!onPartnerLoan(resource.data) && !onPartnerLoan(request.resource.data))
         || (onPartnerLoan(resource.data)
@@ -381,6 +402,53 @@ service cloud.firestore {
       return isStoreOwnerForPath(userId)
         || memberHasPermission(userId, storeId, 'payments', 'view')
         || memberHasPermission(userId, storeId, 'payments', 'confirm');
+    }
+
+    // Business expenses (profit and loss). Seeing them needs the owner-set "Financial figures"
+    // grant; recording, editing or removing one needs that grant's create, edit or delete too.
+    function canViewExpenses(userId, storeId) {
+      return isStoreOwnerForPath(userId)
+        || memberHasPermission(userId, storeId, 'financials', 'view');
+    }
+
+    function canChangeExpenses(userId, storeId, action) {
+      return isStoreOwnerForPath(userId)
+        || (memberHasPermission(userId, storeId, 'financials', 'view')
+            && memberHasPermission(userId, storeId, 'financials', action));
+    }
+
+    // Mirrors types/expenses.ts (categories, amount limit, note length).
+    function validExpense(data, storeId) {
+      return data.keys().hasOnly(['storeId', 'category', 'amount', 'spentOn', 'note',
+          'createdBy', 'createdByName', 'createdAt', 'updatedBy', 'updatedByName', 'updatedAt'])
+        && data.storeId == storeId
+        && data.category in ['rent', 'salaries', 'power_fuel', 'transport', 'internet_airtime',
+            'marketing', 'repairs', 'bank_charges', 'taxes_levies', 'supplies', 'other']
+        && data.amount is number && data.amount > 0 && data.amount <= 999999999999
+        && data.spentOn is string && data.spentOn.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.get('note', '') is string && data.get('note', '').size() <= 300
+        && data.get('createdByName', '') is string && data.get('createdByName', '').size() <= 120
+        && data.get('updatedByName', '') is string && data.get('updatedByName', '').size() <= 120;
+    }
+
+    // Mirrors types/expenses.ts: a cost that repeats every month from startMonth, until
+    // endMonth when it was stopped ('' while it keeps going). Months are YYYY-MM.
+    function validRecurringExpense(data, storeId) {
+      return data.keys().hasOnly(['storeId', 'category', 'amount', 'note', 'dayOfMonth',
+          'startMonth', 'endMonth', 'createdBy', 'createdByName', 'createdAt', 'updatedBy',
+          'updatedByName', 'updatedAt'])
+        && data.storeId == storeId
+        && data.category in ['rent', 'salaries', 'power_fuel', 'transport', 'internet_airtime',
+            'marketing', 'repairs', 'bank_charges', 'taxes_levies', 'supplies', 'other']
+        && data.amount is number && data.amount > 0 && data.amount <= 999999999999
+        && data.dayOfMonth is int && data.dayOfMonth >= 1 && data.dayOfMonth <= 31
+        && data.startMonth is string && data.startMonth.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+        && data.endMonth is string
+        && (data.endMonth == ''
+            || (data.endMonth.matches('^[0-9]{4}-(0[1-9]|1[0-2])$') && data.endMonth >= data.startMonth))
+        && data.get('note', '') is string && data.get('note', '').size() <= 300
+        && data.get('createdByName', '') is string && data.get('createdByName', '').size() <= 120
+        && data.get('updatedByName', '') is string && data.get('updatedByName', '').size() <= 120;
     }
 
     // Legacy name kept for a few rules; prefer the helpers above.
@@ -563,13 +631,8 @@ service cloud.firestore {
                            canAccessMultiStore(userId, request.resource.data.sourceStoreId, 'create'))
                        );
         
-        allow update, delete: if planAllowsTransfers(userId) && (
-                       isStoreOwnerForPath(userId) ||
-                       (resource.data.keys().hasAny(['sourceStoreId']) &&
-                         canAccessMultiStore(userId, resource.data.sourceStoreId, 'edit')) ||
-                       (resource.data.keys().hasAny(['destinationStoreId']) &&
-                         canAccessMultiStore(userId, resource.data.destinationStoreId, 'edit'))
-                     );
+        // Sync history is a record: nothing in the app edits or removes it afterwards.
+        allow update, delete: if false;
       }
       
       // Stores subcollection: users/{userId}/stores/{storeId}
@@ -728,7 +791,8 @@ service cloud.firestore {
           // Update: owner or products.edit grant on this branch. Selling, refunding, holding,
           // lending and transferring stock are server routes (server/api/sales, stock-loans,
           // transfers), so members can't mark items sold or move them without the matching record.
-          allow update: if planAllowsStoreWrite(userId, storeId) && partnerLoanUntouched() &&
+          allow update: if serverStockFieldsUntouched() &&
+                        planAllowsStoreWrite(userId, storeId) && partnerLoanUntouched() &&
                         inspectionHoldUntouched() &&
                         canManageProducts(userId, storeId, 'edit') &&
                         resourceMatchesStore(storeId) &&
@@ -757,11 +821,9 @@ service cloud.firestore {
                          resourceMatchesStore(storeId) &&
                          requestMatchesStore(storeId))));
 
-          allow delete: if planAllowsStoreWrite(userId, storeId) && ((ownsStore(userId, storeId) ||
-                          storeAdminHasGrant(userId, storeId, 'deleteSales')) &&
-                         resourceMatchesStore(storeId) &&
-                         !('paymentSummary' in resource.data) &&
-                         !('tradeLoanId' in resource.data));
+          // Deleting a sale goes through POST /api/receipts/delete (owner or the deleteSales
+          // grant), which puts the stock back and keeps a record. A direct delete would do neither.
+          allow delete: if false;
 
           // Edit history: written only by POST /api/sales/edit. Anyone who can see the sale can
           // see how it was changed; nobody can add, change or remove an entry from the app.
@@ -860,6 +922,58 @@ service cloud.firestore {
           allow update, delete: if false;
         }
 
+        // Business expenses for the profit and loss page. Who added or last changed each one is
+        // stamped from the signed-in user and can't be rewritten.
+        match /expenses/{expenseId} {
+          allow read: if canViewExpenses(userId, storeId) && resourceMatchesStore(storeId);
+
+          allow create: if planAllowsStoreWrite(userId, storeId) &&
+                           canChangeExpenses(userId, storeId, 'create') &&
+                           validExpense(request.resource.data, storeId) &&
+                           request.resource.data.createdBy == request.auth.uid &&
+                           request.resource.data.createdAt == request.time &&
+                           !request.resource.data.keys().hasAny(['updatedBy', 'updatedAt']);
+
+          allow update: if planAllowsStoreWrite(userId, storeId) &&
+                           canChangeExpenses(userId, storeId, 'edit') &&
+                           resource.data.storeId == storeId &&
+                           validExpense(request.resource.data, storeId) &&
+                           !request.resource.data.diff(resource.data).affectedKeys()
+                             .hasAny(['storeId', 'createdBy', 'createdByName', 'createdAt']) &&
+                           request.resource.data.updatedBy == request.auth.uid &&
+                           request.resource.data.updatedAt == request.time;
+
+          allow delete: if planAllowsStoreWrite(userId, storeId) &&
+                           canChangeExpenses(userId, storeId, 'delete') &&
+                           resource.data.storeId == storeId;
+        }
+
+        // Monthly repeating expenses (rent, salaries...). Each month they count as an expense
+        // on the profit and loss page; nothing is copied per month.
+        match /recurringExpenses/{recurringId} {
+          allow read: if canViewExpenses(userId, storeId) && resourceMatchesStore(storeId);
+
+          allow create: if planAllowsStoreWrite(userId, storeId) &&
+                           canChangeExpenses(userId, storeId, 'create') &&
+                           validRecurringExpense(request.resource.data, storeId) &&
+                           request.resource.data.createdBy == request.auth.uid &&
+                           request.resource.data.createdAt == request.time &&
+                           !request.resource.data.keys().hasAny(['updatedBy', 'updatedAt']);
+
+          allow update: if planAllowsStoreWrite(userId, storeId) &&
+                           canChangeExpenses(userId, storeId, 'edit') &&
+                           resource.data.storeId == storeId &&
+                           validRecurringExpense(request.resource.data, storeId) &&
+                           !request.resource.data.diff(resource.data).affectedKeys()
+                             .hasAny(['storeId', 'createdBy', 'createdByName', 'createdAt']) &&
+                           request.resource.data.updatedBy == request.auth.uid &&
+                           request.resource.data.updatedAt == request.time;
+
+          allow delete: if planAllowsStoreWrite(userId, storeId) &&
+                           canChangeExpenses(userId, storeId, 'delete') &&
+                           resource.data.storeId == storeId;
+        }
+
         // Customer buybacks: store buys items from customers into inventory.
         match /customerBuybacks/{buybackId} {
           allow read: if canAccessBuybacks(userId, storeId, 'view') &&
@@ -874,9 +988,9 @@ service cloud.firestore {
                            request.resource.data.purchasePrice is number &&
                            request.resource.data.purchasePrice > 0);
 
-          allow update: if planAllowsStoreWrite(userId, storeId) && (canAccessBuybacks(userId, storeId, 'edit') &&
-                           resourceMatchesStore(storeId) &&
-                           requestMatchesStore(storeId));
+          // A buyback is a record of money paid out: the app never edits one after the fact, so
+          // nobody can change the price, the item or who made it.
+          allow update: if false;
 
           allow delete: if false;
         }
@@ -906,7 +1020,9 @@ service cloud.firestore {
           allow update: if planAllowsStoreWrite(userId, storeId) && (planAtLeastMedium(userId) &&
                            canAccessLeads(userId, storeId, 'edit') &&
                            resourceMatchesStore(storeId) &&
-                           requestMatchesStore(storeId));
+                           requestMatchesStore(storeId) &&
+                           !request.resource.data.diff(resource.data).affectedKeys()
+                             .hasAny(['createdBy', 'createdAt']));
 
           allow delete: if planAllowsStoreWrite(userId, storeId) && (planAtLeastMedium(userId) &&
                            canAccessLeads(userId, storeId, 'delete') &&
@@ -953,10 +1069,20 @@ service cloud.firestore {
           allow read: if canAccessStoreData(userId, storeId);
           
           // Payments V2, trade and sale notifications are server-written; a client must not forge them.
+          // Clients may only write the few kinds the app itself raises (leads, stock and setup
+          // changes), always in their own name. Everything about money, sales, tills, settings and
+          // trade comes from the server, so a cashier can't fake a "sale completed" or "till
+          // counted" with made-up figures. Mirrors the createNotification callers in stores/.
           allow create: if planAllowsStoreWrite(userId, storeId) && (canCreateReceipt(userId, storeId)
-            && !(request.resource.data.get('source', '') in ['payments_v2', 'trade', 'server'])
-            && !request.resource.data.get('type', '').matches('^(payment_|payout_|till_count_|trade_|swap_in_|offline_sale_|transfer_|stock_loan_).*')
-            && !(request.resource.data.get('type', '') in ['receipt_created', 'receipt_edited'])
+            && request.resource.data.get('type', '') in [
+                 'lead_created', 'lead_converted',
+                 'item_created', 'item_updated', 'item_deleted',
+                 'item_discount_applied', 'item_discount_removed',
+                 'folder_created', 'folder_updated', 'folder_deleted',
+                 'department_created', 'department_updated', 'department_deleted',
+                 'import_completed', 'export_completed']
+            && request.resource.data.get('actorId', '') == request.auth.uid
+            && !('source' in request.resource.data)
             && !('recipientUids' in request.resource.data));
           // Staff only mark notifications read; changing the text (e.g. a "payment received" amount)
           // could mislead the owner.
@@ -1019,6 +1145,17 @@ service cloud.firestore {
     function requestStorefrontStoreId() {
       return request.resource.data.storeId;
     }
+    // A public storefront name is claimed only by the branch whose own (private) storefront
+    // settings chose it, so one branch holds one name and nobody can squat a brand or a reserved
+    // word. Mirrors utils/storefront-slug.ts#isValidStorefrontSlug.
+    function storefrontSlugClaimable(slug, ownerUid, storeId) {
+      let settings = /databases/$(database)/documents/users/$(ownerUid)/stores/$(storeId)/storefrontConfig/settings;
+      return slug.size() >= 2 && slug.size() <= 48 &&
+             slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$') &&
+             !(slug in ['www', 'app', 'api', 'admin', 'store', 'stores', 'demo', 'pricing',
+                        'signin', 'signup', 'dashboard', 'help', 'support', 'storvv']) &&
+             exists(settings) && get(settings).data.get('slug', '') == slug;
+    }
     function canWriteStorefrontProjection(ownerUid, storeId) {
       return isAuthenticated() &&
              ownerUid is string &&
@@ -1027,12 +1164,13 @@ service cloud.firestore {
     }
 
     match /storefronts/{slug} {
-      // Public catalogue: published profiles are world-readable.
-      // Owners/managers can always read their own docs (incl. unpublished).
+      // Owners and product managers read their own docs (published or not).
       // Note: getDoc on a *missing* doc still fails if rules touch resource.data -
       // callers must soft-catch permission-denied for existence checks.
-      allow read: if resource.data.isPublished == true
-                  || (isAuthenticated()
+      // Public pages read through /api/storefront/* (Admin SDK), which hands out only the public
+      // fields. Direct reads are for the shop's own team, so the owner and store ids in these
+      // docs aren't handed to anyone who asks.
+      allow read: if (isAuthenticated()
                       && resource.data.ownerUid is string
                       && resource.data.storeId is string
                       && (resource.data.ownerUid == request.auth.uid
@@ -1040,7 +1178,8 @@ service cloud.firestore {
       allow create: if canWriteStorefrontProjection(requestStorefrontOwnerUid(), requestStorefrontStoreId())
                     && request.resource.data.slug == slug
                     && request.resource.data.ownerUid is string
-                    && request.resource.data.storeId is string;
+                    && request.resource.data.storeId is string
+                    && storefrontSlugClaimable(slug, requestStorefrontOwnerUid(), requestStorefrontStoreId());
       allow update: if canWriteStorefrontProjection(resource.data.ownerUid, resource.data.storeId)
                     && request.resource.data.ownerUid == resource.data.ownerUid
                     && request.resource.data.storeId == resource.data.storeId
@@ -1062,10 +1201,7 @@ service cloud.firestore {
     }
 
     match /storefrontListings/{slug}/items/{itemId} {
-      allow read: if (resource.data.isListed == true
-                      && exists(/databases/$(database)/documents/storefronts/$(slug))
-                      && get(/databases/$(database)/documents/storefronts/$(slug)).data.isPublished == true)
-                  || (isAuthenticated()
+      allow read: if (isAuthenticated()
                       && resource.data.ownerUid is string
                       && resource.data.storeId is string
                       && canWriteStorefrontProjection(resource.data.ownerUid, resource.data.storeId));
