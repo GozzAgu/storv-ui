@@ -4,8 +4,8 @@
     :back="props.variant === 'page' ? props.back : undefined"
     placement="right"
     :open="props.modelValue"
-    :title="isEdit ? 'Edit staff' : 'Add staff'"
-    size="md"
+    :title="dialogTitle"
+    :size="section === 'permissions' ? 'lg' : 'md'"
     @update:open="(value: boolean) => emit('update:modelValue', value)"
   >
     <div
@@ -70,6 +70,7 @@
       </SFormSection>
 
       <SStep
+        v-if="section !== 'permissions'"
         :number="1"
         title="Who are they?"
         :hint="
@@ -136,6 +137,7 @@
       </SStep>
 
       <SStep
+        v-if="section !== 'permissions'"
         :number="isEdit ? 2 : 3"
         title="Add their job details"
         hint="Hire date starts as today. Salary is only for your records."
@@ -164,8 +166,8 @@
       </SStep>
 
       <SStep
-        v-if="showAccessStep"
-        :number="isEdit ? 3 : 4"
+        v-if="showAccessStep && section !== 'details'"
+        :number="section === 'permissions' ? 1 : isEdit ? 3 : 4"
         title="Choose what they can do"
         :hint="
           isEdit
@@ -180,6 +182,7 @@
           v-model="formData.permissions"
           :locked-modules="lockedPermissionModules"
           :locked-badge="isStoreOwner ? 'Turn on Transfer stock' : 'Owner only'"
+          :show-title="section !== 'permissions'"
         />
         <StaffPaymentPermissions
           v-if="props.staff?.authUid"
@@ -197,6 +200,10 @@
           Your plan's staff limit is reached, so you can't add anyone else yet.
         </template>
         <template v-else-if="!whoStepDone">{{ whoStepNextAction }}</template>
+        <template v-else-if="section === 'permissions'">
+          Saving updates what <strong>{{ staffFullName }}</strong> can do. You may be asked for your
+          authenticator code.
+        </template>
         <template v-else-if="isEdit">
           Saving updates <strong>{{ staffFullName }}</strong
           >'s details.
@@ -296,6 +303,11 @@ interface Props {
   modelValue: boolean
   departmentId: string
   staff?: Staff | null
+  /**
+   * Which part of an existing staff member to edit: their details (name, contact, job) or their
+   * permissions. Adding someone always shows the whole form.
+   */
+  section?: 'all' | 'details' | 'permissions'
 }
 
 const props = defineProps<Props>()
@@ -412,8 +424,20 @@ const createdStaffMeta = ref<{
 } | null>(null)
 
 const isEdit = computed(() => !!props.staff)
+const section = computed(() => (isEdit.value ? props.section ?? 'all' : 'all'))
+
+const dialogTitle = computed(() => {
+  if (!isEdit.value) return 'Add staff'
+  if (section.value === 'permissions') {
+    return staffFullName.value ? `Permissions · ${staffFullName.value}` : 'Permissions'
+  }
+  if (section.value === 'details') return 'Edit staff details'
+  return 'Edit staff'
+})
 
 const staffFooterPrimaryLabel = computed(() => {
+  if (section.value === 'permissions') return 'Save permissions'
+  if (section.value === 'details') return 'Save details'
   if (isEdit.value) return 'Update staff'
   return emailCredentialsToStaff.value ? 'Add staff and email invite' : 'Add staff'
 })
@@ -474,6 +498,8 @@ const isFormValid = computed(() => {
     formData.value.position &&
     formData.value.hireDate
   )
+  // Permissions alone never need the details form (older records may lack a position)
+  if (section.value === 'permissions') return true
   if (isEdit.value) return base
   return base && !!generatedPassword.value
 })
@@ -661,27 +687,39 @@ const handleSubmit = async () => {
       // Changing what someone may do is confirmed with the authenticator, like deactivating.
       const permissionsChanged =
         canEditStaffPermissions.value &&
+        section.value !== 'details' &&
         stablePermissionsKey(formData.value.permissions) !==
           stablePermissionsKey(props.staff.permissions)
       const totpCode = permissionsChanged
         ? await resolveTotpForSensitiveAction(promptTotp)
         : undefined
-      await staffStore.updateStaff(
-        props.staff.id,
-        {
-          firstName: formData.value.firstName,
-          lastName: formData.value.lastName,
-          phone: formData.value.phone.trim(),
-          position: formData.value.position,
-          ...(canEditStaffPermissions.value ? { permissions: formData.value.permissions } : {}),
-          hireDate: formData.value.hireDate,
-          salary: formData.value.salary,
-          ...(formData.value.status !== props.staff.status
-            ? { status: formData.value.status }
-            : {}),
-        },
-        totpCode
-      )
+      if (section.value === 'permissions') {
+        if (permissionsChanged) {
+          await staffStore.updateStaff(
+            props.staff.id,
+            { permissions: formData.value.permissions },
+            totpCode
+          )
+        }
+      } else
+        await staffStore.updateStaff(
+          props.staff.id,
+          {
+            firstName: formData.value.firstName,
+            lastName: formData.value.lastName,
+            phone: formData.value.phone.trim(),
+            position: formData.value.position,
+            ...(canEditStaffPermissions.value && section.value !== 'details'
+              ? { permissions: formData.value.permissions }
+              : {}),
+            hireDate: formData.value.hireDate,
+            salary: formData.value.salary,
+            ...(formData.value.status !== props.staff.status
+              ? { status: formData.value.status }
+              : {}),
+          },
+          totpCode
+        )
     } else {
       const totpCode = await resolveTotpForSensitiveAction(promptTotp)
       const result = await staffStore.createStaff(

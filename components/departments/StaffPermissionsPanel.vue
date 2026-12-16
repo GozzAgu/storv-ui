@@ -1,19 +1,38 @@
 <template>
-  <SFormSection title="Permissions" :show-title="true">
-    <p class="s-field__hint">Choose how much of each area this person can use.</p>
+  <SFormSection title="What they can do" :show-title="showTitle">
+    <p class="s-field__hint">
+      Pick a level for each area of Storvv. Under each one you'll see exactly what this person can
+      <strong>(✓)</strong> and can't <strong>(✗)</strong> do, so nothing is a guess.
+    </p>
+
+    <dl class="s-perm-legend">
+      <div v-for="item in LEGEND" :key="item.term" class="s-perm-legend__item">
+        <dt>{{ item.term }}</dt>
+        <dd>{{ item.meaning }}</dd>
+      </div>
+    </dl>
 
     <ul class="s-perm">
       <li v-for="module in modules" :key="module.key" class="s-perm__module">
         <div class="s-perm__row">
-          <div class="s-perm__text">
-            <span :id="`${baseId}-${module.key}`" class="s-perm__title">
-              {{ module.title }}
-              <SBadge v-if="lockedModules.includes(module.key)" size="sm">{{ lockedBadge }}</SBadge>
+          <div class="s-perm__head">
+            <span class="s-perm__icon" aria-hidden="true">
+              <component :is="module.icon" :size="18" :stroke-width="1.75" />
             </span>
-            <p class="s-perm__hint">{{ levelHint(module) }}</p>
+            <div class="s-perm__text">
+              <span :id="`${baseId}-${module.key}`" class="s-perm__title">
+                {{ module.title }}
+                <SBadge v-if="lockedModules.includes(module.key)" size="sm">{{
+                  lockedBadge
+                }}</SBadge>
+              </span>
+              <p class="s-perm__hint">{{ module.about }}</p>
+            </div>
           </div>
 
-          <SBadge v-if="module.key === 'sellerLoans'" size="sm" tone="success">Always on</SBadge>
+          <SBadge v-if="module.key === 'sellerLoans'" size="sm" tone="success">
+            Always on for everyone
+          </SBadge>
           <div
             v-else
             class="s-tabs s-perm__levels"
@@ -38,58 +57,39 @@
           </div>
         </div>
 
-        <div
-          v-if="showChips(module.key)"
-          class="s-perm__actions"
-          role="group"
-          :aria-label="`${module.title} actions`"
-        >
-          <template v-if="module.key !== 'sellerLoans' && levelOf(module.key) === 'custom'">
-            <SCheckbox
-              v-for="action in crudActionsFor(module.key)"
-              :key="action.key"
-              :label="action.label"
-              :model-value="modelValue[module.key][action.key]"
-              :disabled="isLocked(module.key)"
-              @update:model-value="(on) => updateModule(module.key, { [action.key]: on })"
-            />
-          </template>
-          <SCheckbox
-            v-if="module.key === 'sellerLoans'"
-            label="Can delete stock loans"
-            :model-value="modelValue.sellerLoans.delete"
-            :disabled="isLocked('sellerLoans')"
-            @update:model-value="(on) => updateModule('sellerLoans', { delete: on })"
-          />
-          <template v-if="module.key === 'receipts'">
-            <SCheckbox
-              label="Refund and cancel orders"
-              :model-value="modelValue.receipts.refund"
-              :disabled="isLocked('receipts')"
-              @update:model-value="(on) => updateModule('receipts', { refund: on })"
-            />
-            <SCheckbox
-              label="Correct receipt details"
-              title="Correct customer details and notes on a sale. Every edit is recorded."
-              :model-value="modelValue.receipts.edit"
-              :disabled="isLocked('receipts')"
-              @update:model-value="(on) => updateModule('receipts', { edit: on })"
-            />
-            <SCheckbox
-              label="Correct prices on sales"
-              title="Fix a price typed wrongly on a sale. They give a reason, a manager PIN is needed for cuts above 10%, and you’re told about every lowered price."
-              :model-value="modelValue.receipts.correctPrice"
-              :disabled="isLocked('receipts')"
-              @update:model-value="(on) => updateModule('receipts', { correctPrice: on })"
-            />
-            <SCheckbox
-              label="Withdraw sales marked sold by mistake"
-              title="Take a sale back off the records and put its items back in stock, within 24 hours. Undo sold on stock loans too."
-              :model-value="modelValue.receipts.withdraw"
-              :disabled="isLocked('receipts')"
-              @update:model-value="(on) => updateModule('receipts', { withdraw: on })"
-            />
-          </template>
+        <div class="s-perm__actions" role="group" :aria-label="`${module.title}: what they can do`">
+          <p class="s-perm__level-note">{{ levelNote(module.key) }}</p>
+          <ul class="s-perm__list">
+            <li v-for="action in module.actions" :key="action.key" class="s-perm__list-item">
+              <SCheckbox
+                v-if="isActionEditable(module.key, action.key)"
+                :label="action.label"
+                :description="action.detail"
+                :model-value="isAllowed(module.key, action.key)"
+                :disabled="isLocked(module.key)"
+                @update:model-value="(on) => updateModule(module.key, { [action.key]: on })"
+              />
+              <div
+                v-else
+                class="s-perm__fact"
+                :class="
+                  isAllowed(module.key, action.key) ? 's-perm__fact--yes' : 's-perm__fact--no'
+                "
+              >
+                <span class="s-perm__mark" aria-hidden="true">
+                  <Check v-if="isAllowed(module.key, action.key)" :size="14" :stroke-width="2.5" />
+                  <X v-else :size="14" :stroke-width="2.5" />
+                </span>
+                <span class="s-perm__fact-text">
+                  <span class="ds-sr-only">{{
+                    isAllowed(module.key, action.key) ? 'Can: ' : 'Cannot: '
+                  }}</span>
+                  <span class="s-perm__fact-label">{{ action.label }}</span>
+                  <span v-if="action.detail" class="s-perm__fact-detail">{{ action.detail }}</span>
+                </span>
+              </div>
+            </li>
+          </ul>
         </div>
       </li>
     </ul>
@@ -97,7 +97,18 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, useId } from 'vue'
+import { reactive, useId, type Component } from 'vue'
+import {
+  ArrowLeftRight,
+  Check,
+  HandCoins,
+  Handshake,
+  Package,
+  ReceiptText,
+  UserPlus,
+  Wallet,
+  X,
+} from '~/icons'
 import SBadge from '~/components/s/SBadge.vue'
 import SCheckbox from '~/components/s/SCheckbox.vue'
 import SFormSection from '~/components/s/SFormSection.vue'
@@ -114,12 +125,15 @@ interface Props {
   /** Shown but not editable by this viewer (e.g. Financial figures for a branch admin). */
   lockedModules?: PermissionModule[]
   lockedBadge?: string
+  /** Show the section heading (off when the page title already says "Permissions") */
+  showTitle?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   disabled: false,
   lockedModules: () => [],
   lockedBadge: 'Owner only',
+  showTitle: true,
 })
 
 function isLocked(key: PermissionModule): boolean {
@@ -130,85 +144,170 @@ const emit = defineEmits<{ 'update:modelValue': [StaffPermissions] }>()
 type Level = 'none' | 'view' | 'manage' | 'custom'
 
 const LEVELS: Array<{ value: Level; label: string }> = [
-  { value: 'none', label: 'None' },
-  { value: 'view', label: 'View' },
-  { value: 'manage', label: 'Manage' },
-  { value: 'custom', label: 'Custom' },
+  { value: 'none', label: 'No access' },
+  { value: 'view', label: 'View only' },
+  { value: 'manage', label: 'Full access' },
+  { value: 'custom', label: 'Choose' },
 ]
 
 /** Financial figures: hidden, visible, or visible and able to record business expenses. */
 const VISIBILITY_LEVELS: Array<{ value: Level; label: string }> = [
   { value: 'none', label: 'Hidden' },
-  { value: 'view', label: 'Visible' },
-  { value: 'manage', label: 'Manage' },
+  { value: 'view', label: 'Can see' },
+  { value: 'manage', label: 'See + expenses' },
 ]
 
 function levelsFor(key: PermissionModule) {
   return key === 'financials' ? VISIBILITY_LEVELS : LEVELS
 }
 
-const CRUD_ACTIONS: Array<{ key: 'create' | 'edit' | 'delete'; label: string }> = [
-  { key: 'create', label: 'Create' },
-  { key: 'edit', label: 'Edit' },
-  { key: 'delete', label: 'Delete' },
-]
+type ActionKey = 'view' | 'create' | 'edit' | 'delete' | 'refund' | 'correctPrice' | 'withdraw'
 
-/** Receipts edit has its own always-visible chip, so Custom only offers create and delete. */
-function crudActionsFor(key: PermissionModule) {
-  return key === 'receipts' ? CRUD_ACTIONS.filter((a) => a.key !== 'edit') : CRUD_ACTIONS
+interface PermissionAreaAction {
+  key: ActionKey
+  /** What the person can do, in plain words */
+  label: string
+  /** The fine print: limits, records kept, who is told */
+  detail?: string
 }
+
+interface PermissionArea {
+  key: PermissionModule
+  title: string
+  icon: Component
+  /** What this part of Storvv is */
+  about: string
+  actions: PermissionAreaAction[]
+}
+
+/** Shown once above the areas, so every level name means one thing everywhere. */
+const LEGEND = [
+  { term: 'No access', meaning: 'The area is hidden from them.' },
+  { term: 'View only', meaning: 'They can look, but not change anything.' },
+  { term: 'Full access', meaning: 'They can look, add, change and delete.' },
+  { term: 'Choose', meaning: 'You tick exactly which actions they get.' },
+]
 
 const baseId = useId()
 
-const modules: Array<{
-  key: PermissionModule
-  title: string
-  viewHint: string
-  manageHint: string
-}> = [
+const modules: PermissionArea[] = [
   {
     key: 'products',
     title: 'Inventory',
-    viewHint: 'Categories, items, quantities, and prices.',
-    manageHint: 'Add, edit, and delete inventory.',
+    icon: Package,
+    about: 'Your categories and products: what you stock, how many, and the prices.',
+    actions: [
+      { key: 'view', label: 'See categories, products, stock counts and prices' },
+      { key: 'create', label: 'Add new products and categories' },
+      {
+        key: 'edit',
+        label: 'Change product details, prices and stock counts',
+        detail: 'Every change is kept in the item’s history.',
+      },
+      { key: 'delete', label: 'Delete products and categories' },
+    ],
   },
   {
     key: 'receipts',
-    title: 'Receipts',
-    viewHint: 'Orders and transactions.',
-    manageHint: 'Create, edit, and delete receipts. Edits are recorded on the receipt.',
+    title: 'Sales',
+    icon: ReceiptText,
+    about: 'Selling, receipts and orders: everything that happens at the till.',
+    actions: [
+      { key: 'view', label: 'See sales and receipts' },
+      { key: 'create', label: 'Record new sales and issue receipts' },
+      { key: 'delete', label: 'Delete sales' },
+      {
+        key: 'edit',
+        label: 'Correct receipt details',
+        detail: 'Fix customer details and notes on a sale. Every edit is recorded.',
+      },
+      {
+        key: 'refund',
+        label: 'Refund and cancel orders',
+      },
+      {
+        key: 'correctPrice',
+        label: 'Correct prices on sales',
+        detail:
+          'Fix a price typed wrongly. They must give a reason, cuts above 10% need a manager PIN, and you’re told about every lowered price.',
+      },
+      {
+        key: 'withdraw',
+        label: 'Withdraw sales marked sold by mistake',
+        detail:
+          'Within 24 hours, take a sale off the records and put its items back in stock. Also undoes "sold" on stock loans.',
+      },
+    ],
   },
   {
     key: 'leads',
     title: 'Sales leads',
-    viewHint: 'Enquiry pipeline before a sale.',
-    manageHint: 'Add, edit, and delete sales leads.',
+    icon: UserPlus,
+    about: 'People who have asked about a product but haven’t bought yet.',
+    actions: [
+      { key: 'view', label: 'See sales leads' },
+      { key: 'create', label: 'Add new leads' },
+      { key: 'edit', label: 'Update leads and move them along' },
+      { key: 'delete', label: 'Delete leads' },
+    ],
   },
   {
     key: 'buybacks',
-    title: 'Trade-ins',
-    viewHint: 'Items bought from customers, and trade-in history.',
-    manageHint: 'Record and update trade-ins.',
+    title: 'Customer trade-ins',
+    icon: HandCoins,
+    about: 'Items you buy back from customers, and your trade-in history.',
+    actions: [
+      { key: 'view', label: 'See trade-ins' },
+      { key: 'create', label: 'Record new trade-ins' },
+      { key: 'edit', label: 'Update trade-ins' },
+      { key: 'delete', label: 'Delete trade-ins' },
+    ],
   },
   {
     key: 'sellerLoans',
-    title: 'Stock loans',
-    viewHint: 'Everyone can view, create and update stock loans.',
-    manageHint: 'Everyone can view, create and update stock loans.',
+    title: 'Stock lent out',
+    icon: Handshake,
+    about: 'Stock you hand to other sellers to sell for you. Everyone on your team can use it.',
+    actions: [
+      { key: 'view', label: 'See stock that is lent out' },
+      { key: 'create', label: 'Lend stock out' },
+      { key: 'edit', label: 'Update loans and mark items sold or returned' },
+      { key: 'delete', label: 'Delete stock loans' },
+    ],
   },
   {
     key: 'multiStoreSync',
-    title: 'Transfers',
-    viewHint: 'Branch transfers and consolidated reports.',
-    manageHint: 'Request, approve, and complete transfers.',
+    title: 'Branch transfers',
+    icon: ArrowLeftRight,
+    about: 'Moving stock between your branches, and reports across all of them.',
+    actions: [
+      { key: 'view', label: 'See transfers and reports across branches' },
+      { key: 'create', label: 'Request a transfer' },
+      { key: 'edit', label: 'Approve, send and receive transfers' },
+    ],
   },
   {
     key: 'financials',
-    title: 'Financial figures',
-    viewHint: 'Revenue, sales totals, stock value, cost, profit, Reports, and Profit & loss.',
-    manageHint: 'Everything in Visible, and they can record, edit, and delete business expenses.',
+    title: 'Money figures',
+    icon: Wallet,
+    about: 'Revenue, sales totals, stock value, cost and profit, plus Reports and Profit & loss.',
+    actions: [
+      {
+        key: 'view',
+        label: 'See money figures',
+        detail: 'Revenue, totals, stock value, cost and profit, Reports, and Profit & loss.',
+      },
+      { key: 'create', label: 'Record business expenses' },
+      { key: 'edit', label: 'Edit business expenses' },
+      { key: 'delete', label: 'Delete business expenses' },
+    ],
   },
 ]
+
+/** Actions that Choose (custom) turns into tick boxes */
+const CRUD_KEYS: ActionKey[] = ['create', 'edit', 'delete']
+/** Sales extras that are always ticked one by one once they can see sales */
+const RECEIPT_EXTRA_KEYS: ActionKey[] = ['edit', 'refund', 'correctPrice', 'withdraw']
 
 /** Modules where the user picked Custom but hasn't granted a mix of actions yet. */
 const customOpen = reactive<Partial<Record<PermissionModule, boolean>>>({})
@@ -222,23 +321,35 @@ function levelOf(key: PermissionModule): Level {
   return 'custom'
 }
 
-function showChips(key: PermissionModule): boolean {
-  if (key === 'sellerLoans') return true
-  if (key === 'receipts') return props.modelValue.receipts.view
-  return levelOf(key) === 'custom'
+function isAllowed(key: PermissionModule, action: ActionKey): boolean {
+  // Stock lent out: everyone can view, lend and update; only delete is a choice
+  if (key === 'sellerLoans' && action !== 'delete') return true
+  return Boolean((props.modelValue[key] as unknown as Record<string, boolean>)[action])
 }
 
-function levelHint(module: (typeof modules)[number]): string {
-  if (module.key === 'sellerLoans') return module.viewHint
-  const level = levelOf(module.key)
-  if (level === 'none') {
-    return module.key === 'financials'
-      ? 'Money totals, cost, and profit are hidden. Reports and Profit & loss are hidden.'
-      : 'No access.'
+function isActionEditable(key: PermissionModule, action: ActionKey): boolean {
+  if (key === 'sellerLoans') return action === 'delete'
+  if (key === 'receipts' && RECEIPT_EXTRA_KEYS.includes(action)) {
+    return props.modelValue.receipts.view
   }
-  if (level === 'view') return module.viewHint
-  if (level === 'manage') return module.manageHint
-  return 'Pick the actions this person can take.'
+  return levelOf(key) === 'custom' && CRUD_KEYS.includes(action)
+}
+
+/** One plain sentence on what the chosen level means for this area */
+function levelNote(key: PermissionModule): string {
+  if (key === 'sellerLoans') {
+    return 'Everyone can see, lend and update stock loans. Tick below if they may also delete them.'
+  }
+  const level = levelOf(key)
+  if (key === 'financials') {
+    if (level === 'none') return 'Money totals, cost and profit are hidden from them everywhere.'
+    if (level === 'view') return 'They can see the money figures, but not record expenses.'
+    return 'They can see the money figures and keep track of business expenses.'
+  }
+  if (level === 'none') return 'This area is hidden from them.'
+  if (level === 'view') return 'They can look, but can’t change anything here.'
+  if (level === 'manage') return 'They can do everything here.'
+  return 'Tick exactly what they can do here.'
 }
 
 function updateModule(

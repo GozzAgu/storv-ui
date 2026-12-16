@@ -1602,3 +1602,116 @@ html.dark {
 .s-dialog__close.s-icon-btn {
   border-radius: var(--s-btn-radius-sm);
 }
+
+/* ── Staff permissions: plain-language detail ─────────────────────────────
+   Each area: icon, name and what the area is, then the level picker, then a list of everything the
+   person can (✓) and can't (✗) do at that level. Choose turns the list into tick boxes. */
+.s-perm-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s-space-1);
+  margin: var(--s-space-1-5) 0 0;
+}
+
+.s-perm-legend__item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--s-fill);
+}
+
+.s-perm-legend__item dt {
+  color: var(--s-text);
+  font: var(--s-text-small);
+  font-weight: 600;
+}
+
+.s-perm-legend__item dd {
+  margin: 2px 0 0;
+  color: var(--s-text-2);
+  font: var(--s-text-caption);
+}
+
+.s-perm__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.s-perm__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--s-raised);
+  color: var(--s-accent);
+}
+
+.s-perm__level-note {
+  margin: 0;
+  color: var(--s-text);
+  font: var(--s-text-small);
+  font-weight: 500;
+}
+
+.s-perm__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s-perm__list .s-check {
+  padding: 0;
+  min-height: 0;
+}
+
+.s-perm__fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.s-perm__mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: var(--s-radius-full);
+}
+
+.s-perm__fact--yes .s-perm__mark {
+  background: color-mix(in srgb, var(--s-success, #16a34a) 16%, transparent);
+  color: var(--s-success, #16a34a);
+}
+
+.s-perm__fact--no .s-perm__mark {
+  background: var(--s-fill-2);
+  color: var(--s-text-muted);
+}
+
+.s-perm__fact-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.s-perm__fact-label {
+  color: var(--s-text);
+  font: var(--s-text-small);
+}
+
+.s-perm__fact--no .s-perm__fact-label {
+  color: var(--s-text-muted);
+}
+
+.s-perm__fact-detail {
+  color: var(--s-text-2);
+  font: var(--s-text-caption);
+}
