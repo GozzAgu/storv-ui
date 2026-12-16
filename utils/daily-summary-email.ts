@@ -61,6 +61,7 @@ export interface DailySummaryTotals {
   sold: number
   collected: number
   owed: number
+  vat: number
   refunds: number
   previousSold: number
 }
@@ -72,10 +73,11 @@ export function dailySummaryTotals(branches: DailySummaryBranch[]): DailySummary
       sold: t.sold + s.sold,
       collected: t.collected + s.collected,
       owed: t.owed + s.owed,
+      vat: t.vat + (s.vat || 0),
       refunds: t.refunds + s.refunds.amount,
       previousSold: t.previousSold + s.comparison.previousSold,
     }),
-    { count: 0, sold: 0, collected: 0, owed: 0, refunds: 0, previousSold: 0 }
+    { count: 0, sold: 0, collected: 0, owed: 0, vat: 0, refunds: 0, previousSold: 0 }
   )
 }
 
@@ -101,6 +103,7 @@ function branchLines(branch: DailySummaryBranch, money: (n: number) => string): 
   const lines: string[] = [`${plural(s.count, 'sale')} · ${money(s.sold)} sold`]
   if (s.collected !== s.sold) lines.push(`Collected ${money(s.collected)}`)
   if (s.owed > 0) lines.push(`Still owed by customers: ${money(s.owed)}`)
+  if (s.vat > 0) lines.push(`VAT collected: ${money(s.vat)}`)
   if (s.refunds.count > 0) {
     lines.push(`${plural(s.refunds.count, 'refund')}: ${money(s.refunds.amount)}`)
   }

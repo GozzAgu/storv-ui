@@ -90,6 +90,27 @@ describe('receipt PDF', () => {
     expect(out).toContain('NGN 5,000,000.00')
   })
 
+  it('prints a VAT line when the sale was taxed', () => {
+    const out = renderReceiptPdf(
+      new jsPDF('p', 'mm', 'a4'),
+      {
+        ...data,
+        totals: {
+          subtotal: 10_750,
+          vat: { rate: 7.5, amount: 750, mode: 'inclusive' },
+          total: 10_750,
+          totalLabel: 'Total',
+        },
+      },
+      null
+    ).output()
+    // jsPDF escapes "(" and ")" in the text stream, so match the paren-free parts.
+    expect(out).toContain('VAT ')
+    expect(out).toContain('7.5%')
+    expect(out).toContain('incl.')
+    expect(out).toContain('NGN 750.00')
+  })
+
   it('runs onto a second page with the table header repeated', () => {
     const many = {
       ...data,

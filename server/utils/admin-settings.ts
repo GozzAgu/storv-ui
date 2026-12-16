@@ -36,6 +36,15 @@ function wholeNumber(value: unknown, field: string, min: number, max: number): n
   return n
 }
 
+function rate(value: unknown, field: string, min: number, max: number): number {
+  const n = typeof value === 'string' && value.trim() ? Number(value) : value
+  if (typeof n !== 'number' || !Number.isFinite(n) || n < min || n > max) {
+    bad(`${field} must be a number from ${min} to ${max}`)
+  }
+  // Keep at most two decimals (e.g. 7.5), so a stored rate is always a clean percentage.
+  return Math.round(n * 100) / 100
+}
+
 function flag(value: unknown, field: string): boolean {
   if (typeof value !== 'boolean') bad(`${field} must be true or false`)
   return value
@@ -97,8 +106,23 @@ export function sharedSettingsUpdate(
         'storeDetails.settings.payment': { paymentMethods: normalizePaymentTenderList(methods) },
       }
     }
+    case 'tax': {
+      const vatEnabled = flag(values.vatEnabled, 'vatEnabled')
+      const vatMode = values.vatMode === 'exclusive' ? 'exclusive' : 'inclusive'
+      const vatRate = rate(values.vatRate, 'vatRate', 0, 100)
+      if (vatEnabled && !(vatRate > 0)) bad('vatRate must be greater than 0 when VAT is on')
+      return {
+        'storeDetails.settings.tax': {
+          vatEnabled,
+          vatRate,
+          vatMode,
+          tin: text(values.tin, 'tin', 40),
+          businessRegName: normalizeEntityName(text(values.businessRegName, 'businessRegName', 120)),
+        },
+      }
+    }
     default:
-      bad('section must be business, inventory, receipt or payment')
+      bad('section must be business, inventory, receipt, payment or tax')
   }
 }
 

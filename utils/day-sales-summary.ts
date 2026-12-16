@@ -57,6 +57,8 @@ export interface DaySalesSummary {
   sold: number
   collected: number
   owed: number
+  /** Output VAT contained in the day's sales. Zero when no sale carried a VAT line. */
+  vat: number
   refunds: { count: number; amount: number }
   tenders: DaySalesTender[]
   products: DaySalesProduct[]
@@ -190,11 +192,13 @@ export function summarizeDaySales(receipts: Receipt[], options: DaySalesOptions)
   let sold = 0
   let collected = 0
   let owed = 0
+  let vat = 0
 
   for (const receipt of sales) {
     sold += receiptSaleTotal(receipt)
     collected += collectedOn(receipt)
     if (receipt.status === 'balance_due') owed += receiptBalanceDue(receipt)
+    vat += Number(receipt.vatAmount) || 0
 
     for (const tender of tendersOf(receipt)) {
       const label = (tender.method || '').trim() || 'Other'
@@ -246,6 +250,7 @@ export function summarizeDaySales(receipts: Receipt[], options: DaySalesOptions)
     sold: soldRounded,
     collected: roundMoney(collected),
     owed: roundMoney(owed),
+    vat: roundMoney(vat),
     refunds: {
       count: refunded.length,
       amount: roundMoney(refunded.reduce((sum, r) => sum + receiptRefundedAmount(r), 0)),

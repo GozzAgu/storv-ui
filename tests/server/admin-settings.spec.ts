@@ -42,6 +42,46 @@ describe('sharedSettingsUpdate', () => {
     )
   })
 
+  it('writes the tax (VAT) section with defaults and trimming', () => {
+    expect(
+      sharedSettingsUpdate('tax', {
+        vatEnabled: true,
+        vatRate: '7.5',
+        vatMode: 'inclusive',
+        tin: ' 12345678-0001 ',
+        businessRegName: ' acme ltd ',
+      })
+    ).toEqual({
+      'storeDetails.settings.tax': {
+        vatEnabled: true,
+        vatRate: 7.5,
+        vatMode: 'inclusive',
+        tin: '12345678-0001',
+        businessRegName: 'Acme Ltd',
+      },
+    })
+    // Unknown mode falls back to inclusive; VAT may be saved off with a zero rate.
+    expect(
+      sharedSettingsUpdate('tax', { vatEnabled: false, vatRate: 0, vatMode: 'weird' })
+    ).toEqual({
+      'storeDetails.settings.tax': {
+        vatEnabled: false,
+        vatRate: 0,
+        vatMode: 'inclusive',
+        tin: '',
+        businessRegName: '',
+      },
+    })
+  })
+
+  it('rejects an enabled tax section with no rate, or an out-of-range rate', () => {
+    expect(statusOf(() => sharedSettingsUpdate('tax', { vatEnabled: true, vatRate: 0 }))).toBe(400)
+    expect(statusOf(() => sharedSettingsUpdate('tax', { vatEnabled: true, vatRate: 150 }))).toBe(400)
+    expect(statusOf(() => sharedSettingsUpdate('tax', { vatEnabled: 'yes', vatRate: 7.5 }))).toBe(
+      400
+    )
+  })
+
   it('rejects unknown sections and bad values', () => {
     expect(statusOf(() => sharedSettingsUpdate('subscription', { plan: 'x' }))).toBe(400)
     expect(statusOf(() => sharedSettingsUpdate('business', {}))).toBe(400)

@@ -45,6 +45,8 @@ export interface ReceiptPdfData {
     subtotal: number
     discount?: number
     tradeInCredit?: number
+    /** VAT breakdown, when the store charges VAT. `inclusive` means `total` already contains it. */
+    vat?: { rate: number; amount: number; mode: 'inclusive' | 'exclusive' }
     total: number
     /** "Total" or "Amount due" (after a trade-in). */
     totalLabel: string
@@ -578,6 +580,11 @@ export function renderReceiptPdf(pdf: jsPDF, data: ReceiptPdfData, fonts: Receip
   if (data.totals.discount) rows.push(['Discount', `−${money(data.totals.discount)}`])
   if (data.totals.tradeInCredit)
     rows.push(['Trade-in credit', `−${money(data.totals.tradeInCredit)}`])
+  if (data.totals.vat)
+    rows.push([
+      `VAT (${data.totals.vat.rate}%)${data.totals.vat.mode === 'inclusive' ? ' incl.' : ''}`,
+      money(data.totals.vat.amount),
+    ])
   ensure(rows.length * 5 + 20)
   y += 1
   let ty = y
