@@ -54,16 +54,16 @@
       <SStep
         :number="2"
         title="Describe the item"
-        hint="Its details appear once you pick a category."
+        hint="Open a category, then fill in the item's details."
         :done="itemDone"
       >
-        <SField label="Inventory category" required>
-          <SSelect v-model="folderId" required>
-            <option value="">Select category</option>
-            <option v-for="folder in folders" :key="folder.id" :value="folder.id">
-              {{ folderOptionLabel(folder) }}
-            </option>
-          </SSelect>
+        <SField v-slot="{ labelId }" label="Category" required>
+          <DashboardFolderDrillPicker
+            v-model="folderId"
+            :aria-labelledby="labelId"
+            :folders="inventoryStore.folders"
+            empty-label="No categories on this branch yet. Add one in Inventory first."
+          />
         </SField>
 
         <template v-if="folderId && folder">
@@ -160,10 +160,10 @@ import SDialogActions from '~/components/s/SDialogActions.vue'
 import SField from '~/components/s/SField.vue'
 import SForm from '~/components/s/SForm.vue'
 import SInput from '~/components/s/SInput.vue'
-import SSelect from '~/components/s/SSelect.vue'
 import SStep from '~/components/s/SStep.vue'
 import SStepSummary from '~/components/s/SStepSummary.vue'
 import STextarea from '~/components/s/STextarea.vue'
+import DashboardFolderDrillPicker from '~/components/dashboard/DashboardFolderDrillPicker.vue'
 import { computed, ref, watch } from 'vue'
 import { ChevronDown } from '~/icons'
 import PaymentMethodSelect from '~/components/receipts/PaymentMethodSelect.vue'
@@ -194,12 +194,6 @@ const currencySymbol = computed(() => preferences.value?.currencySymbol ?? '$')
 
 const folders = computed(() => inventoryStore.leafFolders)
 
-function folderOptionLabel(folder: (typeof folders.value)[number]): string {
-  const parent = inventoryStore.folders.find(
-    (entry) => entry.id === folder.parentId && folder.parentId
-  )
-  return parent ? `${folder.name} · ${parent.name}` : folder.name
-}
 const {
   folderId,
   itemForm,

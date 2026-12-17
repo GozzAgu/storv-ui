@@ -691,33 +691,17 @@
             <SCheckbox v-model="isSwapIn" label="This is a swap-in transaction" />
 
             <div v-if="isSwapIn" class="s-form">
-              <SField label="Category for swapped-in device" required>
+              <SField v-slot="{ labelId }" label="Category for swapped-in device" required>
                 <div v-if="loadingFolders" class="s-new-sale__loading">
                   <SSpinner :size="20" label="Loading categories" />
                 </div>
-                <div v-else-if="leafFolders.length === 0" class="s-pick__empty">
-                  <FolderIcon :size="20" :stroke-width="1.75" aria-hidden="true" />
-                  <p>No inventory categories found</p>
-                </div>
-                <SSelect v-else v-model="swapInFolderId" required>
-                  <option value="">Select category for swapped-in device</option>
-                  <option
-                    v-for="folder in swapInFolderOptions.standalone"
-                    :key="folder.id"
-                    :value="folder.id"
-                  >
-                    {{ folder.name }}
-                  </option>
-                  <optgroup
-                    v-for="group in swapInFolderOptions.groups"
-                    :key="group.parent.id"
-                    :label="group.parent.name"
-                  >
-                    <option v-for="folder in group.children" :key="folder.id" :value="folder.id">
-                      {{ folder.name }}
-                    </option>
-                  </optgroup>
-                </SSelect>
+                <DashboardFolderDrillPicker
+                  v-else
+                  v-model="swapInFolderId"
+                  :aria-labelledby="labelId"
+                  :folders="inventoryStore.folders"
+                  empty-label="No categories on this branch yet. Add one in Inventory first."
+                />
               </SField>
 
               <!-- Swapped-In Device Details (aligned with inventory product form) -->
@@ -1009,6 +993,7 @@ import SStep from '~/components/s/SStep.vue'
 import SStepSummary from '~/components/s/SStepSummary.vue'
 import SInput from '~/components/s/SInput.vue'
 import SSelect from '~/components/s/SSelect.vue'
+import DashboardFolderDrillPicker from '~/components/dashboard/DashboardFolderDrillPicker.vue'
 import STextarea from '~/components/s/STextarea.vue'
 import { ref, computed, watch, onMounted, useId } from 'vue'
 import {
@@ -1043,7 +1028,6 @@ import { PLAN_VIEW_ONLY_SALE_NOTICE } from '~/utils/plan-access'
 import { isSwapInPriceField, swapInCredit, swapInCreditField } from '~/utils/swap-in-credit'
 import { hasSaleUnitPrice } from '~/utils/inventory-item-price'
 import { usePlanViewOnly } from '~/composables/usePlanViewOnly'
-import { groupLeafFoldersForPicker } from '~/utils/inventory-folder-tree'
 import { useCustomersStore } from '~/stores/customers'
 import {
   buildCustomerOptions,
@@ -1234,9 +1218,6 @@ watch(canUseSwapInReceipt, (ok) => {
 // Split payment state
 const useSplitPayment = ref(false)
 const splitPayments = ref<Array<{ method: string; amount: number }>>([{ method: '', amount: 0 }])
-
-const leafFolders = computed(() => inventoryStore.leafFolders)
-const swapInFolderOptions = computed(() => groupLeafFoldersForPicker(inventoryStore.folders))
 
 const matchingCustomers = computed(() => {
   const field = customerSuggestField.value
