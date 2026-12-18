@@ -133,7 +133,7 @@
               <SSelect
                 v-model="selectedDepartmentId"
                 :options="departmentFilterOptions"
-                aria-label="Department"
+                aria-label="Team"
               />
             </div>
             <div class="s-toolbar__filter">
@@ -310,7 +310,7 @@
                     Profit
                   </th>
                   <th scope="col" class="s-hide-md">Tracking</th>
-                  <th v-if="!isStaff" scope="col" class="s-hide-lg">Departments</th>
+                  <th v-if="!isStaff" scope="col" class="s-hide-lg">Teams</th>
                   <th v-if="canCreateInventoryFolders" scope="col" class="s-table__actions">
                     <span class="ds-sr-only">Actions</span>
                   </th>
@@ -585,24 +585,24 @@
           <template v-if="folderForm.allowedDepartments.length > 0" #aside>
             <span class="s-step__count">
               {{ folderForm.allowedDepartments.length }}
-              {{ folderForm.allowedDepartments.length === 1 ? 'department' : 'departments' }}
+              {{ folderForm.allowedDepartments.length === 1 ? 'team' : 'teams' }}
             </span>
           </template>
-          <p class="s-field__label">Departments</p>
+          <p class="s-field__label">Teams</p>
           <p v-if="departmentsStore.loading" :class="drawerHintClass" role="status">
-            Loading departments…
+            Loading teams…
           </p>
           <p v-else-if="currentStoreDepartments.length === 0" class="s-callout">
-            No departments yet. Category stays open to everyone.
+            No teams yet. Category stays open to everyone.
             <NuxtLink
               v-if="currentStoreId"
-              :to="`/dashboard/stores/${currentStoreId}/departments`"
+              :to="storeDepartmentsPath(currentStoreId)"
               class="s-link"
             >
-              Add departments
+              Add teams
             </NuxtLink>
           </p>
-          <ul v-else class="s-access-grid" aria-label="Departments">
+          <ul v-else class="s-access-grid" aria-label="Teams">
             <li
               v-for="dept in currentStoreDepartments"
               :key="dept.id"
@@ -824,7 +824,7 @@
                 folderForm.allowedDepartments.length === 0
                   ? 'Open to every department.'
                   : `Limited to ${folderForm.allowedDepartments.length} ${
-                      folderForm.allowedDepartments.length === 1 ? 'department' : 'departments'
+                      folderForm.allowedDepartments.length === 1 ? 'team' : 'teams'
                     }${folderForm.allowedStaff.length > 0 ? ' and the people you added' : ''}.`
               }}
             </template>
@@ -1230,6 +1230,7 @@
 
 <script setup lang="ts">
 import { withViewTransition } from '~/utils/view-transition'
+import { storeDepartmentsPath } from '~/utils/department-routes'
 import { useFirstLoad } from '~/composables/useFirstLoad'
 import { useTablePageSize } from '~/composables/useTablePageSize'
 import SDialog from '~/components/s/SDialog.vue'

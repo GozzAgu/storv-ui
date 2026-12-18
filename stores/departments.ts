@@ -67,6 +67,58 @@ export const useDepartmentsStore = defineStore('departments', {
   },
 
   actions: {
+    /**
+     * Team and staff counts per branch, for the Branches list. Reads each branch's departments
+     * collection directly and in parallel; it does NOT touch the active-branch `departments` state.
+     */
+    async fetchBranchStats(
+      storeIds: string[]
+    ): Promise<Record<string, { teamCount: number; staffCount: number }>> {
+      const result: Record<string, { teamCount: number; staffCount: number }> = {}
+      if (import.meta.server || storeIds.length === 0) return result
+
+      const { isDemoModeActive } = await import('~/utils/demo-mode')
+      if (isDemoModeActive()) {
+        const { getDemoDepartments } = await import('~/utils/demo-bridge')
+        for (const storeId of storeIds) {
+          const depts = getDemoDepartments(storeId)
+          result[storeId] = {
+            teamCount: depts.length,
+            staffCount: depts.reduce((sum, d) => sum + (d.staffCount || 0), 0),
+          }
+        }
+        return result
+      }
+
+      const authStore = useAuthStore()
+      if (!authStore.currentUser) return result
+
+      const db = useFirestore().getFirestoreInstance()
+      if (!db) return result
+
+      const resolvedOwner = await getQueryUserId()
+      const userId = resolvedOwner ?? authStore.currentUser.uid
+
+      await Promise.all(
+        storeIds.map(async (storeId) => {
+          try {
+            const departmentsRef = getDepartmentsCollection(db, userId, storeId)
+            const snap = await getDocs(query(departmentsRef, where('createdBy', '==', userId)))
+            let staffCount = 0
+            snap.forEach((docSnap) => {
+              const data = docSnap.data() as { staffCount?: number }
+              staffCount += typeof data.staffCount === 'number' ? data.staffCount : 0
+            })
+            result[storeId] = { teamCount: snap.size, staffCount }
+          } catch (err) {
+            console.error('[departments] branch stats failed for store', storeId, err)
+          }
+        })
+      )
+
+      return result
+    },
+
     // Get all departments
     async fetchDepartments(options?: { force?: boolean }) {
       const { isDemoModeActive } = await import('~/utils/demo-mode')

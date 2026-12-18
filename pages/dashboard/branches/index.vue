@@ -122,27 +122,38 @@
             <SCard flush class="s-only-sm">
               <ul class="s-list">
                 <li v-for="store in visibleStores" :key="store.id">
-                  <div class="s-list__item">
+                  <div
+                    class="s-list__item s-table__row--interactive"
+                    role="button"
+                    tabindex="0"
+                    @click="openBranchTeams(store)"
+                    @keydown.enter.self="openBranchTeams(store)"
+                  >
                     <SEntityIcon kind="branch" />
                     <span class="s-list__main">
                       <span class="s-list__primary">{{ store.name }}</span>
                       <span class="s-list__secondary">{{ branchSummary(store) }}</span>
+                      <span v-if="branchCountsLabel(store)" class="s-list__secondary">{{
+                        branchCountsLabel(store)
+                      }}</span>
                     </span>
                     <span class="s-list__end">
                       <SBadge :tone="branchStatus(store).tone" size="sm">{{
                         branchStatus(store).label
                       }}</SBadge>
                     </span>
-                    <SIconButton
-                      :label="`Actions for ${store.name}`"
-                      size="sm"
-                      :data-branch-actions-anchor="store.id"
-                      aria-haspopup="menu"
-                      :aria-expanded="openMenuId === store.id"
-                      @click="toggleMenu(store.id)"
-                    >
-                      <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
-                    </SIconButton>
+                    <span @click.stop>
+                      <SIconButton
+                        :label="`Actions for ${store.name}`"
+                        size="sm"
+                        :data-branch-actions-anchor="store.id"
+                        aria-haspopup="menu"
+                        :aria-expanded="openMenuId === store.id"
+                        @click="toggleMenu(store.id)"
+                      >
+                        <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
+                      </SIconButton>
+                    </span>
                   </div>
                 </li>
               </ul>
@@ -154,6 +165,7 @@
                 <thead>
                   <tr>
                     <th scope="col">Branch</th>
+                    <th scope="col">Team</th>
                     <th scope="col" class="s-hide-md">Address</th>
                     <th scope="col" class="s-hide-lg">Contact</th>
                     <th scope="col">Status</th>
@@ -163,7 +175,14 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="store in visibleStores" :key="store.id">
+                  <tr
+                    v-for="store in visibleStores"
+                    :key="store.id"
+                    class="s-table__row--interactive"
+                    tabindex="0"
+                    @click="openBranchTeams(store)"
+                    @keydown.enter.self="openBranchTeams(store)"
+                  >
                     <td>
                       <div class="s-team__cell">
                         <SEntityIcon kind="branch" />
@@ -174,6 +193,18 @@
                           }}</span>
                         </span>
                       </div>
+                    </td>
+                    <td>
+                      <span v-if="branchStats[store.id]" class="s-team__cell-text">
+                        <span class="s-table__primary"
+                          >{{ branchStats[store.id].teamCount }}
+                          {{ branchStats[store.id].teamCount === 1 ? 'team' : 'teams' }}</span
+                        >
+                        <span class="s-table__secondary"
+                          >{{ branchStats[store.id].staffCount }} staff</span
+                        >
+                      </span>
+                      <span v-else class="s-table__muted">{{ EMPTY_CELL }}</span>
                     </td>
                     <td class="s-hide-md">
                       <span v-if="store.address" class="s-dept-table__type">{{
@@ -193,7 +224,7 @@
                         branchStatus(store).label
                       }}</SBadge>
                     </td>
-                    <td class="s-table__actions">
+                    <td class="s-table__actions" @click.stop>
                       <SIconButton
                         :label="`Actions for ${store.name}`"
                         size="sm"
@@ -220,6 +251,11 @@
       label="Branch actions"
       @close="closeBranchMenu"
     >
+      <SMenuItem
+        label="Manage team"
+        :icon="Users"
+        @select="runBranchMenuAction(openBranchTeams)"
+      />
       <SMenuItem
         v-if="userStore.isSuperAdmin && branchForMenu && branchForMenu.id !== currentStore?.id"
         label="Switch to this branch"
@@ -347,7 +383,7 @@
       role="alertdialog"
       size="sm"
       :title="`Delete ${storeToDelete?.name ?? 'branch'}?`"
-      description="This removes the branch. Its departments, staff, stock and sales aren't moved anywhere, so handle them first. This can't be undone."
+      description="This removes the branch. Its teams, staff, stock and sales aren't moved anywhere, so handle them first. This can't be undone."
       :dismissible="!isDeletingStore"
     >
       <template #footer>
@@ -387,8 +423,9 @@
 <script setup lang="ts">
 import SEntityIcon from '~/components/s/SEntityIcon.vue'
 import { useFirstLoad } from '~/composables/useFirstLoad'
-import { computed, nextTick, onMounted } from 'vue'
-import { ArrowLeftRight, EllipsisVertical, Pencil, Plus, Store, Trash2 } from '~/icons'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { ArrowLeftRight, EllipsisVertical, Pencil, Plus, Store, Trash2, Users } from '~/icons'
+import { storeDepartmentsPath } from '~/utils/department-routes'
 import SBadge from '~/components/s/SBadge.vue'
 import SButton from '~/components/s/SButton.vue'
 import SCard from '~/components/s/SCard.vue'
@@ -408,6 +445,7 @@ import SStepSummary from '~/components/s/SStepSummary.vue'
 import STextarea from '~/components/s/STextarea.vue'
 import { useStoresStore } from '~/stores/stores'
 import { useUserStore } from '~/stores/user'
+import { useDepartmentsStore } from '~/stores/departments'
 import { useBranchManagement } from '~/composables/useBranchManagement'
 import { useAnchoredRowMenu } from '~/composables/useAnchoredRowMenu'
 import type { Store as Branch } from '~/composables/useStores'
@@ -421,6 +459,17 @@ definePageMeta({
 const { dashPath } = useDashboardPaths()
 const storesStore = useStoresStore()
 const userStore = useUserStore()
+const departmentsStore = useDepartmentsStore()
+
+// Per-branch team & staff counts, keyed by branch id.
+const branchStats = ref<Record<string, { teamCount: number; staffCount: number }>>({})
+
+function branchCountsLabel(store: Branch): string {
+  const stats = branchStats.value[store.id]
+  if (!stats) return ''
+  const teams = `${stats.teamCount} ${stats.teamCount === 1 ? 'team' : 'teams'}`
+  return `${teams} · ${stats.staffCount} staff`
+}
 
 const {
   storesLoading,
@@ -515,7 +564,7 @@ function branchSummary(store: Branch): string {
 
 const { openMenuId, menuFixedStyle, toggleMenu } = useAnchoredRowMenu({
   anchorAttr: 'data-branch-actions-anchor',
-  estimatedMenuHeight: 132,
+  estimatedMenuHeight: 176,
 })
 
 const branchForMenu = computed(
@@ -526,6 +575,11 @@ function runBranchMenuAction(action: (store: Branch) => unknown) {
   const store = branchForMenu.value
   openMenuId.value = null
   if (store) action(store)
+}
+
+/** Open a branch's teams (Branch → Team → Staff). The page is branch-scoped by its URL. */
+function openBranchTeams(store: Branch) {
+  void navigateTo(storeDepartmentsPath(store.id))
 }
 
 function closeBranchMenu() {
@@ -544,5 +598,20 @@ onMounted(() => {
 const { pending: listPending } = useFirstLoad(
   () => storesLoading.value,
   () => eligibleStores.value.length > 0
+)
+
+// Load each visible branch's team & staff counts (and refresh when the branch set changes).
+watch(
+  () => visibleStores.value.map((store) => store.id).join(','),
+  async (ids) => {
+    if (!ids) {
+      branchStats.value = {}
+      return
+    }
+    branchStats.value = await departmentsStore.fetchBranchStats(
+      visibleStores.value.map((store) => store.id)
+    )
+  },
+  { immediate: true }
 )
 </script>

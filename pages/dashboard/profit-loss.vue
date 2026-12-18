@@ -1,6 +1,6 @@
 <template>
   <div class="ds-root s-c s-page s-pnl">
-    <SPageHeader title="Profit & loss">
+    <SPageHeader title="Earnings report">
       <template #description>
         What this branch made after the cost of goods, stock losses and running expenses.
       </template>
@@ -67,7 +67,7 @@
     <SCard v-if="needsStoreSelection">
       <SEmptyState
         title="Choose a branch"
-        description="Profit and loss is kept per branch. Pick one to see its numbers."
+        description="Earnings are kept per branch. Pick one to see its numbers."
       >
         <template #icon><Store :size="24" :stroke-width="1.75" aria-hidden="true" /></template>
         <template v-if="canManageBranches" #actions><InlineStorePicker /></template>
@@ -76,7 +76,7 @@
 
     <SCard v-else-if="!canViewProfitAndCost">
       <SEmptyState
-        title="Profit and loss is hidden"
+        title="Earnings report is hidden"
         description="Ask the business owner to turn on Financial figures for you in Staff & roles."
       >
         <template #icon><Lock :size="24" :stroke-width="1.75" aria-hidden="true" /></template>
@@ -89,7 +89,7 @@
       description="See sales, cost of goods, stock losses and expenses add up to your net profit."
     />
 
-    <div v-else-if="isLoading" class="s-page" role="status" aria-label="Loading profit and loss">
+    <div v-else-if="isLoading" class="s-page" role="status" aria-label="Loading earnings report">
       <div class="s-overview__stats">
         <SCard v-for="i in 4" :key="i"><SSkeleton :lines="2" height="20px" /></SCard>
       </div>
@@ -147,7 +147,7 @@
           <div class="s-table-wrap">
             <table class="s-table s-pnl__table">
               <caption class="ds-sr-only">
-                Profit and loss for
+                Earnings for
                 {{
                   range.label
                 }}
@@ -313,7 +313,7 @@
       <!-- A year into months, a month into weeks, a week into days -->
       <SCard flush :title="breakdownTitle" :description="breakdownLabel">
         <div class="s-table-wrap">
-          <table class="s-table">
+          <table class="s-table s-pnl__ledger">
             <thead>
               <tr>
                 <th scope="col">{{ range.unit }}</th>
@@ -364,7 +364,7 @@
           </template>
         </SEmptyState>
         <div v-else class="s-table-wrap">
-          <table class="s-table">
+          <table class="s-table s-pnl__ledger s-pnl__ledger--expenses">
             <thead>
               <tr>
                 <th scope="col">Date</th>
@@ -641,7 +641,7 @@ import {
 } from '~/utils/profit-loss-period'
 
 definePageMeta({ layout: 'dashboard' })
-useHead({ title: 'Profit & loss - Storvv' })
+useHead({ title: 'Earnings report - Storvv' })
 
 const { formatCurrency, preferences } = usePreferences()
 const currencySymbol = computed(() => preferences.value.currencySymbol || '₦')
@@ -1145,12 +1145,37 @@ async function confirmDelete() {
   }
 }
 
+/* Column headers read as one quiet band that separates them from the figures below */
 .s-pnl .s-table thead th {
-  height: 36px;
+  height: 38px;
+  background: color-mix(in srgb, var(--s-fill-2) 28%, transparent);
+  border-bottom-color: var(--s-border-strong, var(--s-divider));
 }
 
 .s-pnl .s-table tbody :is(th, td) {
-  height: 48px;
+  height: 46px;
+  font-size: 0.8125rem;
+  line-height: 1.15rem;
+}
+
+/* Slightly roomier figures so the amounts are easy to scan down each column */
+.s-pnl .s-table tbody td.s-table__num {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.84375rem;
+}
+
+/* The breakdown and expenses tables read as tidy ledgers: zebra rows + a gentle hover */
+.s-pnl .s-pnl__ledger tbody tr:nth-child(even) > :is(th, td) {
+  background: color-mix(in srgb, var(--s-fill-2) 16%, transparent);
+}
+
+.s-pnl .s-pnl__ledger tbody tr:hover > :is(th, td) {
+  background: var(--s-surface-hover);
+}
+
+/* Net profit is the number that matters most in the breakdown — give it weight */
+.s-pnl .s-pnl__ledger:not(.s-pnl__ledger--expenses) tbody td:last-child {
+  font-weight: 600;
 }
 
 .s-pnl .s-table tfoot :is(th, td) {
@@ -1231,13 +1256,13 @@ async function confirmDelete() {
 
 .s-pnl__bar {
   display: block;
-  height: 4px;
-  margin-top: 4px;
+  height: 3px;
+  margin-top: 6px;
   margin-left: auto;
   width: 100%;
-  max-width: 120px;
+  max-width: 88px;
   border-radius: 999px;
-  background: var(--s-surface-sunken, rgba(127, 127, 127, 0.15));
+  background: color-mix(in srgb, var(--s-fill-2) 60%, transparent);
   overflow: hidden;
 }
 

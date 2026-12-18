@@ -290,12 +290,12 @@ const modules: PermissionArea[] = [
     key: 'financials',
     title: 'Money figures',
     icon: Wallet,
-    about: 'Revenue, sales totals, stock value, cost and profit, plus Reports and Profit & loss.',
+    about: 'Revenue, sales totals, stock value, cost and profit, plus Reports and Earnings.',
     actions: [
       {
         key: 'view',
         label: 'See money figures',
-        detail: 'Revenue, totals, stock value, cost and profit, Reports, and Profit & loss.',
+        detail: 'Revenue, totals, stock value, cost and profit, Reports, and Earnings.',
       },
       { key: 'create', label: 'Record business expenses' },
       { key: 'edit', label: 'Edit business expenses' },

@@ -24,6 +24,6 @@ await navigateTo(target, { replace: true })
 <template>
   <div class="ds-root s-c s-page s-redirect" role="status">
     <SSpinner :size="16" />
-    Opening departments…
+    Opening teams…
   </div>
 </template>

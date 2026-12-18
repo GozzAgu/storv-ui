@@ -5,29 +5,37 @@ function dashboardBasePath(): string {
   return '/dashboard'
 }
 
-/** Store-scoped departments list (canonical). */
+/**
+ * A branch's team list (canonical). The URL uses branch/team wording; the Firestore data model
+ * still uses stores/departments, so `storeId` here is the branch id.
+ */
 export function storeDepartmentsPath(storeId: string): string {
-  return `${dashboardBasePath()}/stores/${storeId}/departments`
+  return `${dashboardBasePath()}/branches/${storeId}/team`
 }
 
-/** Department staff / settings page. */
-export function departmentDetailPath(departmentId: string): string {
-  return `${dashboardBasePath()}/departments/${departmentId}`
+/** A team's staff / settings page. */
+export function departmentDetailPath(branchId: string, departmentId: string): string {
+  return `${dashboardBasePath()}/branches/${branchId}/team/${departmentId}`
 }
 
-/** True when viewing the department list or a department staff page. */
+/**
+ * True when viewing a team list or a team staff page. Matches the canonical
+ * `/branches/{id}/team` routes and the legacy `/stores/{id}/departments` and `/departments`
+ * paths, whose redirect shims render briefly before forwarding.
+ */
 export function isDepartmentsAreaPath(path: string): boolean {
   const normalized = path.replace(/^\/demo(?=\/)/, '')
+  if (/^\/dashboard\/branches\/[^/]+\/team(?:\/|$)/.test(normalized)) return true
   if (normalized.startsWith('/dashboard/departments')) return true
   return /^\/dashboard\/stores\/[^/]+\/departments(?:\/|$)/.test(normalized)
 }
 
-/** True when a nav href targets the departments list (store-scoped or redirect). */
+/** True when a nav href targets the team area (canonical `/team` or legacy `/departments`). */
 export function isDepartmentsNavHref(href: string): boolean {
-  return href.includes('/departments')
+  return href.includes('/team') || href.includes('/departments')
 }
 
-/** Resolve list URL for a store, with optional fallbacks. */
+/** Resolve the team-list URL for a branch, with optional fallbacks. */
 export function resolveStoreDepartmentsPath(
   storeId?: string | null,
   ...fallbacks: Array<string | null | undefined>

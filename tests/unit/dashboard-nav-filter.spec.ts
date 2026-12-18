@@ -211,10 +211,10 @@ describe('phone "More" menu (iOS and narrow web)', () => {
     }
 
     expect(moreLabels(false)).toEqual(
-      expect.arrayContaining(['Storefront', 'Payment links', 'Trade with shops'])
+      expect.arrayContaining(['Online store', 'Payment links', 'Trade with shops'])
     )
     const off = moreLabels(true)
-    expect(off).not.toContain('Storefront')
+    expect(off).not.toContain('Online store')
     expect(off).not.toContain('Payment links')
     expect(off).not.toContain('Trade with shops')
   })
@@ -238,11 +238,11 @@ describe('phone "More" menu (iOS and narrow web)', () => {
     expect(sections.map((section) => section.label)).toEqual([
       'General',
       'Operations',
-      'Organization',
+      'Your business',
     ])
     expect(sections[0]!.items.map((item) => item.label)).toEqual([
-      'Reports',
-      'Profit & loss',
+      'Insights',
+      'Earnings',
       'Help',
       'Settings',
     ])

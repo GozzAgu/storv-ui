@@ -46,8 +46,12 @@ export const SHELL_BRANCHES_NAV_NAME = 'Branches'
 /** Labels say what each page is for, so people can tell routes apart at a glance. */
 const SHELL_LABELS: Record<string, string> = {
   Dashboard: 'Overview',
-  Analytics: 'Reports',
-  Departments: 'Staff & roles',
+  Analytics: 'Insights',
+  'Profit & loss': 'Earnings',
+  Storefront: 'Online store',
+  'Sales leads': 'Enquiries',
+  'Awaiting payments': 'Unpaid orders',
+  Departments: 'Team',
   'Multi-Store Sync': 'Branch transfers',
   'Stock loans': 'Stock lent out',
   'Customer buybacks': 'Customer trade-ins',
@@ -91,7 +95,7 @@ const SHELL_SECTIONS: ReadonlyArray<{
   },
   {
     id: 'organization',
-    label: 'Organization',
+    label: 'Your business',
     items: ['Departments', SHELL_BRANCHES_NAV_NAME, 'Activity Logs'],
   },
 ]
@@ -114,7 +118,7 @@ const ROUTE_TITLES: Record<string, string> = {
   returns: 'Returns',
   'storefront-inquiries': 'Storefront inquiries',
   'experience-unavailable': 'Unavailable',
-  stores: 'Staff & roles',
+  stores: 'Team',
 }
 
 /** Title for dashboard routes that are not nav destinations. `subPath` is relative to the dashboard base. */
@@ -184,8 +188,10 @@ export function buildShellMoreSections(items: ShellNavSourceItem[]): ShellNavSec
 }
 
 export function isDashboardNavActive(currentPath: string, href: string, visibleHrefs: string[]) {
-  if (isDepartmentsNavHref(href) && isDepartmentsAreaPath(currentPath)) {
-    return true
+  // On a team page only the Team nav item lights up (its href now lives under /branches/.../team,
+  // so without this the Branches item would also match by prefix).
+  if (isDepartmentsAreaPath(currentPath)) {
+    return isDepartmentsNavHref(href)
   }
 
   const hasLongerMatch = visibleHrefs.some((otherHref) => {

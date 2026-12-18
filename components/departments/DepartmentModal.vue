@@ -5,30 +5,30 @@
     placement="right"
     :open="props.modelValue"
     @update:open="(value: boolean) => emit('update:modelValue', value)"
-    :title="isEdit ? 'Edit department' : 'Create department'"
+    :title="isEdit ? 'Edit team' : 'Create team'"
     size="lg"
     dense
   >
     <SForm @submit="handleSubmit">
       <SFormSection>
-        <SField label="Department type" required>
+        <SField label="Team type" required>
           <SSelect v-model="formData.departmentType" required>
-            <option value="">Select department type</option>
+            <option value="">Select team type</option>
             <option v-for="deptType in coreDepartments" :key="deptType" :value="deptType">
               {{ deptType }}
             </option>
           </SSelect>
         </SField>
 
-        <SField label="Department name" required>
-          <SInput v-model="formData.name" required placeholder="Enter department name" />
+        <SField label="Team name" required>
+          <SInput v-model="formData.name" required placeholder="Enter team name" />
         </SField>
 
         <SField label="Description" hint="Optional">
           <STextarea
             v-model="formData.description"
             :rows="3"
-            placeholder="Brief description of the department"
+            placeholder="Brief description of the team"
           />
         </SField>
       </SFormSection>
@@ -36,7 +36,7 @@
 
     <template #footer>
       <SDialogActions
-        :primary-label="isEdit ? 'Update department' : 'Create department'"
+        :primary-label="isEdit ? 'Update team' : 'Create team'"
         :primary-loading="isSubmitting"
         :primary-disabled="isSubmitting || !formData.name || !formData.departmentType"
         @cancel="handleClose"
@@ -133,7 +133,7 @@ const handleClose = () => {
 
 const handleSubmit = async () => {
   if (!formData.value.name || !formData.value.departmentType) {
-    toast.warning('Choose a department type and enter a name.')
+    toast.warning('Choose a team type and enter a name.')
     return
   }
 
@@ -184,8 +184,8 @@ const handleSubmit = async () => {
     const message = friendlyErrorMessage(
       error,
       isEdit.value
-        ? "Couldn't update the department. Please try again."
-        : "Couldn't create the department. Please try again."
+        ? "Couldn't update the team. Please try again."
+        : "Couldn't create the team. Please try again."
     )
     toast.error(message)
     emit('error', message)
