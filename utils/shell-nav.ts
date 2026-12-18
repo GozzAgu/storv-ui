@@ -188,8 +188,10 @@ export function buildShellMoreSections(items: ShellNavSourceItem[]): ShellNavSec
 }
 
 export function isDashboardNavActive(currentPath: string, href: string, visibleHrefs: string[]) {
-  if (isDepartmentsNavHref(href) && isDepartmentsAreaPath(currentPath)) {
-    return true
+  // On a team page only the Team nav item lights up (its href now lives under /branches/.../team,
+  // so without this the Branches item would also match by prefix).
+  if (isDepartmentsAreaPath(currentPath)) {
+    return isDepartmentsNavHref(href)
   }
 
   const hasLongerMatch = visibleHrefs.some((otherHref) => {

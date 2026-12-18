@@ -1705,7 +1705,10 @@ function chartCurrency(value: number) {
 const overviewRevenueChartOptions = computed(() => ({
   ...revenueChartOptions.value,
   chart: { ...revenueChartOptions.value.chart, type: 'area' },
-  fill: { type: 'solid', opacity: 0.08 },
+  fill: {
+    type: 'gradient',
+    gradient: { shadeIntensity: 0, opacityFrom: 0.32, opacityTo: 0, stops: [0, 95] },
+  },
   xaxis: {
     ...revenueChartOptions.value.xaxis,
     axisBorder: { show: false },
@@ -2193,6 +2196,7 @@ const revenueChartSeries = computed(() => {
 const revenueChartOptions = computed(() => {
   void displayCurrencyDeps.value
   const isDark = chartIsDark.value
+  const line = isDark ? '#8ea2ff' : '#3d63f2'
 
   const base = {
     chart: {
@@ -2200,11 +2204,21 @@ const revenueChartOptions = computed(() => {
       toolbar: { show: false },
       zoom: { enabled: false },
       background: 'transparent',
+      // Soft glow under the line for a cleaner, modern read
+      dropShadow: { enabled: true, top: 5, left: 0, blur: 7, opacity: 0.16, color: line },
     },
-    colors: [isDark ? '#8ea2ff' : '#3d63f2'],
+    colors: [line],
     stroke: {
-      curve: 'smooth',
-      width: 2,
+      curve: 'monotoneCubic',
+      width: 3,
+      lineCap: 'round',
+    },
+    // A dot on every point, matching the Earnings "Sales and net profit" chart
+    markers: {
+      size: 4,
+      strokeWidth: 2,
+      strokeColors: isDark ? '#161a24' : '#ffffff',
+      hover: { sizeOffset: 2 },
     },
     xaxis: {
       categories:
@@ -2248,6 +2262,7 @@ const revenueChartOptions = computed(() => {
     dataLabels: { enabled: false },
     tooltip: {
       theme: isDark ? 'dark' : 'light',
+      marker: { show: true },
       y: {
         formatter: (val: number) => formatCurrency(val),
       },

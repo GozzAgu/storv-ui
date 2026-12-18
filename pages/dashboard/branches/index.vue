@@ -133,6 +133,9 @@
                     <span class="s-list__main">
                       <span class="s-list__primary">{{ store.name }}</span>
                       <span class="s-list__secondary">{{ branchSummary(store) }}</span>
+                      <span v-if="branchCountsLabel(store)" class="s-list__secondary">{{
+                        branchCountsLabel(store)
+                      }}</span>
                     </span>
                     <span class="s-list__end">
                       <SBadge :tone="branchStatus(store).tone" size="sm">{{
@@ -162,6 +165,7 @@
                 <thead>
                   <tr>
                     <th scope="col">Branch</th>
+                    <th scope="col">Team</th>
                     <th scope="col" class="s-hide-md">Address</th>
                     <th scope="col" class="s-hide-lg">Contact</th>
                     <th scope="col">Status</th>
@@ -189,6 +193,18 @@
                           }}</span>
                         </span>
                       </div>
+                    </td>
+                    <td>
+                      <span v-if="branchStats[store.id]" class="s-team__cell-text">
+                        <span class="s-table__primary"
+                          >{{ branchStats[store.id].teamCount }}
+                          {{ branchStats[store.id].teamCount === 1 ? 'team' : 'teams' }}</span
+                        >
+                        <span class="s-table__secondary"
+                          >{{ branchStats[store.id].staffCount }} staff</span
+                        >
+                      </span>
+                      <span v-else class="s-table__muted">{{ EMPTY_CELL }}</span>
                     </td>
                     <td class="s-hide-md">
                       <span v-if="store.address" class="s-dept-table__type">{{
@@ -407,7 +423,7 @@
 <script setup lang="ts">
 import SEntityIcon from '~/components/s/SEntityIcon.vue'
 import { useFirstLoad } from '~/composables/useFirstLoad'
-import { computed, nextTick, onMounted } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { ArrowLeftRight, EllipsisVertical, Pencil, Plus, Store, Trash2, Users } from '~/icons'
 import { storeDepartmentsPath } from '~/utils/department-routes'
 import SBadge from '~/components/s/SBadge.vue'
@@ -429,6 +445,7 @@ import SStepSummary from '~/components/s/SStepSummary.vue'
 import STextarea from '~/components/s/STextarea.vue'
 import { useStoresStore } from '~/stores/stores'
 import { useUserStore } from '~/stores/user'
+import { useDepartmentsStore } from '~/stores/departments'
 import { useBranchManagement } from '~/composables/useBranchManagement'
 import { useAnchoredRowMenu } from '~/composables/useAnchoredRowMenu'
 import type { Store as Branch } from '~/composables/useStores'
@@ -442,6 +459,17 @@ definePageMeta({
 const { dashPath } = useDashboardPaths()
 const storesStore = useStoresStore()
 const userStore = useUserStore()
+const departmentsStore = useDepartmentsStore()
+
+// Per-branch team & staff counts, keyed by branch id.
+const branchStats = ref<Record<string, { teamCount: number; staffCount: number }>>({})
+
+function branchCountsLabel(store: Branch): string {
+  const stats = branchStats.value[store.id]
+  if (!stats) return ''
+  const teams = `${stats.teamCount} ${stats.teamCount === 1 ? 'team' : 'teams'}`
+  return `${teams} · ${stats.staffCount} staff`
+}
 
 const {
   storesLoading,
@@ -570,5 +598,20 @@ onMounted(() => {
 const { pending: listPending } = useFirstLoad(
   () => storesLoading.value,
   () => eligibleStores.value.length > 0
+)
+
+// Load each visible branch's team & staff counts (and refresh when the branch set changes).
+watch(
+  () => visibleStores.value.map((store) => store.id).join(','),
+  async (ids) => {
+    if (!ids) {
+      branchStats.value = {}
+      return
+    }
+    branchStats.value = await departmentsStore.fetchBranchStats(
+      visibleStores.value.map((store) => store.id)
+    )
+  },
+  { immediate: true }
 )
 </script>

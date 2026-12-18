@@ -129,6 +129,16 @@ const options = computed(() => {
       fontFamily: font,
       background: 'transparent',
       animations: { enabled: true, easing: 'easeout', speed: 250 },
+      // Soft glow on the net-profit line only, matching the Overview and Insights charts
+      dropShadow: {
+        enabled: true,
+        enabledOnSeries: [1],
+        top: 5,
+        left: 0,
+        blur: 7,
+        opacity: 0.16,
+        color: netColor.value,
+      },
     },
     colors: [salesColor.value, netColor.value],
     plotOptions: {

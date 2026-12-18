@@ -153,14 +153,16 @@ const options = computed(() => {
       zoom: { enabled: false },
       fontFamily: font,
       background: 'transparent',
-      animations: { enabled: true, easing: 'easeout', speed: 250 },
+      animations: { enabled: true, easing: 'easeout', speed: 300 },
+      // A soft glow under the trend line for a cleaner, more modern read
+      dropShadow: { enabled: true, top: 5, left: 0, blur: 7, opacity: 0.16, color: line },
     },
     dataLabels: { enabled: false },
-    stroke: { curve: 'smooth', width: 2, colors: [line] },
+    stroke: { curve: 'monotoneCubic', width: 3, lineCap: 'round', colors: [line] },
     fill: {
       type: 'gradient',
       colors: [line],
-      gradient: { shadeIntensity: 0, opacityFrom: 0.22, opacityTo: 0.02, stops: [0, 100] },
+      gradient: { shadeIntensity: 0, opacityFrom: 0.32, opacityTo: 0, stops: [0, 95] },
     },
     xaxis: {
       categories: categories.value,
@@ -188,13 +190,20 @@ const options = computed(() => {
     },
     tooltip: {
       theme: isDark.value ? 'dark' : 'light',
+      marker: { show: true },
       y: {
         formatter: (value: number) => formatFullMoney(value, props.currencySymbol),
       },
     },
     colors: [line],
     legend: { show: false },
-    markers: { size: 0, strokeWidth: 2, strokeColors: 'var(--s-surface)', hover: { size: 5 } },
+    // A dot on every point, matching the Earnings "Sales and net profit" chart
+    markers: {
+      size: 4,
+      strokeWidth: 2,
+      strokeColors: isDark.value ? '#161a24' : '#ffffff',
+      hover: { sizeOffset: 2 },
+    },
   }
 })
 </script>

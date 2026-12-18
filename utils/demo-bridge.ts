@@ -86,7 +86,7 @@ export function getDemoSellerLoans(storeId: string): SellerLoanOut[] {
   return getDemoExtrasLoans(storeId)
 }
 
-function getDemoDepartments(storeId: string): Department[] {
+export function getDemoDepartments(storeId: string): Department[] {
   return [
     {
       id: 'demo_dept_sales',

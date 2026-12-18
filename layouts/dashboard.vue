@@ -171,7 +171,7 @@ import { isDashboardNavActive } from '~/utils/shell-nav'
 import { DASHBOARD_NAV_DEFINITIONS, filterDashboardNavItems } from '~/utils/dashboard-nav-filter'
 import { isPaymentLinksComingSoon } from '~/utils/payment-links-launch'
 import { isStorefrontDashboardHidden } from '~/utils/storefront-launch'
-import { resolveStoreDepartmentsPath } from '~/utils/department-routes'
+import { resolveStoreDepartmentsPath, isDepartmentsAreaPath } from '~/utils/department-routes'
 import { isStaffCreationInProgress } from '~/utils/staff-creation-session'
 const GlobalSearch = defineAsyncComponent(() => import('~/components/search/GlobalSearch.vue'))
 import { useFirebaseAuth } from '~/composables/useFirebaseAuth'
@@ -422,7 +422,8 @@ function isShellNavActive(item: ShellNavItem | ShellNavSourceItem) {
   if (item.name === SHELL_CUSTOMERS_NAV_NAME) {
     return onCustomersTab.value || matchesDashboardPath(route.path, '/customers')
   }
-  if (item.name === SHELL_BRANCHES_NAV_NAME) return matchesDashboardPath(route.path, '/branches')
+  if (item.name === SHELL_BRANCHES_NAV_NAME)
+    return matchesDashboardPath(route.path, '/branches') && !isDepartmentsAreaPath(route.path)
   if (item.name === 'Sales' && onCustomersTab.value) return false
   return isActive(item.href)
 }
@@ -487,8 +488,7 @@ watch(
   () => route.path,
   (path) => {
     if (
-      path.startsWith('/dashboard/stores/') &&
-      path.includes('/departments') &&
+      isDepartmentsAreaPath(path) &&
       authStore.currentUser &&
       departmentsStore.departments.length === 0
     ) {
