@@ -122,7 +122,13 @@
             <SCard flush class="s-only-sm">
               <ul class="s-list">
                 <li v-for="store in visibleStores" :key="store.id">
-                  <div class="s-list__item">
+                  <div
+                    class="s-list__item s-table__row--interactive"
+                    role="button"
+                    tabindex="0"
+                    @click="openBranchTeams(store)"
+                    @keydown.enter.self="openBranchTeams(store)"
+                  >
                     <SEntityIcon kind="branch" />
                     <span class="s-list__main">
                       <span class="s-list__primary">{{ store.name }}</span>
@@ -133,16 +139,18 @@
                         branchStatus(store).label
                       }}</SBadge>
                     </span>
-                    <SIconButton
-                      :label="`Actions for ${store.name}`"
-                      size="sm"
-                      :data-branch-actions-anchor="store.id"
-                      aria-haspopup="menu"
-                      :aria-expanded="openMenuId === store.id"
-                      @click="toggleMenu(store.id)"
-                    >
-                      <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
-                    </SIconButton>
+                    <span @click.stop>
+                      <SIconButton
+                        :label="`Actions for ${store.name}`"
+                        size="sm"
+                        :data-branch-actions-anchor="store.id"
+                        aria-haspopup="menu"
+                        :aria-expanded="openMenuId === store.id"
+                        @click="toggleMenu(store.id)"
+                      >
+                        <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
+                      </SIconButton>
+                    </span>
                   </div>
                 </li>
               </ul>
@@ -163,7 +171,14 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="store in visibleStores" :key="store.id">
+                  <tr
+                    v-for="store in visibleStores"
+                    :key="store.id"
+                    class="s-table__row--interactive"
+                    tabindex="0"
+                    @click="openBranchTeams(store)"
+                    @keydown.enter.self="openBranchTeams(store)"
+                  >
                     <td>
                       <div class="s-team__cell">
                         <SEntityIcon kind="branch" />
@@ -193,7 +208,7 @@
                         branchStatus(store).label
                       }}</SBadge>
                     </td>
-                    <td class="s-table__actions">
+                    <td class="s-table__actions" @click.stop>
                       <SIconButton
                         :label="`Actions for ${store.name}`"
                         size="sm"
@@ -220,6 +235,11 @@
       label="Branch actions"
       @close="closeBranchMenu"
     >
+      <SMenuItem
+        label="Manage team"
+        :icon="Users"
+        @select="runBranchMenuAction(openBranchTeams)"
+      />
       <SMenuItem
         v-if="userStore.isSuperAdmin && branchForMenu && branchForMenu.id !== currentStore?.id"
         label="Switch to this branch"
@@ -347,7 +367,7 @@
       role="alertdialog"
       size="sm"
       :title="`Delete ${storeToDelete?.name ?? 'branch'}?`"
-      description="This removes the branch. Its departments, staff, stock and sales aren't moved anywhere, so handle them first. This can't be undone."
+      description="This removes the branch. Its teams, staff, stock and sales aren't moved anywhere, so handle them first. This can't be undone."
       :dismissible="!isDeletingStore"
     >
       <template #footer>
@@ -388,7 +408,8 @@
 import SEntityIcon from '~/components/s/SEntityIcon.vue'
 import { useFirstLoad } from '~/composables/useFirstLoad'
 import { computed, nextTick, onMounted } from 'vue'
-import { ArrowLeftRight, EllipsisVertical, Pencil, Plus, Store, Trash2 } from '~/icons'
+import { ArrowLeftRight, EllipsisVertical, Pencil, Plus, Store, Trash2, Users } from '~/icons'
+import { storeDepartmentsPath } from '~/utils/department-routes'
 import SBadge from '~/components/s/SBadge.vue'
 import SButton from '~/components/s/SButton.vue'
 import SCard from '~/components/s/SCard.vue'
@@ -515,7 +536,7 @@ function branchSummary(store: Branch): string {
 
 const { openMenuId, menuFixedStyle, toggleMenu } = useAnchoredRowMenu({
   anchorAttr: 'data-branch-actions-anchor',
-  estimatedMenuHeight: 132,
+  estimatedMenuHeight: 176,
 })
 
 const branchForMenu = computed(
@@ -526,6 +547,11 @@ function runBranchMenuAction(action: (store: Branch) => unknown) {
   const store = branchForMenu.value
   openMenuId.value = null
   if (store) action(store)
+}
+
+/** Open a branch's teams (Branch → Team → Staff). The page is branch-scoped by its URL. */
+function openBranchTeams(store: Branch) {
+  void navigateTo(storeDepartmentsPath(store.id))
 }
 
 function closeBranchMenu() {

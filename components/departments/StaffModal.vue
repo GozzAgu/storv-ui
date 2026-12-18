@@ -210,7 +210,7 @@
         </template>
         <template v-else>
           <strong>{{ staffFullName }}</strong> joins
-          {{ staffDepartmentName || 'this department' }} as {{ formData.position.trim() }} ·
+          {{ staffDepartmentName || 'this team' }} as {{ formData.position.trim() }} ·
           {{
             emailCredentialsToStaff
               ? 'we email their sign-in details'
@@ -745,7 +745,7 @@ const handleSubmit = async () => {
         const dept =
           departmentsStore.getDepartmentById(props.departmentId) ||
           (await departmentsStore.fetchDepartment(props.departmentId).catch(() => null))
-        const departmentName = dept?.name || 'Department'
+        const departmentName = dept?.name || 'Team'
         const storeId = dept?.storeId || ''
 
         createdStaffMeta.value = {
@@ -774,7 +774,7 @@ const handleSubmit = async () => {
           }
         } else if (emailCredentialsToStaff.value && !storeId) {
           toast.warning(
-            'Staff was created but email could not be sent. This department has no store assigned.'
+            'Staff was created but email could not be sent. This team has no branch assigned.'
           )
         }
 

@@ -2,7 +2,7 @@
   <SDialog
     placement="right"
     :open="modelValue"
-    title="Move to another department"
+    title="Move to another team"
     size="md"
     @update:open="(value: boolean) => emit('update:modelValue', value)"
   >
@@ -21,11 +21,11 @@
       <SFormSection>
         <SField
           v-if="staff"
-          label="Destination department"
+          label="Destination team"
           required
           :hint="
             departmentOptions.length === 0
-              ? 'No other departments in this store. Create another department first.'
+              ? 'No other teams in this branch. Create another team first.'
               : undefined
           "
         >
@@ -34,7 +34,7 @@
             required
             :disabled="isProcessing || departmentOptions.length === 0"
           >
-            <option value="" disabled>Select department</option>
+            <option value="" disabled>Select team</option>
             <option v-for="dept in departmentOptions" :key="dept.id" :value="dept.id">
               {{ dept.name }}
             </option>
@@ -43,7 +43,7 @@
 
         <SCheckbox
           v-model="confirmed"
-          label="I understand this staff member will move departments and their access will follow the new department."
+          label="I understand this staff member will move teams and their access will follow the new team."
         />
       </SFormSection>
     </SForm>

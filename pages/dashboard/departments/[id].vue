@@ -2,7 +2,7 @@
   <div class="ds-root s-c s-page s-team">
     <template v-if="!isStaffPage">
       <SPageHeader
-        :title="department?.name || 'Department'"
+        :title="department?.name || 'Team'"
         :back="departmentsListPath ? { to: departmentsListPath, label: 'Team' } : undefined"
       >
         <template #eyebrow>
@@ -28,7 +28,7 @@
         <template #description>
           {{
             department?.description?.trim() ||
-            'Add people to this department, set what they can access, and move them between departments.'
+            'Add people to this team, set what they can access, and move them between teams.'
           }}
         </template>
         <template v-if="canCreateNewStaff && !(staff.length === 0 && !isLoadingStaff)" #actions>
@@ -124,7 +124,7 @@
 
           <SCard v-if="rosterTab === 'active' && staff.length === 0">
             <SEmptyState
-              title="No staff in this department yet"
+              title="No staff in this team yet"
               description="Add people to give them a sign-in, a role and access to this branch. They sign in with the email and temporary password you set."
             >
               <template #icon><Users :size="24" :stroke-width="1.75" /></template>
@@ -142,7 +142,7 @@
           <SCard v-else-if="rosterTab === 'removed' && removedStaff.length === 0">
             <SEmptyState
               title="No removed staff"
-              description="People you remove from this department show up here, and you can reactivate them to restore their sign-in."
+              description="People you remove from this team show up here, and you can reactivate them to restore their sign-in."
             >
               <template #icon><Users :size="24" :stroke-width="1.75" /></template>
               <template #actions>
@@ -347,13 +347,13 @@
         />
         <SMenuItem
           v-if="canMoveStaff"
-          label="Move to another department"
+          label="Move to another team"
           :icon="ArrowLeftRight"
           @select="runStaffMenuAction(openMoveStaffModal)"
         />
         <SMenuItem
           v-if="canRemoveStaff"
-          label="Remove from department"
+          label="Remove from team"
           :icon="UserMinus"
           danger
           @select="runStaffMenuAction(openDeactivateStaffModal)"
@@ -379,7 +379,7 @@
       v-model="showMoveStaffModal"
       :staff="staffPendingMove"
       :current-department-id="departmentId"
-      :current-department-name="department?.name || 'This department'"
+      :current-department-name="department?.name || 'This team'"
       :departments="departmentsStore.departments"
       :is-processing="isMovingStaff"
       @confirm="handleConfirmMoveStaff"
@@ -388,7 +388,7 @@
     <!-- Staff Modal -->
     <StaffModal
       :variant="isStaffPage ? 'page' : 'drawer'"
-      :back="{ to: staffPageBack, label: department?.name || 'Department' }"
+      :back="{ to: staffPageBack, label: department?.name || 'Team' }"
       v-if="departmentId"
       v-model="showStaffModal"
       :department-id="departmentId"
@@ -904,7 +904,7 @@ async function handleConfirmMoveStaff(targetDepartmentId: string) {
   const targetDept =
     departmentsStore.getDepartmentById(targetDepartmentId) ||
     (await departmentsStore.fetchDepartment(targetDepartmentId).catch(() => null))
-  const targetName = targetDept?.name || 'the selected department'
+  const targetName = targetDept?.name || 'the selected team'
   const name = `${member.firstName} ${member.lastName}`.trim()
 
   isMovingStaff.value = true
@@ -1001,7 +1001,7 @@ const loadDepartmentData = async () => {
     if (dept) {
       department.value = dept
       useHead({
-        title: `${dept.name || 'Department'} - Department Management - Storvv`,
+        title: `${dept.name || 'Team'} - Team - Storvv`,
       })
     } else {
       // Department not found, redirect
@@ -1037,7 +1037,7 @@ const loadDepartmentData = async () => {
     }
   } catch (error: any) {
     console.error('Error loading department data:', error.message || error)
-    alert(error.message || 'Failed to load department data')
+    alert(error.message || 'Failed to load team data')
     if (departmentsListPath.value) await navigateTo(departmentsListPath.value)
     else await navigateTo('/dashboard')
   } finally {

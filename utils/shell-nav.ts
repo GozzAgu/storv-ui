@@ -46,9 +46,12 @@ export const SHELL_BRANCHES_NAV_NAME = 'Branches'
 /** Labels say what each page is for, so people can tell routes apart at a glance. */
 const SHELL_LABELS: Record<string, string> = {
   Dashboard: 'Overview',
-  Analytics: 'Reports',
+  Analytics: 'Insights',
   'Profit & loss': 'Earnings',
-  Departments: 'Staff & roles',
+  Storefront: 'Online store',
+  'Sales leads': 'Enquiries',
+  'Awaiting payments': 'Unpaid orders',
+  Departments: 'Team',
   'Multi-Store Sync': 'Branch transfers',
   'Stock loans': 'Stock lent out',
   'Customer buybacks': 'Customer trade-ins',
@@ -92,7 +95,7 @@ const SHELL_SECTIONS: ReadonlyArray<{
   },
   {
     id: 'organization',
-    label: 'Organization',
+    label: 'Your business',
     items: ['Departments', SHELL_BRANCHES_NAV_NAME, 'Activity Logs'],
   },
 ]
@@ -115,7 +118,7 @@ const ROUTE_TITLES: Record<string, string> = {
   returns: 'Returns',
   'storefront-inquiries': 'Storefront inquiries',
   'experience-unavailable': 'Unavailable',
-  stores: 'Staff & roles',
+  stores: 'Team',
 }
 
 /** Title for dashboard routes that are not nav destinations. `subPath` is relative to the dashboard base. */

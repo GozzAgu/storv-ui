@@ -3,15 +3,24 @@
     <template v-if="!isDepartmentPage">
       <SPageHeader title="Team">
         <template #eyebrow>
-          <span class="s-page-header__eyebrow s-team__branch">
-            {{ store?.name || 'Branch' }}
-            <SBadge v-if="store && currentStore?.id === store.id" tone="success" size="sm"
-              >Current branch</SBadge
-            >
-          </span>
+          <nav class="s-breadcrumb" aria-label="Breadcrumb">
+            <NuxtLink :to="dashPath('/branches')" class="s-breadcrumb__link">Branches</NuxtLink>
+            <ChevronRight
+              class="s-breadcrumb__sep"
+              :size="14"
+              :stroke-width="2"
+              aria-hidden="true"
+            />
+            <span class="s-team__branch">
+              {{ store?.name || 'Branch' }}
+              <SBadge v-if="store && currentStore?.id === store.id" tone="success" size="sm"
+                >Current branch</SBadge
+              >
+            </span>
+          </nav>
         </template>
         <template #description>
-          Departments group your staff and decide which inventory they can see. Open one to manage
+          Teams group your staff and decide which inventory they can see. Open one to manage
           its people and roles.
         </template>
         <template v-if="canManageDepartments" #actions>
@@ -22,7 +31,7 @@
             @click="openCreateDepartmentModal"
           >
             <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
-            New department
+            New team
           </SButton>
         </template>
       </SPageHeader>
@@ -51,7 +60,7 @@
       </SCard>
 
       <SCard v-else-if="listPending" flush aria-busy="true">
-        <ul class="s-list" aria-label="Loading departments">
+        <ul class="s-list" aria-label="Loading teams">
           <li v-for="i in 6" :key="i" class="s-list__item" aria-hidden="true">
             <SSkeleton width="32px" height="32px" />
             <div class="s-list__main">
@@ -65,8 +74,8 @@
 
       <SCard v-else-if="storeDepartments.length === 0">
         <SEmptyState
-          title="No departments yet"
-          description="Create a department such as Sales or Warehouse, then add staff to it. Each department can have its own roster and inventory access."
+          title="No teams yet"
+          description="Create a team such as Sales or Warehouse, then add staff to it. Each team can have its own roster and inventory access."
         >
           <template #icon><Building2 :size="24" :stroke-width="1.75" /></template>
           <template v-if="canManageDepartments" #actions>
@@ -76,7 +85,7 @@
               @click="openCreateDepartmentModal"
             >
               <template #leading><Plus :size="16" :stroke-width="2" aria-hidden="true" /></template>
-              New department
+              New team
             </SButton>
           </template>
         </SEmptyState>
@@ -92,13 +101,13 @@
           </div>
         </dl>
 
-        <section class="s-table-card s-dept-table" aria-label="Departments">
+        <section class="s-table-card s-dept-table" aria-label="Teams">
           <div class="s-table-card__head">
             <STabs
               v-if="inactiveDepartmentsCount > 0"
               v-model="departmentFilter"
               :tabs="departmentFilterTabs"
-              label="Department status"
+              label="Team status"
             />
 
             <div
@@ -128,26 +137,26 @@
               <SSearch
                 v-model="searchQuery"
                 class="s-toolbar__search"
-                placeholder="Search departments"
-                label="Search departments by name, type or manager"
+                placeholder="Search teams"
+                label="Search teams by name, type or manager"
               />
               <p class="s-dept-table__count" aria-live="polite">
                 {{ filteredDepartments.length }}
-                {{ filteredDepartments.length === 1 ? 'department' : 'departments' }}
+                {{ filteredDepartments.length === 1 ? 'team' : 'teams' }}
               </p>
             </div>
           </div>
 
           <SCard v-if="paginatedDepartments.length === 0">
             <SEmptyState
-              :title="searchQuery ? 'No departments found' : `No ${departmentFilter} departments`"
+              :title="searchQuery ? 'No teams found' : `No ${departmentFilter} teams`"
               :description="
                 searchQuery ? 'Try a different name, type or manager.' : 'Try another status.'
               "
             >
               <template #icon><SearchX :size="24" :stroke-width="1.75" /></template>
               <template #actions>
-                <SButton @click="resetFilters">Show all departments</SButton>
+                <SButton @click="resetFilters">Show all teams</SButton>
               </template>
             </SEmptyState>
           </SCard>
@@ -183,7 +192,7 @@
                     </span>
                     <SIconButton
                       v-if="canManageDepartments"
-                      label="Department actions"
+                      label="Team actions"
                       size="sm"
                       :data-department-actions-anchor="department.id"
                       aria-haspopup="menu"
@@ -205,11 +214,11 @@
                     <th v-if="canManageDepartments" scope="col" class="s-table__check">
                       <SCheckbox
                         :model-value="allDepartmentsOnPageSelected"
-                        aria-label="Select all departments"
+                        aria-label="Select all teams"
                         @update:model-value="setSelectAllDepartmentsBulk"
                       />
                     </th>
-                    <th scope="col">Department</th>
+                    <th scope="col">Team</th>
                     <th scope="col" class="s-hide-md">Type</th>
                     <th scope="col">Staff</th>
                     <th scope="col" class="s-hide-md">Manager</th>
@@ -277,7 +286,7 @@
                     </td>
                     <td v-if="canManageDepartments" class="s-table__actions" @click.stop>
                       <SIconButton
-                        label="Department actions"
+                        label="Team actions"
                         size="sm"
                         :data-department-actions-anchor="department.id"
                         aria-haspopup="menu"
@@ -308,7 +317,7 @@
       :open="Boolean(openDepartmentMenuId && departmentForOpenMenu && departmentMenuFixedStyle)"
       :style="departmentMenuFixedStyle"
       menu-id="store-department"
-      label="Department actions"
+      label="Team actions"
       @close="closeDepartmentMenu"
     >
       <SMenuItem
@@ -333,8 +342,8 @@
       v-model:open="showDeleteDepartmentDialog"
       role="alertdialog"
       size="sm"
-      :title="`Delete ${departmentPendingDelete?.name ?? 'department'}?`"
-      description="This permanently deletes the department and its staff associations. This can't be undone."
+      :title="`Delete ${departmentPendingDelete?.name ?? 'team'}?`"
+      description="This permanently deletes the team and its staff associations. This can't be undone."
       :dismissible="!deletingDepartmentId"
     >
       <template #footer>
@@ -348,7 +357,7 @@
           :loading="Boolean(deletingDepartmentId)"
           @click="confirmDeleteDepartment"
         >
-          Delete department
+          Delete team
         </SButton>
       </template>
     </SDialog>
@@ -357,12 +366,12 @@
     <BulkDeleteConfirmModal
       v-model="showBulkDeleteDepartmentsModal"
       v-model:confirmed="bulkDeleteDepartmentsConfirmed"
-      title="Delete selected departments"
-      entity-label="department"
+      title="Delete selected teams"
+      entity-label="team"
       :count="selectedDepartmentsForBulk.length"
       :item-names="selectedDepartmentsForBulk.map((d) => d.name)"
-      warning="This permanently deletes the selected departments and their staff associations. This cannot be undone."
-      confirm-label="I understand these departments will be permanently deleted."
+      warning="This permanently deletes the selected teams and their staff associations. This cannot be undone."
+      confirm-label="I understand these teams will be permanently deleted."
       :loading="isBulkDeletingDepartments"
       @update:model-value="
         (v) => {
@@ -393,6 +402,7 @@ import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import {
   ArrowRight,
   Building2,
+  ChevronRight,
   EllipsisVertical,
   Pencil,
   Plus,
@@ -427,6 +437,7 @@ definePageMeta({
 })
 
 const route = useRoute()
+const { dashPath } = useDashboardPaths()
 const storeId = computed(() => route.params.storeId as string)
 
 useHead({
