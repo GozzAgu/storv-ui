@@ -47,6 +47,7 @@ export const SHELL_BRANCHES_NAV_NAME = 'Branches'
 const SHELL_LABELS: Record<string, string> = {
   Dashboard: 'Overview',
   Analytics: 'Reports',
+  'Profit & loss': 'Earnings',
   Departments: 'Staff & roles',
   'Multi-Store Sync': 'Branch transfers',
   'Stock loans': 'Stock lent out',

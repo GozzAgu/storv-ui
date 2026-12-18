@@ -1,6 +1,6 @@
 <template>
   <div class="ds-root s-c s-page s-pnl">
-    <SPageHeader title="Profit & loss">
+    <SPageHeader title="Earnings report">
       <template #description>
         What this branch made after the cost of goods, stock losses and running expenses.
       </template>
@@ -67,7 +67,7 @@
     <SCard v-if="needsStoreSelection">
       <SEmptyState
         title="Choose a branch"
-        description="Profit and loss is kept per branch. Pick one to see its numbers."
+        description="Earnings are kept per branch. Pick one to see its numbers."
       >
         <template #icon><Store :size="24" :stroke-width="1.75" aria-hidden="true" /></template>
         <template v-if="canManageBranches" #actions><InlineStorePicker /></template>
@@ -76,7 +76,7 @@
 
     <SCard v-else-if="!canViewProfitAndCost">
       <SEmptyState
-        title="Profit and loss is hidden"
+        title="Earnings report is hidden"
         description="Ask the business owner to turn on Financial figures for you in Staff & roles."
       >
         <template #icon><Lock :size="24" :stroke-width="1.75" aria-hidden="true" /></template>
@@ -89,7 +89,7 @@
       description="See sales, cost of goods, stock losses and expenses add up to your net profit."
     />
 
-    <div v-else-if="isLoading" class="s-page" role="status" aria-label="Loading profit and loss">
+    <div v-else-if="isLoading" class="s-page" role="status" aria-label="Loading earnings report">
       <div class="s-overview__stats">
         <SCard v-for="i in 4" :key="i"><SSkeleton :lines="2" height="20px" /></SCard>
       </div>
@@ -147,7 +147,7 @@
           <div class="s-table-wrap">
             <table class="s-table s-pnl__table">
               <caption class="ds-sr-only">
-                Profit and loss for
+                Earnings for
                 {{
                   range.label
                 }}
@@ -641,7 +641,7 @@ import {
 } from '~/utils/profit-loss-period'
 
 definePageMeta({ layout: 'dashboard' })
-useHead({ title: 'Profit & loss - Storvv' })
+useHead({ title: 'Earnings report - Storvv' })
 
 const { formatCurrency, preferences } = usePreferences()
 const currencySymbol = computed(() => preferences.value.currencySymbol || '₦')

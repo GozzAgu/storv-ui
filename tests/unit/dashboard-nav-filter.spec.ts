@@ -242,7 +242,7 @@ describe('phone "More" menu (iOS and narrow web)', () => {
     ])
     expect(sections[0]!.items.map((item) => item.label)).toEqual([
       'Reports',
-      'Profit & loss',
+      'Earnings',
       'Help',
       'Settings',
     ])
