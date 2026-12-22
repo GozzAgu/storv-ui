@@ -7,6 +7,7 @@
   <div v-else :class="['ds-root s-shell', effectiveSidebarCollapsed ? 's-shell--collapsed' : '']">
     <a class="s-skip-link" href="#main-content">Skip to content</a>
     <ShellSidebar
+      v-if="!isNativeApp"
       :inert="!isLgUp && !mobileNavOpen"
       :sections="shellNavSections"
       :footer-items="shellFooterNav"
@@ -33,6 +34,7 @@
       <ShellTopBar
         :title="shellPageTitle"
         :menu-open="mobileNavOpen"
+        :show-menu="!isNativeApp"
         @search="openGlobalSearch()"
         @menu="mobileNavOpen = !mobileNavOpen"
       >
@@ -82,7 +84,15 @@
       </main>
     </div>
 
-    <!-- Phones and tablets: the sidebar slides in over the page instead of a bottom bar -->
+    <!-- Phones and tablets: a persistent bottom tab bar for primary destinations (CSS hides it ≥1024px),
+         with the full menu behind "More". On mobile web the slide-in sidebar is also reachable from the
+         top-bar hamburger; in the native app the bottom bar is the only navigation (no sidebar, no hamburger). -->
+    <ShellBottomNav
+      :items="shellBottomNav"
+      :more-sections="shellMoreSections"
+      :is-active="isShellNavActive"
+    />
+
     <Transition name="s-scrim">
       <div
         v-if="mobileNavOpen && !isLgUp"
@@ -145,11 +155,14 @@ import ShellNotifications from '~/components/shell/ShellNotifications.vue'
 import ShellUserMenu from '~/components/shell/ShellUserMenu.vue'
 import ShellPullToRefresh from '~/components/shell/ShellPullToRefresh.vue'
 import ShellPageSkeleton from '~/components/shell/ShellPageSkeleton.vue'
+import ShellBottomNav from '~/components/shell/ShellBottomNav.vue'
 import {
   SHELL_BRANCHES_NAV_NAME,
   SHELL_CUSTOMERS_NAV_NAME,
   buildShellFooterNav,
   buildShellNavSections,
+  buildShellBottomNav,
+  buildShellMoreSections,
   SHELL_PAGE_TITLE_KEY,
   shellNavLabel,
   shellRouteTitle,
@@ -186,7 +199,7 @@ import { isCapacitorNative } from '~/utils/capacitor-env'
 import { scheduleNativeIdleWork } from '~/utils/capacitor-native-perf'
 import { runDashboardShellBootstrap } from '~/composables/useDashboardShellBootstrap'
 
-const { actualTheme } = useTheme()
+const { actualTheme, applyTheme } = useTheme()
 
 const appVersion = (useRuntimeConfig().public.appVersion as string) ?? '0.1'
 const authStore = useAuthStore()
@@ -225,6 +238,14 @@ function scheduleNotificationsFetch() {
 }
 
 onMounted(() => {
+  // The dashboard is never a light-only page. If the `lightOnly` flag is left set by the sign-in
+  // flow (e.g. a native cold start that lands an already-authed user past sign-in without AuthShell
+  // unmounting), applyTheme() would force light and the chosen dark/system theme would never show.
+  // Clear it so the real theme applies.
+  if (document.documentElement.dataset.lightOnly === '1') {
+    delete document.documentElement.dataset.lightOnly
+    applyTheme()
+  }
   if (isCapacitorNative()) {
     scheduleNativeIdleWork(scheduleNotificationsFetch, 2000)
   } else if (authStore.currentUser) {
@@ -373,6 +394,9 @@ const shellNavSource = computed<ShellNavSourceItem[]>(() => {
 
 const shellNavSections = computed(() => buildShellNavSections(shellNavSource.value))
 const shellFooterNav = computed(() => buildShellFooterNav(shellNavSource.value))
+/** Phone/tablet bottom tab bar: 4 primary destinations + an expandable "More" grid (CSS hides it ≥1024px). */
+const shellBottomNav = computed(() => buildShellBottomNav(shellNavSource.value))
+const shellMoreSections = computed(() => buildShellMoreSections(shellNavSource.value))
 
 const route = useRoute()
 

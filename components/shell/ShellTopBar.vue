@@ -1,6 +1,7 @@
 <template>
   <header class="s-topbar">
     <button
+      v-if="showMenu !== false"
       type="button"
       class="s-topbar__menu"
       :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
@@ -38,6 +39,8 @@ defineProps<{
   title: string
   /** Phones and tablets: whether the slide-in sidebar is open. */
   menuOpen?: boolean
+  /** Hide the hamburger when there is no slide-in sidebar (e.g. native, where the bottom bar navigates). */
+  showMenu?: boolean
 }>()
 
 const emit = defineEmits<{

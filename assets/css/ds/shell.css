@@ -60,6 +60,13 @@ html:has(.s-shell.ds-root) body {
   }
 }
 
+/* Below lg the fixed bottom tab bar needs clearance so it never covers the last of the page */
+@media (max-width: 1023px) {
+  body:has(.s-bottomnav) .s-shell__content {
+    padding-bottom: calc(var(--s-bottomnav-h) + var(--s-bottomnav-offset) + var(--s-space-3));
+  }
+}
+
 /* ── Pull to refresh (native) ──────────────────────────────────────────── */
 
 .s-ptr {
@@ -1355,22 +1362,40 @@ html.dark .s-bottomnav__backdrop {
   box-shadow: var(--s-focus-ring);
 }
 
-.s-bottomnav-swap-enter-active,
-.s-bottomnav-swap-leave-active {
-  transition: opacity var(--s-duration-fast) var(--s-ease),
-    transform var(--s-duration) var(--s-bottomnav-spring);
+/* The "More" panel and the bar swap places: each scales out of / into the toggle corner
+   (panel transform-origin is bottom right) for a smooth grow-open, quick collapse-close. */
+.s-bottomnav-swap-enter-active {
+  transition: opacity 200ms var(--s-ease), transform 440ms var(--s-bottomnav-spring);
 }
 
-.s-bottomnav-swap-enter-from,
+.s-bottomnav-swap-leave-active {
+  transition: opacity 150ms var(--s-ease), transform 300ms var(--s-bottomnav-spring);
+}
+
+.s-bottomnav-swap-enter-from {
+  opacity: 0;
+  transform: scale(0.8) translateY(10px);
+}
+
 .s-bottomnav-swap-leave-to {
   opacity: 0;
-  transform: scale(0.94);
+  transform: scale(0.88) translateY(6px);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .s-bottomnav__lens,
   .s-bottomnav__toggle-icon {
     transition: none;
+  }
+
+  .s-bottomnav-swap-enter-active,
+  .s-bottomnav-swap-leave-active {
+    transition: opacity var(--s-duration-fast) var(--s-ease);
+  }
+
+  .s-bottomnav-swap-enter-from,
+  .s-bottomnav-swap-leave-to {
+    transform: none;
   }
 }
 
