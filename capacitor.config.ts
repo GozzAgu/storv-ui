@@ -21,6 +21,17 @@ const config: CapacitorConfig = {
       /** Keyboard overlays the WebView; drawer padding follows keyboard height in CSS. */
       resize: 'none',
     },
+    SplashScreen: {
+      /** We hide it from JS once the shell has painted (useNativeAppChrome), to avoid a white flash. */
+      launchAutoHide: false,
+      backgroundColor: '#f3f4f7',
+    },
+    StatusBar: {
+      /** Edge-to-edge: the status bar sits over the WebView. Style follows the theme at runtime
+       *  (useNativeAppChrome). LIGHT = dark text, matching the light sign-in launch screen. */
+      overlaysWebView: true,
+      style: 'LIGHT',
+    },
     SocialLogin: {
       /** Only bundle what we use; Apple stays on (system API) for Sign in with Apple. */
       providers: {

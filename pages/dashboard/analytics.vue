@@ -1734,29 +1734,43 @@ function donutChartOptions(config: {
 }) {
   const palette = chartPalette.value
   const isDark = chartIsDark.value
-  const textColor =
-    getComputedStyle(document.documentElement).getPropertyValue('--s-text').trim() || undefined
+  const rootStyle = getComputedStyle(document.documentElement)
+  const textColor = rootStyle.getPropertyValue('--s-text').trim() || undefined
+  // Slice gaps are painted in the card's own background so segments read as separate, floating arcs
+  const surfaceColor =
+    rootStyle.getPropertyValue('--s-surface').trim() || (isDark ? '#161a24' : '#ffffff')
   return {
     chart: {
       type: 'donut',
       background: 'transparent',
       fontFamily: palette.font,
       foreColor: palette.muted,
+      // Soft glow beneath the ring for a cleaner, modern feel
+      dropShadow: { enabled: true, top: 3, left: 0, blur: 8, opacity: 0.14, color: config.colors[0] },
     },
     labels: config.labels,
     colors: config.colors,
-    stroke: { width: 0 },
-    dataLabels: { enabled: false },
+    // Crisp gaps between segments
+    stroke: { width: 3, colors: [surfaceColor], lineCap: 'round' },
+    dataLabels: {
+      enabled: true,
+      formatter: (val: number) => `${Math.round(val)}%`,
+      style: { fontSize: '12px', fontWeight: 700, fontFamily: palette.font },
+      dropShadow: { enabled: false },
+    },
     legend: {
       position: 'bottom',
       fontSize: '12px',
-      markers: { size: 5, offsetX: -2 },
+      markers: { size: 5, offsetX: -2, radius: 12 },
       itemMargin: { horizontal: 8, vertical: 2 },
     },
     plotOptions: {
       pie: {
+        expandOnClick: false,
+        // Hide % labels on slivers so the ring stays clean
+        dataLabels: { minAngleToShowLabel: 18 },
         donut: {
-          size: '80%',
+          size: '74%',
           labels: {
             show: true,
             name: { fontSize: '11px', offsetY: 18 },
@@ -1786,7 +1800,10 @@ function donutChartOptions(config: {
       fillSeriesColor: false,
       y: { formatter: (val: number) => (config.formatTooltip ?? config.formatValue)(val) },
     },
-    states: { hover: { filter: { type: 'none' } }, active: { filter: { type: 'none' } } },
+    states: {
+      hover: { filter: { type: 'lighten', value: 0.06 } },
+      active: { filter: { type: 'none' } },
+    },
   }
 }
 
@@ -2412,31 +2429,14 @@ const topProductsChartSeries = computed(() => {
 
 const topProductsChartOptions = computed(() => {
   void displayCurrencyDeps.value
-  const isDark = chartIsDark.value
-
-  return {
-    chart: {
-      type: 'donut',
-      background: 'transparent',
-    },
+  return donutChartOptions({
     labels: topProducts.value.slice(0, 5).map((p) => truncateChartLabel(p.name, 20)),
     colors: seriesRamp.value,
-    legend: {
-      position: 'bottom',
-      labels: {
-        colors: isDark ? '#9CA3AF' : '#1F2937',
-      },
-    },
-    tooltip: {
-      theme: isDark ? 'dark' : 'light',
-      y: {
-        formatter: (val: number) => formatCurrency(val),
-      },
-    },
-    theme: {
-      mode: isDark ? 'dark' : 'light',
-    },
-  }
+    totalLabel: 'Top 5 revenue',
+    totalValue: chartCurrency(topProductsChartSeries.value.reduce((sum, v) => sum + v, 0)),
+    formatValue: chartCurrency,
+    formatTooltip: (val) => formatCurrency(val),
+  })
 })
 
 const categorySalesChartSeries = computed(() => [

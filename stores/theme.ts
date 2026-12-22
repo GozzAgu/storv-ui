@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { isCapacitorNative } from '~/utils/capacitor-env'
-import { getDefaultThemePreference, resolveStoredThemePreference } from '~/utils/theme-default'
+import { resolveStoredThemePreference } from '~/utils/theme-default'
 
 export type Theme = 'light' | 'dark' | 'system'
 
@@ -37,16 +37,15 @@ export const useThemeStore = defineStore('theme', {
   state: () => ({
     theme: 'light' as Theme,
     initialized: false,
+    /** Whether the OS is in dark mode. Reactive so `system` theme re-resolves when the OS flips. */
+    systemDark: false,
   }),
 
   getters: {
     actualTheme: (state): 'light' | 'dark' => {
-      if (state.theme === 'system') {
-        if (import.meta.client) {
-          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-        }
-        return 'light'
-      }
+      // `systemDark` is a reactive state field (set on the client); a getter that read
+      // matchMedia() directly would cache and never update when the OS appearance changed.
+      if (state.theme === 'system') return state.systemDark ? 'dark' : 'light'
       return state.theme
     },
   },
@@ -56,6 +55,7 @@ export const useThemeStore = defineStore('theme', {
     initTheme() {
       if (import.meta.client && !this.initialized) {
         migrateLegacyNativeLightDefault()
+        this.systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
         const savedTheme = localStorage.getItem('theme')
         this.theme = resolveStoredThemePreference(savedTheme)
         if (!savedTheme) {
@@ -147,6 +147,8 @@ export const useThemeStore = defineStore('theme', {
 
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
       const handleChange = () => {
+        // Keep the reactive flag current even off `system`, so switching to `system` is instant.
+        this.systemDark = mediaQuery.matches
         if (this.theme === 'system') {
           this.applyTheme()
         }

@@ -6,6 +6,7 @@ import {
   redirectCapacitorRootToSignIn,
 } from '~/utils/capacitor-root-path'
 import { startNativeKeyboardHandling } from '~/composables/useNativeKeyboardInset'
+import { hideNativeSplash, startNativeStatusBar } from '~/composables/useNativeAppChrome'
 import { stripNativeWebFontLinks } from '~/utils/capacitor-native-perf'
 import { startTableScrollAxisLock } from '~/utils/native-scroll-axis-lock'
 function detectNativeShell(): boolean {
@@ -36,6 +37,13 @@ export default defineNuxtPlugin({
     stripNativeWebFontLinks()
     void startNativeKeyboardHandling()
     startTableScrollAxisLock()
+
+    // Status bar follows the theme, and the launch splash hides once the shell has painted.
+    // Deferred to app:mounted so Pinia and the theme store are ready.
+    nuxtApp.hook('app:mounted', () => {
+      startNativeStatusBar()
+      void hideNativeSplash()
+    })
 
     if (redirectCapacitorRootToSignIn()) return
 
