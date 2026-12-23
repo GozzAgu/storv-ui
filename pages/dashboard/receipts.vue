@@ -141,7 +141,7 @@
                       v-model="searchQuery"
                       class="s-toolbar__search"
                       placeholder="Search sales"
-                      label="Search by receipt number, customer or item"
+                      label="Search by sale number, item, customer, amount, payment, status or date"
                     />
                     <div class="s-toolbar__filter">
                       <SSelect
@@ -166,7 +166,7 @@
                   <SSearch
                     v-model="outstandingSearchQuery"
                     class="s-toolbar__search"
-                    placeholder="Search customer or receipt #"
+                    placeholder="Search by any detail"
                   />
                 </div>
               </div>
@@ -1306,13 +1306,7 @@ function closeReceiptMenu() {
 const filteredOutstandingReceipts = computed(() => {
   const q = outstandingSearchQuery.value.trim().toLowerCase()
   if (!q) return outstandingReceipts.value
-  return outstandingReceipts.value.filter(
-    (r) =>
-      r.receiptNumber.toLowerCase().includes(q) ||
-      r.customerName.toLowerCase().includes(q) ||
-      (r.customerEmail || '').toLowerCase().includes(q) ||
-      (r.customerPhone || '').includes(q)
-  )
+  return outstandingReceipts.value.filter((r) => receiptSearchHaystack(r).includes(q))
 })
 
 /** What the open balances in view add up to: sale totals, paid so far and still owed. */
@@ -1475,18 +1469,46 @@ async function onBalancePaymentCompleted(receiptId: string) {
   }
 }
 
+// Everything about a sale that the table can show, flattened into one lowercase
+// string so a free-text query can match ANY field: sale number, items (and SKUs),
+// customer, phone, email, notes, amount, payment method, status, date or who
+// recorded it.
+function receiptSearchHaystack(r: Receipt): string {
+  const total = receiptSaleTotal(r)
+  const when = formatSaleWhen(r.date)
+  return [
+    r.receiptNumber,
+    r.customerName,
+    isWalkInCustomer(r.customerName) ? 'walk-in walkin' : '',
+    r.customerEmail,
+    r.customerPhone,
+    r.notes,
+    (r.items ?? [])
+      .map((i) => [i.itemName, (i as { sku?: string }).sku].filter(Boolean).join(' '))
+      .join(' '),
+    r.paymentMethod,
+    getReceiptDisplayStatus(r).label,
+    r.status,
+    when.label,
+    when.title,
+    sellerName(r),
+    formatCurrency(total),
+    String(total ?? ''),
+    r.isSwapIn ? 'swap swap-in' : '',
+    r.edited ? 'edited' : '',
+  ]
+    .filter(Boolean)
+    .join(' \u2022 ')
+    .toLowerCase()
+}
+
 const filteredReceipts = computed(() => {
   let result = receipts.value.filter((r) => r.status !== 'balance_due')
 
-  // Search filter
-  if (searchQuery.value) {
-    const query = searchQuery.value.toLowerCase()
-    result = result.filter(
-      (r) =>
-        r.receiptNumber.toLowerCase().includes(query) ||
-        r.customerName.toLowerCase().includes(query) ||
-        r.customerEmail.toLowerCase().includes(query)
-    )
+  // Search filter — match against every field shown in the table
+  const query = searchQuery.value.trim().toLowerCase()
+  if (query) {
+    result = result.filter((r) => receiptSearchHaystack(r).includes(query))
   }
 
   // Status filter
@@ -2241,3 +2263,14 @@ watch(
   { immediate: false }
 )
 </script>
+
+<style scoped>
+/*
+ * Selecting a sale is shown by its checkbox (and the bulk toolbar), so the row
+ * itself keeps its normal background instead of filling in. Hover still gets the
+ * usual highlight, so the table stays calm when many rows are selected.
+ */
+.s-table__row--selected:not(:hover) {
+  background: transparent;
+}
+</style>
