@@ -26,27 +26,34 @@
   margin-left: auto;
 }
 
-/* Bulk selection: takes the place of the search row in the same quiet grey, actions on the right */
+/* Bulk selection: replaces the search row with a tinted, raised bar; count on the
+   left, actions grouped on the right behind a divider */
 .s-toolbar--selection {
   flex-wrap: nowrap;
+  gap: var(--s-space-2);
   min-height: var(--s-control-h);
-  padding: 0 var(--s-space-half) 0 var(--s-space-1-5);
-  border-radius: var(--s-radius);
-  background: var(--s-field-bg);
+  padding: var(--s-space-half) var(--s-space-half) var(--s-space-half) var(--s-space-2);
+  border-radius: var(--s-radius-lg);
+  border: 1px solid var(--s-border);
+  background: var(--s-accent-soft);
   color: var(--s-text);
+  box-shadow: var(--s-shadow-sm);
   font: var(--s-text-small);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .s-toolbar--selection .s-check__label {
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
+  color: var(--s-accent);
 }
 
 .s-toolbar--selection .s-toolbar__end {
   gap: var(--s-space-half);
   margin-left: auto;
+  padding-left: var(--s-space-2);
+  border-left: 1px solid var(--s-border);
 }
 
 .s-toolbar--selection .s-btn--ghost:hover:not(:disabled, [aria-disabled='true']) {
