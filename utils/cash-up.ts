@@ -189,7 +189,7 @@ export function cashUpSummaryText(args: {
       : `Short by ${fmt(Math.abs(variance.difference))}`
 
   const lines = [
-    `Cash-up — ${dateStr}`,
+    `Cash-up, ${dateStr}`,
     storeName ? `Store: ${storeName}` : '',
     staffName ? `Counted by: ${staffName}` : '',
     '',

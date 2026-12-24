@@ -206,7 +206,7 @@ export function stocktakeSummaryText(input: {
   })
 
   const lines: string[] = []
-  lines.push(`Stocktake — ${storeName || 'Store'}`)
+  lines.push(`Stocktake: ${storeName || 'Store'}`)
   lines.push(dayLabel + (staffName ? ` · ${staffName}` : ''))
   lines.push('')
   lines.push(`Counted ${summary.countedItems}/${summary.itemsOnSheet} items`)

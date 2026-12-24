@@ -34,9 +34,9 @@ export interface ProfitLossPeriod {
 /** One piece of a period: a month, a week or a day. */
 export interface ProfitLossBucket {
   key: string
-  /** e.g. "Dec 2026", "8–14 Dec", "Mon 14 Dec" */
+  /** e.g. "Dec 2026", "8-14 Dec", "Mon 14 Dec" */
   label: string
-  /** For a chart axis: "Dec", "8–14", "Mon 14" */
+  /** For a chart axis: "Dec", "8-14", "Mon 14" */
   short: string
   start: Date
   end: Date
@@ -45,9 +45,9 @@ export interface ProfitLossBucket {
 export interface ProfitLossRange {
   start: Date
   end: Date
-  /** e.g. "December 2026", "Week 2 · 8–14 Dec 2026", "2026" */
+  /** e.g. "December 2026", "Week 2 · 8-14 Dec 2026", "2026" */
   label: string
-  /** A short column heading, e.g. "Dec 2026", "8–14 Dec", "2026" */
+  /** A short column heading, e.g. "Dec 2026", "8-14 Dec", "2026" */
   short: string
   previous: { start: Date; end: Date; label: string; short: string }
   /** What `buckets` are, for headings: "Month", "Week" or "Day" */
@@ -81,16 +81,16 @@ export const MONTH_NAMES = Array.from({ length: 12 }, (_, m) =>
   fmt(new Date(2000, m, 1), { month: 'long' })
 )
 
-/** "8–14 Dec", or "29 Dec – 4 Jan" across months. */
+/** "8-14 Dec", or "29 Dec - 4 Jan" across months. */
 function daySpan(start: Date, endExclusive: Date, withYear = false): string {
   const last = addDays(endExclusive, -1)
   const year = withYear ? ` ${last.getFullYear()}` : ''
   if (start.getTime() === last.getTime())
     return `${fmt(start, { day: 'numeric', month: 'short' })}${year}`
   if (start.getMonth() === last.getMonth()) {
-    return `${start.getDate()}–${last.getDate()} ${fmt(last, { month: 'short' })}${year}`
+    return `${start.getDate()}-${last.getDate()} ${fmt(last, { month: 'short' })}${year}`
   }
-  return `${fmt(start, { day: 'numeric', month: 'short' })} – ${fmt(last, {
+  return `${fmt(start, { day: 'numeric', month: 'short' })} - ${fmt(last, {
     day: 'numeric',
     month: 'short',
   })}${year}`
@@ -100,7 +100,7 @@ function monthSpan(start: Date, endExclusive: Date): string {
   const last = day(endExclusive.getFullYear(), endExclusive.getMonth() - 1, 1)
   if (start.getTime() === last.getTime()) return fmt(start, { month: 'long', year: 'numeric' })
   const sameYear = start.getFullYear() === last.getFullYear()
-  return `${monthShort(start, !sameYear)} – ${monthShort(last)}`
+  return `${monthShort(start, !sameYear)} - ${monthShort(last)}`
 }
 
 /**

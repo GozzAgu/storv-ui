@@ -472,7 +472,7 @@
               :model-value="refundChimeOn"
               variant="switch"
               label="Refund chime"
-              description="A gentle descending tone when a refund goes back — money out."
+              description="A gentle descending tone when a refund goes back, money out."
               @update:model-value="onRefundChimeToggle"
             />
             <SCheckbox

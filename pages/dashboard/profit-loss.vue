@@ -866,7 +866,7 @@ const breakdownTitle = computed(() => {
 })
 const breakdownLabel = computed(() => {
   const rows = breakdown.value
-  if (rows.length > 1) return `${rows[0]!.short} – ${rows[rows.length - 1]!.short}`
+  if (rows.length > 1) return `${rows[0]!.short} - ${rows[rows.length - 1]!.short}`
   return rows[0]?.label ?? range.value.label
 })
 const trendPoints = computed(() =>
@@ -988,7 +988,7 @@ function recurringSpan(r: RecurringExpense) {
   if (r.startMonth > thisMonth) return `Starts ${monthLabel(r.startMonth)}`
   if (!r.endMonth) return `Since ${monthLabel(r.startMonth)}`
   if (r.endMonth === r.startMonth) return monthLabel(r.startMonth)
-  return `${monthLabel(r.startMonth)} – ${monthLabel(r.endMonth)}`
+  return `${monthLabel(r.startMonth)} - ${monthLabel(r.endMonth)}`
 }
 
 const confirming = ref<{ kind: 'stop' | 'delete'; item: RecurringExpense } | null>(null)

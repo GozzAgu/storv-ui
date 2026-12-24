@@ -6,7 +6,7 @@
       </template>
       <template #description>
         Count what's on the shelf and compare it with what the system expects. Every item
-        that's short or over is flagged, so shrinkage is caught now — not at year end.
+        that's short or over is flagged, so shrinkage is caught now, not at year end.
       </template>
     </SPageHeader>
 
@@ -42,7 +42,7 @@
                 inputmode="numeric"
                 min="0"
                 autocomplete="off"
-                placeholder="—"
+                placeholder="-"
                 class="s-stocktake__count"
                 :aria-label="`Counted ${row.productName}`"
               />
