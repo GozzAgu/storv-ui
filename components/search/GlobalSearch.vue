@@ -16,6 +16,8 @@
         <div
           ref="paletteRef"
           class="s-dialog s-dialog--md s-palette"
+          :class="{ 's-palette--drop': anchorStyle }"
+          :style="anchorStyle"
           tabindex="-1"
           role="dialog"
           aria-modal="true"
@@ -148,7 +150,15 @@
 
             <template v-else-if="!searchStore.query.trim() && !searchStore.hasActiveFilters">
               <section class="s-palette__group" aria-labelledby="global-search-suggested">
-                <h3 id="global-search-suggested" class="s-palette__caption">Suggested</h3>
+                <h3 id="global-search-suggested" class="s-palette__caption">
+                  <SparklesIcon
+                    class="s-palette__caption-icon"
+                    :size="13"
+                    :stroke-width="2"
+                    aria-hidden="true"
+                  />
+                  Suggested
+                </h3>
                 <button
                   v-for="action in suggestedActions"
                   :key="action.href"
@@ -177,7 +187,15 @@
                 aria-labelledby="global-search-recent"
               >
                 <div class="s-palette__group-head">
-                  <h3 id="global-search-recent" class="s-palette__caption">Recent</h3>
+                  <h3 id="global-search-recent" class="s-palette__caption">
+                    <ClockIcon
+                      class="s-palette__caption-icon"
+                      :size="13"
+                      :stroke-width="2"
+                      aria-hidden="true"
+                    />
+                    Recent
+                  </h3>
                   <button
                     type="button"
                     class="s-palette__link"
@@ -218,6 +236,13 @@
                 :aria-labelledby="`${listboxId}-${group.type}`"
               >
                 <h3 :id="`${listboxId}-${group.type}`" class="s-palette__caption">
+                  <component
+                    :is="getEntityGroupIcon(group.type)"
+                    class="s-palette__caption-icon"
+                    :size="13"
+                    :stroke-width="2"
+                    aria-hidden="true"
+                  />
                   {{ getEntityGroupLabel(group.type) }}
                 </h3>
                 <button
@@ -287,7 +312,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted, nextTick, useId } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, nextTick, useId, type Component } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   MagnifyingGlassIcon,
@@ -307,6 +332,7 @@ import {
   ChartBarIcon,
   CreditCardIcon,
   ArrowsRightLeftIcon,
+  SparklesIcon,
 } from '~/utils/app-icons'
 import { useSearchStore, type SearchEntityType } from '~/stores/search'
 import { useInventoryStore } from '~/stores/inventory'
@@ -580,6 +606,19 @@ const getEntityGroupLabel = (type: SearchEntityType) => {
   return labels[type] || type
 }
 
+const getEntityGroupIcon = (type: SearchEntityType) => {
+  const icons: Record<string, Component> = {
+    receipts: ReceiptPercentIcon,
+    inventory: CubeIcon,
+    customers: UserCircleIcon,
+    leads: InboxIcon,
+    transfers: ArrowsRightLeftIcon,
+    departments: BuildingOfficeIcon,
+    staff: UserIcon,
+  }
+  return icons[type] || FolderIcon
+}
+
 watch(
   () => searchStore.results,
   () => {
@@ -587,11 +626,44 @@ watch(
   }
 )
 
+// On desktop the palette drops from the top-bar search box: measure the box and anchor to it.
+// On narrow screens (icon-only trigger) it stays a centred sheet near the top.
+const anchorRect = ref<{ left: number; top: number; width: number } | null>(null)
+
+const measureAnchor = () => {
+  if (typeof window === 'undefined') return
+  const trigger = document.querySelector('.s-topbar__search') as HTMLElement | null
+  if (trigger && window.innerWidth >= 768) {
+    const r = trigger.getBoundingClientRect()
+    anchorRect.value = { left: r.left, top: r.bottom + 8, width: r.width }
+  } else {
+    anchorRect.value = null
+  }
+}
+
+const anchorStyle = computed(() => {
+  const r = anchorRect.value
+  if (!r) return undefined
+  return {
+    position: 'fixed' as const,
+    left: `${r.left}px`,
+    top: `${r.top}px`,
+    width: `${r.width}px`,
+    maxWidth: 'none',
+    margin: '0',
+  }
+})
+
+const handleAnchorResize = () => {
+  if (searchStore.isOpen) measureAnchor()
+}
+
 // Focus the palette (not the input) on open so the keyboard only appears when the user taps the field.
 watch(
   () => searchStore.isOpen,
   async (isOpen) => {
     if (isOpen) {
+      measureAnchor()
       const inventoryStore = useInventoryStore()
       if (inventoryStore.folders.length === 0) {
         void inventoryStore.fetchFolders()
@@ -599,6 +671,8 @@ watch(
       await nextTick()
       paletteRef.value?.focus({ preventScroll: true })
       await searchStore.loadSavedSearches()
+    } else {
+      anchorRect.value = null
     }
   }
 )
@@ -613,9 +687,11 @@ const handleKeyDown = (e: KeyboardEvent) => {
 
 onMounted(() => {
   if (isCapacitorNative()) window.addEventListener('keydown', handleKeyDown)
+  window.addEventListener('resize', handleAnchorResize)
 })
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleKeyDown)
+  window.removeEventListener('resize', handleAnchorResize)
 })
 </script>

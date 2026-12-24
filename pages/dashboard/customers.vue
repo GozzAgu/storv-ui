@@ -411,7 +411,7 @@ import SSkeleton from '~/components/s/SSkeleton.vue'
 import STabs from '~/components/s/STabs.vue'
 import CustomerBalanceModal from '~/components/whatsapp/CustomerBalanceModal.vue'
 import { useReceiptsStore, type Receipt } from '~/stores/receipts'
-import { receiptSaleTotal } from '~/utils/receipt-balance'
+import { isBalanceDueReceipt, receiptBalanceDue, receiptSaleTotal } from '~/utils/receipt-balance'
 import { useAuthStore } from '~/stores/auth'
 import { useStoresStore } from '~/stores/stores'
 import { useCustomerAccountsStore } from '~/stores/customerAccounts'
@@ -480,9 +480,36 @@ watch(
 
 const customers = computed(() => buildCustomerDirectory(receiptsStore.receipts))
 
+const receiptsById = computed(() => {
+  const map = new Map<string, Receipt>()
+  for (const receipt of receiptsStore.receipts) map.set(receipt.id, receipt)
+  return map
+})
+
+/**
+ * What a customer still owes from their part-paid (balance_due) sales — the same
+ * figure the Sales "Outstanding" tab shows. Receipts already posted to the manual
+ * ledger are skipped so the two sources never double-count.
+ */
+function receiptOutstandingOf(customer: CustomerDirectoryEntry): number {
+  const ledgerReceiptIds = customerAccountsStore.getLedgerReceiptIdsForContactKey(
+    customer.contactKey
+  )
+  let sum = 0
+  for (const id of customer.receipts) {
+    if (ledgerReceiptIds.has(id)) continue
+    const receipt = receiptsById.value.get(id)
+    if (receipt && isBalanceDueReceipt(receipt)) sum += receiptBalanceDue(receipt)
+  }
+  return sum
+}
+
 function balanceOf(customer: CustomerDirectoryEntry): number {
   if (!hasBalanceFeature.value) return 0
-  return customerAccountsStore.getBalanceForContactKey(customer.contactKey)
+  return (
+    customerAccountsStore.getBalanceForContactKey(customer.contactKey) +
+    receiptOutstandingOf(customer)
+  )
 }
 
 const repeatCustomers = computed(() => customers.value.filter((c) => c.receipts.length > 1))

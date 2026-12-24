@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { CLOUD_UNAVAILABLE_MESSAGE } from '~/utils/cloud-user-messages'
+import { playNotifyPing } from '~/utils/chime'
 import {
   doc,
   setDoc,
@@ -189,6 +190,7 @@ export const useNotificationsStore = defineStore('notifications', {
         setDemoExtrasNotifications(next)
         this.notifications = next
         this.unreadCount = next.filter((n) => !n.read).length
+        playNotifyPing()
         return id
       }
 
@@ -245,6 +247,7 @@ export const useNotificationsStore = defineStore('notifications', {
 
         this.notifications.unshift(notificationForState)
         this.unreadCount = this.unreadNotifications.length
+        playNotifyPing()
 
         return newNotificationRef.id
       } catch (error: any) {

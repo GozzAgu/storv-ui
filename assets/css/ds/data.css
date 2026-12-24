@@ -8,6 +8,51 @@
   gap: var(--s-space-1);
 }
 
+/* ── Quick views (one-tap views + filters) ───────────────────
+   The Sales page's primary nav, sitting inline in the table-card head beside the
+   search and date filter. Quiet pills so the one-line bar stays calm. */
+.s-quickviews {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-space-half);
+}
+
+.s-quickview {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--s-space-1-5);
+  border: 1px solid transparent;
+  border-radius: var(--s-radius-sm);
+  background: transparent;
+  color: var(--s-text-muted);
+  font: var(--s-text-small);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--s-duration-fast) var(--s-ease),
+    border-color var(--s-duration-fast) var(--s-ease),
+    color var(--s-duration-fast) var(--s-ease);
+}
+
+.s-quickview:hover:not(.s-quickview--active) {
+  background: var(--s-surface-2);
+  color: var(--s-text);
+}
+
+.s-quickview:focus-visible {
+  outline: none;
+  box-shadow: var(--s-focus-ring);
+}
+
+.s-quickview--active {
+  border-color: color-mix(in srgb, var(--s-accent) 22%, transparent);
+  background: var(--s-accent-soft);
+  color: var(--s-accent);
+}
+
 .s-toolbar__search {
   flex: 1 1 240px;
   min-width: 0;
@@ -26,21 +71,26 @@
   margin-left: auto;
 }
 
-/* Bulk selection: replaces the search row with a tinted, raised bar; count on the
-   left, actions grouped on the right behind a divider */
+/* Bulk selection: replaces the search row with a flat bar — no fill or shadow;
+   count on the left, actions grouped on the right behind a divider */
 .s-toolbar--selection {
   flex-wrap: nowrap;
   gap: var(--s-space-2);
-  min-height: var(--s-control-h);
-  padding: var(--s-space-half) var(--s-space-half) var(--s-space-half) var(--s-space-2);
-  border-radius: var(--s-radius-lg);
-  border: 1px solid var(--s-border);
-  background: var(--s-accent-soft);
+  /* match the search row's intrinsic height so the block doesn't resize on select */
+  min-height: 36px;
+  padding: 0;
   color: var(--s-text);
-  box-shadow: var(--s-shadow-sm);
   font: var(--s-text-small);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* Collapse the checkbox's tap-height padding so the bar is no taller than the
+   search row it replaces — the block must not grow when a sale is selected */
+.s-toolbar--selection .s-check {
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .s-toolbar--selection .s-check__label {
@@ -60,15 +110,20 @@
   background: var(--s-field-bg-hover);
 }
 
-/* Destructive actions read as red text here; the confirm dialog carries the solid red button */
+/* Destructive actions read as red text here; the confirm dialog carries the solid
+   red button. Selector matches the brand .s-c button so its red lift/sheen is dropped. */
+.s-toolbar--selection .s-c.s-btn.s-btn--danger,
 .s-toolbar--selection .s-btn--danger {
   background: transparent;
+  background-image: none;
   box-shadow: none;
   color: var(--s-error);
 }
 
+.s-toolbar--selection .s-c.s-btn.s-btn--danger:hover:not(:disabled, [aria-disabled='true']),
 .s-toolbar--selection .s-btn--danger:hover:not(:disabled, [aria-disabled='true']) {
   background: var(--s-error-soft);
+  box-shadow: none;
   filter: none;
 }
 
@@ -298,7 +353,7 @@
 .s-table-wrap {
   position: relative;
   overflow-x: auto;
-  box-shadow: var(--s-shadow-sm);
+  box-shadow: inset 0 0 0 1px var(--s-border);
   border-radius: var(--s-radius-lg);
   background: var(--s-surface);
 }
@@ -487,6 +542,24 @@
 
 .s-table-card__head:empty {
   display: none;
+}
+
+/* One-line variant (Sales): chip nav on the left, search + date on the right, in a
+   shorter bar. The chips group keeps its own height so the row tracks the controls. */
+.s-table-card__head--onebar {
+  --s-control-h: 36px;
+
+  gap: var(--s-space-1-5) var(--s-space-2);
+  padding: var(--s-space-1-5) var(--s-space-2);
+}
+
+.s-table-card__head--onebar > .s-quickviews {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.s-table-card__head--onebar > .s-toolbar {
+  flex: 1 1 320px;
 }
 
 .s-table-card__head > .s-toolbar {
@@ -734,13 +807,13 @@
   background: var(--s-surface);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 32px -12px rgb(0 0 0 / 0.28);
+  box-shadow: var(--s-overlay-ring);
   --s-menu-edge: rgb(0 0 0 / 0.08);
 }
 
 html.dark .s-popover.s-menu {
   background: var(--s-surface-2);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  box-shadow: var(--s-overlay-ring);
   --s-menu-edge: rgb(255 255 255 / 0.08);
 }
 
@@ -835,7 +908,6 @@ html.s-figures-hidden :is(.s-stat__value, .s-stat__foot, .s-metrics__value, [dat
 html.s-figures-hidden
   :is(.s-stat__value, .s-metrics__value, [data-figure]):not(
     .s-table__num,
-    .s-today__row-value,
     [data-figure-align='end']
   ) {
   max-width: 4.5em;
@@ -852,7 +924,7 @@ html.s-figures-hidden :is(.s-stat__foot)::after {
   align-items: flex-start;
   color: var(--s-text-muted);
 }
-html.s-figures-hidden :is(.s-table__num, .s-today__row-value, [data-figure-align='end']) {
+html.s-figures-hidden :is(.s-table__num, [data-figure-align='end']) {
   --s-figure-mask-align: flex-end;
 }
 

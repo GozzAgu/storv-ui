@@ -51,7 +51,7 @@
             :loading="refreshBusy"
             @click="refreshPage"
           >
-            <RefreshCw :size="20" :stroke-width="1.75" aria-hidden="true" />
+            <RefreshCw :size="26" :stroke-width="1.75" aria-hidden="true" />
           </SIconButton>
           <ShellNotifications />
           <ShellUserMenu
@@ -330,6 +330,18 @@ if (import.meta.client) {
 
 const tradeEnabled = Boolean(useRuntimeConfig().public.trade)
 
+/** Per-store operations tools (Settings → Operations tools); each defaults on. */
+const operationsTools = computed(() => {
+  const ops = userStore.userData?.storeDetails?.settings?.operations as
+    | { cashUp?: boolean; stocktake?: boolean; debtors?: boolean }
+    | undefined
+  return {
+    cashUp: ops?.cashUp !== false,
+    stocktake: ops?.stocktake !== false,
+    debtors: ops?.debtors !== false,
+  }
+})
+
 function navFilterOptions(launchGates: boolean) {
   return {
     isSuperAdmin: userStore.isSuperAdmin,
@@ -342,6 +354,9 @@ function navFilterOptions(launchGates: boolean) {
     canUseBusinessCapability,
     hidePaymentLinks: launchGates && isPaymentLinksComingSoon(),
     hideStorefront: launchGates && isStorefrontDashboardHidden(),
+    cashUpEnabled: operationsTools.value.cashUp,
+    stocktakeEnabled: operationsTools.value.stocktake,
+    debtorsEnabled: operationsTools.value.debtors,
     canConfirmPayments: paymentsAccess.value.enabled && paymentsAccess.value.canConfirm,
     tradeEnabled,
   }

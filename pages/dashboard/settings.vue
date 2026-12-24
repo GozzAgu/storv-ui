@@ -106,6 +106,45 @@
             />
           </SCard>
 
+          <SCard
+            id="operations-tools"
+            title="Operations tools"
+            description="Turn end-of-day and credit tools on or off. Off hides the page from the menu for everyone in this store."
+          >
+            <div class="s-settings__rows">
+              <div class="s-settings__row">
+                <SCheckbox
+                  :model-value="operationsSettings.cashUp"
+                  variant="switch"
+                  label="Cash-up"
+                  description="End-of-shift drawer count against the cash your sales took."
+                  :disabled="!canEditSettings || isSavingOperations"
+                  @update:model-value="(v) => onOperationsToggle('cashUp', v)"
+                />
+              </div>
+              <div class="s-settings__row">
+                <SCheckbox
+                  :model-value="operationsSettings.stocktake"
+                  variant="switch"
+                  label="Stocktake"
+                  description="Count stock on the shelf against the system and flag shrinkage."
+                  :disabled="!canEditSettings || isSavingOperations"
+                  @update:model-value="(v) => onOperationsToggle('stocktake', v)"
+                />
+              </div>
+              <div class="s-settings__row">
+                <SCheckbox
+                  :model-value="operationsSettings.debtors"
+                  variant="switch"
+                  label="Debtors"
+                  description="Credit book of who still owes you, with WhatsApp reminders."
+                  :disabled="!canEditSettings || isSavingOperations"
+                  @update:model-value="(v) => onOperationsToggle('debtors', v)"
+                />
+              </div>
+            </div>
+          </SCard>
+
           <ScheduledBackupPanel />
           <CancelDataPolicyPanel />
           <InventoryAuditPanel />
@@ -403,6 +442,57 @@
         </SCard>
 
         <SCard
+          v-else-if="activeSettingsTab === 'sounds'"
+          title="Sounds"
+          description="Short chimes that play on this device. Saved on this device only."
+        >
+          <div class="s-settings__sounds">
+            <SCheckbox
+              :model-value="signinChimeOn"
+              variant="switch"
+              label="Sign-in chime"
+              description="A soft cue when you finish signing in."
+              @update:model-value="onSigninChimeToggle"
+            />
+            <SCheckbox
+              :model-value="saleChimeOn"
+              variant="switch"
+              label="Completed-sale chime"
+              description="A bright “cha-ching” each time a sale is recorded."
+              @update:model-value="onSaleChimeToggle"
+            />
+            <SCheckbox
+              :model-value="balanceChimeOn"
+              variant="switch"
+              label="Balance payment chime"
+              description="The same “cha-ching” when a customer pays down an outstanding balance."
+              @update:model-value="onBalanceChimeToggle"
+            />
+            <SCheckbox
+              :model-value="refundChimeOn"
+              variant="switch"
+              label="Refund chime"
+              description="A gentle descending tone when a refund goes back — money out."
+              @update:model-value="onRefundChimeToggle"
+            />
+            <SCheckbox
+              :model-value="scanChimeOn"
+              variant="switch"
+              label="Scan beep"
+              description="A short beep when an item is scanned or added to the cart."
+              @update:model-value="onScanChimeToggle"
+            />
+            <SCheckbox
+              :model-value="notifyChimeOn"
+              variant="switch"
+              label="Notification ping"
+              description="A soft ping when a new notification arrives."
+              @update:model-value="onNotifyChimeToggle"
+            />
+          </div>
+        </SCard>
+
+        <SCard
           v-else-if="activeSettingsTab === 'tax'"
           title="Tax & VAT"
           description="Add a Nigerian VAT line to receipts and invoices. Default rate is 7.5%."
@@ -616,6 +706,15 @@ import {
 } from '~/utils/paystack-cancel-subscription'
 import { canShowDevPlanSwitcher, getChangeablePaidPlans } from '~/utils/subscription-plan-switcher'
 import { isDemoModeActive } from '~/utils/demo-mode'
+import {
+  playLoginChime,
+  playSaleChime,
+  playBalanceChime,
+  playRefundChime,
+  playScanBeep,
+  playNotifyPing,
+} from '~/utils/chime'
+import { useChimeSetting } from '~/composables/useChimeSetting'
 import SubscriptionPlanPanel from '~/components/settings/SubscriptionPlanPanel.vue'
 import ExperienceModePicker from '~/components/settings/ExperienceModePicker.vue'
 import type { BillingHistoryEntry } from '~/server/api/paystack/billing-history.get'
@@ -1269,6 +1368,38 @@ const handleCancelSubscription = async () => {
 
 const isStaff = computed(() => userStore.userData?.role === 'staff')
 
+const { enabled: signinChimeOn, setEnabled: setSigninChime } = useChimeSetting('signin')
+const { enabled: saleChimeOn, setEnabled: setSaleChime } = useChimeSetting('sale')
+const { enabled: balanceChimeOn, setEnabled: setBalanceChime } = useChimeSetting('balance')
+const { enabled: refundChimeOn, setEnabled: setRefundChime } = useChimeSetting('refund')
+const { enabled: scanChimeOn, setEnabled: setScanChime } = useChimeSetting('scan')
+const { enabled: notifyChimeOn, setEnabled: setNotifyChime } = useChimeSetting('notify')
+function onSigninChimeToggle(value: boolean) {
+  setSigninChime(value)
+  // Play a sample so turning it on is immediately audible.
+  if (value) playLoginChime()
+}
+function onSaleChimeToggle(value: boolean) {
+  setSaleChime(value)
+  if (value) playSaleChime()
+}
+function onBalanceChimeToggle(value: boolean) {
+  setBalanceChime(value)
+  if (value) playBalanceChime()
+}
+function onRefundChimeToggle(value: boolean) {
+  setRefundChime(value)
+  if (value) playRefundChime()
+}
+function onScanChimeToggle(value: boolean) {
+  setScanChime(value)
+  if (value) playScanBeep()
+}
+function onNotifyChimeToggle(value: boolean) {
+  setNotifyChime(value)
+  if (value) playNotifyPing()
+}
+
 const settingsTabs = computed(() => {
   const tabs: Array<{ value: string; label: string }> = []
   if (userStore.isSuperAdmin) tabs.push({ value: 'account', label: 'Account & workspace' })
@@ -1283,6 +1414,7 @@ const settingsTabs = computed(() => {
   }
   tabs.push({ value: 'payments', label: 'Checkout payments' })
   tabs.push({ value: 'sales-receipts', label: 'Sales & receipts' })
+  tabs.push({ value: 'sounds', label: 'Sounds' })
   if (canEditSharedSettings.value) tabs.push({ value: 'tax', label: 'Tax & VAT' })
   if (userStore.isSuperAdmin && loyaltyUiFlag()) {
     tabs.push({ value: 'rewards', label: 'Customer rewards' })
@@ -1457,6 +1589,14 @@ const receiptSettings = reactive({
   autoPrint: false,
 })
 
+/** Operations tools that can be switched off per store (default on). */
+const operationsSettings = reactive({
+  cashUp: true,
+  stocktake: true,
+  debtors: true,
+})
+const isSavingOperations = ref(false)
+
 // Tax / VAT settings (Nigerian output VAT, default 7.5%)
 const taxSettings = reactive({
   vatEnabled: false,
@@ -1552,6 +1692,11 @@ async function loadSettingsFromFirestore() {
           receiptSettings.nextNumber = settings.receipt.nextNumber ?? receiptSettings.nextNumber
           receiptSettings.autoPrint = settings.receipt.autoPrint ?? receiptSettings.autoPrint
         }
+        if (settings?.operations) {
+          operationsSettings.cashUp = settings.operations.cashUp ?? operationsSettings.cashUp
+          operationsSettings.stocktake = settings.operations.stocktake ?? operationsSettings.stocktake
+          operationsSettings.debtors = settings.operations.debtors ?? operationsSettings.debtors
+        }
         if (settings?.payment?.paymentMethods) {
           paymentTenders.value = normalizePaymentTenderList(settings.payment.paymentMethods)
         }
@@ -1606,6 +1751,11 @@ async function loadSettingsFromFirestore() {
           receiptSettings.prefix = settings.receipt.prefix || 'REC-'
           receiptSettings.nextNumber = settings.receipt.nextNumber ?? 1001
           receiptSettings.autoPrint = settings.receipt.autoPrint ?? false
+        }
+        if (settings.operations) {
+          operationsSettings.cashUp = settings.operations.cashUp ?? true
+          operationsSettings.stocktake = settings.operations.stocktake ?? true
+          operationsSettings.debtors = settings.operations.debtors ?? true
         }
         if (settings.payment?.paymentMethods) {
           paymentTenders.value = normalizePaymentTenderList(settings.payment.paymentMethods)
@@ -1744,7 +1894,7 @@ const updateStoreSettings = async (settings: any) => {
   }
 
   if (savesAsAdmin.value) {
-    for (const section of ['inventory', 'receipt', 'payment', 'tax'] as const) {
+    for (const section of ['inventory', 'receipt', 'payment', 'tax', 'operations'] as const) {
       if (settings[section] && !(await saveSharedSection(section, settings[section]))) return
     }
     return
@@ -1905,6 +2055,23 @@ const saveReceiptSettings = async () => {
       autoPrint: receiptSettings.autoPrint,
     },
   })
+}
+
+async function onOperationsToggle(key: 'cashUp' | 'stocktake' | 'debtors', value: boolean) {
+  if (!canEditSettings.value) return
+  operationsSettings[key] = value
+  isSavingOperations.value = true
+  try {
+    await updateStoreSettings({
+      operations: {
+        cashUp: operationsSettings.cashUp,
+        stocktake: operationsSettings.stocktake,
+        debtors: operationsSettings.debtors,
+      },
+    })
+  } finally {
+    isSavingOperations.value = false
+  }
 }
 
 const saveTaxSettings = async () => {

@@ -52,6 +52,41 @@ html.dark .s-tabs--sliding .s-tabs__tab:is([aria-selected='true'], [aria-checked
   background: transparent;
 }
 
+/* Sales-style tabs: quiet chips with a soft-accent active pill and no track,
+   matching the quick-view chips (.s-quickview). Scoped to real STabs instances
+   (which carry --sliding); the hand-rolled segmented toggles — theme switch,
+   auth, permission levels — never get that class, so they keep their look. */
+.s-tabs--sliding {
+  gap: var(--s-space-half);
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.s-tabs--sliding .s-tabs__tab {
+  border-radius: var(--s-radius-sm);
+  color: var(--s-text-muted);
+  font-weight: 600;
+}
+
+.s-tabs--sliding .s-tabs__tab:hover:not([aria-selected='true']):not([aria-checked='true']) {
+  background: var(--s-surface-2);
+  color: var(--s-text);
+}
+
+.s-tabs--sliding .s-tabs__tab:is([aria-selected='true'], [aria-checked='true']) {
+  background: transparent;
+  box-shadow: none;
+  color: var(--s-accent);
+}
+
+.s-tabs--sliding .s-tabs__indicator,
+html.dark .s-tabs--sliding .s-tabs__indicator {
+  border-radius: var(--s-radius-sm);
+  background: var(--s-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-accent) 22%, transparent);
+}
+
 /* ── Badges: pills, as on the site ("Soon", "Most popular") ── */
 
 .s-badge {
@@ -97,15 +132,43 @@ html.dark .s-tabs--sliding .s-tabs__tab:is([aria-selected='true'], [aria-checked
   letter-spacing: -0.01em;
 }
 
+/* Illustrated variant: a friendlier, roomier empty state with the glyph seated in
+   a soft tinted badge and a faint halo ring. Opt-in, so plain glyphs stay the default. */
+.s-empty--illustrated {
+  padding-top: var(--s-space-8);
+  padding-bottom: var(--s-space-8);
+  gap: var(--s-space-1-5);
+}
+
+.s-empty--illustrated .s-empty__icon {
+  width: 72px;
+  height: 72px;
+  margin-bottom: var(--s-space-2);
+  border-radius: var(--s-radius-full);
+  background: var(--s-accent-soft);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--s-accent-soft) 55%, transparent);
+  color: var(--s-accent);
+}
+
+.s-empty--illustrated .s-empty__icon svg {
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.75;
+}
+
+.s-empty--illustrated .s-empty__title {
+  font-size: 1.0625rem;
+}
+
 /* ── Menus and popovers: the site's dropdown panel, with a lighter shadow ── */
 
 .s-popover {
   border-radius: var(--s-radius-xl);
-  box-shadow: 0 0 0 1px rgb(11 18 32 / 0.07), 0 18px 40px -20px rgb(16 24 40 / 0.22);
+  box-shadow: 0 0 0 1px rgb(11 18 32 / 0.07);
 }
 
 html.dark .s-popover {
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 18px 40px -20px rgb(0 0 0 / 0.7);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
 }
 
 .s-menu-row {
@@ -173,11 +236,10 @@ html.dark .s-popover {
   background: var(--s-fill);
 }
 
-/* The current page: a soft grey pill (as the site's menu side panel) and the label underlined
-   with the site's yellow marker */
+/* The current page: a solid accent pill with a white icon and label. */
 .s-sidebar__lens {
   border-radius: 12px;
-  background: var(--s-fill);
+  background: var(--s-btn-primary);
   box-shadow: none;
 }
 
@@ -185,13 +247,13 @@ html.dark .s-popover {
 .s-nav-item--active:hover,
 .s-sidebar--lens .s-nav-item--lensed,
 .s-sidebar--lens .s-nav-item--lensed:hover {
-  color: var(--s-text);
+  color: var(--s-on-btn-primary);
   font-weight: 600;
 }
 
 .s-nav-item--active,
 .s-nav-item--active:hover {
-  background: var(--s-fill);
+  background: var(--s-btn-primary);
   box-shadow: none;
 }
 
@@ -230,7 +292,7 @@ html.dark .s-popover {
 .s-bottomnav__toggle {
   background: var(--s-btn-primary);
   color: var(--s-on-btn-primary);
-  box-shadow: 0 6px 16px -8px rgb(61 99 242 / 0.55);
+  box-shadow: none;
 }
 
 .s-bottomnav__toggle--dot {
@@ -706,30 +768,26 @@ html.dark .s-bottomnav__toggle {
 
 .s-perm__levels.s-tabs {
   width: 100%;
-  padding: 3px;
-  border-radius: 11px;
-  background: var(--s-fill-2);
+  gap: var(--s-space-half);
+  padding: 0;
+  background: transparent;
   box-shadow: none;
 }
 
 .s-perm__levels .s-tabs__tab {
   height: 32px;
-  border-radius: 8px;
-  color: var(--s-text-2);
+  border-radius: var(--s-radius-sm);
+  color: var(--s-text-muted);
   font: var(--s-text-small);
-  font-weight: 500;
-}
-
-.s-perm__levels .s-tabs__tab[aria-checked='true'] {
-  background: var(--s-raised);
-  box-shadow: 0 1px 2px rgb(16 18 24 / 0.08);
-  color: var(--s-text);
   font-weight: 600;
 }
 
+.s-perm__levels .s-tabs__tab[aria-checked='true'],
 html.dark .s-perm__levels .s-tabs__tab[aria-checked='true'] {
-  background: var(--s-fill);
-  box-shadow: none;
+  background: var(--s-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-accent) 22%, transparent);
+  color: var(--s-accent);
+  font-weight: 600;
 }
 
 /* "Always on" sits under the name like the pickers do */
@@ -852,7 +910,7 @@ html.s-vt-view .s-view-swap {
   z-index: 2;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 -8px 24px -12px rgb(11 18 32 / 0.18);
+  box-shadow: none;
 }
 
 .s-flow__aside-body {
@@ -1317,12 +1375,11 @@ html.dark {
   }
 }
 
-/* The current page in the side menu: the same grey as the branch card above it, so the
-   sidebar has one fill colour; the blue icon still marks where you are */
+/* The current page in the side menu: a solid accent pill with white content. */
 .s-sidebar__lens,
 .s-nav-item--active,
 .s-nav-item--active:hover {
-  background: var(--s-surface-2);
+  background: var(--s-btn-primary);
 }
 
 /* ── Side menu: one quiet icon colour; only the current page is blue ──
@@ -1338,7 +1395,7 @@ html.dark {
 
 :is(.s-nav-item--active, .s-sidebar--lens .s-nav-item--lensed) .s-nav-item__tile,
 :is(.s-nav-item--active, .s-sidebar--lens .s-nav-item--lensed):hover .s-nav-item__tile {
-  color: var(--s-accent);
+  color: var(--s-on-btn-primary);
 }
 
 :is(.s-nav-item--active, .s-sidebar--lens .s-nav-item--lensed) .s-nav-item__label {
@@ -1405,7 +1462,6 @@ html.dark {
     .s-category-card__label,
     .s-category-card__status,
     .s-metrics--inline .s-metrics__label,
-    .s-today__label,
     .s-kind-picker__group-title,
     .s-notify__group-label,
     .s-new-sale__group-title,
@@ -1558,43 +1614,28 @@ html.dark {
   border-radius: var(--s-btn-radius-lg);
 }
 
+/* Flat, timeless fill — a solid block of the accent colour, same language as the sidenav's
+   current-page pill: no sheen, no inner edge, no lift. */
 .s-c.s-btn:is(.s-btn--primary, .s-btn--danger) {
-  background-image: var(--s-btn-sheen);
-  box-shadow: var(--s-btn-primary-edge), var(--s-btn-primary-lift);
-}
-
-.s-c.s-btn.s-btn--danger {
-  --s-btn-primary-lift: 0 1px 2px rgb(64 16 16 / 0.12), 0 3px 8px -4px rgb(217 45 32 / 0.28);
-  --s-btn-primary-lift-hover: 0 1px 2px rgb(64 16 16 / 0.14), 0 5px 12px -6px rgb(217 45 32 / 0.34);
+  background-image: none;
+  box-shadow: none;
 }
 
 .s-c.s-btn:is(.s-btn--primary, .s-btn--danger):hover:not(:disabled, [aria-disabled='true']) {
-  box-shadow: var(--s-btn-primary-edge), var(--s-btn-primary-lift-hover);
+  box-shadow: none;
 }
 
 .s-c.s-btn:is(.s-btn--primary, .s-btn--danger):focus-visible {
-  box-shadow: var(--s-focus-ring), var(--s-btn-primary-edge);
+  box-shadow: var(--s-focus-ring);
 }
 
 .s-c.s-btn:is(.s-btn--primary, .s-btn--danger):disabled {
-  box-shadow: var(--s-btn-primary-edge);
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .s-c.s-btn:is(.s-btn--primary, .s-btn--danger, .s-btn--secondary) {
-    transition: background-color var(--s-duration-fast) var(--s-ease),
-      box-shadow 180ms var(--s-ease), translate 180ms var(--s-ease), transform 120ms var(--s-ease);
-  }
-
-  .s-c.s-btn:is(.s-btn--primary, .s-btn--danger, .s-btn--secondary):hover:not(
-      :disabled,
-      [aria-disabled='true']
-    ) {
-    translate: 0 -1px;
-  }
-
-  .s-c.s-btn:active:not(:disabled, [aria-disabled='true']) {
-    translate: 0 0;
+    transition: background-color var(--s-duration-fast) var(--s-ease);
   }
 }
 

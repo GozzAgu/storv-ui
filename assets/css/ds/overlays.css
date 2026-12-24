@@ -3,12 +3,25 @@
 /* ── Command palette (GlobalSearch) ─────────────────────── */
 .s-palette-layer {
   align-items: flex-start;
-  padding-top: calc(var(--s-space-8) + var(--s-space-4) + env(safe-area-inset-top, 0px));
+  padding-top: calc(var(--s-topbar-h) + var(--s-space-2) + env(safe-area-inset-top, 0px));
 }
 
 .s-palette {
   max-height: min(640px, 100%);
   overflow: hidden;
+}
+
+/* Anchored under the top-bar search box (desktop): a dropdown that flows down from the field.
+   The panel's left/top/width are set inline from the box's measured rect. */
+.s-palette--drop {
+  transform-origin: top center;
+  max-height: calc(100dvh - var(--s-topbar-h) - var(--s-space-4));
+  box-shadow: var(--s-overlay-shadow);
+}
+
+.s-palette-layer.s-dialog-enter-from .s-palette--drop,
+.s-palette-layer.s-dialog-leave-to .s-palette--drop {
+  transform: translateY(-10px) scaleY(0.95);
 }
 
 .s-palette__head {
@@ -138,6 +151,9 @@
 }
 
 .s-palette__caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   padding: var(--s-space-1) var(--s-space-1) var(--s-space-half);
   color: var(--s-text-muted);
@@ -145,6 +161,11 @@
   font-weight: 600;
   letter-spacing: var(--s-tracking-caps);
   text-transform: uppercase;
+}
+
+.s-palette__caption-icon {
+  flex: none;
+  color: var(--s-text-subtle, var(--s-text-muted));
 }
 
 .s-palette__status .s-palette__caption {

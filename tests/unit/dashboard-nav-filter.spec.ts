@@ -8,6 +8,7 @@ import {
   buildBusinessCapabilityContext,
   canUseBusinessCapability,
 } from '~/types/business-experience'
+import type { BusinessCapability } from '~/types/business-experience'
 import type { PermissionModule } from '~/types/staff-permissions'
 import type { SubscriptionFeature } from '~/types/subscription'
 
@@ -174,6 +175,83 @@ describe('filterDashboardNavItems', () => {
       expect(names).toContain('Departments')
       expect(names).toContain('Multi-Store Sync')
     }
+  })
+
+  it('gates Cash-up on staff workspace and the growing-business toggle', () => {
+    const soloContext = buildBusinessCapabilityContext({ experienceMode: 'solo' })
+    const businessContext = buildBusinessCapabilityContext({ experienceMode: 'business' })
+    const base = {
+      isSuperAdmin: true,
+      isManager: false,
+      canUseFeature: () => true,
+    }
+    const names = (opts: Parameters<typeof filterDashboardNavItems>[1]) =>
+      filterDashboardNavItems(DASHBOARD_NAV_DEFINITIONS, opts).map((i) => i.name)
+
+    // Solo workspace hides it entirely.
+    expect(
+      names({
+        ...base,
+        canUseBusinessCapability: (c) => canUseBusinessCapability(c, soloContext),
+      })
+    ).not.toContain('Cash-up')
+
+    // Growing business sees it by default (toggle undefined) and when explicitly on.
+    const businessCaps = { canUseBusinessCapability: (c: BusinessCapability) =>
+      canUseBusinessCapability(c, businessContext) }
+    expect(names({ ...base, ...businessCaps })).toContain('Cash-up')
+    expect(names({ ...base, ...businessCaps, cashUpEnabled: true })).toContain('Cash-up')
+
+    // Growing business can switch it off.
+    expect(names({ ...base, ...businessCaps, cashUpEnabled: false })).not.toContain('Cash-up')
+  })
+
+  it('gates Cash-up, Stocktake and Debtors to plans with operations_tools (Medium+)', () => {
+    const base = {
+      isSuperAdmin: true,
+      isManager: false,
+      canUseBusinessCapability: () => true,
+    }
+    const names = (feature: SubscriptionFeature) =>
+      filterDashboardNavItems(DASHBOARD_NAV_DEFINITIONS, {
+        ...base,
+        canUseFeature: (f) => f === feature,
+      }).map((i) => i.name)
+
+    // Micro-style plan (no operations_tools) shows none of the three.
+    const micro = names('receipts')
+    expect(micro).not.toContain('Cash-up')
+    expect(micro).not.toContain('Stocktake')
+    expect(micro).not.toContain('Debtors')
+
+    // A plan that grants operations_tools shows all three.
+    const medium = names('operations_tools')
+    expect(medium).toEqual(expect.arrayContaining(['Cash-up', 'Stocktake', 'Debtors']))
+  })
+
+  it('switches Stocktake and Debtors off via their store toggles', () => {
+    const base = {
+      isSuperAdmin: true,
+      isManager: false,
+      canUseFeature: () => true,
+    }
+    const names = (opts: Parameters<typeof filterDashboardNavItems>[1]) =>
+      filterDashboardNavItems(DASHBOARD_NAV_DEFINITIONS, opts).map((i) => i.name)
+
+    // On by default (undefined) and when explicitly on.
+    expect(names(base)).toEqual(expect.arrayContaining(['Stocktake', 'Debtors']))
+    expect(names({ ...base, stocktakeEnabled: true, debtorsEnabled: true })).toEqual(
+      expect.arrayContaining(['Stocktake', 'Debtors'])
+    )
+
+    // Each toggle hides only its own tool.
+    const offStocktake = names({ ...base, stocktakeEnabled: false })
+    expect(offStocktake).not.toContain('Stocktake')
+    expect(offStocktake).toContain('Debtors')
+
+    const offDebtors = names({ ...base, debtorsEnabled: false })
+    expect(offDebtors).not.toContain('Debtors')
+    expect(offDebtors).toContain('Stocktake')
   })
 
   it('hides storefront when launch flag is on', () => {

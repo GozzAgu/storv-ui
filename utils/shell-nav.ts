@@ -82,6 +82,9 @@ const SHELL_SECTIONS: ReadonlyArray<{
     id: 'operations',
     label: 'Operations',
     items: [
+      'Cash-up',
+      'Stocktake',
+      'Debtors',
       'Multi-Store Sync',
       'Stock loans',
       'Customer buybacks',

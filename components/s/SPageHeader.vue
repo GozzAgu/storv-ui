@@ -29,6 +29,7 @@
         <slot name="description">{{ description }}</slot>
       </p>
     </div>
+    <div v-if="$slots.middle" class="s-page-header__middle"><slot name="middle" /></div>
     <div v-if="$slots.actions" class="s-page-header__actions"><slot name="actions" /></div>
   </div>
 </template>

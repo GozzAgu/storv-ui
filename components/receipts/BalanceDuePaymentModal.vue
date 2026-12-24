@@ -99,6 +99,7 @@ import { ChevronDownIcon } from '~/utils/app-icons'
 import PaymentMethodSelect from '~/components/receipts/PaymentMethodSelect.vue'
 import type { Receipt } from '~/stores/receipts'
 import { receiptAmountPaid, receiptBalanceDue, roundMoney } from '~/utils/receipt-balance'
+import { playBalanceChime } from '~/utils/chime'
 import { usePreferences } from '~/composables/usePreferences'
 import { useAppToast } from '~/composables/useAppToast'
 import { koboToNaira, nairaToKobo } from '~/utils/money-kobo'
@@ -197,6 +198,7 @@ async function submit() {
         ? 'Payment complete. Receipt is now in your sales list and stock is marked sold.'
         : 'Payment recorded.'
     )
+    playBalanceChime()
     emit('completed', props.receipt.id)
     emit('update:modelValue', false)
   } catch (e: unknown) {
@@ -224,6 +226,7 @@ async function submitV2(receiptId: string) {
       ? 'Payment recorded. It is awaiting confirmation.'
       : 'Payment recorded.'
   )
+  playBalanceChime()
   emit('completed', receiptId)
   emit('update:modelValue', false)
 }

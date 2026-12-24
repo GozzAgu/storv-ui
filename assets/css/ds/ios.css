@@ -7,7 +7,7 @@
 
 @media (max-width: 639px) {
   :root {
-    --s-border: transparent;
+    --s-border: rgb(16 24 40 / 0.08);
     --s-border-strong: rgb(11 18 32 / 0.14);
 
     --s-btn-h: var(--s-space-5);
@@ -22,7 +22,7 @@
   }
 
   html.dark {
-    --s-border: transparent;
+    --s-border: rgb(255 255 255 / 0.1);
     --s-border-strong: rgb(255 255 255 / 0.14);
 
     --s-ios-hairline: transparent;
@@ -68,12 +68,11 @@
     flex: 1 1 0;
   }
 
-  /* ── Cards: 16pt corners and a soft shadow, no border ── */
+  /* ── Cards: 16pt corners with the shared hairline border ── */
 
   .s-card,
   .s-stat {
     border-radius: var(--s-radius-xl);
-    box-shadow: var(--s-shadow-sm);
   }
 
   .s-card__head {
@@ -187,7 +186,7 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
     border-width: 0;
     border-radius: var(--s-radius-2xl) var(--s-radius-2xl) 0 0;
-    box-shadow: var(--s-overlay-ring), 0 -8px 32px -8px rgb(0 0 0 / 0.2);
+    box-shadow: var(--s-overlay-ring);
   }
 
   /* Side drawers are full flows (new sale, item details): open them at the large detent */

@@ -33,15 +33,20 @@ export function readDsChartPalette(
   if (typeof document === 'undefined') return fallback
   const style = getComputedStyle(document.documentElement)
   const read = (name: string, value: string) => style.getPropertyValue(name).trim() || value
+  // ApexCharts only reads solid `#rrggbb` / `rgb(r,g,b)`; a token may be `rgb(r g b / a)`,
+  // `transparent` or `color-mix(…)`, which crash its colour parser — so normalise every colour
+  // to a solid hex (falling back when it can't be parsed) before it reaches the chart.
+  const color = (name: string, value: string) => solidColor(read(name, value), value)
   return {
-    accent: read('--s-accent', fallback.accent),
-    ink: read('--s-text', fallback.ink),
-    success: read('--s-success', fallback.success),
-    warning: read('--s-warning', fallback.warning),
-    info: read('--s-info', fallback.info),
-    muted: read('--s-text-muted', fallback.muted),
-    grid: read('--s-border', fallback.grid),
-    surface: read('--s-surface-2', fallback.surface),
+    accent: color('--s-accent', fallback.accent),
+    ink: color('--s-text', fallback.ink),
+    success: color('--s-success', fallback.success),
+    warning: color('--s-warning', fallback.warning),
+    info: color('--s-info', fallback.info),
+    muted: color('--s-text-muted', fallback.muted),
+    // `--s-line` is a solid rule colour; `--s-border` is a translucent hairline ApexCharts can't read.
+    grid: color('--s-line', fallback.grid),
+    surface: color('--s-surface-2', fallback.surface),
     font: read('--s-font-sans', fallback.font),
   }
 }

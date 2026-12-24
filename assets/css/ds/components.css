@@ -524,7 +524,7 @@
   margin-left: -2px;
   border-radius: 50%;
   background: var(--s-raised);
-  box-shadow: 0 1px 2px rgb(11 18 32 / 0.06), 0 2px 8px -2px rgb(11 18 32 / 0.08);
+  box-shadow: none;
   color: var(--s-text);
   transition: background-color var(--s-duration-fast) var(--s-ease-out),
     transform var(--s-duration-fast) var(--s-ease-out);
@@ -589,6 +589,41 @@ html.dark .s-page-header__back:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-space-1);
+}
+
+/* Optional slot between the title and the actions (e.g. the low-stock nudge on
+   Sales), so an inline alert fills the header's empty middle instead of taking
+   its own full-width row. */
+.s-page-header__middle {
+  display: flex;
+  align-items: center;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.s-page-header__middle > * {
+  width: 100%;
+}
+
+/* Keep an inline nudge to a single row so the header height stays stable; the
+   chip list fills the free space and clips when tight (nothing clips when wide). */
+.s-page-header__middle .s-lowstock__body,
+.s-page-header__middle .s-lowstock__items {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+/* Match the action buttons' height so the header row reads as one tidy line. */
+.s-page-header__middle .s-lowstock {
+  height: var(--s-btn-h);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* When a middle slot is present, stop the title block from eating the free space
+   so the middle can fill it. */
+.s-page-header:has(.s-page-header__middle) .s-page-header__text {
+  flex: 0 1 auto;
 }
 
 .s-stat {
@@ -1701,11 +1736,11 @@ a.s-stat {
 }
 
 a.s-stat:hover {
-  box-shadow: 0 1px 2px rgb(11 18 32 / 0.06), 0 12px 28px -12px rgb(16 24 40 / 0.2);
+  box-shadow: none;
 }
 
 html.dark a.s-stat:hover {
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 28px -12px rgb(0 0 0 / 0.7);
+  box-shadow: none;
 }
 
 /* ── Breadcrumb (page header eyebrow) ────────────────────── */

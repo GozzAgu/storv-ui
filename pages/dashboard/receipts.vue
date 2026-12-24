@@ -54,6 +54,13 @@
               <template #eyebrow>
                 <p class="s-page-header__eyebrow">Sales</p>
               </template>
+              <template v-if="showLowStockNudge" #middle>
+                <LowStockNudge
+                  :items="lowStockItems"
+                  :inventory-to="inventoryRoutePath"
+                  @dismiss="dismissLowStockNudge"
+                />
+              </template>
               <template #actions>
                 <HideFiguresToggle />
                 <template v-if="canCreate">
@@ -94,49 +101,69 @@
             </dl>
 
             <div class="s-table-card s-dept-table">
-              <div class="s-table-card__head">
-                <STabs v-model="activeTab" :tabs="salesTabs" label="Sales views" />
-                <template v-if="activeTab === 'receipts'">
-                  <div
-                    v-if="canSelectReceipts && selectedReceiptsForBulk.length > 0"
-                    class="s-toolbar s-toolbar--selection"
-                    role="region"
-                    aria-label="Bulk actions"
-                  >
-                    <SCheckbox
-                      :model-value="allReceiptsOnPageSelected"
-                      :label="`${selectedReceiptsForBulk.length} selected`"
-                      @update:model-value="toggleSelectAllReceipts"
-                    />
-                    <div class="s-toolbar__end">
-                      <SButton variant="ghost" size="sm" @click="selectedReceiptsForBulk = []"
-                        >Clear</SButton
-                      >
-                      <SButton
-                        variant="secondary"
-                        size="sm"
-                        :loading="exportingSelectedReceipts"
-                        @click="exportSelectedReceipts"
-                      >
-                        <template #leading
-                          ><Download :size="14" :stroke-width="2" aria-hidden="true"
-                        /></template>
-                        Export
-                      </SButton>
-                      <SButton
-                        v-if="canDeleteReceipts"
-                        variant="danger"
-                        size="sm"
-                        @click="openBulkDeleteReceiptsModal"
-                      >
-                        <template #leading
-                          ><Trash2 :size="14" :stroke-width="2" aria-hidden="true"
-                        /></template>
-                        Delete
-                      </SButton>
-                    </div>
+              <div class="s-table-card__head s-table-card__head--onebar">
+                <!-- Bulk selection takes over the bar while sales are ticked -->
+                <div
+                  v-if="
+                    activeTab === 'receipts' &&
+                    canSelectReceipts &&
+                    selectedReceiptsForBulk.length > 0
+                  "
+                  class="s-toolbar s-toolbar--selection"
+                  role="region"
+                  aria-label="Bulk actions"
+                >
+                  <SCheckbox
+                    :model-value="allReceiptsOnPageSelected"
+                    :label="`${selectedReceiptsForBulk.length} selected`"
+                    @update:model-value="toggleSelectAllReceipts"
+                  />
+                  <div class="s-toolbar__end">
+                    <SButton variant="ghost" size="sm" @click="selectedReceiptsForBulk = []"
+                      >Clear</SButton
+                    >
+                    <SButton
+                      variant="secondary"
+                      size="sm"
+                      :loading="exportingSelectedReceipts"
+                      @click="exportSelectedReceipts"
+                    >
+                      <template #leading
+                        ><Download :size="14" :stroke-width="2" aria-hidden="true"
+                      /></template>
+                      Export
+                    </SButton>
+                    <SButton
+                      v-if="canDeleteReceipts"
+                      variant="danger"
+                      size="sm"
+                      @click="openBulkDeleteReceiptsModal"
+                    >
+                      <template #leading
+                        ><Trash2 :size="14" :stroke-width="2" aria-hidden="true"
+                      /></template>
+                      Delete
+                    </SButton>
                   </div>
-                  <div v-else-if="!receiptsStore.loading" class="s-toolbar">
+                </div>
+
+                <template v-else>
+                  <!-- Primary navigation + quick filters, one tap each -->
+                  <div class="s-quickviews" role="group" aria-label="Sales views">
+                    <button
+                      v-for="view in receiptQuickViews"
+                      :key="view.key"
+                      type="button"
+                      class="s-quickview"
+                      :class="{ 's-quickview--active': activeReceiptQuickViewKey === view.key }"
+                      :aria-pressed="activeReceiptQuickViewKey === view.key"
+                      @click="applyReceiptQuickView(view)"
+                    >
+                      {{ view.label }}
+                    </button>
+                  </div>
+
+                  <div v-if="activeTab === 'receipts' && !receiptsStore.loading" class="s-toolbar">
                     <SSearch
                       v-model="searchQuery"
                       class="s-toolbar__search"
@@ -145,30 +172,23 @@
                     />
                     <div class="s-toolbar__filter">
                       <SSelect
-                        v-model="statusFilter"
-                        :options="receiptStatusFilterOptions"
-                        aria-label="Status"
-                      />
-                    </div>
-                    <div class="s-toolbar__filter">
-                      <SSelect
                         v-model="dateFilter"
                         :options="receiptDateFilterSelectOptions"
                         aria-label="Date range"
                       />
                     </div>
                   </div>
+                  <div
+                    v-else-if="activeTab === 'outstanding' && !receiptsStore.loading"
+                    class="s-toolbar"
+                  >
+                    <SSearch
+                      v-model="outstandingSearchQuery"
+                      class="s-toolbar__search"
+                      placeholder="Search by any detail"
+                    />
+                  </div>
                 </template>
-                <div
-                  v-else-if="activeTab === 'outstanding' && !receiptsStore.loading"
-                  class="s-toolbar"
-                >
-                  <SSearch
-                    v-model="outstandingSearchQuery"
-                    class="s-toolbar__search"
-                    placeholder="Search by any detail"
-                  />
-                </div>
               </div>
 
               <!-- Sales -->
@@ -187,11 +207,12 @@
 
                 <SCard v-else-if="sortedFilteredReceipts.length === 0">
                   <SEmptyState
-                    :title="hasReceiptFilters ? 'No sales found' : 'No sales yet'"
+                    illustrated
+                    :title="hasReceiptFilters ? 'No sales found' : 'Your sales will show up here'"
                     :description="
                       hasReceiptFilters
-                        ? 'Try adjusting your search, status, or date filters.'
-                        : 'Record your first sale to track revenue and payments.'
+                        ? 'Nothing matches those filters yet. Try clearing them to see every sale.'
+                        : 'Record your first sale and watch your revenue, payments and best-sellers build up here.'
                     "
                   >
                     <template #icon>
@@ -496,16 +517,6 @@
                 </template>
               </section>
 
-              <TodaySalesPanel
-                v-else-if="activeTab === 'today'"
-                :receipts="receipts"
-                :viewer-uid="authStore.currentUser?.uid ?? ''"
-                :can-view-store-totals="canViewFinancials"
-                :can-create="canCreate"
-                :resolve-seller-name="getCreatorName"
-                @new-sale="openCreateReceiptModal"
-              />
-
               <!-- Outstanding (balance due) -->
               <section
                 v-else-if="activeTab === 'outstanding'"
@@ -526,8 +537,9 @@
 
                 <SCard v-else-if="filteredOutstandingReceipts.length === 0">
                   <SEmptyState
-                    title="No outstanding payments"
-                    description="Sales recorded with a balance due appear here until they're paid in full."
+                    illustrated
+                    title="You're all paid up"
+                    description="No balances owing right now. Sales recorded with a balance due will appear here until they're settled."
                   >
                     <template #icon><CircleCheck :size="24" :stroke-width="1.75" /></template>
                   </SEmptyState>
@@ -688,6 +700,33 @@
             :receipt="selectedReceipt"
             @withdrawn="handleReceiptEdited"
           />
+          <SDialog
+            :open="showCancelConfirm"
+            :title="cancelTarget ? `Cancel ${cancelTarget.receiptNumber}?` : 'Cancel order?'"
+            description="The items it was holding go back into stock and the balance is cleared. This can’t be undone."
+            size="sm"
+            role="alertdialog"
+            :dismissible="!cancelling"
+            @update:open="(v: boolean) => { if (!v) closeCancelConfirm() }"
+          >
+            <template v-if="cancelNeedsReason" #default>
+              <STextarea
+                v-model="cancelReason"
+                label="Reason for cancelling"
+                placeholder="Why is this order being cancelled?"
+                :rows="3"
+                required
+              />
+            </template>
+            <template #footer>
+              <SButton :disabled="cancelling" data-autofocus @click="closeCancelConfirm">
+                Keep order
+              </SButton>
+              <SButton variant="danger" :loading="cancelling" @click="confirmCancelOutstanding">
+                Cancel &amp; release stock
+              </SButton>
+            </template>
+          </SDialog>
           <ReturnReceiptModal
             v-model="showReturnReceiptModal"
             :receipt="selectedReceipt"
@@ -745,6 +784,11 @@
       @select="runReceiptMenuAction(handleViewReceiptTimeline)"
     />
     <SMenuItem
+      label="Share on WhatsApp"
+      :icon="MessageCircle"
+      @select="runReceiptMenuAction(handleShareReceiptOnWhatsApp)"
+    />
+    <SMenuItem
       v-if="canEditSaleDetails"
       label="Edit sale"
       :icon="PencilSquareIcon"
@@ -798,6 +842,7 @@ import {
   History,
   PackageCheck,
   Lock,
+  MessageCircle,
   Plus,
   QrCode,
   ReceiptText,
@@ -824,7 +869,6 @@ import SSelect from '~/components/s/SSelect.vue'
 import SSkeleton from '~/components/s/SSkeleton.vue'
 import SSortHeader from '~/components/s/SSortHeader.vue'
 import SSpinner from '~/components/s/SSpinner.vue'
-import STabs from '~/components/s/STabs.vue'
 // @ts-ignore
 import CreateReceiptModal from '~/components/receipts/CreateReceiptModal.vue'
 // @ts-ignore
@@ -833,7 +877,8 @@ import QuickSaleModal from '~/components/receipts/QuickSaleModal.vue'
 import ViewReceiptModal from '~/components/receipts/ViewReceiptModal.vue'
 import ReceiptDetailsDrawer from '~/components/receipts/ReceiptDetailsDrawer.vue'
 import OfflineSalesCard from '~/components/receipts/OfflineSalesCard.vue'
-import TodaySalesPanel from '~/components/receipts/TodaySalesPanel.vue'
+import LowStockNudge from '~/components/inventory/LowStockNudge.vue'
+import { useLowStockItems } from '~/composables/useLowStockItems'
 import { summarizeDaySales } from '~/utils/day-sales-summary'
 import { getReceiptDisplayStatus } from '~/utils/receipt-status'
 // @ts-ignore
@@ -871,6 +916,7 @@ import { isV2Sale } from '~/utils/payments-v2-tenders'
 import { useDashboardPageRefreshRegister } from '~/composables/useDashboardPageRefresh'
 import { receiptAmountPaid, receiptBalanceDue, receiptSaleTotal } from '~/utils/receipt-balance'
 import { formatSaleWhen, isWalkInCustomer, summarizeSaleItems } from '~/utils/sale-display'
+import { shareReceiptOnWhatsApp } from '~/utils/receipt-whatsapp-share'
 import PaymentMethodLabel from '~/components/receipts/PaymentMethodLabel.vue'
 import { maskPhone } from '~/utils/mask-phone'
 import { useSensitiveAction } from '~/composables/useSensitiveAction'
@@ -930,6 +976,22 @@ const loadingCreators = ref(false)
 const route = useRoute()
 const router = useRouter()
 
+// Low-stock nudge: a dismissible strip surfacing items that are running low, with a
+// shortcut to Inventory. Dismissal is per-session so it comes back next visit (or once
+// the shop restocks and the list changes).
+const { lowStockItems, loadLowStock } = useLowStockItems()
+const lowStockDismissed = ref(false)
+const inventoryRoutePath = computed(() =>
+  route.path.startsWith('/demo/') ? '/demo/dashboard/inventory' : '/dashboard/inventory'
+)
+const showLowStockNudge = computed(
+  () => !lowStockDismissed.value && !receiptsStore.loading && lowStockItems.value.length > 0
+)
+function dismissLowStockNudge() {
+  lowStockDismissed.value = true
+  if (import.meta.client) sessionStorage.setItem('storvv:lowstock-nudge-dismissed', '1')
+}
+
 const highlightFromRoute = computed(() => {
   // `receipt` is what global search links to (`/dashboard/receipts?receipt=<id>`);
   // `highlight` is used internally (e.g. after undo/balance-payment actions).
@@ -981,10 +1043,10 @@ function applyReceiptHighlight(receiptId: string) {
   }, 5000)
 }
 
-const activeTab = ref<'receipts' | 'today' | 'outstanding' | 'customers'>(
-  (['receipts', 'today', 'outstanding', 'customers'].includes(String(route.query.tab))
+const activeTab = ref<'receipts' | 'outstanding' | 'customers'>(
+  (['receipts', 'outstanding', 'customers'].includes(String(route.query.tab))
     ? route.query.tab
-    : 'receipts') as 'receipts' | 'today' | 'outstanding' | 'customers'
+    : 'receipts') as 'receipts' | 'outstanding' | 'customers'
 )
 const outstandingSearchQuery = ref('')
 const showBalancePaymentModal = ref(false)
@@ -1017,8 +1079,15 @@ watch(activeTab, (newTab) => {
 watch(
   () => route.query.tab,
   (tab) => {
+    // "Today" is a filter on the sales table, not a tab: resolve the deep link
+    // (e.g. the dashboard's Today card) to the receipts list filtered to today.
+    if (String(tab) === 'today') {
+      dateFilter.value = 'today'
+      if (activeTab.value !== 'receipts') activeTab.value = 'receipts'
+      return
+    }
     const next = (
-      ['receipts', 'today', 'outstanding', 'customers'].includes(String(tab)) ? tab : 'receipts'
+      ['receipts', 'outstanding', 'customers'].includes(String(tab)) ? tab : 'receipts'
     ) as typeof activeTab.value
     if (next !== activeTab.value) activeTab.value = next
   }
@@ -1042,7 +1111,8 @@ watch(
 
 const searchQuery = ref('')
 const statusFilter = ref('all')
-const dateFilter = ref('all')
+// `?tab=today` is a deep link to the sales list filtered to today (see the tab watcher).
+const dateFilter = ref(String(route.query.tab) === 'today' ? 'today' : 'all')
 // Load pagination state from localStorage
 const getInitialPage = (): number => {
   if (import.meta.client) {
@@ -1154,21 +1224,54 @@ const outstandingReceipts = computed(() =>
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 )
 
-const receiptStatusFilterOptions = [
-  { value: 'all', label: 'All statuses' },
-  { value: 'completed', label: 'Completed' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'refunded', label: 'Refunded' },
-  // Not a status: sales changed after they were made (the pencil in the Sale column)
-  { value: 'edited', label: 'Edited' },
-]
-
 const receiptDateFilterSelectOptions = [
   { value: 'all', label: 'All dates' },
   { value: 'today', label: 'Today' },
   { value: 'week', label: 'This week' },
   { value: 'month', label: 'This month' },
 ]
+
+// One-tap saved views above the table. Each preset maps onto the status/date filters
+// that already exist; "Outstanding" is a shortcut to that tab.
+type ReceiptQuickView = {
+  key: string
+  label: string
+  status?: string
+  date?: string
+  tab?: 'outstanding'
+}
+
+// These chips are the Sales page's primary navigation (they replaced the old tab
+// strip): most filter the sales list (Today is just a date filter); Outstanding
+// opens its own view.
+const receiptQuickViews: ReceiptQuickView[] = [
+  { key: 'all', label: 'All sales', status: 'all', date: 'all' },
+  { key: 'today', label: 'Today', status: 'all', date: 'today' },
+  { key: 'week', label: 'This week', status: 'all', date: 'week' },
+  { key: 'completed', label: 'Completed', status: 'completed', date: 'all' },
+  { key: 'pending', label: 'Pending', status: 'pending', date: 'all' },
+  { key: 'refunds', label: 'Refunds', status: 'refunded', date: 'all' },
+  { key: 'edited', label: 'Edited', status: 'edited', date: 'all' },
+  { key: 'outstanding', label: 'Outstanding', tab: 'outstanding' },
+]
+
+const activeReceiptQuickViewKey = computed(() => {
+  if (activeTab.value === 'outstanding') return 'outstanding'
+  const match = receiptQuickViews.find(
+    (v) => !v.tab && v.status === statusFilter.value && v.date === dateFilter.value
+  )
+  return match?.key ?? null
+})
+
+function applyReceiptQuickView(view: ReceiptQuickView) {
+  if (view.tab) {
+    activeTab.value = view.tab
+    return
+  }
+  activeTab.value = 'receipts'
+  statusFilter.value = view.status ?? 'all'
+  dateFilter.value = view.date ?? 'all'
+}
 
 const receiptTableColumns: Array<{
   key: string
@@ -1248,16 +1351,6 @@ async function exportSelectedReceipts() {
   }
 }
 
-const salesTabs = computed(() => [
-  { value: 'receipts', label: 'Sales' },
-  { value: 'today', label: 'Today' },
-  {
-    value: 'outstanding',
-    label: 'Outstanding',
-    count: outstandingReceipts.value.length || undefined,
-  },
-])
-
 const hasReceiptFilters = computed(
   () => Boolean(searchQuery.value) || statusFilter.value !== 'all' || dateFilter.value !== 'all'
 )
@@ -1287,6 +1380,16 @@ function runReceiptMenuAction(action: (receipt: Receipt) => unknown) {
   const receipt = receiptForOpenMenu.value
   if (receipt) action(receipt)
   openReceiptMenuId.value = null
+}
+
+async function handleShareReceiptOnWhatsApp(receipt: Receipt) {
+  const result = await shareReceiptOnWhatsApp(receipt, {
+    storeName: storesStore.currentStore?.name,
+    formatCurrency,
+    total: receiptSaleTotal(receipt),
+  })
+  if (result === 'clipboard') toast.success('Receipt copied — paste it into WhatsApp')
+  else if (result === 'cancelled') toast.error('Could not open WhatsApp. Please try again.')
 }
 
 function focusMenuAnchor(
@@ -1429,34 +1532,58 @@ function refundFromDrawer(receipt: Receipt) {
   handleRefundReceipt(receipt)
 }
 
-async function cancelOutstandingReceipt(receipt: Receipt) {
-  if (
-    !confirm(
-      `Cancel ${receipt.receiptNumber}? Reserved stock will be released. This cannot be undone.`
-    )
-  ) {
-    return
-  }
+// Cancel an outstanding order through an in-app confirmation dialog (no browser alert/prompt).
+const showCancelConfirm = ref(false)
+const cancelTarget = ref<Receipt | null>(null)
+const cancelReason = ref('')
+const cancelling = ref(false)
+const cancelNeedsReason = computed(
+  () => !!cancelTarget.value && paymentsV2.access.value.enabled && isV2Sale(cancelTarget.value)
+)
+
+function cancelOutstandingReceipt(receipt: Receipt) {
+  cancelTarget.value = receipt
+  cancelReason.value = ''
+  showCancelConfirm.value = true
+}
+
+function closeCancelConfirm() {
+  if (cancelling.value) return
+  showCancelConfirm.value = false
+  cancelTarget.value = null
+  cancelReason.value = ''
+}
+
+async function confirmCancelOutstanding() {
+  const receipt = cancelTarget.value
+  if (!receipt) return
   const v2 = paymentsV2.access.value.enabled && isV2Sale(receipt)
   if (!v2 && receipt.paymentSummary) {
     toast.error('This order has Payments V2 records, which are switched off. Nothing was changed.')
+    closeCancelConfirm()
     return
   }
   let reason = ''
   if (v2) {
-    reason = (window.prompt('Reason for cancelling (required)') || '').trim()
+    reason = cancelReason.value.trim()
     if (!reason) {
       toast.error('A reason is required to cancel this order.')
       return
     }
   }
   if (!(await confirmSensitive('void'))) return
+  cancelling.value = true
   try {
     if (v2) await receiptsStore.cancelBalanceDueReceiptV2(receipt.id, reason)
     else await receiptsStore.cancelBalanceDueReceipt(receipt.id)
     toast.success('Order cancelled and stock released.')
+    showCancelConfirm.value = false
+    cancelTarget.value = null
+    cancelReason.value = ''
   } catch (e: unknown) {
     toast.error(paymentsErrorMessage(e, 'Could not cancel order'))
+  } finally {
+    cancelling.value = false
   }
 }
 
@@ -2198,6 +2325,14 @@ onMounted(async () => {
     } catch (error: any) {
       console.error('Error loading receipts:', error.message || error)
     }
+  }
+
+  // Low-stock nudge: restore this session's dismissal, then load inventory stats in
+  // the background so the strip can appear without holding up the sales list.
+  if (import.meta.client) {
+    lowStockDismissed.value =
+      sessionStorage.getItem('storvv:lowstock-nudge-dismissed') === '1'
+    if (!lowStockDismissed.value) void loadLowStock()
   }
 
   await new Promise((resolve) => setTimeout(resolve, 300))

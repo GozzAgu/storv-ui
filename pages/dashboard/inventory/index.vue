@@ -53,6 +53,9 @@
         </div>
       </dl>
 
+      <SmartReorderPanel v-if="!listPending && !inventoryStore.loading" />
+      <ExpiringStockPanel v-if="!listPending && !inventoryStore.loading" />
+
       <template v-if="listPending">
         <div class="s-category-grid" role="status" aria-label="Loading categories">
           <div
@@ -1282,6 +1285,8 @@ import STabs from '~/components/s/STabs.vue'
 import DeleteFolderModal from '~/components/inventory/DeleteFolderModal.vue'
 import InventoryCategoryCard from '~/components/inventory/InventoryCategoryCard.vue'
 import InventorySwapInsPanel from '~/components/inventory/InventorySwapInsPanel.vue'
+import SmartReorderPanel from '~/components/inventory/SmartReorderPanel.vue'
+import ExpiringStockPanel from '~/components/inventory/ExpiringStockPanel.vue'
 import { clearFormDraft, loadFormDraft, saveFormDraft } from '~/utils/form-draft'
 import {
   isSwapInStatusFilter,

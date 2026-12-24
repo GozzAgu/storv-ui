@@ -243,6 +243,7 @@ import { useSensitiveAction } from '~/composables/useSensitiveAction'
 import { useHaptics } from '~/composables/useHaptics'
 import { useAppToast } from '~/composables/useAppToast'
 import { koboToNaira } from '~/utils/money-kobo'
+import { playRefundChime } from '~/utils/chime'
 import { isV2Sale } from '~/utils/payments-v2-tenders'
 import { useSalesApi } from '~/composables/useSalesApi'
 import { isDemoModeActive } from '~/utils/demo-mode'
@@ -512,6 +513,7 @@ const handleConfirmReturn = async () => {
           }. The rest of the sale stays.`
     )
     void haptics.notify('success')
+    playRefundChime()
     emit('returned', receipt)
     handleCancel()
   } catch (error: unknown) {
