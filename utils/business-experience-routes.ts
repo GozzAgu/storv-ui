@@ -36,6 +36,10 @@ export function getRequiredBusinessCapabilityForPath(path: string): BusinessCapa
     return 'staffManagement'
   }
 
+  if (normalized === '/dashboard/cash-up' || normalized.startsWith('/dashboard/cash-up/')) {
+    return 'staffManagement'
+  }
+
   if (
     normalized === '/dashboard/multi-store-sync' ||
     normalized.startsWith('/dashboard/multi-store-sync/')

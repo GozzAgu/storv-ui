@@ -112,7 +112,7 @@
     </div>
 
     <NuxtLink
-      v-if="variant === 'dropdown'"
+      v-if="variant !== 'page'"
       to="/dashboard/notifications"
       class="s-notify__foot"
       @click="emit('close')"
@@ -154,7 +154,7 @@ import { usePreferences } from '~/composables/usePreferences'
 
 const props = withDefaults(
   defineProps<{
-    variant?: 'page' | 'dropdown'
+    variant?: 'page' | 'dropdown' | 'drawer'
   }>(),
   { variant: 'page' }
 )

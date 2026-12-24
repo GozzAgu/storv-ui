@@ -216,6 +216,7 @@ export function demoItemToInventoryItem(item: DemoItem): InventoryItem {
     quantity: left,
     sku: item.sku ?? '',
     ...(item.swapIn && { swapIn: true }),
+    ...(item.expiry && { expiry: item.expiry }),
     createdAt: new Date(),
     updatedAt: new Date(),
     createdBy: DEMO_USER_UID,

@@ -1,11 +1,16 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi, afterEach } from 'vitest'
 import {
   getDefaultThemePreference,
   isThemePreference,
   resolveStoredThemePreference,
 } from '~/utils/theme-default'
+import * as capacitorEnv from '~/utils/capacitor-env'
 
 describe('theme default', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   it('accepts valid theme preferences', () => {
     expect(isThemePreference('light')).toBe(true)
     expect(isThemePreference('dark')).toBe(true)
@@ -13,7 +18,14 @@ describe('theme default', () => {
     expect(isThemePreference('auto')).toBe(false)
   })
 
-  it('defaults to system (device preference) when nothing is saved, on web and native alike', () => {
+  it('defaults to light on web when nothing is saved', () => {
+    vi.spyOn(capacitorEnv, 'isCapacitorNative').mockReturnValue(false)
+    expect(getDefaultThemePreference()).toBe('light')
+    expect(resolveStoredThemePreference(null)).toBe('light')
+  })
+
+  it('defaults to system (device preference) on native when nothing is saved', () => {
+    vi.spyOn(capacitorEnv, 'isCapacitorNative').mockReturnValue(true)
     expect(getDefaultThemePreference()).toBe('system')
     expect(resolveStoredThemePreference(null)).toBe('system')
   })

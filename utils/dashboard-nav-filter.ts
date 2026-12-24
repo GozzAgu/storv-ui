@@ -42,6 +42,28 @@ export const DASHBOARD_NAV_DEFINITIONS: DashboardNavDefinition[] = [
     subscriptionFeature: 'receipts',
   },
   {
+    name: 'Cash-up',
+    segment: '/cash-up',
+    iconKey: 'cash-up',
+    permissionModule: 'receipts',
+    subscriptionFeature: 'operations_tools',
+    businessCapability: 'staffManagement',
+  },
+  {
+    name: 'Stocktake',
+    segment: '/stocktake',
+    iconKey: 'stocktake',
+    permissionModule: 'products',
+    subscriptionFeature: 'operations_tools',
+  },
+  {
+    name: 'Debtors',
+    segment: '/debtors',
+    iconKey: 'debtors',
+    permissionModule: 'receipts',
+    subscriptionFeature: 'operations_tools',
+  },
+  {
     name: 'Storefront',
     segment: '/storefront',
     iconKey: 'storefront',
@@ -175,6 +197,10 @@ export function filterDashboardNavItems(
     canUseBusinessCapability?: (capability: BusinessCapability) => boolean
     hidePaymentLinks?: boolean
     hideStorefront?: boolean
+    /** Per-store operations tools; each defaults on when undefined (Settings → Operations tools). */
+    cashUpEnabled?: boolean
+    stocktakeEnabled?: boolean
+    debtorsEnabled?: boolean
     canConfirmPayments?: boolean
     tradeEnabled?: boolean
   }
@@ -184,6 +210,13 @@ export function filterDashboardNavItems(
   return items.filter((item) => {
     if (item.segment === '/payment-links' && options.hidePaymentLinks) return false
     if (item.segment === '/storefront' && options.hideStorefront) return false
+    // Operations tools a store can switch off (Settings → Operations tools).
+    const moduleToggles: Record<string, boolean | undefined> = {
+      '/cash-up': options.cashUpEnabled,
+      '/stocktake': options.stocktakeEnabled,
+      '/debtors': options.debtorsEnabled,
+    }
+    if (moduleToggles[item.segment] === false) return false
     if (item.requiresPaymentsConfirm && !options.canConfirmPayments) return false
     if (item.requiresTrade && !options.tradeEnabled) return false
     if (item.requiresSuperAdmin && !options.isSuperAdmin) return false

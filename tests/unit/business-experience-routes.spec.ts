@@ -20,6 +20,19 @@ describe('business-experience-routes', () => {
     )
   })
 
+  it('maps cash-up to staffManagement so solo workspaces are redirected', () => {
+    expect(getRequiredBusinessCapabilityForPath('/dashboard/cash-up')).toBe('staffManagement')
+    expect(getRequiredBusinessCapabilityForPath('/demo/dashboard/cash-up')).toBe('staffManagement')
+    expect(
+      canAccessDashboardPathByBusinessExperience('/dashboard/cash-up', { experienceMode: 'solo' })
+    ).toBe(false)
+    expect(
+      canAccessDashboardPathByBusinessExperience('/dashboard/cash-up', {
+        experienceMode: 'business',
+      })
+    ).toBe(true)
+  })
+
   it('maps multi-store sync to multiLocationAdmin', () => {
     expect(getRequiredBusinessCapabilityForPath('/dashboard/multi-store-sync')).toBe(
       'multiLocationAdmin'

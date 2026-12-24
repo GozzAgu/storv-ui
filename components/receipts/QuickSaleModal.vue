@@ -634,6 +634,7 @@ import { useAppToast } from '~/composables/useAppToast'
 import { getReceiptProductDetails } from '~/composables/useReceiptProductDetails'
 import { resolveBulkStockFieldAndValue } from '~/utils/inventory-bulk-quantity'
 import { PLAN_VIEW_ONLY_SALE_NOTICE } from '~/utils/plan-access'
+import { playSaleChime, playScanBeep } from '~/utils/chime'
 import { usePlanViewOnly } from '~/composables/usePlanViewOnly'
 import { buildSaleTenders } from '~/utils/payments-v2-tenders'
 import { useReceiptCategoryPicker } from '~/composables/useReceiptCategoryPicker'
@@ -1187,6 +1188,7 @@ async function onPickFolderItem(item: InventoryItem) {
   if (!canAddItemToCart(item)) return
   if (addItemToCart(item)) {
     showSuccessToast('Product added to cart')
+    playScanBeep()
   }
 }
 
@@ -1223,6 +1225,7 @@ const searchByBarcode = async () => {
     if (addItemToCart(foundItem)) {
       manualBarcode.value = ''
       showSuccessToast('Product added to cart')
+      playScanBeep()
     } else {
       manualBarcode.value = ''
     }
@@ -1500,6 +1503,7 @@ const completeSaleLocally = async () => {
     }
 
     showSuccessToast('Sale completed successfully!')
+    playSaleChime()
     resetForm()
     emit('update:modelValue', false)
     emit('sale-completed')

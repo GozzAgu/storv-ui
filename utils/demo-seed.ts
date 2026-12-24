@@ -9,6 +9,14 @@ function lagosStore(): DemoStoreRecord {
   const folderPhones = 'folder_lagos_phones'
   const folderSmartphones = 'folder_lagos_smartphones'
   const folderAccessories = 'folder_lagos_accessories'
+  const folderGroceries = 'folder_lagos_groceries'
+
+  // Expiry dates relative to today, so the expiry panel always has live examples.
+  const expiryIn = (days: number) => {
+    const d = new Date()
+    d.setDate(d.getDate() + days)
+    return d.toISOString().slice(0, 10)
+  }
 
   return {
     id: DEMO_STORE_LAGOS,
@@ -23,6 +31,7 @@ function lagosStore(): DemoStoreRecord {
         parentId: folderPhones,
       },
       { id: folderAccessories, name: 'Accessories', storeId: DEMO_STORE_LAGOS },
+      { id: folderGroceries, name: 'Groceries', storeId: DEMO_STORE_LAGOS },
     ],
     items: [
       {
@@ -68,6 +77,54 @@ function lagosStore(): DemoStoreRecord {
         quantity: 15,
         sold: 3,
         sku: 'ACC-CHG',
+      },
+      {
+        id: 'item_lagos_bread',
+        folderId: folderGroceries,
+        storeId: DEMO_STORE_LAGOS,
+        name: 'Agege Bread',
+        price: 1200,
+        unitCost: 700,
+        quantity: 10,
+        sold: 4,
+        sku: 'GR-BREAD',
+        expiry: expiryIn(-2),
+      },
+      {
+        id: 'item_lagos_milk',
+        folderId: folderGroceries,
+        storeId: DEMO_STORE_LAGOS,
+        name: 'Peak Milk 1L',
+        price: 2500,
+        unitCost: 1850,
+        quantity: 30,
+        sold: 14,
+        sku: 'GR-MILK',
+        expiry: expiryIn(5),
+      },
+      {
+        id: 'item_lagos_juice',
+        folderId: folderGroceries,
+        storeId: DEMO_STORE_LAGOS,
+        name: 'Chivita Juice 1L',
+        price: 1800,
+        unitCost: 1200,
+        quantity: 18,
+        sold: 6,
+        sku: 'GR-JUICE',
+        expiry: expiryIn(21),
+      },
+      {
+        id: 'item_lagos_milo',
+        folderId: folderGroceries,
+        storeId: DEMO_STORE_LAGOS,
+        name: 'Milo Tin 500g',
+        price: 4200,
+        unitCost: 3100,
+        quantity: 15,
+        sold: 4,
+        sku: 'GR-MILO',
+        expiry: expiryIn(400),
       },
     ],
     customers: [
@@ -301,6 +358,41 @@ function seedReceipts(state: DemoState) {
       status: 'refunded',
       refundReason: 'Wrong color',
       folderId: 'folder_lagos_accessories',
+    },
+    {
+      id: 'rcpt_lagos_5',
+      storeId: DEMO_STORE_LAGOS,
+      receiptNumber: 'DEMO-1005',
+      customerName: 'Ada Okonkwo',
+      customerPhone: '0803 111 2233',
+      date: new Date(now - day * 2).toISOString(),
+      items: [
+        { itemId: 'item_lagos_charger', itemName: '20W USB-C charger', quantity: 1, price: 12000 },
+        { itemId: 'item_lagos_case', itemName: 'Silicone phone case', quantity: 2, price: 8500 },
+      ],
+      total: 29000,
+      paymentMethod: 'Cash',
+      status: 'balance_due',
+      amountPaid: 9000,
+      balanceDue: 20000,
+      folderId: 'folder_lagos_accessories',
+    },
+    {
+      id: 'rcpt_lagos_6',
+      storeId: DEMO_STORE_LAGOS,
+      receiptNumber: 'DEMO-1006',
+      customerName: 'Chidi Nwosu',
+      customerPhone: '0812 777 8899',
+      date: new Date(now - day * 3).toISOString(),
+      items: [
+        { itemId: 'item_lagos_samsung', itemName: 'Samsung A54', quantity: 1, price: 265000 },
+      ],
+      total: 265000,
+      paymentMethod: 'Transfer',
+      status: 'balance_due',
+      amountPaid: 180000,
+      balanceDue: 85000,
+      folderId: 'folder_lagos_smartphones',
     },
   ]
 

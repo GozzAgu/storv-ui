@@ -128,6 +128,8 @@ export type SubscriptionFeature =
    * records every removal; Micro sees the last STOCK_OUT_LOG_FREE_DAYS days.
    */
   | 'stock_out_history'
+  /** End-of-day & credit tools — Cash-up, Stocktake, Debtors (Medium+). */
+  | 'operations_tools'
 
 /** Max limits by plan (use -1 for unlimited where applicable). */
 interface SubscriptionLimits {
@@ -171,6 +173,7 @@ export const FEATURES_BY_PLAN: Record<SubscriptionPlan, SubscriptionFeature[]> =
     'supplier_returns',
     'stock_out_history',
     'multi_store_sync',
+    'operations_tools',
   ],
   storvv_enterprise: [
     'dashboard',
@@ -192,6 +195,7 @@ export const FEATURES_BY_PLAN: Record<SubscriptionPlan, SubscriptionFeature[]> =
     'sales_leads',
     'supplier_returns',
     'stock_out_history',
+    'operations_tools',
   ],
 }
 

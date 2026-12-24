@@ -765,27 +765,23 @@ button.s-sale-no:hover {
 .s-user-menu__theme.s-tabs {
   width: 100%;
   margin: 0 0 4px;
-  padding: 3px;
-  border-radius: 12px;
-  background: var(--s-fill);
+  gap: var(--s-space-half);
+  padding: 0;
+  background: transparent;
   box-shadow: none;
 }
 
 .s-user-menu__theme .s-tabs__tab {
   min-height: 30px;
-  border-radius: 9px;
-  color: var(--s-text-2);
+  border-radius: var(--s-radius-sm);
+  color: var(--s-text-muted);
 }
 
-.s-user-menu__theme .s-tabs__tab[aria-checked='true'] {
-  background: var(--s-raised);
-  box-shadow: 0 1px 2px rgb(16 18 24 / 0.08);
-  color: var(--s-text);
-}
-
+.s-user-menu__theme .s-tabs__tab[aria-checked='true'],
 html.dark .s-user-menu__theme .s-tabs__tab[aria-checked='true'] {
-  background: var(--s-fill-2);
-  box-shadow: none;
+  background: var(--s-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--s-accent) 22%, transparent);
+  color: var(--s-accent);
 }
 
 /* Sign out: ordinary until hovered, then red text on a red tint */

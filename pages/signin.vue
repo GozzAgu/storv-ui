@@ -149,6 +149,7 @@ import AuthGoogleButton from '~/components/auth/AuthGoogleButton.vue'
 import { useFirebaseAuth } from '~/composables/useFirebaseAuth'
 import { useGoogleSignIn } from '~/composables/useGoogleSignIn'
 import { hasPendingGoogleRedirect } from '~/utils/google-sign-in'
+import { primeLoginChime } from '~/utils/chime'
 import { useFocusedField } from '~/composables/useFocusedField'
 import { useNativeBiometricLogin } from '~/composables/useNativeBiometricLogin'
 import { useUserStore } from '~/stores/user'
@@ -356,6 +357,7 @@ async function finishAuthenticatedSession(credentials: { email: string; password
     await recordMilestone('firstLoginAt', { role: userData.role })
   }
 
+  primeLoginChime()
   welcomeIntro.play(
     welcomeFirstName({ name: userData.name, email: userData.email || form.value.email })
   )

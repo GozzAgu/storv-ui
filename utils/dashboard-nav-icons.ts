@@ -4,6 +4,9 @@ import {
   Building2,
   ChartNoAxesColumnIncreasing,
   CircleUserRound,
+  ClipboardList,
+  Coins,
+  CreditCard,
   Ellipsis,
   Folder,
   FolderOpen,
@@ -34,6 +37,9 @@ export type DashboardNavIconKey =
   | 'loans'
   | 'supplier-returns'
   | 'receipts'
+  | 'cash-up'
+  | 'stocktake'
+  | 'debtors'
   | 'payment-links'
   | 'payments-awaiting'
   | 'partners'
@@ -64,6 +70,9 @@ export const DASHBOARD_NAV_ICONS: Record<DashboardNavIconKey, Component> = {
   // Defective stock going back to the supplier.
   'supplier-returns': PackageX,
   receipts: ReceiptText,
+  'cash-up': Coins,
+  stocktake: ClipboardList,
+  debtors: CreditCard,
   'payment-links': Link2,
   'payments-awaiting': BadgeCheck,
   // Other businesses you trade with; `loans` already uses the handshake.
@@ -97,6 +106,9 @@ export const DASHBOARD_NAV_COLORS: Record<DashboardNavIconKey, string> = {
   dashboard: '#3d63f2',
   inventory: '#16a34a',
   receipts: '#ea580c',
+  'cash-up': '#15803d',
+  stocktake: '#0369a1',
+  debtors: '#be123c',
   customers: '#7c3aed',
   buybacks: '#0d9488',
   loans: '#e11d48',

@@ -21,6 +21,8 @@ export interface DemoItem {
   unitCost?: number
   /** Taken in as a trade-in on a sale. */
   swapIn?: boolean
+  /** Expiry date (ISO yyyy-mm-dd) for perishable demo stock; drives the expiry panel. */
+  expiry?: string
 }
 
 export interface DemoCustomer {

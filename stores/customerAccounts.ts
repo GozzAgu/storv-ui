@@ -79,6 +79,7 @@ async function buildDemoCustomerAccounts(): Promise<Record<string, CustomerAccou
           type: 'charge',
           amount: 200000,
           note: 'Balance-due sale',
+          receiptId: 'rcpt_lagos_3',
           createdAt: new Date(now - day * 4),
           createdBy: DEMO_USER_UID,
         },
@@ -126,6 +127,16 @@ export const useCustomerAccountsStore = defineStore('customerAccounts', {
   getters: {
     getBalanceForContactKey: (state) => (contactKey: string) =>
       state.accountsByContactKey[contactKey]?.accountBalance ?? 0,
+    /**
+     * Receipt ids already captured in a customer's manual ledger, so a balance
+     * derived straight from receipts can skip them and never double-count.
+     */
+    getLedgerReceiptIdsForContactKey: (state) => (contactKey: string): Set<string> => {
+      const ledger = state.accountsByContactKey[contactKey]?.balanceLedger ?? []
+      const ids = new Set<string>()
+      for (const entry of ledger) if (entry.receiptId) ids.add(entry.receiptId)
+      return ids
+    },
   },
 
   actions: {

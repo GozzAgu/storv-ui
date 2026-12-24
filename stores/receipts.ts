@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import type { ReceiptRefundEntry } from '~/utils/receipt-refunds'
 import { assertPlanWritable } from '~/utils/plan-view-only'
+import { playSaleChime } from '~/utils/chime'
 import { stripUndefinedDeep } from '~/utils/firestore-clean'
 import { assertReceiptConsistent } from '~/utils/receipt-consistency'
 import { CLOUD_UNAVAILABLE_MESSAGE } from '~/utils/cloud-user-messages'
@@ -720,6 +721,7 @@ export const useReceiptsStore = defineStore('receipts', {
       const index = this.receipts.findIndex((r) => r.id === mapped.id)
       if (index > -1) this.receipts[index] = mapped
       else this.receipts.unshift(mapped)
+      playSaleChime()
       return mapped
     },
 

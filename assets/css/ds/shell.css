@@ -238,17 +238,17 @@ html:has(.s-shell.ds-root) body {
 
 .s-sidebar__logo {
   display: block;
-  height: 22px;
+  height: 28px;
   width: auto;
-  max-width: 140px;
+  max-width: 172px;
   object-fit: contain;
   object-position: left center;
 }
 
 .s-sidebar__mark {
   display: block;
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
 }
 
@@ -389,11 +389,12 @@ html:has(.s-shell.ds-root) body {
   box-shadow: var(--s-focus-ring);
 }
 
-/* The selected route is a solid pill in the primary button colour, so it reads at a glance */
+/* The selected route is a clean, flat solid-accent pill with white content — no sheen or lift,
+   so it reads as a crisp "you are here" block. */
 .s-nav-item--active,
 .s-nav-item--active:hover {
   background: var(--s-btn-primary);
-  box-shadow: var(--s-card-shadow);
+  box-shadow: none;
   color: var(--s-on-btn-primary);
   font-weight: 600;
 }
@@ -456,7 +457,7 @@ html:has(.s-shell.ds-root) body {
   z-index: 0;
   border-radius: var(--s-radius);
   background: var(--s-btn-primary);
-  box-shadow: var(--s-card-shadow);
+  box-shadow: none;
   will-change: transform;
   backface-visibility: hidden;
   pointer-events: none;
@@ -895,8 +896,36 @@ html:has(.s-sidebar--open) {
 .s-topbar__actions {
   display: flex;
   align-items: center;
-  gap: var(--s-space-half);
+  gap: 2px;
   flex-shrink: 0;
+}
+
+/* Top-bar controls: no button card — just the bare glyph, a little larger, with a colour-only
+   hover so nothing boxes them in. */
+.s-topbar__actions .s-icon-btn {
+  width: auto;
+  height: auto;
+  padding: 6px;
+  background: transparent;
+  color: var(--s-text-2);
+}
+
+/* Bare glyphs — no button box; the base .s-icon-btn svg sizing is overridden here. */
+.s-topbar__actions .s-icon-btn svg {
+  width: 26px;
+  height: 26px;
+}
+
+.s-topbar__actions .s-icon-btn:hover:not(:disabled),
+.s-topbar__actions .s-icon-btn:focus-visible {
+  background: transparent;
+  color: var(--s-text);
+}
+
+.s-topbar__actions .s-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 0.875rem;
 }
 
 @media (max-width: 639px) {

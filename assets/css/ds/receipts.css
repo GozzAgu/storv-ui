@@ -20,7 +20,7 @@
   border: 1px solid var(--s-receipt-rule);
   border-radius: var(--s-radius-lg);
   background: var(--s-receipt-paper);
-  box-shadow: 0 1px 2px rgb(15 17 21 / 0.04), 0 8px 24px rgb(15 17 21 / 0.06);
+  box-shadow: none;
   color: var(--s-receipt-ink);
   color-scheme: light;
   font: var(--s-text-body);

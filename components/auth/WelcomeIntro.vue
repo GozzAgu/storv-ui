@@ -70,6 +70,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, useId, watch } from 'vue'
 import { useWelcomeIntro } from '~/composables/useWelcomeIntro'
+import { playLoginChime } from '~/utils/chime'
 import {
   STORVV_SYMBOL_BOTTOM,
   STORVV_SYMBOL_TOP,
@@ -128,6 +129,8 @@ function reveal() {
   const root = document.documentElement
   root.dataset.welcomeReveal = ''
   leaving.value = true
+  // The loader has finished and the app is on screen: sound the "signed in" cue now.
+  playLoginChime()
   timers.push(setTimeout(done, LEAVE_MS))
   timers.push(setTimeout(() => delete root.dataset.welcomeReveal, REVEAL_MS))
 }
