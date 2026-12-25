@@ -1100,22 +1100,12 @@ html.dark .s-bottomnav {
   }
 }
 
+/* No dimming behind the More sheet: an invisible layer that still closes it on an outside tap. */
 .s-bottomnav__backdrop {
   position: fixed;
   inset: 0;
-  background: rgb(15 23 42 / 0.12);
+  background: transparent;
   pointer-events: auto;
-  animation: s-bottomnav-fade var(--s-duration) var(--s-ease);
-}
-
-html.dark .s-bottomnav__backdrop {
-  background: rgb(0 0 0 / 0.45);
-}
-
-@keyframes s-bottomnav-fade {
-  from {
-    opacity: 0;
-  }
 }
 
 .s-bottomnav__dock {
@@ -1283,8 +1273,7 @@ html.dark .s-bottomnav__backdrop {
   display: flex;
   flex: 1;
   flex-direction: column;
-  /* Fill the screen from the dock up to just below the status bar, rather than stopping half-way */
-  height: calc(100dvh - var(--s-bottomnav-offset) - env(safe-area-inset-top, 0px) - var(--s-space-3));
+  /* Sized to its content, but never taller than the space from the dock up to the status bar */
   max-height: calc(100dvh - var(--s-bottomnav-offset) - env(safe-area-inset-top, 0px) - var(--s-space-3));
   padding: var(--s-space-2) var(--s-space-1-5) var(--s-space-1-5);
   overflow-y: auto;
