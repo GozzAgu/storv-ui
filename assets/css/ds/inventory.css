@@ -1127,7 +1127,8 @@
   align-items: center;
   gap: var(--s-space-1-5);
   padding: var(--s-space-1) var(--s-space-1-5);
-  border: 1px solid color-mix(in srgb, var(--s-warning) 15%, color-mix(in srgb, var(--s-border) 55%, transparent));
+  border: 1px solid
+    color-mix(in srgb, var(--s-warning) 15%, color-mix(in srgb, var(--s-border) 55%, transparent));
   border-radius: var(--s-radius);
   /* Matte frosted glass: a quiet translucent amber over a heavy blur. No shadow —
      flat and understated. */
@@ -1447,4 +1448,76 @@
   font: var(--s-text-caption);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* Price list: choose products, then preview the image or text customers get */
+.s-price-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-space-2);
+}
+
+.s-price-list__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--s-space-2);
+}
+
+.s-price-list__all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-space-1);
+  min-height: 36px;
+}
+
+.s-price-list__scroll {
+  max-height: none;
+}
+
+.s-price-list__price {
+  flex: none;
+  color: var(--s-text);
+  font: var(--s-text-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.s-price-list__price--ask {
+  color: var(--s-text-muted);
+  font: var(--s-text-small);
+}
+
+.s-price-list__images {
+  display: flex;
+  gap: var(--s-space-1-5);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.s-price-list__images img {
+  flex: none;
+  width: min(100%, 300px);
+  height: auto;
+  margin: 0 auto;
+  border-radius: var(--s-radius);
+  scroll-snap-align: start;
+}
+
+/* Several images: show the edge of the next one, so it's clear there are more */
+.s-price-list__images--many img {
+  width: 78%;
+  max-width: 300px;
+  margin: 0;
+}
+
+.s-price-list__text {
+  margin: 0;
+  padding: var(--s-space-2);
+  border-radius: var(--s-radius);
+  background: var(--s-fill);
+  color: var(--s-text);
+  font: var(--s-text-body);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

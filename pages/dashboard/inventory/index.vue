@@ -17,6 +17,10 @@
             /></template>
             Export reorder list
           </SButton>
+          <SButton v-if="folders.length > 0" @click="showPriceList = true">
+            <template #leading><Tag :size="16" :stroke-width="1.75" aria-hidden="true" /></template>
+            Create price list
+          </SButton>
           <template v-if="canCreateInventoryFolders">
             <SButton
               v-if="canShowCopyFolderTemplatesFromBranch"
@@ -483,6 +487,8 @@
       "
       @confirm="handleConfirmBulkDeleteFolders"
     />
+    <PriceListDialog v-model:open="showPriceList" />
+
     <!-- Delete Folder Modal -->
     <DeleteFolderModal
       v-model="showDeleteFolderModal"
@@ -1262,6 +1268,7 @@ import {
   Pencil,
   Plus,
   SearchX,
+  Tag,
   Trash2,
   Upload,
 } from '~/icons'
@@ -1285,6 +1292,7 @@ import STabs from '~/components/s/STabs.vue'
 import DeleteFolderModal from '~/components/inventory/DeleteFolderModal.vue'
 import InventoryCategoryCard from '~/components/inventory/InventoryCategoryCard.vue'
 import InventorySwapInsPanel from '~/components/inventory/InventorySwapInsPanel.vue'
+import PriceListDialog from '~/components/inventory/PriceListDialog.vue'
 import SmartReorderPanel from '~/components/inventory/SmartReorderPanel.vue'
 import ExpiringStockPanel from '~/components/inventory/ExpiringStockPanel.vue'
 import { clearFormDraft, loadFormDraft, saveFormDraft } from '~/utils/form-draft'
@@ -1432,6 +1440,7 @@ const inventorySortOptions = [
 ] as const
 
 const sortBy = ref('name')
+const showPriceList = ref(false)
 const showCreateFolderModal = ref(false)
 const preserveFolderDrawerDraft = ref(false)
 const folderDrawerClosingViaCancel = ref(false)
