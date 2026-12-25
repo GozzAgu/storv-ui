@@ -74,8 +74,9 @@ export interface ReceiptPdfFonts {
   bold: string
 }
 
-const FAMILY = 'StorvvSans'
-const FAMILY_SEMI = 'StorvvSansSemi'
+/** Typeface names registered by `registerReceiptPdfFonts`, shared with the sales report. */
+export const RECEIPT_PDF_FAMILY = 'StorvvSans'
+export const RECEIPT_PDF_FAMILY_SEMI = 'StorvvSansSemi'
 
 type Weight = 'regular' | 'semibold' | 'bold'
 type RGB = [number, number, number]
@@ -97,11 +98,11 @@ export function registerReceiptPdfFonts(pdf: jsPDF, fonts: ReceiptPdfFonts | nul
   if (!fonts) return false
   try {
     pdf.addFileToVFS('StorvvSans-Regular.ttf', fonts.regular)
-    pdf.addFont('StorvvSans-Regular.ttf', FAMILY, 'normal')
+    pdf.addFont('StorvvSans-Regular.ttf', RECEIPT_PDF_FAMILY, 'normal')
     pdf.addFileToVFS('StorvvSans-Bold.ttf', fonts.bold)
-    pdf.addFont('StorvvSans-Bold.ttf', FAMILY, 'bold')
+    pdf.addFont('StorvvSans-Bold.ttf', RECEIPT_PDF_FAMILY, 'bold')
     pdf.addFileToVFS('StorvvSans-SemiBold.ttf', fonts.semibold)
-    pdf.addFont('StorvvSans-SemiBold.ttf', FAMILY_SEMI, 'normal')
+    pdf.addFont('StorvvSans-SemiBold.ttf', RECEIPT_PDF_FAMILY_SEMI, 'normal')
     return true
   } catch {
     return false
@@ -329,8 +330,8 @@ export function renderReceiptPdf(pdf: jsPDF, data: ReceiptPdfData, fonts: Receip
   }
   const font = (weight: Weight) => {
     if (!hasFonts) pdf.setFont('helvetica', weight === 'regular' ? 'normal' : 'bold')
-    else if (weight === 'semibold') pdf.setFont(FAMILY_SEMI, 'normal')
-    else pdf.setFont(FAMILY, weight === 'bold' ? 'bold' : 'normal')
+    else if (weight === 'semibold') pdf.setFont(RECEIPT_PDF_FAMILY_SEMI, 'normal')
+    else pdf.setFont(RECEIPT_PDF_FAMILY, weight === 'bold' ? 'bold' : 'normal')
   }
 
   const W = pdf.internal.pageSize.getWidth()

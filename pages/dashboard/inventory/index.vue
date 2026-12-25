@@ -17,11 +17,12 @@
             /></template>
             Export reorder list
           </SButton>
+          <SButton v-if="folders.length > 0" :to="dashPath('inventory/price-list')">
+            <template #leading><Tag :size="16" :stroke-width="1.75" aria-hidden="true" /></template>
+            Create price list
+          </SButton>
           <template v-if="canCreateInventoryFolders">
-            <SButton
-              v-if="canShowCopyFolderTemplatesFromBranch"
-              @click="openCopyFolderTemplatesFromBranchModal"
-            >
+            <SButton v-if="canCopyFromBranch" :to="dashPath('inventory/copy-from-branch')">
               <template #leading
                 ><ArrowLeftRight :size="16" :stroke-width="1.75" aria-hidden="true"
               /></template>
@@ -996,216 +997,6 @@
       </template>
     </SDialog>
 
-    <!-- Copy selected folder templates from another branch: a guided, step-by-step drawer -->
-    <SDialog
-      placement="right"
-      v-model:open="showCopyFolderTemplatesModal"
-      title="Copy categories from another branch"
-      :description="
-        inventoryViewBranchLabel
-          ? `Bring another branch's category setup into ${inventoryViewBranchLabel} in a few steps. Only the categories are copied, not the products in them.`
-          : 'Bring another branch\'s category setup here in a few steps. Only the categories are copied, not the products in them.'
-      "
-      size="md"
-    >
-      <div :class="[drawerFillClass, 's-copy-guide']">
-        <!-- Step 1: where from -->
-        <SStep
-          :number="1"
-          title="Choose the branch to copy from"
-          hint="Its categories will be listed in the next step."
-          :done="!!copyTemplatesSourceStoreId"
-        >
-          <SSelect
-            v-model="copyTemplatesSourceStoreId"
-            label="Copy from"
-            placeholder="Select a branch…"
-            :options="
-              otherBranchesForTemplateCopy.map((s) => ({
-                value: s.id,
-                label: branchDisplayLabel(s),
-              }))
-            "
-          />
-        </SStep>
-
-        <!-- Step 2: which categories -->
-        <SStep
-          v-if="copyTemplatesSourceStoreId"
-          :number="2"
-          title="Tick the categories you want"
-          :hint="`Top-level categories from ${copyTemplatesSourceBranchLabel}.`"
-          :done="copyTemplatesSelectedCount > 0"
-        >
-          <template v-if="copyTemplatesSelectedCount > 0" #aside>
-            <span class="s-step__count">{{ copyTemplatesSelectedCount }} selected</span>
-          </template>
-          <div
-            v-if="!loadingCopyTemplatesSourceFolders && copyTemplatesRootFoldersList.length > 0"
-            class="s-copy-guide__tools"
-          >
-            <SButton size="sm" variant="ghost" @click="selectAllCopyTemplatesFolders">
-              Select all
-            </SButton>
-            <SButton
-              size="sm"
-              variant="ghost"
-              :disabled="copyTemplatesSelectedCount === 0"
-              @click="clearCopyTemplatesFolderSelection"
-            >
-              Clear
-            </SButton>
-          </div>
-          <p v-if="loadingCopyTemplatesSourceFolders" :class="emptyStateClass" role="status">
-            Loading categories…
-          </p>
-          <div v-else-if="copyTemplatesRootFoldersList.length === 0" class="s-callout">
-            <p>
-              <strong>{{ copyTemplatesSourceBranchLabel }}</strong> has no categories yet. Pick
-              another branch in step 1, or create categories there first.
-            </p>
-            <p
-              v-if="
-                storesStore.currentStoreId &&
-                copyTemplatesSourceStoreId !== storesStore.currentStoreId &&
-                inventoryViewBranchLabel
-              "
-            >
-              The categories behind this panel belong to
-              <strong>{{ inventoryViewBranchLabel }}</strong
-              >, the branch you're copying into.
-            </p>
-          </div>
-          <div v-else :class="[pickListClass, 's-inv-pick']">
-            <ul :class="pickListScrollClass">
-              <li
-                v-for="f in copyTemplatesRootFoldersList"
-                :key="f.id"
-                :class="[
-                  pickRowClass,
-                  copyTemplatesSelectedFolderIds.includes(f.id) ? pickRowSelectedClass : '',
-                ]"
-              >
-                <SCheckbox
-                  :model-value="copyTemplatesSelectedFolderIds.includes(f.id)"
-                  :label="f.name || 'Untitled'"
-                  :description="
-                    copyTemplatesSubfolderCount(f.id) > 0
-                      ? `${copyTemplatesSubfolderCount(f.id)} subcategor${
-                          copyTemplatesSubfolderCount(f.id) === 1 ? 'y' : 'ies'
-                        }`
-                      : undefined
-                  "
-                  @update:model-value="(checked) => setCopyTemplatesFolderChecked(f.id, !!checked)"
-                />
-              </li>
-            </ul>
-          </div>
-        </SStep>
-
-        <!-- Step 3 (only when it applies): subcategories -->
-        <SStep
-          v-if="copyTemplatesSelectedCount > 0 && copyTemplatesSelectedHasSubfolders"
-          :number="3"
-          title="Bring their subcategories too?"
-          hint="Leave it off to copy only the top level."
-          optional
-        >
-          <SCheckbox
-            v-model="copyTemplatesIncludeSubfolders"
-            label="Also copy subcategories"
-            :description="
-              copyTemplatesIncludeSubfolders && copyTemplatesSubfolderPreview
-                ? `Includes: ${copyTemplatesSubfolderPreview}`
-                : undefined
-            "
-          />
-        </SStep>
-
-        <!-- Last step: name clashes -->
-        <SStep
-          v-if="copyTemplatesSelectedCount > 0"
-          as="fieldset"
-          :number="copyTemplatesSelectedHasSubfolders ? 4 : 3"
-          title="If a name already exists here"
-          hint="Skipping is the safe choice; nothing is overwritten."
-        >
-          <div
-            class="s-c s-choice-grid"
-            role="radiogroup"
-            aria-label="When a category name already exists here"
-          >
-            <button
-              type="button"
-              role="radio"
-              class="s-choice"
-              :aria-checked="copyTemplatesNameCollision === 'skip'"
-              @click="copyTemplatesNameCollision = 'skip'"
-            >
-              <span class="s-choice__head">
-                <span class="s-choice__title">Skip it</span>
-                <span class="s-choice__radio" aria-hidden="true" />
-              </span>
-              <span class="s-choice__description">Leave that category out of the copy.</span>
-            </button>
-            <button
-              type="button"
-              role="radio"
-              class="s-choice"
-              :aria-checked="copyTemplatesNameCollision === 'suffix'"
-              @click="copyTemplatesNameCollision = 'suffix'"
-            >
-              <span class="s-choice__head">
-                <span class="s-choice__title">Add a suffix</span>
-                <span class="s-choice__radio" aria-hidden="true" />
-              </span>
-              <span class="s-choice__description">
-                Create it as &ldquo;(copy)&rdquo;, then &ldquo;(copy 2)&rdquo; if needed.
-              </span>
-            </button>
-          </div>
-          <p class="s-form-meta">
-            Department restrictions aren't copied. Set them again on this branch if you use them.
-          </p>
-        </SStep>
-      </div>
-      <template #footer>
-        <SStepSummary>
-          <template v-if="!copyTemplatesSourceStoreId">Start by choosing a branch.</template>
-          <template v-else-if="copyTemplatesSelectedCount === 0">
-            Now tick the categories to copy.
-          </template>
-          <template v-else>
-            <strong>{{ copyTemplatesEffectiveCount }}</strong>
-            {{ copyTemplatesEffectiveCount === 1 ? 'category' : 'categories' }}
-            from {{ copyTemplatesSourceBranchLabel }}
-            <ArrowRight :size="12" :stroke-width="2" aria-hidden="true" />
-            {{ inventoryViewBranchLabel || 'this branch' }}
-          </template>
-        </SStepSummary>
-        <SDialogActions
-          :primary-label="
-            isCopyingFolderTemplates
-              ? 'Copying…'
-              : copyTemplatesSelectedCount === 0
-              ? 'Copy categories'
-              : `Copy ${copyTemplatesEffectiveCount || 0} ${
-                  copyTemplatesEffectiveCount === 1 ? 'category' : 'categories'
-                }`
-          "
-          :primary-disabled="
-            isCopyingFolderTemplates ||
-            !copyTemplatesSourceStoreId ||
-            !storesStore.currentStoreId ||
-            copyTemplatesSelectedCount === 0 ||
-            loadingCopyTemplatesSourceFolders
-          "
-          @cancel="showCopyFolderTemplatesModal = false"
-          @primary="handleConfirmCopyFolderTemplates"
-        />
-      </template>
-    </SDialog>
-
     <!-- Folder actions menu (teleported; not clipped by grid/card overflow) -->
     <SMenu
       :open="Boolean(openFolderMenuId && folderForOpenMenu && folderMenuFixedStyle)"
@@ -1247,10 +1038,8 @@ import SStepSummary from '~/components/s/SStepSummary.vue'
 import STextarea from '~/components/s/STextarea.vue'
 import BulkDeleteConfirmModal from '~/components/dashboard/BulkDeleteConfirmModal.vue'
 import { ref, computed, reactive, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import type { Store } from '~/composables/useStores'
 import {
   ArrowLeftRight,
-  ArrowRight,
   Copy,
   Download,
   EllipsisVertical,
@@ -1262,6 +1051,7 @@ import {
   Pencil,
   Plus,
   SearchX,
+  Tag,
   Trash2,
   Upload,
 } from '~/icons'
@@ -1310,7 +1100,6 @@ import { useDepartmentsStore } from '~/stores/departments'
 import { useStoresStore } from '~/stores/stores'
 import { useStaffStore } from '~/stores/staff'
 import {
-  expandFolderTemplatesToCopy,
   filterRootFolders,
   folderHasChildren,
   folderUsesSubcategoryHub,
@@ -1338,6 +1127,8 @@ import {
 } from '~/utils/inventory-folder-profit'
 import { runDashboardShellBootstrap } from '~/composables/useDashboardShellBootstrap'
 import { useDashboardPageRefreshRegister } from '~/composables/useDashboardPageRefresh'
+import { useCopyCategoriesFromBranch } from '~/composables/useCopyCategoriesFromBranch'
+import { useDashboardPaths } from '~/composables/useDashboardPaths'
 import { isNativePerfContext, scheduleNativeIdleWork } from '~/utils/capacitor-native-perf'
 
 definePageMeta({
@@ -1349,10 +1140,6 @@ useHead({
 })
 
 const {
-  pickListClass,
-  pickListScrollClass,
-  pickRowClass,
-  pickRowSelectedClass,
   emptyStateClass,
   drawerHintClass,
   drawerFillClass,
@@ -1642,7 +1429,6 @@ if (import.meta.client) {
 
 const authStore = useAuthStore()
 const userStore = useUserStore()
-const { canManageBranches } = useBusinessCapabilities()
 const inventoryStore = useInventoryStore()
 const departmentsStore = useDepartmentsStore()
 const storesStore = useStoresStore()
@@ -1662,6 +1448,8 @@ async function handleExportReorderList() {
 const { canCreateInventoryFolders, canViewFinancials, canViewProfitAndCost, isStaff } =
   usePermissions()
 const { branchPageTitle } = useCurrentStoreLabel()
+const { dashPath } = useDashboardPaths()
+const { canCopyFromBranch } = useCopyCategoriesFromBranch()
 
 watch(
   () => storesStore.currentStoreId,
@@ -1687,223 +1475,6 @@ const canDuplicateByPlan = computed(() => {
   const sub = resolveEffectiveSubscriptionPlan(userStore.userData)
   return sub === 'storvv_medium' || sub === 'storvv_enterprise'
 })
-
-// Copy folder templates between branches: Enterprise only
-const canCopyFolderTemplatesFromBranchByPlan = computed(
-  () => resolveEffectiveSubscriptionPlan(userStore.userData) === 'storvv_enterprise'
-)
-
-const otherBranchesForTemplateCopy = computed(() => {
-  if (!canManageBranches.value) return [] as Store[]
-  const id = storesStore.currentStoreId
-  if (!id) return [] as Store[]
-  return [...storesStore.stores]
-    .filter((s) => s.isActive && s.id !== id)
-    .sort((a, b) => (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' }))
-})
-
-const canShowCopyFolderTemplatesFromBranch = computed(
-  () =>
-    userStore.userData?.role === 'superAdmin' &&
-    canManageBranches.value &&
-    canCopyFolderTemplatesFromBranchByPlan.value &&
-    canCreateInventoryFolders.value &&
-    storesStore.activeStores.length > 1
-)
-
-function branchDisplayLabel(s: Store) {
-  return (s.name && s.name.trim()) || s.description?.trim?.() || s.id
-}
-
-/** Branch selected in modal "Source branch" dropdown (for copy checklist). */
-const copyTemplatesSourceBranchLabel = computed(() => {
-  const id = copyTemplatesSourceStoreId.value
-  if (!id) return 'that branch'
-  const s = storesStore.getStoreById(id)
-  return s ? branchDisplayLabel(s) : id
-})
-
-/** Active app branch; matches inventory grid behind the modal. */
-const inventoryViewBranchLabel = computed(() => {
-  const id = storesStore.currentStoreId
-  if (!id) return ''
-  const s = storesStore.getStoreById(id)
-  return s ? branchDisplayLabel(s) : id
-})
-
-const showCopyFolderTemplatesModal = ref(false)
-const copyTemplatesSourceStoreId = ref('')
-const copyTemplatesNameCollision = ref<'skip' | 'suffix'>('skip')
-const copyTemplatesIncludeSubfolders = ref(false)
-const isCopyingFolderTemplates = ref(false)
-const copyTemplatesSourceFoldersList = ref<InventoryFolder[]>([])
-const copyTemplatesSelectedFolderIds = ref<string[]>([])
-const loadingCopyTemplatesSourceFolders = ref(false)
-
-const copyTemplatesRootFoldersList = computed(() =>
-  getRootFolders(copyTemplatesSourceFoldersList.value)
-)
-
-const copyTemplatesSelectedCount = computed(() => copyTemplatesSelectedFolderIds.value.length)
-
-const copyTemplatesSelectedHasSubfolders = computed(() => {
-  const all = copyTemplatesSourceFoldersList.value
-  return copyTemplatesSelectedFolderIds.value.some((id) => folderHasChildren(all, id))
-})
-
-const copyTemplatesEffectiveCount = computed(() => {
-  const all = copyTemplatesSourceFoldersList.value
-  const expanded = expandFolderTemplatesToCopy(
-    all,
-    copyTemplatesSelectedFolderIds.value,
-    copyTemplatesIncludeSubfolders.value
-  )
-  return expanded.length
-})
-
-function copyTemplatesSubfolderCount(folderId: string): number {
-  return getChildFolders(copyTemplatesSourceFoldersList.value, folderId).length
-}
-
-const copyTemplatesSubfolderPreview = computed(() => {
-  if (!copyTemplatesIncludeSubfolders.value) return ''
-  const all = copyTemplatesSourceFoldersList.value
-  const names: string[] = []
-  for (const id of copyTemplatesSelectedFolderIds.value) {
-    for (const child of getChildFolders(all, id)) {
-      names.push(child.name || 'Untitled')
-    }
-  }
-  if (names.length === 0) return ''
-  if (names.length <= 6) return names.join(', ')
-  return `${names.slice(0, 6).join(', ')} +${names.length - 6} more`
-})
-
-async function refreshCopyTemplatesFolderList() {
-  const storeId = copyTemplatesSourceStoreId.value
-  if (!storeId) {
-    copyTemplatesSourceFoldersList.value = []
-    copyTemplatesSelectedFolderIds.value = []
-    return
-  }
-  loadingCopyTemplatesSourceFolders.value = true
-  copyTemplatesSelectedFolderIds.value = []
-  try {
-    const list = await inventoryStore.fetchFolderTemplatesForStore(storeId)
-    copyTemplatesSourceFoldersList.value = list
-    copyTemplatesSelectedFolderIds.value = getRootFolders(list).map((folder) => folder.id)
-  } catch (error: unknown) {
-    copyTemplatesSourceFoldersList.value = []
-    copyTemplatesSelectedFolderIds.value = []
-    const msg = error instanceof Error ? error.message : 'Failed to load folders from branch'
-    toast.error(msg)
-  } finally {
-    loadingCopyTemplatesSourceFolders.value = false
-  }
-}
-
-function setCopyTemplatesFolderChecked(folderId: string, checked: boolean) {
-  const ids = copyTemplatesSelectedFolderIds.value
-  const has = ids.includes(folderId)
-  if (checked && !has) {
-    copyTemplatesSelectedFolderIds.value = [...ids, folderId]
-  } else if (!checked && has) {
-    copyTemplatesSelectedFolderIds.value = ids.filter((id) => id !== folderId)
-  }
-}
-
-function selectAllCopyTemplatesFolders() {
-  copyTemplatesSelectedFolderIds.value = copyTemplatesRootFoldersList.value.map((f) => f.id)
-}
-
-function clearCopyTemplatesFolderSelection() {
-  copyTemplatesSelectedFolderIds.value = []
-}
-
-watch(showCopyFolderTemplatesModal, async (open) => {
-  if (!open || import.meta.server) return
-  try {
-    await storesStore.fetchStores()
-    if (!copyTemplatesSourceStoreId.value && otherBranchesForTemplateCopy.value.length > 0) {
-      copyTemplatesSourceStoreId.value = otherBranchesForTemplateCopy.value[0]!.id
-    }
-  } catch {
-    // ignore prefetch errors; user can retry
-  }
-})
-
-watch([showCopyFolderTemplatesModal, copyTemplatesSourceStoreId], async ([open, storeId]) => {
-  if (import.meta.server) return
-  if (!open) {
-    copyTemplatesSourceFoldersList.value = []
-    copyTemplatesSelectedFolderIds.value = []
-    copyTemplatesIncludeSubfolders.value = false
-    return
-  }
-  if (!storeId) return
-  await refreshCopyTemplatesFolderList()
-})
-
-function openCopyFolderTemplatesFromBranchModal() {
-  if (!canCopyFolderTemplatesFromBranchByPlan.value) {
-    toast.error('Copying folder templates between branches requires the Storvv Enterprise plan.')
-    return
-  }
-  if (userStore.userData?.role !== 'superAdmin') {
-    toast.error('Only the account owner can copy folder templates between branches.')
-    return
-  }
-  if (storesStore.activeStores.length < 2) {
-    toast.warning('You need at least two active branches to copy folder templates.')
-    return
-  }
-  copyTemplatesNameCollision.value = 'skip'
-  copyTemplatesIncludeSubfolders.value = false
-  copyTemplatesSourceStoreId.value = otherBranchesForTemplateCopy.value[0]?.id ?? ''
-  if (!copyTemplatesSourceStoreId.value) {
-    toast.warning('Could not find another branch to copy from.')
-    return
-  }
-  showCopyFolderTemplatesModal.value = true
-}
-
-async function handleConfirmCopyFolderTemplates() {
-  const targetStoreId = storesStore.currentStoreId
-  const sourceStoreId = copyTemplatesSourceStoreId.value
-  const selectedIds = [...copyTemplatesSelectedFolderIds.value]
-  if (!targetStoreId || !sourceStoreId || selectedIds.length === 0) return
-  isCopyingFolderTemplates.value = true
-  try {
-    const { createdCount, skippedCount } =
-      await inventoryStore.duplicateFolderTemplatesBetweenStores(sourceStoreId, targetStoreId, {
-        onExistingName: copyTemplatesNameCollision.value,
-        folderIds: selectedIds,
-        includeSubfolders: copyTemplatesIncludeSubfolders.value,
-      })
-    if (createdCount === 0) {
-      if (skippedCount > 0) {
-        toast.warning(
-          `No new folders added. Skipped ${skippedCount} duplicate name(s), or nothing to copy from the selected branch.`
-        )
-      } else {
-        toast.warning('The source branch has no folders to copy.')
-      }
-    } else {
-      toast.success(
-        `Copied ${createdCount} folder template(s) into this branch.${
-          skippedCount ? ` Skipped ${skippedCount} duplicate name(s).` : ''
-        }`
-      )
-      await reloadInventoryCategories()
-    }
-    showCopyFolderTemplatesModal.value = false
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : String(error)
-    toast.error(msg || 'Failed to copy folder templates')
-  } finally {
-    isCopyingFolderTemplates.value = false
-  }
-}
 
 // Get current store ID for filtering
 const currentStoreId = computed(() => storesStore.currentStoreId)
