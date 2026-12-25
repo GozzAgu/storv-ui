@@ -1451,6 +1451,95 @@
 }
 
 /* Price list: choose products, then preview the image or text customers get */
+@media (min-width: 1024px) {
+  .s-price-list-page.s-flow--aside .s-flow__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+  }
+
+  /* Leaves room for the page title above, so Save and Share are on screen without scrolling */
+  .s-price-list-page.s-flow--aside .s-flow__aside {
+    height: max(480px, calc(100dvh - var(--s-topbar-h) - 200px));
+    max-height: none;
+  }
+
+  /* The image takes whatever height is left, so all of it shows without scrolling */
+  .s-price-list-page .s-flow__aside-body {
+    overflow: hidden;
+    padding-bottom: 16px;
+  }
+
+  .s-price-list-page .s-price-list-preview {
+    height: 100%;
+  }
+
+  .s-price-list-page .s-price-list__image {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .s-price-list-page .s-price-list__image img {
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .s-price-list-page .s-price-list__text {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+/* Clear of the fixed top bar when a step scrolls back to the start */
+.s-price-list-top {
+  scroll-margin-top: calc(var(--s-topbar-h) + var(--s-space-2));
+}
+
+/* What will be copied, beside Copy categories from another branch */
+.s-copy-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+.s-copy-summary__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s-copy-summary__list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--s-fill);
+  overflow-wrap: anywhere;
+}
+
+.s-copy-summary__list li:last-child {
+  border-bottom: 0;
+}
+
+/* Phones and tablets: the buttons sit above the tab bar, not under it */
+@media (max-width: 1023px) {
+  body:has(.s-bottomnav) .s-inv-page-flow .s-flow__aside {
+    bottom: calc(var(--s-bottomnav-h) + var(--s-bottomnav-offset) + var(--s-space-1));
+  }
+
+  .s-inv-page-flow .s-flow__aside {
+    box-shadow: 0 0 0 1px var(--s-border), 0 8px 24px rgb(11 18 32 / 0.12);
+  }
+
+  .s-inv-page-flow .s-flow__foot {
+    padding-bottom: 14px;
+  }
+}
+
 .s-price-list {
   display: flex;
   flex-direction: column;
@@ -1461,6 +1550,20 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: var(--s-space-2);
+}
+
+.s-price-list__columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-space-1) var(--s-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.s-price-list__columns legend {
+  margin-bottom: var(--s-space-1);
+  padding: 0;
 }
 
 .s-price-list__all {
@@ -1488,27 +1591,22 @@
   font: var(--s-text-small);
 }
 
-.s-price-list__images {
+.s-price-list__image {
   display: flex;
-  gap: var(--s-space-1-5);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
+  justify-content: center;
 }
 
-.s-price-list__images img {
-  flex: none;
+.s-price-list__image img {
   width: min(100%, 300px);
   height: auto;
-  margin: 0 auto;
   border-radius: var(--s-radius);
-  scroll-snap-align: start;
 }
 
-/* Several images: show the edge of the next one, so it's clear there are more */
-.s-price-list__images--many img {
-  width: 78%;
-  max-width: 300px;
-  margin: 0;
+.s-price-list__pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-space-1-5);
 }
 
 .s-price-list__text {

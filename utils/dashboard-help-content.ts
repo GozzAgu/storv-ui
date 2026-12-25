@@ -360,7 +360,7 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
         title: 'Copy from branch (Enterprise)',
         body: [
           'On the Categories page (/dashboard/inventory), super admins on Storvv Enterprise see a “Copy from branch” action next to “New category” when you have more than one active branch.',
-          'It opens a side drawer where you pick a source branch, then select top-level category templates to copy into the branch you are currently viewing in the app (sidebar branch switcher). Each parent row shows its subcategory count when applicable.',
+          'It opens a page where you pick a source branch, then select top-level category templates to copy into the branch you are currently viewing in the app (sidebar branch switcher). Each parent row shows its subcategory count when applicable.',
           'Check Also copy subcategories into selected folders to copy the full hierarchy (for example Toyota plus Corolla, Camry, and Highlander). Leave it unchecked to copy only the selected parent category shells. Parent categories you select are always copied; subcategories copy only when that option is on.',
           'Only folder definitions are copied: names, custom field templates, serial vs bulk mode, colors, and whether the parent uses subcategories. Products, quantities, and department restrictions are not copied (those IDs are per branch; re-apply access on the destination if you use them).',
           'If a folder name already exists on the destination, you can skip that folder or create a copy with an automatic “(copy)” suffix. Medium plan includes duplicating a single folder within one branch; copying selected templates across branches is Enterprise only.',

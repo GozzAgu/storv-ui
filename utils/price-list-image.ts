@@ -2,7 +2,6 @@ import {
   ASK_FOR_PRICE,
   formatPriceListDate,
   paginatePriceList,
-  PRICE_LIST_ROWS_PER_IMAGE,
   type PriceListEntry,
   type PriceListTextInput,
 } from '~/utils/price-list'
@@ -11,11 +10,15 @@ import {
 const WIDTH = 1080
 const HEIGHT = 1920
 const MARGIN = 64
-const CARD_TOP = 420
-const CARD_BOTTOM = 1600
+const CARD_TOP = 380
+const CARD_BOTTOM = 1640
 const CARD_PAD = 48
-/** Two-line details need taller rows, so fewer fit. */
-const TALL_ROWS_PER_IMAGE = 7
+const NAME_LINE = 36
+const DETAIL_LINE = 30
+const ROW_GAP = 20
+/** Spare space goes to the rows, up to this much each, so short lists aren't cramped. */
+const MAX_EXTRA_GAP = 26
+const ROWS_HEIGHT = CARD_BOTTOM - CARD_TOP - CARD_PAD
 const FONT = '"Albert Sans Variable", system-ui, sans-serif'
 
 const COLOR = {
@@ -41,7 +44,7 @@ function priceText(input: PriceListTextInput, entry: PriceListEntry): string {
 }
 
 function setPriceFont(ctx: CanvasRenderingContext2D, entry: PriceListEntry) {
-  ctx.font = entry.price === null ? `600 34px ${FONT}` : `800 42px ${FONT}`
+  ctx.font = entry.price === null ? `600 28px ${FONT}` : `800 34px ${FONT}`
 }
 
 /** Room left for the name and details once the price has taken its share. */
@@ -55,17 +58,35 @@ function textWidthFor(
   return inner - ctx.measureText(priceText(input, entry)).width - 32
 }
 
-/** Details on one line, or on two when they're too long: cars have more to say than phones. */
-function detailLines(ctx: CanvasRenderingContext2D, details: string, maxWidth: number): string[] {
-  if (!details) return []
-  ctx.font = `500 26px ${FONT}`
-  if (ctx.measureText(details).width <= maxWidth) return [details]
-  const parts = details.split(' · ')
+/** On one line, or on two when they don't fit: never cut off if a second line helps. */
+function wrap(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  separator: string,
+  font: string,
+  maxWidth: number
+): string[] {
+  if (!text) return []
+  ctx.font = font
+  if (ctx.measureText(text).width <= maxWidth) return [text]
+  const parts = text.split(separator)
   let first = parts.shift()!
-  while (parts.length && ctx.measureText(`${first} · ${parts[0]}`).width <= maxWidth) {
-    first += ` · ${parts.shift()}`
+  while (parts.length && ctx.measureText(`${first}${separator}${parts[0]}`).width <= maxWidth) {
+    first += `${separator}${parts.shift()}`
   }
-  return parts.length ? [first, parts.join(' · ')] : [first]
+  return parts.length ? [first, parts.join(separator)] : [first]
+}
+
+function layoutRow(
+  ctx: CanvasRenderingContext2D,
+  input: PriceListTextInput,
+  entry: PriceListEntry
+) {
+  const textWidth = textWidthFor(ctx, input, entry)
+  const name = wrap(ctx, entry.name, ' ', `700 28px ${FONT}`, textWidth)
+  const details = wrap(ctx, entry.details, ' · ', `500 24px ${FONT}`, textWidth)
+  const textHeight = name.length * NAME_LINE + details.length * DETAIL_LINE
+  return { textWidth, name, details, textHeight, height: textHeight + ROW_GAP }
 }
 
 /** Shrinks from `size` to `min` before it resorts to cutting the text off. */
@@ -102,24 +123,24 @@ function drawPage(
   ctx.textBaseline = 'alphabetic'
   ctx.textAlign = 'left'
   ctx.fillStyle = '#ffffff'
-  drawFitted(ctx, input.shopName.trim(), MARGIN, 270, WIDTH - MARGIN * 2, {
+  drawFitted(ctx, input.shopName.trim(), MARGIN, 250, WIDTH - MARGIN * 2, {
     weight: 800,
-    size: 80,
-    min: 48,
+    size: 64,
+    min: 40,
   })
   ctx.fillStyle = COLOR.accentSoft
-  ctx.font = `500 38px ${FONT}`
-  ctx.fillText(`Prices for ${formatPriceListDate(input.date)}`, MARGIN, 344)
+  ctx.font = `500 32px ${FONT}`
+  ctx.fillText(`Prices for ${formatPriceListDate(input.date)}`, MARGIN, 312)
   if (pageCount > 1) {
     ctx.textAlign = 'right'
-    ctx.fillText(`${pageNumber} of ${pageCount}`, WIDTH - MARGIN, 344)
+    ctx.fillText(`${pageNumber} of ${pageCount}`, WIDTH - MARGIN, 312)
     ctx.textAlign = 'left'
   }
 
-  // Rows grow a little on short lists; the card only takes the height it needs.
-  const available = CARD_BOTTOM - CARD_TOP - CARD_PAD
-  const rowHeight = Math.min(150, Math.floor(available / page.length))
-  const cardHeight = rowHeight * page.length + CARD_PAD
+  const rows = page.map((entry) => layoutRow(ctx, input, entry))
+  const rowsHeight = rows.reduce((sum, row) => sum + row.height, 0)
+  const extra = Math.min(MAX_EXTRA_GAP, Math.max(0, ROWS_HEIGHT - rowsHeight) / page.length)
+  const cardHeight = rowsHeight + extra * page.length + CARD_PAD
   ctx.fillStyle = COLOR.card
   ctx.beginPath()
   ctx.roundRect(MARGIN, CARD_TOP, WIDTH - MARGIN * 2, cardHeight, 40)
@@ -127,75 +148,85 @@ function drawPage(
 
   const left = MARGIN + CARD_PAD
   const right = WIDTH - MARGIN - CARD_PAD
+  let top = CARD_TOP + CARD_PAD / 2
   page.forEach((entry, index) => {
-    const top = CARD_TOP + CARD_PAD / 2 + rowHeight * index
+    const rowHeight = rows[index]!.height + extra
     const middle = top + rowHeight / 2
     if (index > 0) {
       ctx.fillStyle = COLOR.line
       ctx.fillRect(left, top, right - left, 2)
     }
 
-    const textWidth = textWidthFor(ctx, input, entry)
-    const details = detailLines(ctx, entry.details, textWidth)
+    const { textWidth, name, details, textHeight } = rows[index]!
     setPriceFont(ctx, entry)
     ctx.fillStyle = entry.price === null ? COLOR.muted : COLOR.accent
     ctx.textAlign = 'right'
-    ctx.fillText(priceText(input, entry), right, middle + 14)
+    ctx.fillText(priceText(input, entry), right, middle + 12)
     ctx.textAlign = 'left'
 
-    const nameY = middle + [14, -6, -22][details.length]!
+    let y = middle - textHeight / 2
     ctx.fillStyle = COLOR.ink
-    drawFitted(ctx, entry.name, left, nameY, textWidth, { weight: 700, size: 40, min: 30 })
-    ctx.fillStyle = COLOR.muted
-    details.forEach((line, lineIndex) => {
-      drawFitted(ctx, line, left, nameY + 44 + lineIndex * 36, textWidth, {
-        weight: 500,
-        size: details.length > 1 ? 28 : 30,
+    for (const line of name) {
+      drawFitted(ctx, line, left, y + 28, textWidth, {
+        weight: 700,
+        size: name.length > 1 ? 30 : 32,
         min: 26,
       })
-    })
+      y += NAME_LINE
+    }
+    ctx.fillStyle = COLOR.muted
+    for (const line of details) {
+      drawFitted(ctx, line, left, y + 23, textWidth, {
+        weight: 500,
+        size: 25,
+        min: 22,
+      })
+      y += DETAIL_LINE
+    }
+    top += rowHeight
   })
 
   const footer = CARD_TOP + cardHeight
   ctx.fillStyle = '#ffffff'
   if (input.phone?.trim()) {
-    drawFitted(ctx, `Call or WhatsApp ${input.phone.trim()}`, MARGIN, footer + 76, 952, {
+    drawFitted(ctx, `Call or WhatsApp ${input.phone.trim()}`, MARGIN, footer + 64, 952, {
       weight: 700,
-      size: 42,
-      min: 30,
+      size: 34,
+      min: 26,
     })
   }
   ctx.fillStyle = COLOR.accentSoft
-  ctx.font = `500 30px ${FONT}`
+  ctx.font = `500 26px ${FONT}`
   ctx.fillText(
     'Prices can change. Message us to confirm.',
     MARGIN,
-    footer + (input.phone?.trim() ? 126 : 70)
+    footer + (input.phone?.trim() ? 106 : 60)
   )
   ctx.textAlign = 'right'
   ctx.fillText('Made with Storvv', WIDTH - MARGIN, HEIGHT - 120)
   ctx.textAlign = 'left'
 }
 
-/** One PNG per page of products. Browser only. */
-export async function generatePriceListImages(input: PriceListTextInput): Promise<Blob[]> {
+/** One PNG per page of products. Browser only. Stops early once `isStale` says it's not needed. */
+export async function generatePriceListImages(
+  input: PriceListTextInput,
+  isStale: () => boolean = () => false
+): Promise<Blob[]> {
   // Canvas doesn't wait for web fonts; without this the first image falls back to the system font.
   await Promise.all(
     [500, 600, 700, 800].map((weight) => document.fonts?.load(`${weight} 40px ${FONT}`))
   ).catch(() => undefined)
 
   const measure = document.createElement('canvas').getContext('2d')
-  const tall =
-    !!measure &&
-    input.entries.some(
-      (entry) => detailLines(measure, entry.details, textWidthFor(measure, input, entry)).length > 1
-    )
+  if (!measure) throw new Error('This browser could not create the image.')
   const pages = paginatePriceList(
     input.entries,
-    tall ? TALL_ROWS_PER_IMAGE : PRICE_LIST_ROWS_PER_IMAGE
+    (entry) => layoutRow(measure, input, entry).height,
+    ROWS_HEIGHT
   )
   const blobs: Blob[] = []
   for (const [index, page] of pages.entries()) {
+    if (isStale()) return blobs
     const canvas = document.createElement('canvas')
     canvas.width = WIDTH
     canvas.height = HEIGHT

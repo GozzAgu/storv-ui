@@ -1746,7 +1746,14 @@ function donutChartOptions(config: {
       fontFamily: palette.font,
       foreColor: palette.muted,
       // Soft glow beneath the ring for a cleaner, modern feel
-      dropShadow: { enabled: true, top: 3, left: 0, blur: 8, opacity: 0.14, color: config.colors[0] },
+      dropShadow: {
+        enabled: true,
+        top: 3,
+        left: 0,
+        blur: 8,
+        opacity: 0.14,
+        color: config.colors[0],
+      },
     },
     labels: config.labels,
     colors: config.colors,
@@ -2187,15 +2194,15 @@ const revenueChartSeries = computed(() => {
   } else {
     for (let i = periods - 1; i >= 0; i--) {
       const date = new Date(now)
-      date.setMonth(date.getMonth() - i)
+      date.setMonth(date.getMonth() - i, 1)
       categories.push(date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }))
 
       const monthStart = new Date(date.getFullYear(), date.getMonth(), 1)
-      const monthEnd = new Date(date.getFullYear(), date.getMonth() + 1, 0)
+      const nextMonth = new Date(date.getFullYear(), date.getMonth() + 1, 1)
       const monthRevenue = filteredReceipts.value
         .filter((r) => {
           const receiptDate = r.date?.toDate ? r.date.toDate() : new Date(r.date)
-          return receiptDate >= monthStart && receiptDate <= monthEnd
+          return receiptDate >= monthStart && receiptDate < nextMonth
         })
         .reduce((sum, r) => sum + receiptSaleTotal(r), 0)
       data.push(monthRevenue)
@@ -2248,7 +2255,7 @@ const revenueChartOptions = computed(() => {
             return `Week ${i + 1}`
           } else {
             const date = new Date()
-            date.setMonth(date.getMonth() - (11 - i))
+            date.setMonth(date.getMonth() - (11 - i), 1)
             return date.toLocaleDateString('en-US', { month: 'short' })
           }
         }) || [],
@@ -2328,13 +2335,13 @@ const discountChartSeries = computed(() => {
   } else {
     for (let i = periods - 1; i >= 0; i--) {
       const date = new Date(now)
-      date.setMonth(date.getMonth() - i)
+      date.setMonth(date.getMonth() - i, 1)
       const monthStart = new Date(date.getFullYear(), date.getMonth(), 1)
-      const monthEnd = new Date(date.getFullYear(), date.getMonth() + 1, 0)
+      const nextMonth = new Date(date.getFullYear(), date.getMonth() + 1, 1)
       const monthDiscount = sumReceiptDiscounts(
         completedReceiptsInPeriod.value.filter((r) => {
           const receiptDate = r.date?.toDate ? r.date.toDate() : new Date(r.date)
-          return receiptDate >= monthStart && receiptDate <= monthEnd
+          return receiptDate >= monthStart && receiptDate < nextMonth
         })
       )
       data.push(monthDiscount)
@@ -2376,7 +2383,7 @@ const discountChartOptions = computed(() => {
             return `Week ${i + 1}`
           } else {
             const date = new Date()
-            date.setMonth(date.getMonth() - (11 - i))
+            date.setMonth(date.getMonth() - (11 - i), 1)
             return date.toLocaleDateString('en-US', { month: 'short' })
           }
         }) || [],
@@ -2617,6 +2624,17 @@ useDashboardPageRefreshRegister(async () => {
   await loadAnalytics({ force: true })
 })
 
+/** Names a revenue chart point on paper, where "Week 7" means nothing. */
+function trendPointLabel(periodsAgo: number): string {
+  const date = new Date()
+  if (selectedPeriod.value === 'monthly') {
+    date.setMonth(date.getMonth() - periodsAgo, 1)
+    return date.toLocaleDateString('en-GB', { month: 'short' })
+  }
+  date.setDate(date.getDate() - periodsAgo * (selectedPeriod.value === 'weekly' ? 7 : 1))
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
+
 function buildAnalyticsSnapshot(): AnalyticsReportSnapshot {
   const storeName =
     storesStore.currentStore?.name || userStore.userData?.storeDetails?.storeName || ''
@@ -2627,9 +2645,17 @@ function buildAnalyticsSnapshot(): AnalyticsReportSnapshot {
   return {
     periodLabel: periodLabel.value,
     selectedPeriod: selectedPeriod.value,
-    formatCurrency,
+    formatCurrency: (value) => formatCurrency(value, { wholeNoDecimals: true }),
     formatReturnDate,
+    formatAxis: chartCurrencyAxis.value,
     totalRevenue: totalRevenue.value,
+    revenueChange: revenueChange.value,
+    previousPeriodLabel: previousPeriodLabel.value,
+    revenueTrend: revenueTrend.value.map((value, i, all) => ({
+      label: trendPointLabel(all.length - 1 - i),
+      value,
+    })),
+    paymentMethods: paymentMethodBreakdown.value,
     totalSales: totalSales.value,
     totalOrders: totalOrders.value,
     averageOrderValue: averageOrderValue.value,

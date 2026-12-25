@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildPriceListEntries,
   buildPriceListText,
+  extraDetailColumns,
   filterPriceListEntries,
   paginatePriceList,
   tidyProductName,
@@ -217,6 +218,88 @@ describe('price list', () => {
     })
   })
 
+  describe('brand, model and other columns', () => {
+    const shop = (name: string, ...fields: Array<Record<string, unknown>>) =>
+      ({
+        ...phones,
+        id: 'x',
+        name,
+        template: { ...phones.template, fields: [field('name', 'Product'), ...fields] },
+      } as unknown as InventoryFolder)
+    const plain = (over: Record<string, unknown>) =>
+      item({ storage: undefined, condition: undefined, ...over })
+
+    it.each([
+      ['Lexus', '', 'IS 250', 'Lexus IS 250'],
+      ['Dell', 'Dell', 'Latitude 5420', 'Dell Latitude 5420'],
+      ['Galaxy A15', 'Samsung', 'Galaxy A15', 'Samsung Galaxy A15'],
+      ['Air Conditioners', 'LG', 'Dual Inverter', 'LG Air Conditioners Dual Inverter'],
+      ['iPhone 15', 'Apple', 'iPhone 15 Pro', 'iPhone 15 Pro'],
+      ['Panasonic', 'N/A', '-', 'Panasonic'],
+    ])('names %s / %s / %s "%s"', (name, brand, model, expected) => {
+      const folder = shop('Stock', field('brand', 'Brand'), field('f1', 'Model'))
+      expect(build([plain({ name, brand, f1: model })], folder)[0]!.name).toBe(expected)
+    })
+
+    it('leads with brand and model when the product is just the category', () => {
+      const folder = shop('Air Conditioner', field('hp', 'Horsepower'))
+      const items = [
+        plain({ name: 'Air Conditioners', brand: 'LG', model: 'Dual Inverter', hp: '1.5HP' }),
+      ]
+      expect(build(items, folder)[0]).toMatchObject({
+        name: 'LG Dual Inverter',
+        details: 'Air Conditioners · 1.5HP',
+      })
+    })
+
+    it('combines one product kept in a category and its subcategory', () => {
+      // The built-in "brand" column, renamed "Model" by the shop.
+      const dell = {
+        ...shop('Dell', { ...field('brand', 'Model') }),
+        id: 'dell',
+        parentId: 'x',
+      } as InventoryFolder
+      const laptops = shop('Laptops', field('brand', 'Brand'), field('model', 'Model'))
+      const stock = {
+        dell: [plain({ name: 'Dell', brand: 'XPS', price: 630000 })],
+        x: [plain({ name: 'Laptops', brand: 'Dell', model: 'XPS', price: 630000 })],
+      }
+      const entries = buildPriceListEntries([dell, laptops], stock, NOW)
+      expect(entries).toHaveLength(1)
+      expect(entries[0]).toMatchObject({ name: 'Dell XPS', details: '' })
+      expect(filterPriceListEntries(entries, { categoryId: 'x' })).toHaveLength(1)
+      expect(filterPriceListEntries(entries, { categoryId: 'dell' })).toHaveLength(1)
+
+      const unrelated = { ...laptops, id: 'other' } as InventoryFolder
+      expect(
+        buildPriceListEntries([dell, unrelated], { dell: stock.dell, other: stock.x }, NOW)
+      ).toHaveLength(2)
+    })
+
+    it('does not call a fridge capacity GB', () => {
+      const folder = shop('Fridges', field('capacity', 'Capacity'))
+      expect(build([plain({ name: 'Fridge', capacity: 200 })], folder)[0]!.details).toBe(
+        'Capacity: 200'
+      )
+    })
+
+    it('offers other columns but shows them only when ticked', () => {
+      const folder = shop(
+        'Cars',
+        field('d', 'Doors'),
+        field('b', 'Bought from'),
+        field('c', 'Cost of repairs'),
+        { ...field('p', 'Plate'), unique: true }
+      )
+      const items = [plain({ name: 'Lexus', d: 4, b: 'Alhaji Musa', c: 90000, p: 'LAG-1' })]
+      const stock = { x: items }
+      expect(extraDetailColumns([folder], stock, NOW)).toEqual([{ key: 'doors', label: 'Doors' }])
+      expect(buildPriceListEntries([folder], stock, NOW)[0]!.details).toBe('')
+      const all = new Set(['doors', 'boughtfrom', 'costofrepairs', 'plate'])
+      expect(buildPriceListEntries([folder], stock, NOW, all)[0]!.details).toBe('Doors: 4')
+    })
+  })
+
   it('filters by words, category and top price', () => {
     const entries = build([
       item({}),
@@ -240,11 +323,16 @@ describe('price list', () => {
     expect(untouchedPriceCount(entries, NOW)).toBe(1)
   })
 
-  it('splits long lists into even pages', () => {
-    const sizes = (n: number) => paginatePriceList(Array.from({ length: n })).map((p) => p.length)
-    expect(sizes(0)).toEqual([])
-    expect(sizes(10)).toEqual([10])
-    expect(sizes(11)).toEqual([6, 5])
-    expect(sizes(21)).toEqual([7, 7, 7])
+  it('splits long lists into as few pages as fit, evenly filled', () => {
+    const sizes = (heights: number[]) =>
+      paginatePriceList(heights, (height) => height, 1000).map((page) => page.length)
+    const rows = (n: number) => Array.from({ length: n }, () => 100)
+    expect(sizes([])).toEqual([])
+    expect(sizes(rows(1))).toEqual([1])
+    expect(sizes(rows(10))).toEqual([10])
+    expect(sizes(rows(11))).toEqual([6, 5])
+    expect(sizes(rows(21))).toEqual([7, 7, 7])
+    // One tall row doesn't make the others take more room.
+    expect(sizes([200, ...rows(8)])).toEqual([9])
   })
 })
