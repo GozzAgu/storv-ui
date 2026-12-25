@@ -66,7 +66,7 @@ function formatRate(perDay: number): string {
 }
 
 function daysLabel(daysLeft: number | null): string {
-  if (daysLeft === null) return '—'
+  if (daysLeft === null) return '-'
   if (daysLeft <= 0) return 'Out today'
   if (daysLeft === 1) return '~1 day left'
   return `~${daysLeft} days left`

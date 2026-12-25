@@ -164,6 +164,6 @@ export function expiryLabel(daysLeft: number): string {
 /** A plain-text list, e.g. to check against the shelf. */
 export function expiringListText(rows: ExpiringRow[]): string {
   if (rows.length === 0) return ''
-  const lines = rows.map((r) => `• ${r.productName} ×${r.quantity} — ${expiryLabel(r.daysLeft).toLowerCase()}`)
+  const lines = rows.map((r) => `• ${r.productName} ×${r.quantity}: ${expiryLabel(r.daysLeft).toLowerCase()}`)
   return `Expiring / expired stock:\n${lines.join('\n')}`
 }

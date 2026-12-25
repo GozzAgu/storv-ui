@@ -1051,13 +1051,15 @@ html:has(.s-sidebar--open) {
 
 /* Glass with no borders: the edge comes from a hairline rim, a top highlight and layered shadows. */
 .s-bottomnav {
-  --s-bottomnav-glass: rgb(255 255 255 / 0.62);
-  --s-bottomnav-panel: rgb(255 255 255 / 0.74);
-  --s-bottomnav-frost: saturate(1.9) blur(20px);
-  --s-bottomnav-panel-frost: saturate(1.9) blur(40px);
-  --s-bottomnav-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.8),
-    inset 0 1px 0 rgb(255 255 255 / 0.95), 0 0 0 0.5px rgb(15 23 42 / 0.08),
-    0 2px 6px rgb(15 23 42 / 0.05), 0 12px 32px -8px rgb(15 23 42 / 0.18);
+  /* Matte glass: a heavy, low-saturation blur with a firmer, more opaque surface and only a
+     whisper of edge highlight — diffuse and non-glossy. */
+  --s-bottomnav-glass: rgb(255 255 255 / 0.72);
+  --s-bottomnav-panel: rgb(255 255 255 / 0.82);
+  --s-bottomnav-frost: saturate(1.15) blur(28px);
+  --s-bottomnav-panel-frost: saturate(1.15) blur(48px);
+  --s-bottomnav-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.4),
+    inset 0 1px 0 rgb(255 255 255 / 0.45), 0 0 0 0.5px rgb(15 23 42 / 0.08),
+    0 2px 6px rgb(15 23 42 / 0.05), 0 12px 32px -8px rgb(15 23 42 / 0.16);
   --s-bottomnav-lens: var(--s-fill);
   --s-bottomnav-lens-rim: none;
   --s-bottomnav-tile: var(--s-fill);
@@ -1079,10 +1081,10 @@ html:has(.s-sidebar--open) {
 }
 
 html.dark .s-bottomnav {
-  --s-bottomnav-glass: rgb(23 25 31 / 0.82);
-  --s-bottomnav-panel: rgb(23 25 31 / 0.94);
-  --s-bottomnav-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.1),
-    inset 0 1px 0 rgb(255 255 255 / 0.1), 0 0 0 0.5px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3),
+  --s-bottomnav-glass: rgb(23 25 31 / 0.86);
+  --s-bottomnav-panel: rgb(23 25 31 / 0.96);
+  --s-bottomnav-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.06),
+    inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 0.5px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3),
     0 12px 32px -8px rgb(0 0 0 / 0.6);
   --s-bottomnav-lens: var(--s-fill);
   --s-bottomnav-lens-rim: none;
@@ -1098,22 +1100,12 @@ html.dark .s-bottomnav {
   }
 }
 
+/* No dimming behind the More sheet: an invisible layer that still closes it on an outside tap. */
 .s-bottomnav__backdrop {
   position: fixed;
   inset: 0;
-  background: rgb(15 23 42 / 0.12);
+  background: transparent;
   pointer-events: auto;
-  animation: s-bottomnav-fade var(--s-duration) var(--s-ease);
-}
-
-html.dark .s-bottomnav__backdrop {
-  background: rgb(0 0 0 / 0.45);
-}
-
-@keyframes s-bottomnav-fade {
-  from {
-    opacity: 0;
-  }
 }
 
 .s-bottomnav__dock {
@@ -1141,7 +1133,7 @@ html.dark .s-bottomnav__backdrop {
   align-items: stretch;
   height: var(--s-bottomnav-h);
   padding: var(--s-space-half);
-  border-radius: var(--s-radius-full);
+  border-radius: var(--s-radius-xl);
 }
 
 /* Slides between tabs; its width is one tab, so translateX in % moves it a whole tab at a time */
@@ -1150,7 +1142,7 @@ html.dark .s-bottomnav__backdrop {
   inset-block: var(--s-space-half);
   left: var(--s-space-half);
   width: calc((100% - var(--s-space-1)) / var(--s-bottomnav-count, 4));
-  border-radius: var(--s-radius-full);
+  border-radius: var(--s-radius-lg);
   background: var(--s-bottomnav-lens);
   box-shadow: var(--s-bottomnav-lens-rim);
   transform: translate3d(calc(var(--s-bottomnav-index, 0) * 100%), 0, 0);
@@ -1210,7 +1202,7 @@ html.dark .s-bottomnav__backdrop {
   justify-content: center;
   gap: 2px;
   min-width: 0;
-  border-radius: var(--s-radius-full);
+  border-radius: var(--s-radius-lg);
   color: var(--s-bottomnav-inactive);
   -webkit-tap-highlight-color: transparent;
   transition: color 280ms var(--s-ease), transform var(--s-duration) var(--s-bottomnav-spring);
@@ -1246,7 +1238,7 @@ html.dark .s-bottomnav__backdrop {
   width: var(--s-bottomnav-h);
   height: var(--s-bottomnav-h);
   padding: 0;
-  border-radius: var(--s-radius-full);
+  border-radius: var(--s-radius-xl);
   color: var(--s-text);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -1281,7 +1273,8 @@ html.dark .s-bottomnav__backdrop {
   display: flex;
   flex: 1;
   flex-direction: column;
-  max-height: min(68dvh, 520px);
+  /* Sized to its content, but never taller than the space from the dock up to the status bar */
+  max-height: calc(100dvh - var(--s-bottomnav-offset) - env(safe-area-inset-top, 0px) - var(--s-space-3));
   padding: var(--s-space-2) var(--s-space-1-5) var(--s-space-1-5);
   overflow-y: auto;
   overscroll-behavior: contain;

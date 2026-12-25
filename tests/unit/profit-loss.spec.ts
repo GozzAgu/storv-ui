@@ -70,11 +70,11 @@ describe('profit and loss periods', () => {
     expect(r.previous.label).toBe('November 2026')
     expect(r.unit).toBe('Week')
     expect(r.buckets.map((b) => b.short)).toEqual([
-      '1–6 Dec',
-      '7–13 Dec',
-      '14–20 Dec',
-      '21–27 Dec',
-      '28–31 Dec',
+      '1-6 Dec',
+      '7-13 Dec',
+      '14-20 Dec',
+      '21-27 Dec',
+      '28-31 Dec',
     ])
   })
 
@@ -82,7 +82,7 @@ describe('profit and loss periods', () => {
     const w = currentPeriod('week', NOW)
     expect(w.week).toBe(2)
     const r = profitLossPeriodRange(w, NOW)
-    expect(r.label).toBe('Week 3 · 14–20 Dec 2026')
+    expect(r.label).toBe('Week 3 · 14-20 Dec 2026')
     expect(r.buckets).toHaveLength(7)
     expect(r.buckets[0]!.short).toBe('Mon 14')
 
@@ -103,7 +103,7 @@ describe('profit and loss periods', () => {
     const q = profitLossPeriodRange(currentPeriod('last_3_months', NOW), NOW)
     expect(q.start).toEqual(new Date(2026, 9, 1))
     expect(q.previous.start).toEqual(new Date(2026, 6, 1))
-    expect(q.label).toBe('Oct – Dec 2026')
+    expect(q.label).toBe('Oct - Dec 2026')
   })
 
   it('steps across months and years', () => {

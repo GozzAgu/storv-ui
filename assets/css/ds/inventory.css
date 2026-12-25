@@ -1146,15 +1146,6 @@
   color: var(--s-warning);
 }
 
-.s-lowstock__body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-space-half) var(--s-space-1-5);
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
 .s-lowstock__title {
   margin: 0;
   color: var(--s-text);
@@ -1165,6 +1156,7 @@
 
 .s-lowstock__items {
   display: flex;
+  flex: 1 1 auto;
   flex-wrap: wrap;
   gap: var(--s-space-half);
   margin: 0;
@@ -1204,16 +1196,9 @@
   font-weight: 600;
 }
 
-.s-lowstock__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--s-space-half);
-  margin-left: auto;
-  flex: none;
-}
-
 .s-lowstock__cta {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 4px;
   height: 30px;
@@ -1247,7 +1232,10 @@
 }
 
 .s-lowstock__dismiss {
+  /* Sits last on the desktop single-line row (markup order puts it before the chips). */
+  order: 1;
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: 30px;
@@ -1268,9 +1256,28 @@
   box-shadow: var(--s-focus-ring);
 }
 
+/* Phones: keep it to one slim line — a short summary plus Restock. The per-item chips
+   are hidden to save space; the full list lives one tap away on the Restock screen. */
 @media (max-width: 639px) {
-  .s-lowstock__actions {
-    flex-direction: column-reverse;
+  .s-lowstock {
+    align-items: center;
+    gap: var(--s-space-1);
+    padding: var(--s-space-1) var(--s-space-1-5);
+  }
+
+  .s-lowstock__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .s-lowstock__items {
+    display: none;
+  }
+
+  .s-lowstock__cta {
+    padding-inline: var(--s-space-1) var(--s-space-half);
   }
 }
 

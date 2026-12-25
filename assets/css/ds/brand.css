@@ -752,7 +752,8 @@ html.dark .s-bottomnav__toggle {
 }
 
 .s-perm__text {
-  flex: none;
+  flex: 1;
+  min-width: 0;
 }
 
 .s-perm__title {

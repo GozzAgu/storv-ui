@@ -6,7 +6,7 @@
       </template>
       <template #description>
         Everyone who still owes you, biggest balance first. Send a friendly WhatsApp nudge in one
-        tap — no more scrolling the sales list hunting for part-paid receipts.
+        tap, with no more scrolling the sales list hunting for part-paid receipts.
       </template>
     </SPageHeader>
 
@@ -17,7 +17,7 @@
 
     <SEmptyState
       v-else-if="debtors.length === 0"
-      title="Nobody owes you — nice"
+      title="Nobody owes you"
       description="Part-paid and unpaid sales show up here, grouped by customer, so you can chase what's outstanding."
     />
 

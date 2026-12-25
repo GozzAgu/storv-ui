@@ -40,14 +40,13 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
           'A few pages were renamed or moved: Analytics is now Reports, Customers and Branches each have their own page, and Profile is a single scrolling page. See Mobile app (iOS & Android) in this Help center for details.',
         ],
         bullets: [
-          'Install from the App Store (bundle ID com.storvv.app). Rebuild with npm run cap:build after pulling updates, then run from Xcode.',
+          'Install Storvv from the App Store or Google Play, and update it there when a new version is available.',
         ],
       },
       {
         title: 'Faster load times (web and mobile)',
         body: [
           'Storvv loads faster after sign-in, and charts and export tools only download when you open a screen that needs them.',
-          'If the app feels stale after an update, rebuild with npm run cap:build and clean the Xcode build folder.',
         ],
       },
       {
@@ -164,13 +163,12 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
     blurb: 'The iOS and Android apps: same design and same data as the web.',
     articles: [
       {
-        title: 'Install, update, and API setup',
+        title: 'Install and update',
         body: [
-          'Storvv ships as a Capacitor app for iOS and Android. It loads the same dashboard as app.storvv.com from a bundled static build. After pulling code, run npm run cap:build (or cap:build:ios / cap:build:android), open Xcode or Android Studio, and clean-build if the simulator shows an old UI.',
-          'Server-backed features (staff invite email, deactivate/reactivate staff) call your hosted API. Set NUXT_PUBLIC_API_BASE=https://app.storvv.com in .env before building the mobile app.',
+          'Get Storvv from the App Store on iPhone or Google Play on Android. It uses the same design and the same data as the web, so you can move between your phone and a computer and pick up where you left off.',
+          'Update the app from the App Store or Google Play whenever a new version is available.',
         ],
         bullets: [
-          'Bundle ID on iOS: com.storvv.app.',
           'Payment links and Storefront show Coming soon where they are not yet available; core sales and inventory work on device.',
         ],
       },
@@ -230,7 +228,7 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
         body: [
           'Storvv is your operational workspace: inventory lives in folders and items, sales are recorded as receipts, customers have their own page, and optional areas include Reports, Activity, Team, and Transfers depending on your subscription.',
           'Nearly all data is tied to the store that is active for your session. Super admins switch stores from the branch switcher in the sidebar; managers and staff work inside the store they have been assigned.',
-          'Use the web dashboard in a browser or the Capacitor iOS/Android app - the same account, stores, permissions, and design apply everywhere. On phones, a bottom bar and More menu replace the always-visible sidebar.',
+          'Use the web dashboard in a browser or the iOS and Android app - the same account, stores, permissions, and design apply everywhere. On phones, a bottom bar and More menu replace the always-visible sidebar.',
           'The sidebar lists Overview, Inventory, Sales, Customers, Reports, Transfers, Stock loans, Trade-ins (super admins), Sales leads, Storefront, Payment links, Team, Branches, Activity, Help, and Settings. Items such as Reports, Stock loans, Payment links, Sales leads, or Transfers only appear when your plan and role include them.',
         ],
       },

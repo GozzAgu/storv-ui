@@ -162,7 +162,7 @@ export function debtorReminderText(
     }
   } else if (debtor.receipts[0]) {
     const r = debtor.receipts[0]
-    lines.push(`(Receipt ${r.receiptNumber || ''} — ${fmt(r.outstanding)} outstanding.)`)
+    lines.push(`(Receipt ${r.receiptNumber || ''}: ${fmt(r.outstanding)} outstanding.)`)
   }
 
   lines.push('')

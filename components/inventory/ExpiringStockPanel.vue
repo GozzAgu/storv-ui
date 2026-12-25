@@ -10,7 +10,7 @@
       </span>
       <div class="s-reorder__headtext">
         <h2 class="s-reorder__title">Expiring stock</h2>
-        <p class="s-reorder__sub">Sell or pull these first — soonest to expire is listed first.</p>
+        <p class="s-reorder__sub">Sell or pull these first. Soonest to expire is listed first.</p>
       </div>
       <button v-if="expiring.length > 0" type="button" class="s-reorder__copy" @click="copyList">
         <component :is="copied ? Check : Copy" :size="15" :stroke-width="2" aria-hidden="true" />

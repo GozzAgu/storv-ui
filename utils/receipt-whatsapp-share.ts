@@ -20,7 +20,7 @@ function itemLine(item: ReceiptItem, money: (n: number) => string): string {
   const qty = Number(item.quantity) || 0
   const price = Number(item.price) || 0
   const name = item.itemName?.trim() || 'Item'
-  return qty > 1 ? `${name} ×${qty} — ${money(price * qty)}` : `${name} — ${money(price)}`
+  return qty > 1 ? `${name} ×${qty}: ${money(price * qty)}` : `${name}: ${money(price)}`
 }
 
 /**

@@ -228,6 +228,6 @@ export function buildReorderForecast(
 /** A plain-text restock list, e.g. for pasting into a WhatsApp chat to a supplier. */
 export function reorderListText(rows: ReorderForecastRow[]): string {
   if (rows.length === 0) return ''
-  const lines = rows.map((r) => `• ${r.productName} — order ${r.suggestedQty} (≈${r.daysLeft}d left)`)
+  const lines = rows.map((r) => `• ${r.productName}: order ${r.suggestedQty} (≈${r.daysLeft}d left)`)
   return `Restock list:\n${lines.join('\n')}`
 }

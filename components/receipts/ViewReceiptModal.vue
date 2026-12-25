@@ -156,7 +156,7 @@
                     {{ item.discountPercentage }}% off
                   </span>
                 </template>
-                <span v-else class="s-receipt-inv__faint">—</span>
+                <span v-else class="s-receipt-inv__faint">-</span>
               </td>
               <td class="s-receipt-inv__right s-receipt-inv__strong">
                 {{ formatCurrency(item.price * item.quantity) }}

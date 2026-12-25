@@ -553,7 +553,7 @@ export function renderReceiptPdf(pdf: jsPDF, data: ReceiptPdfData, fonts: Receip
     })
     if (hasDiscount) {
       text(
-        discounted ? `−${money((item.originalUnitPrice! - item.unitPrice) * item.quantity)}` : '—',
+        discounted ? `−${money((item.originalUnitPrice! - item.unitPrice) * item.quantity)}` : '-',
         discX,
         y,
         { size: 8.5, ink: discounted ? INK : FAINT, align: 'right' }

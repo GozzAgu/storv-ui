@@ -1388,7 +1388,7 @@ async function handleShareReceiptOnWhatsApp(receipt: Receipt) {
     formatCurrency,
     total: receiptSaleTotal(receipt),
   })
-  if (result === 'clipboard') toast.success('Receipt copied — paste it into WhatsApp')
+  if (result === 'clipboard') toast.success('Receipt copied. Paste it into WhatsApp')
   else if (result === 'cancelled') toast.error('Could not open WhatsApp. Please try again.')
 }
 

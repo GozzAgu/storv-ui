@@ -45,8 +45,8 @@
           </ul>
           <p class="mvh__together">
             <span v-if="!imagine">
-              One login, one stock count, one set of books. Every sale, debt and branch updates the
-              rest.
+              One login, one stock count, one set of books. Even the day's cash-up, stocktake and
+              debtors book read from the same sales, so every sale, debt and branch updates the rest.
             </span>
             <span v-else>Nothing talks to anything else. You keep it all in sync, by hand.</span>
           </p>
