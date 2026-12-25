@@ -1283,7 +1283,9 @@ html.dark .s-bottomnav__backdrop {
   display: flex;
   flex: 1;
   flex-direction: column;
-  max-height: min(68dvh, 520px);
+  /* Fill the screen from the dock up to just below the status bar, rather than stopping half-way */
+  height: calc(100dvh - var(--s-bottomnav-offset) - env(safe-area-inset-top, 0px) - var(--s-space-3));
+  max-height: calc(100dvh - var(--s-bottomnav-offset) - env(safe-area-inset-top, 0px) - var(--s-space-3));
   padding: var(--s-space-2) var(--s-space-1-5) var(--s-space-1-5);
   overflow-y: auto;
   overscroll-behavior: contain;

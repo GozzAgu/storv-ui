@@ -84,7 +84,9 @@ import STabs from '~/components/s/STabs.vue'
 import { ref, computed, watch } from 'vue'
 import { ArrowRight } from '~/icons'
 import { useCustomerAccountsStore } from '~/stores/customerAccounts'
+import { useReceiptsStore } from '~/stores/receipts'
 import { getCustomerContactKey } from '~/utils/customer-key'
+import { isBalanceDueReceipt, receiptBalanceDue } from '~/utils/receipt-balance'
 
 const props = defineProps<{
   modelValue: boolean
@@ -101,6 +103,7 @@ const emit = defineEmits<{
 const { hasBalanceFeature } = useWhatsAppMessaging()
 const { formatCurrency } = usePreferences()
 const accountsStore = useCustomerAccountsStore()
+const receiptsStore = useReceiptsStore()
 const toast = useAppToast()
 
 const actionTab = ref<string>('charge')
@@ -121,7 +124,31 @@ const contactKey = computed(() =>
   })
 )
 
-const currentBalance = computed(() => accountsStore.getBalanceForContactKey(contactKey.value))
+/**
+ * What the customer still owes from their part-paid (balance_due) sales — the same figure the
+ * Sales "Outstanding" tab and the Customers list show. Receipts already posted to the manual
+ * ledger are skipped so the two sources never double-count.
+ */
+const receiptOutstanding = computed(() => {
+  const ledgerReceiptIds = accountsStore.getLedgerReceiptIdsForContactKey(contactKey.value)
+  let sum = 0
+  for (const receipt of receiptsStore.receipts) {
+    if (!isBalanceDueReceipt(receipt)) continue
+    const key = getCustomerContactKey({
+      email: receipt.customerEmail,
+      phone: receipt.customerPhone,
+      name: receipt.customerName,
+    })
+    if (key !== contactKey.value) continue
+    if (ledgerReceiptIds.has(receipt.id)) continue
+    sum += receiptBalanceDue(receipt)
+  }
+  return sum
+})
+
+const currentBalance = computed(
+  () => accountsStore.getBalanceForContactKey(contactKey.value) + receiptOutstanding.value
+)
 
 const recentLedger = computed(() => {
   const account = accountsStore.accountsByContactKey[contactKey.value]

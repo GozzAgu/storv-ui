@@ -24,6 +24,21 @@ type ReceiptLike = {
   customerAddress?: string
   total: number
   date: unknown
+  status?: string
+  amountPaid?: number
+  payments?: { amount?: number }[]
+}
+
+/**
+ * What the customer has actually paid on a sale. A fully-paid (e.g. completed) sale counts in
+ * full even when it carries no explicit amountPaid; only a part-paid (balance_due) sale is
+ * reduced to what was handed over, so "total spent" never overstates a sale on credit.
+ */
+function amountPaidOnReceipt(receipt: ReceiptLike): number {
+  const total = Number(receipt.total) || 0
+  if (receipt.status !== 'balance_due') return total
+  if (typeof receipt.amountPaid === 'number') return receipt.amountPaid
+  return (receipt.payments ?? []).reduce((sum, p) => sum + (Number(p?.amount) || 0), 0)
 }
 
 function toDate(value: unknown): Date {
@@ -49,7 +64,7 @@ export function buildCustomerDirectory(receipts: readonly ReceiptLike[]): Custom
     const existing = customerMap.get(key)
     if (existing) {
       existing.receipts.push(receipt.id)
-      existing.totalSpent += receipt.total
+      existing.totalSpent += amountPaidOnReceipt(receipt)
       if (receiptDate > existing.lastOrderDate) existing.lastOrderDate = receiptDate
       if (receiptDate < existing.firstOrderDate) existing.firstOrderDate = receiptDate
       if (receipt.customerEmail && !existing.email) existing.email = receipt.customerEmail
@@ -70,7 +85,7 @@ export function buildCustomerDirectory(receipts: readonly ReceiptLike[]): Custom
       phone: receipt.customerPhone,
       address: receipt.customerAddress,
       receipts: [receipt.id],
-      totalSpent: receipt.total,
+      totalSpent: amountPaidOnReceipt(receipt),
       lastOrderDate: receiptDate,
       firstOrderDate: receiptDate,
     })
