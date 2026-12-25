@@ -605,19 +605,21 @@ html.dark .s-page-header__back:hover {
   width: 100%;
 }
 
-/* Keep an inline nudge to a single row so the header height stays stable; the
-   chip list fills the free space and clips when tight (nothing clips when wide). */
-.s-page-header__middle .s-lowstock__body,
-.s-page-header__middle .s-lowstock__items {
-  flex-wrap: nowrap;
-  overflow: hidden;
-}
+/* On wider screens keep the inline nudge to a single row so the header height stays
+   stable; the chip list fills the free space and clips when tight (nothing clips when
+   wide). On phones it becomes a stacked card (see inventory.css). */
+@media (min-width: 640px) {
+  .s-page-header__middle .s-lowstock__items {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
 
-/* Match the action buttons' height so the header row reads as one tidy line. */
-.s-page-header__middle .s-lowstock {
-  height: var(--s-btn-h);
-  padding-top: 0;
-  padding-bottom: 0;
+  /* Match the action buttons' height so the header row reads as one tidy line. */
+  .s-page-header__middle .s-lowstock {
+    height: var(--s-btn-h);
+    padding-top: 0;
+    padding-bottom: 0;
+  }
 }
 
 /* When a middle slot is present, stop the title block from eating the free space
