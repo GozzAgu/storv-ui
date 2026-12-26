@@ -232,6 +232,8 @@ export function demoReceiptToReceipt(r: DemoReceipt): Receipt {
     quantity: line.quantity,
     price: line.price,
     sku: '',
+    ...(line.serialNo && { serialNo: line.serialNo }),
+    ...(line.warranty && { warranty: line.warranty }),
   }))
   const status: Receipt['status'] =
     r.status === 'refunded'

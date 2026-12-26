@@ -138,6 +138,9 @@
                 >
                   {{ spec.label ? `${spec.label}: ${spec.value}` : spec.value }}
                 </p>
+                <p v-if="itemWarranty(item)" class="s-receipt-inv__detail">
+                  Warranty: {{ itemWarranty(item) }}
+                </p>
                 <p class="s-receipt-inv__narrow s-receipt-inv__detail">
                   {{ item.quantity }} × {{ formatCurrency(lineUnitPrice(item)) }}
                   <template v-if="lineDiscount(item)">
@@ -401,6 +404,7 @@
 </template>
 
 <script setup lang="ts">
+import { receiptWarrantyText } from '~/utils/warranty'
 import { friendlyDisplayMessage } from '~/utils/friendly-error'
 import SDialog from '~/components/s/SDialog.vue'
 import SButton from '~/components/s/SButton.vue'
@@ -786,12 +790,30 @@ function toSpecs(lines: string[]): { label: string; value: string }[] {
   })
 }
 
+function itemWarranty(item: ReceiptItem): string | null {
+  const receipt = props.receipt
+  if (!receipt) return null
+  return receiptWarrantyText(item.warranty, {
+    status: receipt.status,
+    date: receipt.date instanceof Date ? receipt.date : new Date(receipt.date),
+    completedAt: receipt.completedAt,
+  })
+}
+
+/** The end date replaces the product's own "Warranty: 6 months" line. */
+function withoutOwnWarranty(item: ReceiptItem, lines: string[]): string[] {
+  return itemWarranty(item) ? lines.filter((line) => !/^warranty\b/i.test(line)) : lines
+}
+
 function receiptItemSpecs(item: ReceiptItem) {
   return toSpecs(
-    getProductDetailLines(item, {
-      formatMoney: (n) => formatCurrency(n),
-      omitLineItemFields: true,
-    })
+    withoutOwnWarranty(
+      item,
+      getProductDetailLines(item, {
+        formatMoney: (n) => formatCurrency(n),
+        omitLineItemFields: true,
+      })
+    )
   )
 }
 
@@ -1082,7 +1104,13 @@ async function receiptElementToJsPdf(el: HTMLElement) {
       ...(receipt.edited && { editedAt: receipt.lastEditedAt ?? new Date() }),
       items: receipt.items.map((item) => ({
         name: item.itemName,
-        details: getProductDetailLines(item, { formatMoney: money, omitLineItemFields: true }),
+        details: [
+          ...withoutOwnWarranty(
+            item,
+            getProductDetailLines(item, { formatMoney: money, omitLineItemFields: true })
+          ),
+          ...(itemWarranty(item) ? [`Warranty: ${itemWarranty(item)}`] : []),
+        ],
         quantity: item.quantity,
         unitPrice: item.price,
         ...(item.hasDiscount &&

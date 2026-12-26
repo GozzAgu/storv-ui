@@ -22,6 +22,8 @@ import { useDepartmentsStore } from './departments'
 import { resolveStoreDepartmentsPath } from '~/utils/department-routes'
 import { useStaffStore } from './staff'
 import { useStoresStore } from './stores'
+import { useSalesApi } from '~/composables/useSalesApi'
+import { findDemoWarranty, serialKey } from '~/utils/warranty'
 import { receiptSaleTotal } from '~/utils/receipt-balance'
 import {
   transferMatchesQuery,
@@ -38,6 +40,7 @@ export type SearchEntityType =
   | 'staff'
   | 'leads'
   | 'transfers'
+  | 'warranty'
 
 /** Transfers are re-read at most this often while someone types. */
 const TRANSFER_CACHE_MS = 60_000
@@ -121,6 +124,55 @@ function inventoryItemToSearchResult(
     icon: 'CubeIcon',
     url: `/dashboard/inventory/${folderId}?item=${item.id}`,
     metadata: { folderId, folderName },
+  }
+}
+
+/** Long enough, with a digit, to be a serial number or IMEI rather than a name. */
+const looksLikeSerial = (text: string) => serialKey(text).length >= 5 && /\d/.test(text)
+
+/** The warranty on a sold unit, when the search is its serial number. */
+async function searchWarranty(text: string): Promise<SearchResult[]> {
+  if (!looksLikeSerial(text)) return []
+  try {
+    const { isDemoModeActive } = await import('~/utils/demo-mode')
+    const { match } = isDemoModeActive()
+      ? { match: findDemoWarranty(useReceiptsStore().receipts, text) }
+      : await useSalesApi().checkWarranty(text)
+    if (!match) return []
+    const sold = new Date(match.soldAt).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
+    return [
+      {
+        id: `warranty-${match.receiptId}`,
+        type: 'warranty',
+        title: match.label,
+        subtitle: `${match.itemName} · SN ${match.serialNo}`,
+        description: `Sold ${sold} to ${match.customerName || 'a customer'} · ${
+          match.receiptNumber
+        }`,
+        icon: 'ShieldCheckIcon',
+        url: `/dashboard/receipts?receipt=${match.receiptId}&open=1`,
+        metadata: { state: match.state },
+      },
+    ]
+  } catch (error) {
+    console.warn('[search] warranty check failed', error)
+    // Never let a failed check read as "not covered".
+    return serialKey(text).length < 8
+      ? []
+      : [
+          {
+            id: 'warranty-unavailable',
+            type: 'warranty',
+            title: "Couldn't check the warranty",
+            subtitle: 'Check your connection and search again.',
+            icon: 'ShieldCheckIcon',
+            url: '',
+          },
+        ]
   }
 }
 
@@ -257,6 +309,12 @@ export const useSearchStore = defineStore('search', {
           entityTypes = ['receipts', 'inventory', 'customers']
         }
       }
+
+      const warrantyCheck = ['all', 'receipts', 'inventory'].some((type) =>
+        this.filters.entityTypes.includes(type as SearchEntityType)
+      )
+        ? searchWarranty(this.query.trim())
+        : Promise.resolve([])
 
       try {
         const results: SearchResult[] = []
@@ -608,8 +666,10 @@ export const useSearchStore = defineStore('search', {
           return a.title.localeCompare(b.title)
         })
 
+        // The answer someone at the counter is waiting for goes first.
+        const warranty = await warrantyCheck
         if (runId === searchRunId) {
-          this.results = results
+          this.results = [...warranty, ...results]
         }
       } catch (error: any) {
         console.error('[SearchStore] Error performing search:', error)

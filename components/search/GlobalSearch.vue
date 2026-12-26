@@ -35,7 +35,7 @@
                   v-model="searchStore.query"
                   type="text"
                   class="s-control__input"
-                  placeholder="Search sales, inventory, customers…"
+                  placeholder="Search sales, serial numbers, customers…"
                   aria-label="Search"
                   role="combobox"
                   aria-autocomplete="list"
@@ -259,7 +259,7 @@
                 >
                   <span
                     class="s-palette__icon"
-                    :class="`s-palette__icon--${getEntityTone(entry.result.type)}`"
+                    :class="`s-palette__icon--${getResultTone(entry.result)}`"
                     aria-hidden="true"
                   >
                     <component
@@ -333,8 +333,9 @@ import {
   CreditCardIcon,
   ArrowsRightLeftIcon,
   SparklesIcon,
+  ShieldCheckIcon,
 } from '~/utils/app-icons'
-import { useSearchStore, type SearchEntityType } from '~/stores/search'
+import { useSearchStore, type SearchEntityType, type SearchResult } from '~/stores/search'
 import { useInventoryStore } from '~/stores/inventory'
 import { useUserStore } from '~/stores/user'
 import SavedSearchesModal from '~/components/search/SavedSearchesModal.vue'
@@ -500,6 +501,7 @@ const navigateResults = (direction: number) => {
 }
 
 const handleResultClick = (result: any) => {
+  if (!result.url) return
   searchStore.closeSearch()
   router.push(result.url)
 }
@@ -576,6 +578,7 @@ const getEntityIcon = (iconName: string) => {
     UserIcon,
     InboxIcon,
     ArrowsRightLeftIcon,
+    ShieldCheckIcon,
   }
   return icons[iconName] || MagnifyingGlassIcon
 }
@@ -593,6 +596,11 @@ const getEntityTone = (type: SearchEntityType) => {
   return tones[type] || 'neutral'
 }
 
+const getResultTone = (result: SearchResult) => {
+  if (result.type !== 'warranty') return getEntityTone(result.type)
+  return result.metadata?.state === 'covered' ? 'success' : 'warning'
+}
+
 const getEntityGroupLabel = (type: SearchEntityType) => {
   const labels: Record<string, string> = {
     receipts: 'Sales',
@@ -602,6 +610,7 @@ const getEntityGroupLabel = (type: SearchEntityType) => {
     transfers: 'Transfers',
     departments: 'Departments',
     staff: 'Staff',
+    warranty: 'Warranty',
   }
   return labels[type] || type
 }
@@ -615,6 +624,7 @@ const getEntityGroupIcon = (type: SearchEntityType) => {
     transfers: ArrowsRightLeftIcon,
     departments: BuildingOfficeIcon,
     staff: UserIcon,
+    warranty: ShieldCheckIcon,
   }
   return icons[type] || FolderIcon
 }

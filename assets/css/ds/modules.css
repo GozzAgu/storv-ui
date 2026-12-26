@@ -2977,3 +2977,32 @@ html.dark .s-report-best .s-report-hero__icon {
 .s-btn.s-transfer-drawer__danger {
   color: var(--s-error);
 }
+
+/* Settings → Warranty: one line per category */
+.s-warranty__list {
+  display: grid;
+  gap: var(--s-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.s-warranty__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 180px) auto;
+  align-items: center;
+  gap: var(--s-space-1);
+}
+
+.s-warranty__name {
+  overflow-wrap: anywhere;
+  font: var(--s-text-body);
+}
+
+#settings-warranty-form .s-form-section {
+  padding-block: var(--s-space-2);
+}
+
+#settings-warranty-form .s-form-meta {
+  margin: 0;
+}

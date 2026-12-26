@@ -105,4 +105,5 @@ export type SharedSettingsSection =
   | 'receipt'
   | 'payment'
   | 'tax'
+  | 'warranty'
   | 'operations'

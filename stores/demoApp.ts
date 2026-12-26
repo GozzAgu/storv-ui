@@ -22,7 +22,7 @@ function normalizeDemoState(state: DemoState): DemoState {
       store.address = sanitizeDemoDisplayDashes(store.address)
     }
   }
-  state.version = 8
+  state.version = 9
   for (const store of state.stores) {
     for (const folder of store.folders) {
       if (folder.parentId === undefined) {
@@ -48,7 +48,8 @@ function isValidDemoState(value: unknown): value is DemoState {
       state?.version === 5 ||
       state?.version === 6 ||
       state?.version === 7 ||
-      state?.version === 8) &&
+      state?.version === 8 ||
+      state?.version === 9) &&
     Array.isArray(state.stores) &&
     state.stores.length > 0
   )
@@ -67,7 +68,7 @@ function loadState(): DemoState {
     if (!raw) return createDemoSeedState(variant)
     const parsed = JSON.parse(raw) as DemoState
     // A saved demo from the other variant starts over; the same variant keeps the visitor's work
-    if (!isValidDemoState(parsed) || parsed.version < 8 || (parsed.variant ?? 'full') !== variant) {
+    if (!isValidDemoState(parsed) || parsed.version < 9 || (parsed.variant ?? 'full') !== variant) {
       const fresh = createDemoSeedState(variant)
       saveState(fresh)
       return fresh
@@ -75,7 +76,7 @@ function loadState(): DemoState {
     const namesBefore = parsed.stores.map((s) => s.name).join('\0')
     const state = normalizeDemoState(parsed)
     const namesAfter = state.stores.map((s) => s.name).join('\0')
-    if (parsed.version < 8 || namesBefore !== namesAfter) {
+    if (parsed.version < 9 || namesBefore !== namesAfter) {
       saveState(state)
     }
     return state

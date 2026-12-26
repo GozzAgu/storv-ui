@@ -39,6 +39,7 @@ import type { PaymentSummary } from '~/types/payments-v2'
 import { useLoyalty } from '~/composables/useLoyalty'
 import { receiptSaleTotal, roundMoney } from '~/utils/receipt-balance'
 import { resolveApiPath } from '~/utils/api-url'
+import type { WarrantyTerm } from '~/utils/warranty'
 import { summarizeDaySales } from '~/utils/day-sales-summary'
 import { getPermissionAction, resolveStaffPermissions } from '~/utils/staff-permissions'
 import type { ReceiptEditChange } from '~/utils/receipt-edit'
@@ -98,6 +99,11 @@ export function mapReceiptData(
     updatedAt: data.updatedAt?.toDate
       ? data.updatedAt.toDate()
       : new Date(data.updatedAt) || undefined,
+    completedAt: data.completedAt?.toDate
+      ? data.completedAt.toDate()
+      : data.completedAt
+      ? new Date(data.completedAt)
+      : undefined,
     splitPayments: data.splitPayments || undefined,
     isSwapIn: data.isSwapIn || false,
     swapInFolderId: data.swapInFolderId || undefined,
@@ -282,6 +288,8 @@ export interface ReceiptItem {
   hasDiscount?: boolean // Flag to indicate if discount was applied
   /** Acquisition cost snapshot at time of sale (for gross profit). */
   unitCost?: number
+  /** Length of cover this was sold with (utils/warranty.ts); set by the server. */
+  warranty?: WarrantyTerm
   /** Reserved for a future per-item commission UI; not wired up yet (commission is receipt-level today). */
   commissionAmount?: number
   /** The price was corrected after the sale (POST /api/sales/correct-price). */
@@ -341,6 +349,8 @@ export interface Receipt {
   refundedAmount?: number
   /** Sold through a partner (stock-loan) sale; withdraw and correct refuse these. */
   tradeLoanId?: string
+  /** When a sale with a balance was paid in full; its warranty starts then. */
+  completedAt?: Date
   /** Amount collected so far (balance-due / layaway sales). */
   amountPaid?: number
   /** Remaining amount owed; cleared when status becomes completed. */
@@ -707,6 +717,11 @@ export const useReceiptsStore = defineStore('receipts', {
             ? data.updatedAt.toDate()
             : data.updatedAt
             ? new Date(data.updatedAt)
+            : undefined,
+          completedAt: data.completedAt?.toDate
+            ? data.completedAt.toDate()
+            : data.completedAt
+            ? new Date(data.completedAt)
             : undefined,
         } as Receipt
       } catch (error: any) {

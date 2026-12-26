@@ -1,3 +1,4 @@
+import { planWarranty, receiptSerialKeys } from '~/server/utils/sales/warranty'
 import { createError } from 'h3'
 import {
   FieldValue,
@@ -474,6 +475,13 @@ export async function createSale(
       ? await tx.getAll(...loanIds.map((id) => store.collection('sellerLoanOuts').doc(id)))
       : []
 
+    const withWarranty = await planWarranty(
+      tx,
+      store,
+      lines.map((l) => String(l.item.folderId || '')),
+      { owner: ownerSnap!, folders }
+    )
+
     // Trade-in: credit comes from the category's cost field (or the swap value), never the client.
     let swapIn: {
       ref: DocumentReference
@@ -593,6 +601,8 @@ export async function createSale(
       input.clientTotal !== undefined &&
       Math.abs(input.clientTotal - effectiveTotal) >= 0.01
 
+    const receiptLines = lines.map((l) => withWarranty(receiptLine(l, actor), l.item))
+
     const receipt: Record<string, unknown> = {
       receiptNumber: receiptNumberFor(input.saleId),
       customerName,
@@ -600,7 +610,8 @@ export async function createSale(
       ...(input.customer?.phone && { customerPhone: input.customer.phone }),
       ...(input.customer?.address && { customerAddress: input.customer.address }),
       date: Timestamp.fromDate(saleDate),
-      items: lines.map((l) => receiptLine(l, actor)),
+      items: receiptLines,
+      ...receiptSerialKeys(receiptLines),
       itemsCount: lines.reduce((n, l) => n + l.priced.quantity, 0),
       total: effectiveTotal,
       ...(vatFields ?? {}),

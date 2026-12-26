@@ -1,3 +1,4 @@
+import { planWarranty, receiptSerialKeys } from '~/server/utils/sales/warranty'
 import type { Firestore } from 'firebase-admin/firestore'
 import { FieldValue } from 'firebase-admin/firestore'
 import { resolveBulkStockFieldAndValueFromMap } from '~/utils/inventory-bulk-quantity'
@@ -157,6 +158,8 @@ export async function settlePaymentLink(
       itemSnaps.set(it.itemId, snap)
     }
 
+    const withWarranty = await planWarranty(tx, storeRef, folderIds, { folders: folderData })
+
     const sfSlug = String(link.storefrontSlug || '').trim()
     const sfListingId = String(link.storefrontListingId || '').trim()
     const inquiryId = String(link.storefrontInquiryId || '').trim()
@@ -250,12 +253,20 @@ export async function settlePaymentLink(
 
     const receiptRef = storeRef.collection('receipts').doc()
     const totalNaira = Math.round(Number(link.amount) || 0) / 100
-    const receiptItems = items.map((it) => ({
-      itemId: it.itemId,
-      quantity: Number(it.quantity) || 0,
-      price: Number(it.unitPrice) || 0,
-      itemName: it.name,
-    }))
+    const receiptItems = items.map((it) => {
+      const item = itemSnaps.get(it.itemId)?.data()
+      return withWarranty(
+        {
+          itemId: it.itemId,
+          quantity: Number(it.quantity) || 0,
+          price: Number(it.unitPrice) || 0,
+          itemName: it.name,
+          ...(it.folderId && { folderId: it.folderId }),
+          ...(item?.serialNo && { serialNo: String(item.serialNo) }),
+        },
+        item
+      )
+    })
     tx.set(receiptRef, {
       receiptNumber: link.invoiceNumber,
       customerName: link.customerName || 'Online customer',
@@ -263,6 +274,7 @@ export async function settlePaymentLink(
       customerPhone: link.customerPhone || '',
       date: FieldValue.serverTimestamp(),
       items: receiptItems,
+      ...receiptSerialKeys(receiptItems),
       itemsCount: receiptItems.reduce((s, r) => s + r.quantity, 0),
       total: totalNaira,
       paymentMethod: 'Paystack',

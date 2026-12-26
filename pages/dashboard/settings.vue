@@ -589,6 +589,15 @@
           </template>
         </SCard>
 
+        <WarrantySettingsCard
+          v-else-if="activeSettingsTab === 'warranty'"
+          :settings="warrantySettings"
+          :policy="warrantyPolicy"
+          :category-names="inventoryStore.folders.map((folder) => folder.name)"
+          :saving="savingWarranty"
+          @save="saveWarranty"
+        />
+
         <LoyaltySettingsCard v-else-if="activeSettingsTab === 'rewards'" />
 
         <DailySummarySettingsCard v-else-if="activeSettingsTab === 'daily-summary'" />
@@ -685,6 +694,7 @@ import { useInventoryStore } from '~/stores/inventory'
 import { useAppToast } from '~/composables/useAppToast'
 import StorefrontSettingsPanel from '~/components/dashboard/StorefrontSettingsPanel.vue'
 import PaymentsV2SettingsCard from '~/components/payments/PaymentsV2SettingsCard.vue'
+import WarrantySettingsCard from '~/components/settings/WarrantySettingsCard.vue'
 import LoyaltySettingsCard from '~/components/loyalty/LoyaltySettingsCard.vue'
 import DailySummarySettingsCard from '~/components/settings/DailySummarySettingsCard.vue'
 import { loyaltyUiFlag } from '~/composables/useLoyalty'
@@ -770,6 +780,8 @@ import { saveSharedSettingsAsAdmin } from '~/utils/admin-settings-api'
 import { mergeStoreInfoIntoDetails } from '~/utils/store-details-merge'
 import { clearOwnerWorkspaceContextCache } from '~/utils/owner-workspace-context'
 import { getQueryUserId } from '~/composables/useFirestorePaths'
+import type { StoreSettings } from '~/composables/useUser'
+import { resolveWarrantySettings, type WarrantySettings } from '~/utils/warranty'
 import type { SharedSettingsSection } from '~/types/staff-permissions'
 import { useStoreDataExport } from '~/composables/useStoreDataExport'
 import { DATA_EXPORT_SUMMARY } from '~/utils/data-export-catalog'
@@ -1472,7 +1484,10 @@ const settingsTabs = computed(() => {
   tabs.push({ value: 'payments', label: 'Checkout payments' })
   tabs.push({ value: 'sales-receipts', label: 'Sales & receipts' })
   tabs.push({ value: 'sounds', label: 'Sounds' })
-  if (canEditSharedSettings.value) tabs.push({ value: 'tax', label: 'Tax & VAT' })
+  if (canEditSharedSettings.value) {
+    tabs.push({ value: 'warranty', label: 'Warranty' })
+    tabs.push({ value: 'tax', label: 'Tax & VAT' })
+  }
   if (userStore.isSuperAdmin && loyaltyUiFlag()) {
     tabs.push({ value: 'rewards', label: 'Customer rewards' })
   }
@@ -1684,6 +1699,38 @@ function hydrateTaxSettings(raw: unknown) {
   taxSettings.businessRegName = tax.businessRegName ?? ''
 }
 
+const warrantySettings = ref<WarrantySettings>(resolveWarrantySettings(null))
+const warrantyPolicy = ref('')
+const savingWarranty = ref(false)
+
+function hydrateWarranty(settings: StoreSettings | undefined) {
+  warrantySettings.value = resolveWarrantySettings(settings?.warranty)
+  warrantyPolicy.value = settings?.receipt?.warrantyPolicy ?? ''
+}
+
+async function saveWarranty(settings: WarrantySettings, policy: string) {
+  if (!canEditSharedSettings.value || savingWarranty.value) return
+  savingWarranty.value = true
+  try {
+    const saved = savesAsAdmin.value
+      ? await saveSharedSection('warranty', { ...settings, warrantyPolicy: policy })
+      : await updateStoreSettings({ warranty: settings, receipt: { warrantyPolicy: policy } })
+    if (!saved) return
+    warrantySettings.value = settings
+    warrantyPolicy.value = policy
+  } finally {
+    savingWarranty.value = false
+  }
+}
+
+watch(
+  activeSettingsTab,
+  (tab) => {
+    if (tab === 'warranty' && inventoryStore.folders.length === 0) void inventoryStore.fetchFolders()
+  },
+  { immediate: true }
+)
+
 const paymentTenders = ref<string[]>([...DEFAULT_PAYMENT_TENDERS])
 const newPaymentTender = ref('')
 
@@ -1759,6 +1806,7 @@ async function loadSettingsFromFirestore() {
           paymentTenders.value = normalizePaymentTenderList(settings.payment.paymentMethods)
         }
         hydrateTaxSettings((settings as { tax?: unknown } | undefined)?.tax)
+        hydrateWarranty(settings)
         Object.assign(backupStoreInfo, { ...storeInfo })
       }
       return
@@ -1819,6 +1867,7 @@ async function loadSettingsFromFirestore() {
           paymentTenders.value = normalizePaymentTenderList(settings.payment.paymentMethods)
         }
         hydrateTaxSettings((settings as { tax?: unknown }).tax)
+        hydrateWarranty(settings)
       }
     }
   } catch (error) {
@@ -1945,24 +1994,24 @@ const cancelEditing = (section: string) => {
   }
 }
 
-const updateStoreSettings = async (settings: any) => {
+const updateStoreSettings = async (settings: any): Promise<boolean> => {
   if (!currentUser.value) {
     toast.error('You must be signed in to save settings')
-    return
+    return false
   }
 
   if (savesAsAdmin.value) {
     for (const section of ['inventory', 'receipt', 'payment', 'tax', 'operations'] as const) {
-      if (settings[section] && !(await saveSharedSection(section, settings[section]))) return
+      if (settings[section] && !(await saveSharedSection(section, settings[section]))) return false
     }
-    return
+    return true
   }
 
   try {
     const targetUserId = await getTargetUserId()
     if (!targetUserId) {
       toast.error('Unable to determine target user. Please try again.')
-      return
+      return false
     }
 
     const userData = await getUserDocument(targetUserId)
@@ -1973,6 +2022,10 @@ const updateStoreSettings = async (settings: any) => {
       settings: {
         ...currentSettings,
         ...settings,
+        // Settings saves the numbering and Profile the wording: neither may wipe the other's.
+        ...(settings.receipt && {
+          receipt: { ...currentSettings.receipt, ...settings.receipt },
+        }),
       },
     }
 
@@ -1990,9 +2043,11 @@ const updateStoreSettings = async (settings: any) => {
     }
 
     toast.success('Settings saved successfully!')
+    return true
   } catch (error: any) {
     console.error('Error saving settings:', error)
     toast.error(error.message || 'Failed to save settings. Please try again.')
+    return false
   }
 }
 
