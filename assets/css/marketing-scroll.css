@@ -1,0 +1,502 @@
+/*
+ * Scroll effects for the home page (pages/index.vue), scoped under .mv-scrolly.
+ *
+ * CSS scroll-driven animation, with no scroll listeners, and it plays backwards when you scroll
+ * up. Browsers without it, and people who ask for reduced motion, get the still page. The word
+ * ribbons and the fly-through are the exceptions: useScrollGlide.ts gives those momentum.
+ *
+ * Movement uses the separate translate/rotate/scale properties, so the cards' own hover
+ * `transform`s keep working.
+ */
+@supports (animation-timeline: view()) and (animation-range: entry) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mv .mv-scrolly {
+      /* How far things fly: shorter on phones */
+      --fly: 1;
+    }
+
+    @media (max-width: 767px) {
+      .mv .mv-scrolly {
+        --fly: 0.45;
+      }
+    }
+
+    /* `hidden` would make these sections their own scrollers, and the timelines would track
+       them instead of the page. `clip` crops the same way without that. */
+    .mv .mv-scrolly :is(.mkh, .mvy, .mvg, .mvp, .mvpf, .mvsu, .mk-section) {
+      overflow: clip;
+    }
+
+    /* ── Hero: the words sink away while the dashboard swings up to face you ── */
+
+    .mv .mv-scrolly .mkh__copy {
+      animation: mvsc-sink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 75vh;
+    }
+
+    .mv .mv-scrolly .mvs__frame {
+      transform-origin: 50% 0;
+      animation: mvsc-stand linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 65vh;
+    }
+
+    /* ── Headings rise and settle ── */
+
+    .mv .mv-scrolly :is(.mv-h2, .mvpf__any-title):not(.mvx .mv-h2, #mvq-title) {
+      animation: mvsc-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+
+    /* ── The fly-through ── */
+
+    .mv .mv-scrolly .mvwp {
+      height: 420svh;
+      view-timeline-name: --warp;
+    }
+
+    .mv .mv-scrolly .mvwp__stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      padding: 0;
+      overflow: clip;
+      background: radial-gradient(60% 60% at 50% 50%, #1c3a86, #0b1a3a 45%, #070d1f 100%);
+    }
+
+    .mv .mv-scrolly .mvwp__space {
+      position: absolute;
+      inset: 0;
+      display: block;
+      perspective: 700px;
+    }
+
+    .mv .mv-scrolly .mvwp__gate {
+      position: absolute;
+      inset: 8% 6%;
+      border: 2px solid rgb(142 162 255 / 0.75);
+      border-radius: 48px;
+      box-shadow: 0 0 60px rgb(61 99 242 / 0.5), inset 0 0 60px rgb(61 99 242 / 0.35);
+    }
+
+    .mv .mv-scrolly .mvwp__chip {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: -26px 0 0 -90px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.6);
+      color: #0b1220;
+      font: 700 1.0625rem / 1.2 var(--s-font-sans);
+      white-space: nowrap;
+      rotate: var(--tilt);
+    }
+
+    .mv .mv-scrolly .mvwp__chip svg {
+      padding: 6px;
+      box-sizing: content-box;
+      margin: -6px 0 -6px -8px;
+      border-radius: 50%;
+      background: var(--c);
+    }
+
+    .mv .mv-scrolly :is(.mvwp__gate, .mvwp__chip) {
+      animation: mvsc-warp linear both;
+      animation-timeline: --warp;
+      animation-range: contain var(--from) contain var(--to);
+    }
+
+    .mv .mv-scrolly .mvwp__title {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+    }
+
+    .mv .mv-scrolly .mvwp__line {
+      grid-area: 1 / 1;
+      animation: mvsc-through linear both;
+      animation-timeline: --warp;
+      animation-range: contain var(--from) contain var(--to);
+    }
+
+    .mv .mv-scrolly .mvwp__line--last {
+      animation-name: mvsc-land;
+    }
+
+    .mv .mv-scrolly :is(.mvwp__gate, .mvwp__chip, .mvwp__line) {
+      will-change: transform, translate, scale, opacity;
+    }
+
+    /* MvWarp.vue sets the time itself, to add momentum. Until it loads, the page's scroll does. */
+    .mv .mv-scrolly .mvwp.is-driven :is(.mvwp__gate, .mvwp__chip, .mvwp__line) {
+      animation-duration: 1s;
+      animation-play-state: paused;
+      animation-timeline: auto;
+      animation-range: normal;
+    }
+
+    /* ── Stacks that assemble as they arrive ── */
+
+    .mv .mv-scrolly .mvpf__kinds {
+      perspective: 1000px;
+      view-timeline-name: --kinds;
+    }
+
+    .mv .mv-scrolly .mvh__grid {
+      view-timeline-name: --apps;
+    }
+
+    .mv .mv-scrolly .mvy__stage {
+      view-timeline-name: --desk;
+    }
+
+    .mv .mv-scrolly .mvsu__stops {
+      perspective: 1200px;
+      view-timeline-name: --day;
+    }
+
+    .mv .mv-scrolly .mvp__plans {
+      view-timeline-name: --plans;
+    }
+
+    .mv .mv-scrolly :is(.mvpf__kind, .mvh__app, .mvy__card, .mvsu__card, .mvp__plan) {
+      --x: 0px;
+      --y: 160px;
+      --r: 0deg;
+      --s: 0.8;
+      animation: mvsc-assemble cubic-bezier(0.35, 0.3, 0.4, 1) both;
+      animation-range: entry 0% cover 42%;
+    }
+
+    /* Shop kinds: scattered like dropped cards, then dealt into the grid */
+    .mv .mv-scrolly .mvpf__kind {
+      --s: 0.5;
+      animation-timeline: --kinds;
+    }
+
+    .mv .mv-scrolly .mvpf__kind:nth-child(3n + 1) {
+      --x: -320px;
+      --y: 220px;
+      --r: -50deg;
+    }
+
+    .mv .mv-scrolly .mvpf__kind:nth-child(3n + 2) {
+      --x: 60px;
+      --y: 380px;
+      --r: 35deg;
+    }
+
+    .mv .mv-scrolly .mvpf__kind:nth-child(3n) {
+      --x: 340px;
+      --y: 160px;
+      --r: 60deg;
+    }
+
+    /* App tiles: burst out from the middle */
+    .mv .mv-scrolly .mvh__app {
+      --s: 0.2;
+      animation-timeline: --apps;
+    }
+
+    .mv .mv-scrolly .mvh__app:nth-child(6n + 1) {
+      --x: 430px;
+      --r: -120deg;
+    }
+
+    .mv .mv-scrolly .mvh__app:nth-child(6n + 2) {
+      --x: 260px;
+      --r: -80deg;
+    }
+
+    .mv .mv-scrolly .mvh__app:nth-child(6n + 3) {
+      --x: 90px;
+      --r: -40deg;
+    }
+
+    .mv .mv-scrolly .mvh__app:nth-child(6n + 4) {
+      --x: -90px;
+      --r: 40deg;
+    }
+
+    .mv .mv-scrolly .mvh__app:nth-child(6n + 5) {
+      --x: -260px;
+      --r: 80deg;
+    }
+
+    .mv .mv-scrolly .mvh__app:nth-child(6n) {
+      --x: -430px;
+      --r: 120deg;
+    }
+
+    /* The desk: each panel slides in from its own side */
+    .mv .mv-scrolly .mvy__card {
+      animation-timeline: --desk;
+    }
+
+    .mv .mv-scrolly .mvy__today {
+      --x: -420px;
+      --r: -22deg;
+    }
+
+    .mv .mv-scrolly .mvy__sales {
+      --y: 340px;
+      --s: 0.6;
+    }
+
+    .mv .mv-scrolly .mvy__report {
+      --x: 420px;
+      --r: 22deg;
+    }
+
+    .mv .mv-scrolly .mvy__search {
+      --y: 460px;
+      --r: -10deg;
+    }
+
+    /* The first day: cards flip up one after another */
+    .mv .mv-scrolly .mvsu__card {
+      transform-origin: 50% 100%;
+      animation-name: mvsc-flip;
+      animation-timeline: --day;
+    }
+
+    .mv .mv-scrolly .mvsu__stop:nth-child(2) .mvsu__card {
+      animation-range: entry 12% cover 46%;
+    }
+
+    .mv .mv-scrolly .mvsu__stop:nth-child(3) .mvsu__card {
+      animation-range: entry 24% cover 50%;
+    }
+
+    .mv .mv-scrolly .mvsu__stop:nth-child(4) .mvsu__card {
+      animation-range: entry 36% cover 54%;
+    }
+
+    /* Plans: one deck, fanned out */
+    .mv .mv-scrolly .mvp__plan {
+      --s: 0.85;
+      animation-timeline: --plans;
+    }
+
+    .mv .mv-scrolly .mvp__plan:first-child {
+      --x: 100%;
+      --r: -16deg;
+    }
+
+    .mv .mv-scrolly .mvp__plan:nth-child(2) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .mv .mv-scrolly .mvp__plan:last-child {
+      --x: -100%;
+      --r: 16deg;
+    }
+
+    /* Stacked in one column on phones, each card keeps its own time */
+    @media (max-width: 899px) {
+      .mv .mv-scrolly :is(.mvsu__stop:nth-child(n) .mvsu__card, .mvp__plan:nth-child(n)) {
+        --x: 0px;
+        --r: 6deg;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+
+      .mv .mv-scrolly .mvp__plan:nth-child(even) {
+        --r: -6deg;
+      }
+    }
+
+    /* ── The quote lights up as you read down it ── */
+
+    .mv .mv-scrolly .mkt__quote p {
+      background: linear-gradient(
+          170deg,
+          var(--mv-ink) 45%,
+          color-mix(in srgb, var(--mv-ink) 22%, transparent) 55%
+        )
+        0 100% / 100% 260%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: mvsc-light linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 50%;
+    }
+
+    /* ── Growth: the two lines slam together, the bursts spin ── */
+
+    .mv .mv-scrolly .mvg {
+      view-timeline-name: --grow;
+    }
+
+    .mv .mv-scrolly :is(.mvg__line, .mvg__burst) {
+      --x: -70vw;
+      --y: 0px;
+      --r: 0deg;
+      --s: 1.5;
+      animation: mvsc-assemble cubic-bezier(0.35, 0.3, 0.4, 1) both;
+      animation-timeline: --grow;
+      animation-range: entry 10% cover 42%;
+    }
+
+    .mv .mv-scrolly .mvg__accent {
+      --x: 70vw;
+    }
+
+    .mv .mv-scrolly .mvg__burst {
+      --x: 0px;
+      --r: -270deg;
+      --s: 0;
+      animation-range: entry 60% cover 55%;
+    }
+
+    .mv .mv-scrolly .mvg__burst--right {
+      --r: 270deg;
+    }
+
+    /* ── Last call: the screen swings up like the hero's ── */
+
+    .mv .mv-scrolly .mk-cta {
+      view-timeline-name: --cta;
+    }
+
+    .mv .mv-scrolly .mk-cta__shot {
+      transform-origin: 50% 0;
+      animation: mvsc-stand linear both;
+      animation-timeline: --cta;
+      animation-range: entry 30% cover 55%;
+    }
+  }
+}
+
+@keyframes mvsc-sink {
+  to {
+    opacity: 0;
+    scale: 0.8;
+    translate: 0 26vh;
+  }
+}
+
+@keyframes mvsc-stand {
+  from {
+    transform: perspective(1300px) rotateX(38deg) scale(0.88);
+  }
+
+  to {
+    transform: perspective(1300px) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes mvsc-rise {
+  from {
+    opacity: 0;
+    scale: 0.86;
+    translate: 0 90px;
+  }
+}
+
+@keyframes mvsc-warp {
+  0% {
+    opacity: 0;
+    translate: 0 0 -2400px;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 0 420px;
+  }
+}
+
+/* Slows to a near stop at reading size, then speeds away; the two curves meet at one speed */
+@keyframes mvsc-through {
+  0% {
+    opacity: 0;
+    scale: 0.3;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 0.96);
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  50% {
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.5, 0.012, 0.8, 0.45);
+  }
+
+  68% {
+    opacity: 1;
+  }
+
+  92% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 0;
+    scale: 4;
+  }
+}
+
+@keyframes mvsc-land {
+  from {
+    opacity: 0;
+    scale: 0.3;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes mvsc-assemble {
+  from {
+    opacity: 0;
+    rotate: var(--r);
+    scale: var(--s);
+    translate: calc(var(--x) * var(--fly)) calc(var(--y) * var(--fly));
+  }
+
+  45% {
+    opacity: 1;
+  }
+}
+
+@keyframes mvsc-flip {
+  from {
+    opacity: 0;
+    rotate: x -85deg;
+    translate: 0 80px;
+  }
+
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes mvsc-light {
+  from {
+    background-position: 0 100%;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
