@@ -25,6 +25,8 @@ describe('subscription billing ui', () => {
   it('lists unlock highlights when upgrading from micro to medium', () => {
     const highlights = getUpgradeUnlockHighlights('storvv_micro', 'storvv_medium')
     expect(highlights).toContain('Analytics & PDF/Excel exports')
-    expect(highlights.some((line) => line.includes('2 stores'))).toBe(true)
+    expect(highlights).toContain('Stock lent out')
+    expect(highlights).toContain('Up to 5 staff per store')
+    expect(highlights.some((line) => /branches|stores/.test(line))).toBe(false)
   })
 })

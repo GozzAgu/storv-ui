@@ -61,7 +61,7 @@ const areas: MkNavMenuItem[] = [
     icon: Building2,
     title: 'Branches',
     tint: 'sage',
-    text: 'A second store, confirmed transfers and stock loans.',
+    text: 'More than one store, with confirmed transfers.',
     to: '/features?area=branches#explore',
   },
   {

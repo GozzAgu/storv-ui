@@ -27,13 +27,7 @@ describe('business-experience-settings', () => {
 
     expect(
       getProgressiveUnlockOptionsForPlan('storvv_medium').map((option) => option.capability)
-    ).toEqual([
-      'staffManagement',
-      'multiLocationAdmin',
-      'rolesPermissionsAdmin',
-      'approvalWorkflows',
-      'paymentLinks',
-    ])
+    ).toEqual(['staffManagement', 'rolesPermissionsAdmin', 'paymentLinks'])
 
     expect(
       getProgressiveUnlockOptionsForPlan('storvv_enterprise').map((option) => option.capability)
@@ -49,10 +43,20 @@ describe('business-experience-settings', () => {
   it('maps plan requirements for each capability', () => {
     expect(isProgressiveUnlockAvailableForPlan('staffManagement', 'storvv_micro')).toBe(true)
     expect(isProgressiveUnlockAvailableForPlan('multiLocationAdmin', 'storvv_micro')).toBe(false)
-    expect(isProgressiveUnlockAvailableForPlan('multiLocationAdmin', 'storvv_medium')).toBe(true)
+    expect(isProgressiveUnlockAvailableForPlan('multiLocationAdmin', 'storvv_medium')).toBe(false)
+    expect(
+      isProgressiveUnlockAvailableForPlan('multiLocationAdmin', 'storvv_medium', 'first')
+    ).toBe(true)
+    expect(isProgressiveUnlockAvailableForPlan('multiLocationAdmin', 'storvv_enterprise')).toBe(
+      true
+    )
     // Transfer approvals come with transfers, which start on Medium.
     expect(isProgressiveUnlockAvailableForPlan('approvalWorkflows', 'storvv_micro')).toBe(false)
-    expect(isProgressiveUnlockAvailableForPlan('approvalWorkflows', 'storvv_medium')).toBe(true)
+    expect(isProgressiveUnlockAvailableForPlan('approvalWorkflows', 'storvv_medium')).toBe(false)
+    expect(isProgressiveUnlockAvailableForPlan('approvalWorkflows', 'storvv_medium', 'first')).toBe(
+      true
+    )
+    expect(isProgressiveUnlockAvailableForPlan('approvalWorkflows', 'storvv_enterprise')).toBe(true)
     expect(isProgressiveUnlockAvailableForPlan('approvalWorkflows', 'storvv_enterprise')).toBe(true)
     expect(isProgressiveUnlockAvailableForPlan('paymentLinks', 'storvv_micro')).toBe(true)
   })

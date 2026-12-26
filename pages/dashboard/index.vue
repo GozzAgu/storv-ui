@@ -74,6 +74,7 @@
     </template>
 
     <template v-else>
+      <ShopRulesNotice v-if="isStaff" />
       <GettingStartedChecklist />
 
       <div v-if="isQuietDashboard && !gettingStartedVisible" class="s-overview-quiet">
@@ -328,6 +329,7 @@ import SEmptyState from '~/components/s/SEmptyState.vue'
 import SPageHeader from '~/components/s/SPageHeader.vue'
 import SSkeleton from '~/components/s/SSkeleton.vue'
 import SStat from '~/components/s/SStat.vue'
+import ShopRulesNotice from '~/components/shop-rules/ShopRulesNotice.vue'
 import OverviewAttention from '~/components/overview/OverviewAttention.vue'
 import OverviewRepeatRate from '~/components/overview/OverviewRepeatRate.vue'
 import OverviewToday from '~/components/overview/OverviewToday.vue'
@@ -471,7 +473,7 @@ const paymentLinksLive = computed(
   () => canShowPaymentLinksSummary.value && !showPaymentLinksComingSoon.value
 )
 const { canManageBranches } = useBusinessCapabilities()
-const { canManageInventoryItems, canViewFinancials, hasAnyManageAccess, canCreate, can } =
+const { isStaff, canManageInventoryItems, canViewFinancials, hasAnyManageAccess, canCreate, can } =
   usePermissions()
 const canViewSales = computed(() => can('receipts', 'view'))
 const { isNativeApp } = useCapacitorNativeApp()

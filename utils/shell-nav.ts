@@ -12,6 +12,8 @@ export type ShellNavSourceItem = {
   name: string
   href: string
   iconKey: DashboardNavIconKey
+  /** Things waiting for this person on that page; 0 or missing shows nothing. */
+  badge?: number
 }
 
 export type ShellNavItem = ShellNavSourceItem & { label: string }
@@ -99,7 +101,7 @@ const SHELL_SECTIONS: ReadonlyArray<{
   {
     id: 'organization',
     label: 'Your business',
-    items: ['Departments', SHELL_BRANCHES_NAV_NAME, 'Activity Logs'],
+    items: ['Departments', 'Shop rules', SHELL_BRANCHES_NAV_NAME, 'Activity Logs'],
   },
 ]
 

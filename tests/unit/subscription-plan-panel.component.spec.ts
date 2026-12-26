@@ -61,7 +61,18 @@ describe('SubscriptionPlanPanel', () => {
       expect(card.findAll('.s-plan__card-list li').length).toBeLessThanOrEqual(4)
     }
     expect(cards[0]!.text()).toContain('1 store')
-    expect(cards[2]!.text()).toContain('5 staff per store')
+    expect(cards[2]!.text()).toContain('10 staff per store')
+    expect(cards[1]!.text()).toContain('1 store')
+    expect(wrapper.text()).not.toContain('for as long as you stay on Medium')
+  })
+
+  it('tells Medium customers from before the change what they keep', async () => {
+    const wrapper = mountPanel(false)
+    await wrapper.setProps({ keepsFirstMediumTerms: true })
+    expect(wrapper.text().replace(/\s+/g, ' ')).toContain(
+      'You keep 2 stores and transfers between them for as long as you stay on Medium.'
+    )
+    expect(wrapper.findAll('.s-plan__card')[1]!.text()).toContain('2 stores')
   })
 
   it('lets owners on the web switch plan and buy add-ons', () => {

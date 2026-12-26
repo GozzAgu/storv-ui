@@ -35,12 +35,14 @@ describe('getEligibleStoresForPlan', () => {
     expect(e.map((s) => s.id)).toEqual(['c'])
   })
 
-  it('medium (max 2) keeps two oldest when three exist', () => {
+  it('medium keeps one store, or two for customers from before it became one', () => {
     const e = getEligibleStoresForPlan([...stores], 'storvv_medium')
-    expect(e.map((s) => s.id)).toEqual(['c', 'a'])
+    expect(e.map((s) => s.id)).toEqual(['c'])
+    const before = getEligibleStoresForPlan([...stores], 'storvv_medium', undefined, 'first')
+    expect(before.map((s) => s.id)).toEqual(['c', 'a'])
   })
 
-  it('medium keeps two oldest when six exist', () => {
+  it('medium on the first terms keeps two oldest when six exist', () => {
     const six = [
       { id: '1', createdAt: { toMillis: () => 10 } },
       { id: '2', createdAt: { toMillis: () => 20 } },
@@ -49,7 +51,7 @@ describe('getEligibleStoresForPlan', () => {
       { id: '5', createdAt: { toMillis: () => 50 } },
       { id: '6', createdAt: { toMillis: () => 60 } },
     ]
-    const e = getEligibleStoresForPlan([...six], 'storvv_medium')
+    const e = getEligibleStoresForPlan([...six], 'storvv_medium', undefined, 'first')
     expect(e.map((s) => s.id)).toEqual(['1', '2'])
   })
 })

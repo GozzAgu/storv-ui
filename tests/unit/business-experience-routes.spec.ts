@@ -46,7 +46,7 @@ describe('business-experience-routes', () => {
   it('leaves commerce routes unguarded', () => {
     expect(getRequiredBusinessCapabilityForPath('/dashboard/buybacks')).toBeNull()
     expect(getRequiredBusinessCapabilityForPath('/dashboard/leads')).toBeNull()
-    expect(getRequiredBusinessCapabilityForPath('/dashboard/activity')).toBeNull()
+    expect(getRequiredBusinessCapabilityForPath('/dashboard/activity')).toBe('staffManagement')
   })
 
   it('exempts settings and the unavailable page', () => {

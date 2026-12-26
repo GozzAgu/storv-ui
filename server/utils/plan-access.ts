@@ -2,6 +2,7 @@ import type { Firestore } from 'firebase-admin/firestore'
 import {
   getStaffLimitForStore,
   resolveEffectiveSubscriptionPlan,
+  resolvePlanTerms,
   summarizeSubscriptionAddOns,
   type TrialFields,
 } from '~/types/subscription'
@@ -16,6 +17,7 @@ export type OwnerPlanFields = TrialFields & {
   subscriptionStatus?: string
   subscriptionCurrentPeriodEnd?: string
   subscriptionAddOns?: unknown
+  planTerms?: unknown
 }
 
 export interface StoreStaffMember extends PlanAccessStaff {
@@ -79,7 +81,13 @@ export async function loadStorePlanAccess(
     storesRef.doc(storeId).get(),
   ])
   const stores = storesSnap.docs.map((doc) => ({ id: doc.id, createdAt: doc.data().createdAt }))
-  const storeViewOnly = isStoreViewOnlyOnPlan(stores, storeId, plan, addOns)
+  const storeViewOnly = isStoreViewOnlyOnPlan(
+    stores,
+    storeId,
+    plan,
+    addOns,
+    resolvePlanTerms(owner)
+  )
   const maxStaff = getStaffLimitForStore(plan, storeId, addOns)
   const staff = await loadActiveStoreStaff(db, ownerId, storeId)
   return {

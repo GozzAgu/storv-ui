@@ -301,7 +301,29 @@ describe('firestore.rules', () => {
     )
   })
 
-  it('lets a Medium owner request a store transfer', async () => {
+  it("does not give today's Medium transfers, but lets it read stock loans", async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await seedOwner(context, 'u1', 'storvv_medium')
+      await updateDoc(doc(context.firestore(), 'users/u1'), { planTerms: 2 })
+      await seedStore(context, 'u1', 's1')
+      await setDoc(doc(context.firestore(), 'users/u1/stores/s1/sellerLoanOuts/l1'), {
+        storeId: 's1',
+        status: 'active',
+      })
+    })
+
+    const db = testEnv.authenticatedContext('u1').firestore()
+    await assertFails(
+      setDoc(doc(db, 'users/u1/storeTransfers/t1'), {
+        createdBy: 'u1',
+        fromStoreId: 's1',
+        toStoreId: 's2',
+      })
+    )
+    await assertSucceeds(getDoc(doc(db, 'users/u1/stores/s1/sellerLoanOuts/l1')))
+  })
+
+  it('lets a Medium owner from before the change request a store transfer', async () => {
     await testEnv.withSecurityRulesDisabled(async (context) => {
       await seedOwner(context, 'u1', 'storvv_medium')
       await seedStore(context, 'u1', 's1')

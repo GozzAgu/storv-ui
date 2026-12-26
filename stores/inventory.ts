@@ -25,7 +25,11 @@ import {
  * Pinia holds one page at a time per folder; full lists use fetchItemsAllChunked (cached, not kept in state).
  */
 import { useFirestore } from '~/composables/useFirestore'
-import { planHasFeature, resolveEffectiveSubscriptionPlan } from '~/types/subscription'
+import {
+  planHasFeature,
+  resolveEffectiveSubscriptionPlan,
+  resolvePlanTerms,
+} from '~/types/subscription'
 import { useAuthStore } from './auth'
 import { useUserStore } from './user'
 import { useStaffStore } from './staff'
@@ -848,10 +852,8 @@ export const useInventoryStore = defineStore('inventory', {
         )
       }
       const plan = resolveEffectiveSubscriptionPlan(userStore.userData)
-      if (!planHasFeature(plan, 'multi_store_sync')) {
-        throw new Error(
-          'Loading categories for another branch needs the Storvv Medium plan or higher.'
-        )
+      if (!planHasFeature(plan, 'multi_store_sync', resolvePlanTerms(userStore.userData))) {
+        throw new Error('Loading categories for another branch needs the Storvv Enterprise plan.')
       }
       const ownerUid = (await getQueryUserId()) ?? authStore.currentUser.uid
       const foldersRef = getInventoryFoldersCollection(db, ownerUid, storeId)
@@ -1806,10 +1808,8 @@ export const useInventoryStore = defineStore('inventory', {
         }
       }
       const plan = resolveEffectiveSubscriptionPlan(userStore.userData)
-      if (!planHasFeature(plan, 'multi_store_sync')) {
-        throw new Error(
-          'Loading inventory for another branch needs the Storvv Medium plan or higher.'
-        )
+      if (!planHasFeature(plan, 'multi_store_sync', resolvePlanTerms(userStore.userData))) {
+        throw new Error('Loading inventory for another branch needs the Storvv Enterprise plan.')
       }
 
       const ownerUid = (await getQueryUserId()) ?? authStore.currentUser.uid

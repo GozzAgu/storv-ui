@@ -7,7 +7,15 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { Timestamp, deleteDoc, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
+import {
+  Timestamp,
+  deleteDoc,
+  deleteField,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore'
 
 const DAY = 86_400_000
 
@@ -70,6 +78,22 @@ describe('firestore.rules: view only past the plan (planTier)', () => {
   it('unlocks the moment the owner upgrades', async () => {
     await seed({ subscription: 'storvv_medium' })
     await assertSucceeds(sale('u1', 's2'))
+  })
+
+  it('covers a second store on Medium only for owners who had it before the change', async () => {
+    await seed({ subscription: 'storvv_medium', planTerms: 2 })
+    await assertSucceeds(sale('u1', 's1'))
+    await assertFails(sale('u1', 's2'))
+    await assertSucceeds(sale('staff1', 's1', 'c2'))
+    await seed({ subscription: 'storvv_enterprise', planTerms: 2 })
+    await assertSucceeds(sale('u1', 's2', 'c3'))
+  })
+
+  it('does not let an owner change their plan terms', async () => {
+    await seed({ subscription: 'storvv_medium', planTerms: 2 })
+    const db = testEnv.authenticatedContext('u1').firestore()
+    await assertFails(updateDoc(doc(db, 'users/u1'), { planTerms: 1 }))
+    await assertFails(updateDoc(doc(db, 'users/u1'), { planTerms: deleteField() }))
   })
 
   it('treats a running trial as Enterprise, and an ended one as Micro', async () => {

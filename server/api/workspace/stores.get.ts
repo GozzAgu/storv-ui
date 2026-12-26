@@ -7,6 +7,7 @@ import { normalizeStaffAdminGrants } from '~/utils/staff-permissions'
 import {
   planHasFeature,
   resolveEffectiveSubscriptionPlan,
+  resolvePlanTerms,
   type SubscriptionPlan,
 } from '~/types/subscription'
 
@@ -84,10 +85,10 @@ export default defineEventHandler(async (event) => {
     ? ownerSnap.data() || {}
     : (await adminDb.collection('users').doc(ownerId).get()).data() || {}
   const plan: SubscriptionPlan = resolveEffectiveSubscriptionPlan(ownerData)
-  if (!planHasFeature(plan, 'multi_store_sync')) {
+  if (!planHasFeature(plan, 'multi_store_sync', resolvePlanTerms(ownerData))) {
     throw createError({
       statusCode: 403,
-      message: 'Listing branches for transfers needs the Storvv Medium plan or higher',
+      message: 'Listing branches for transfers needs the Storvv Enterprise plan',
     })
   }
 

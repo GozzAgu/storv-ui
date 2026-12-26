@@ -13,6 +13,7 @@ import {
 } from '~/server/utils/paystack-validation'
 import {
   applySubscriptionToUser,
+  planTermsPatch,
   fetchActivePaystackSubscription,
   retireReplacedSubscription,
 } from '~/server/utils/paystack-subscription'
@@ -202,6 +203,7 @@ export default defineEventHandler(async (event) => {
         return { alreadyProcessed: true }
       }
 
+      const prior = (await tx.get(userRef)).data()
       tx.set(
         userRef,
         {
@@ -210,6 +212,7 @@ export default defineEventHandler(async (event) => {
           subscriptionUpdatedAt: new Date().toISOString(),
           subscriptionStatus: 'active',
           lastPaystackReference: data.reference,
+          ...planTermsPatch(planId, prior),
         },
         { merge: true }
       )

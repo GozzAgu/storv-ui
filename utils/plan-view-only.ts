@@ -1,6 +1,10 @@
 import { useStoresStore } from '~/stores/stores'
 import { useUserStore } from '~/stores/user'
-import { resolveEffectiveSubscriptionPlan, summarizeSubscriptionAddOns } from '~/types/subscription'
+import {
+  resolveEffectiveSubscriptionPlan,
+  resolvePlanTerms,
+  summarizeSubscriptionAddOns,
+} from '~/types/subscription'
 import { isDemoModeActive } from '~/utils/demo-mode'
 import {
   isStoreViewOnlyOnPlan,
@@ -26,7 +30,8 @@ export function currentPlanViewOnlyReason(): PlanViewOnlyReason | null {
     storesStore.stores,
     storeId,
     resolveEffectiveSubscriptionPlan(userData),
-    summarizeSubscriptionAddOns(userData.subscriptionAddOns)
+    summarizeSubscriptionAddOns(userData.subscriptionAddOns),
+    resolvePlanTerms(userData)
   )
   return viewOnly ? 'store' : null
 }

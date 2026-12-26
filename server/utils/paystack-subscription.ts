@@ -1,6 +1,10 @@
 import type { Firestore } from 'firebase-admin/firestore'
 import { FieldValue } from 'firebase-admin/firestore'
-import type { SubscriptionPlan } from '~/types/subscription'
+import {
+  CURRENT_PLAN_TERMS,
+  resolveEffectiveSubscriptionPlan,
+  type SubscriptionPlan,
+} from '~/types/subscription'
 import type { SubscriptionBillingCycle, SubscriptionStatus } from '~/types/subscription-billing'
 import {
   computeSubscriptionPeriodEnd,
@@ -63,13 +67,29 @@ export function buildSubscriptionUserPatch(
   return patch
 }
 
+/**
+ * Someone starting on Medium gets today's Medium. Someone already on it (a renewal, or a change of
+ * billing cycle) keeps the terms they have, so customers from before the change lose nothing.
+ * `prior` is the owner doc as it was before this payment is applied.
+ */
+export function planTermsPatch(
+  planId: SubscriptionPlan,
+  prior: Record<string, unknown> | undefined
+): { planTerms?: number } {
+  if (planId !== 'storvv_medium') return {}
+  if (resolveEffectiveSubscriptionPlan(prior) === 'storvv_medium') return {}
+  return { planTerms: CURRENT_PLAN_TERMS }
+}
+
 /** Persist subscription fields on the account owner (server-only writes). */
 export async function applySubscriptionToUser(
   db: Firestore,
   params: ApplySubscriptionParams
 ): Promise<void> {
-  const patch = buildSubscriptionUserPatch(params)
-  await db.collection('users').doc(params.userId).set(patch, { merge: true })
+  const userRef = db.collection('users').doc(params.userId)
+  const prior = (await userRef.get()).data()
+  const patch = { ...buildSubscriptionUserPatch(params), ...planTermsPatch(params.planId, prior) }
+  await userRef.set(patch, { merge: true })
 }
 
 /** Find account owner by Paystack subscription code (renewal webhooks). */

@@ -101,7 +101,7 @@
         <section class="mk-addons" aria-labelledby="addons-title">
           <div class="mk-addons__intro">
             <p class="mk-eyebrow">Enterprise add-ons</p>
-            <h2 id="addons-title" class="mk-addons__title">Outgrowing 3 stores or 5 staff?</h2>
+            <h2 id="addons-title" class="mk-addons__title">Outgrowing 3 stores or 10 staff?</h2>
           </div>
           <ul class="mk-addons__list">
             <li v-for="addOn in addOns" :key="addOn.kind" class="mk-addon">
@@ -376,9 +376,9 @@ const compareGroups = computed<
   {
     label: 'Limits',
     rows: [
-      { label: 'Stores', values: ['1', 'Up to 2', 'Up to 3, then add more'] },
+      { label: 'Stores', values: ['1', '1', 'Up to 3, then add more'] },
       { label: 'Departments', values: ['1', '10', 'Unlimited'] },
-      { label: 'Staff', values: ['Up to 2', '5 per store', '5 per store, then add seats'] },
+      { label: 'Staff', values: ['Up to 2', 'Up to 5', '10 per store, then add seats'] },
       {
         label: `Extra store (${enterpriseLimits.maxStaffPerStore} staff included)`,
         values: [false, false, `${addOnPrice('store')} / month`],
@@ -393,6 +393,8 @@ const compareGroups = computed<
       { label: 'Quick Sale and Create New Sale', values: [true, true, true] },
       { label: 'Receipts, returns, and customers', values: [true, true, true] },
       { label: 'Low-stock alerts', values: [true, true, true] },
+      { label: 'Shareable price list', values: [true, true, true] },
+      { label: 'Shop rules for staff', values: [true, true, true] },
     ],
   },
   {
@@ -414,15 +416,17 @@ const compareGroups = computed<
       { label: 'Activity log', values: [false, true, true] },
       { label: 'Sales leads', values: [false, true, true] },
       { label: 'Customer balances', values: [false, true, true] },
+      { label: 'Cash-up, stocktake and debtors', values: [false, true, true] },
+      { label: 'Stock lent to other sellers', values: [false, true, true] },
       { label: 'Duplicate categories', values: [false, true, true] },
     ],
   },
   {
     label: 'Multi-branch',
     rows: [
-      { label: 'Stock transfers', values: [false, true, true] },
+      { label: 'Stock transfers', values: [false, false, true] },
+      { label: 'Reports across branches', values: [false, false, true] },
       { label: 'Copy from branch', values: [false, false, true] },
-      { label: 'Stock loans', values: [false, false, true] },
       { label: 'Priority support', values: [false, false, true] },
     ],
   },
@@ -482,17 +486,18 @@ const PLAN_COPY: Record<string, { lines: string[] }> = {
   },
   medium: {
     lines: [
-      '2 branches, 5 staff each',
-      'Confirmed stock transfers',
+      '1 store, 5 staff',
       'Reports, PDF and Excel',
+      'Cash-up, stocktake and debtors',
+      'Stock lent out, tracked back',
       'Customer balance ledger',
       'Activity log of every change',
     ],
   },
   enterprise: {
     lines: [
-      '3 branches, 5 staff each',
-      'Stock lent out, tracked back',
+      '3 branches, 10 staff each',
+      'Confirmed stock transfers',
       'Copy categories between branches',
       'Add branches or staff seats',
     ],
@@ -517,7 +522,7 @@ const billingFaq = computed<MkFaqItem[]>(() => [
     a: 'In Settings, Billing. Pay with Paystack, monthly, quarterly or yearly.',
   },
   {
-    q: 'What if I need more than 3 stores or 5 staff?',
+    q: 'What if I need more than 3 stores or 10 staff?',
     a: `On Enterprise, add a branch for ${addOnPrice('store')} a month (with ${
       enterpriseLimits.maxStaffPerStore
     } staff seats) or a staff seat for ${addOnPrice('staff')} a month.`,
@@ -544,7 +549,7 @@ useMarketingSeo({
   title: 'Pricing · Storvv',
   description:
     (trialOffer ? `${trialOffer.headline} on every new account. ` : '') +
-    'Storvv pricing for gadget stores and any shop with stock: Micro is free forever for one store with IMEI tracking and trade-ins. Medium adds a second branch, transfers and reports. Enterprise covers 3 branches with 5 staff each, extra branches and seats, plus stock loans. Cancel anytime.',
+    'Storvv pricing for gadget stores and any shop with stock: Micro is free forever for one store with IMEI tracking and trade-ins. Medium adds reports, cash-up, debtors and up to 5 staff. Enterprise covers 3 branches with 10 staff each and stock transfers between them, plus extra branches and seats. Cancel anytime.',
   path: '/pricing',
   jsonLd: () => [
     breadcrumbJsonLd('Pricing', '/pricing'),

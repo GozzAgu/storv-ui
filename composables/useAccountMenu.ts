@@ -28,6 +28,7 @@ export function useAccountMenu() {
   const userStore = useUserStore()
   const notificationsStore = useNotificationsStore()
   const { canUse, plan } = useSubscriptionFeatures()
+  const { canUse: canUseBusinessCapability } = useBusinessCapabilities()
   const { hasAnyManageAccess } = usePermissions()
   const { dashPath } = useDashboardPaths()
 
@@ -78,7 +79,7 @@ export function useAccountMenu() {
     const links: AccountMenuLink[] = [
       { to: dashPath('/help'), label: 'Help center', icon: BookOpenIcon, match: dashPath('/help') },
     ]
-    if (canUse('activity_logs')) {
+    if (canUse('activity_logs') && canUseBusinessCapability('staffManagement')) {
       links.push({
         to: dashPath('/activity'),
         label: 'Activity logs',

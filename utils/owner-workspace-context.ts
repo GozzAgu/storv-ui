@@ -14,6 +14,7 @@ export type OwnerWorkspaceContext = Pick<
   | 'subscriptionStatus'
   | 'subscriptionCurrentPeriodEnd'
   | 'trialEndsAt'
+  | 'planTerms'
   | 'planViewOnly'
   | 'preferences'
   | 'storeDetails'
@@ -68,6 +69,7 @@ export function ownerContextToUserData(context: OwnerWorkspaceContext): UserData
     subscriptionStatus: context.subscriptionStatus,
     subscriptionCurrentPeriodEnd: context.subscriptionCurrentPeriodEnd,
     trialEndsAt: context.trialEndsAt,
+    planTerms: context.planTerms,
     preferences: context.preferences,
     storeDetails: context.storeDetails,
     storeLogoUrl: context.storeLogoUrl,

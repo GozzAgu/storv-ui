@@ -12,6 +12,11 @@ import type {
   TradeLoanLineState,
   TradeLoanView,
 } from '~/types/trade'
+import {
+  normalizeSubscriptionPlan,
+  planHasFeature,
+  type SubscriptionPlan,
+} from '~/types/subscription'
 import type { PaymentLinkV2 } from '~/types/payments-v2'
 import type { InventoryFolder } from '~/stores/inventory'
 import { resolveBulkStockFieldAndValueFromMap } from '~/utils/inventory-bulk-quantity'
@@ -22,7 +27,6 @@ import { hashLinkToken } from '../payments/link-token'
 import {
   createPaymentLink,
   LINKS_COLLECTION,
-  normalizeOwnerPlan,
   startCheckout,
   type StartCheckoutDeps,
 } from '../payments/links'
@@ -339,16 +343,18 @@ const withEvent = (loan: StoredLoan, ev: StoredLoanEvent) => [...loan.events, ev
 
 const units = (n: number) => `${n} item${n === 1 ? '' : 's'}`
 
-async function ownerPlan(db: Firestore, ownerUid: string): Promise<string> {
-  return normalizeOwnerPlan((await db.collection('users').doc(ownerUid).get()).data()?.subscription)
+async function ownerPlan(db: Firestore, ownerUid: string): Promise<SubscriptionPlan> {
+  return normalizeSubscriptionPlan(
+    (await db.collection('users').doc(ownerUid).get()).data()?.subscription
+  )
 }
 
-/** Lending to partners is Enterprise, like Stock loans. The borrower can be on any plan. */
+/** Lending to partners needs the same plan as Stock lent out (Medium and up). The borrower can be on any plan. */
 export async function tradeLendBlocker(
   db: Firestore,
   scope: TradeScope
 ): Promise<TradeLendBlocker | null> {
-  return (await ownerPlan(db, scope.ownerId)) === 'storvv_enterprise' ? null : 'no_plan'
+  return planHasFeature(await ownerPlan(db, scope.ownerId), 'seller_loans') ? null : 'no_plan'
 }
 
 /** Activity log entry in a store, when its plan keeps one. Never throws. */
@@ -462,7 +468,11 @@ export async function createTradeLoan(
 ): Promise<{ id: string }> {
   const me = tradeKey(scope)
   if (await tradeLendBlocker(db, scope)) {
-    throw new TradeError('PLAN_REQUIRED', 403, 'Lending to partners is on the Enterprise plan.')
+    throw new TradeError(
+      'PLAN_REQUIRED',
+      403,
+      'Lending to partners needs the Medium plan or above.'
+    )
   }
   const them = await keyForHandle(db, raw.to)
   if (them === me) throw new TradeError('NOT_FOUND', 404, 'Not found')

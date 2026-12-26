@@ -83,7 +83,7 @@
             <SCard
               v-if="overview.lendBlocker"
               title="Lend stock to partners"
-              description="Lending to partners is on the Enterprise plan. You can still borrow from partners on any plan."
+              description="Lending to partners is on the Medium and Enterprise plans. You can still borrow from partners on any plan."
             >
               <SButton
                 v-if="overview.canManage"

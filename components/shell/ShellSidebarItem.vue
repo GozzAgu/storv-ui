@@ -4,7 +4,7 @@
     class="s-nav-item"
     :class="{ 's-nav-item--active': active }"
     :aria-current="active ? 'page' : undefined"
-    :aria-label="collapsed ? item.label : undefined"
+    :aria-label="ariaLabel"
     :data-tutorial="item.name.toLowerCase().replace(/\s+/g, '-')"
     :data-nav-name="item.name"
     @mouseenter="emit('tip', $event, item.label)"
@@ -16,6 +16,9 @@
       <component :is="icon" class="s-nav-item__icon" :size="16" :stroke-width="2" />
     </span>
     <span v-if="!collapsed" class="s-nav-item__label">{{ item.label }}</span>
+    <span v-if="item.badge" class="s-nav-item__badge" aria-hidden="true">
+      {{ item.badge > 99 ? '99+' : item.badge }}
+    </span>
   </NuxtLink>
 </template>
 
@@ -35,6 +38,10 @@ const emit = defineEmits<{
   untip: []
 }>()
 
+const ariaLabel = computed(() => {
+  if (props.item.badge) return `${props.item.label}, ${props.item.badge} waiting for you`
+  return props.collapsed ? props.item.label : undefined
+})
 const icon = computed(() => DASHBOARD_NAV_ICONS[props.item.iconKey])
 const color = computed(() => DASHBOARD_NAV_COLORS[props.item.iconKey])
 </script>

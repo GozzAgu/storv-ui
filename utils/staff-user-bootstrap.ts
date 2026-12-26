@@ -22,6 +22,7 @@ function applyOwnerContext(base: UserData, owner: OwnerWorkspaceContext): UserDa
     subscriptionStatus: owner.subscriptionStatus,
     subscriptionCurrentPeriodEnd: owner.subscriptionCurrentPeriodEnd,
     trialEndsAt: owner.trialEndsAt,
+    planTerms: owner.planTerms,
     planViewOnly: owner.planViewOnly ?? null,
     preferences: owner.preferences,
     storeDetails: owner.storeDetails,
@@ -105,6 +106,7 @@ export function buildStaffUserData(
     | 'subscription'
     | 'subscriptionBillingCycle'
     | 'trialEndsAt'
+    | 'planTerms'
     | 'planViewOnly'
     | 'preferences'
     | 'storeDetails'
@@ -121,6 +123,7 @@ export function buildStaffUserData(
     subscription: (priorPlan as SubscriptionPlan) || 'storvv_micro',
     subscriptionBillingCycle: prior?.subscriptionBillingCycle,
     trialEndsAt: prior?.trialEndsAt,
+    planTerms: prior?.planTerms,
     planViewOnly: prior?.planViewOnly ?? null,
     preferences: prior?.preferences,
     storeDetails: prior?.storeDetails,

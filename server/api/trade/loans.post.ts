@@ -1,7 +1,7 @@
 import { defineTradeRoute } from '~/server/utils/trade/http'
 import { createTradeLoan } from '~/server/utils/trade/loans'
 
-/** Lend serial items to a partner (Enterprise). Any active member, as with Stock loans. */
+/** Lend serial items to a partner (Medium and up). Any active member, as with Stock loans. */
 export default defineTradeRoute(
   {
     method: 'POST',

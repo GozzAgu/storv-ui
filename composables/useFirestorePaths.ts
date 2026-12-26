@@ -177,6 +177,24 @@ export function getRecurringExpensesCollection(
   return collection(db, 'users', userId, 'stores', storeId, 'recurringExpenses')
 }
 
+/** House rules staff confirm reading. */
+export function getShopRulesCollection(
+  db: Firestore,
+  userId: string,
+  storeId: string
+): CollectionReference {
+  return collection(db, 'users', userId, 'stores', storeId, 'shopRules')
+}
+
+/** Who confirmed which wording of a shop rule, and when. Write-once. */
+export function getShopRuleConfirmationsCollection(
+  db: Firestore,
+  userId: string,
+  storeId: string
+): CollectionReference {
+  return collection(db, 'users', userId, 'stores', storeId, 'shopRuleConfirmations')
+}
+
 export function getStockWriteOffsCollection(
   db: Firestore,
   userId: string,

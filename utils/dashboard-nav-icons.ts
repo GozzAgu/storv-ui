@@ -1,6 +1,7 @@
 import type { Component } from 'vue'
 import {
   BadgeCheck,
+  BookOpen,
   Building2,
   ChartNoAxesColumnIncreasing,
   CircleUserRound,
@@ -47,6 +48,7 @@ export type DashboardNavIconKey =
   | 'sales-leads'
   | 'customers'
   | 'departments'
+  | 'shop-rules'
   | 'analytics'
   | 'profit-loss'
   | 'activity'
@@ -82,6 +84,7 @@ export const DASHBOARD_NAV_ICONS: Record<DashboardNavIconKey, Component> = {
   'sales-leads': UserPlus,
   customers: UsersRound,
   departments: Building2,
+  'shop-rules': BookOpen,
   analytics: ChartNoAxesColumnIncreasing,
   'profit-loss': Wallet,
   // The conventional "history" glyph reads as an audit trail more instantly than a scroll.
@@ -119,6 +122,7 @@ export const DASHBOARD_NAV_COLORS: Record<DashboardNavIconKey, string> = {
   storefront: '#0891b2',
   'sales-leads': '#c026d3',
   departments: '#4f46e5',
+  'shop-rules': '#9333ea',
   analytics: '#059669',
   'profit-loss': '#0f766e',
   activity: '#64748b',

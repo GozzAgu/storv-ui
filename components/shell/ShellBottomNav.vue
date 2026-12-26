@@ -49,6 +49,7 @@
                     :stroke-width="1.75"
                     aria-hidden="true"
                   />
+                  <span v-if="item.badge" class="s-icon-btn__badge">{{ item.badge }}</span>
                 </span>
                 <span class="s-bottomnav__tile-label">{{ item.label }}</span>
               </NuxtLink>
@@ -99,14 +100,17 @@
         class="s-bottomnav__toggle"
         :class="{
           's-bottomnav__toggle--open': expanded,
-          's-bottomnav__toggle--dot': !expanded && moreActive,
+          's-bottomnav__toggle--dot': !expanded && moreActive && !moreBadge,
         }"
-        :aria-label="expanded ? 'Close more destinations' : 'More destinations'"
+        :aria-label="toggleLabel"
         :aria-expanded="expanded"
         aria-controls="shell-bottomnav-more"
         @click="toggle"
       >
         <Plus class="s-bottomnav__toggle-icon" :size="22" :stroke-width="2" aria-hidden="true" />
+        <span v-if="moreBadge && !expanded" class="s-icon-btn__badge" aria-hidden="true">
+          {{ moreBadge }}
+        </span>
       </button>
     </div>
   </div>
@@ -139,6 +143,15 @@ const expanded = ref(false)
 
 const activeIndex = computed(() => props.items.findIndex((item) => props.isActive(item)))
 const moreActive = computed(() => activeIndex.value < 0)
+const moreBadge = computed(() =>
+  props.moreSections.flatMap((s) => s.items).reduce((sum, item) => sum + (item.badge ?? 0), 0)
+)
+const toggleLabel = computed(() => {
+  if (expanded.value) return 'Close more destinations'
+  return moreBadge.value
+    ? `More destinations, ${moreBadge.value} waiting for you`
+    : 'More destinations'
+})
 
 /* The lens moves on tap rather than when the next page has loaded, so it never lags the finger */
 const pendingIndex = ref<number | null>(null)

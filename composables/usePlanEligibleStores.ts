@@ -12,7 +12,7 @@ import type { Store } from '~/composables/useStores'
  */
 export function usePlanEligibleStores() {
   const storesStore = useStoresStore()
-  const { plan, addOns } = useSubscriptionFeatures()
+  const { plan, addOns, planTerms } = useSubscriptionFeatures()
   const { canManageBranches } = useBusinessCapabilities()
 
   const eligibleStores = computed<Store[]>(() =>
@@ -24,7 +24,9 @@ export function usePlanEligibleStores() {
 
   const viewOnlyStores = computed<Store[]>(() => {
     const fullIds = new Set(
-      getEligibleStoresForPlan(storesStore.stores, plan.value, addOns.value).map((s) => s.id)
+      getEligibleStoresForPlan(storesStore.stores, plan.value, addOns.value, planTerms.value).map(
+        (s) => s.id
+      )
     )
     return storesStore.stores.filter((store) => !fullIds.has(store.id))
   })

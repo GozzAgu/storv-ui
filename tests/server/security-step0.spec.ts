@@ -64,6 +64,7 @@ describe('pickOwnerWorkspaceFields', () => {
     })
     expect(Object.keys(picked).sort()).toEqual([
       'name',
+      'planTerms',
       'preferences',
       'storeDetails',
       'storeLogoUrl',

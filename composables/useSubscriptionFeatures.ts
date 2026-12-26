@@ -4,6 +4,7 @@ import {
   getPlanLimits,
   getStaffLimitForStore,
   resolveEffectiveSubscriptionPlan,
+  resolvePlanTerms,
   summarizeSubscriptionAddOns,
   SUBSCRIPTION_PLANS,
   SUBSCRIPTION_FEATURE_SUMMARY,
@@ -19,13 +20,16 @@ export function useSubscriptionFeatures() {
     resolveEffectiveSubscriptionPlan(userStore.userData)
   )
 
+  /** 'first' for Medium customers from before Medium became one store. */
+  const planTerms = computed(() => resolvePlanTerms(userStore.userData))
+
   const canUse = (feature: SubscriptionFeature): boolean => {
-    return planHasFeature(plan.value, feature)
+    return planHasFeature(plan.value, feature, planTerms.value)
   }
 
   const addOns = computed(() => summarizeSubscriptionAddOns(userStore.userData?.subscriptionAddOns))
 
-  const limits = computed(() => getPlanLimits(plan.value, addOns.value))
+  const limits = computed(() => getPlanLimits(plan.value, addOns.value, planTerms.value))
 
   const featureSummary = computed(() => SUBSCRIPTION_FEATURE_SUMMARY[plan.value])
 
@@ -47,6 +51,7 @@ export function useSubscriptionFeatures() {
 
   return {
     plan,
+    planTerms,
     canUse,
     addOns,
     limits,

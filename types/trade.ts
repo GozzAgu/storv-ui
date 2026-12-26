@@ -46,7 +46,7 @@ export interface TradeOverview {
 
 export type TradeSellBlocker = 'no_access' | 'payments_off' | 'no_payout'
 
-/** Lending to partners is on the Enterprise plan, like Stock loans. */
+/** Lending to partners is on Medium and Enterprise, like Stock loans. */
 export type TradeLendBlocker = 'no_plan'
 
 /**

@@ -66,6 +66,8 @@
             :status-tone="subscriptionStatusTone"
             :subscription-renewal-label="subscriptionRenewalLabel"
             :trial-summary="trialSummary"
+            :keeps-first-medium-terms="keepsFirstMediumTerms"
+            :plan-change-warning="selectedPlanWarning"
             v-model:selected-billing-cycle="selectedBillingCycle"
             v-model:selected-upgrade-plan="selectedUpgradePlan"
             :change-plan-options="changePlanOptions"
@@ -528,7 +530,9 @@
               </div>
               <div class="s-settings__row">
                 <div class="s-settings__row-text">
-                  <label class="s-settings__row-label" for="settings-vat-mode">How VAT applies</label>
+                  <label class="s-settings__row-label" for="settings-vat-mode"
+                    >How VAT applies</label
+                  >
                   <p class="s-settings__row-hint">
                     Inclusive keeps your current prices and shows the VAT already inside them.
                     Exclusive adds VAT on top at checkout.
@@ -635,6 +639,9 @@
         {{ cancelGraceEndLabel || 'the end of your current billing period' }}, then your account
         moves to Storvv Micro.
       </p>
+      <p v-if="keepsFirstMediumTerms" class="s-settings__dialog-text">
+        {{ LEAVING_FIRST_MEDIUM_TERMS }}
+      </p>
       <template #footer>
         <SButton variant="secondary" @click="cancelConfirmOpen = false">Keep auto-renew</SButton>
         <SButton variant="danger" @click="proceedCancelSubscription">Cancel auto-renew</SButton>
@@ -694,6 +701,7 @@ import {
   type SubscriptionPlan,
   resolveEffectiveSubscriptionPlan,
   normalizeSubscriptionPlan,
+  resolvePlanTerms,
 } from '~/types/subscription'
 import { BILLING_CYCLE_LABELS, type SubscriptionBillingCycle } from '~/types/subscription-billing'
 import {
@@ -719,6 +727,7 @@ import SubscriptionPlanPanel from '~/components/settings/SubscriptionPlanPanel.v
 import ExperienceModePicker from '~/components/settings/ExperienceModePicker.vue'
 import type { BillingHistoryEntry } from '~/server/api/paystack/billing-history.get'
 import { getTrialSummary, subscriptionStatusLabel } from '~/utils/subscription-billing-ui'
+import { LEAVING_FIRST_MEDIUM_TERMS, planChangeWarning } from '~/utils/plan-change-warning'
 import { formatUpgradeSuccessMessage } from '~/utils/subscription-upgrade-unlocks'
 import { scrollDashboardToElement } from '~/utils/native-dashboard-scroll'
 import type { ExperienceMode } from '~/types/business-experience'
@@ -1157,6 +1166,21 @@ const addOnPriceLabels = computed(() => ({
   store: formatNairaWhole(getAddOnAmountKobo('store') / 100),
   staff: formatNairaWhole(getAddOnAmountKobo('staff') / 100),
 }))
+
+/** On Medium since before it became one store, so they keep two stores and transfers. */
+const keepsFirstMediumTerms = computed(
+  () =>
+    resolveEffectiveSubscriptionPlan(userStore.userData) === 'storvv_medium' &&
+    resolvePlanTerms(userStore.userData) === 'first'
+)
+
+const selectedPlanWarning = computed(() =>
+  planChangeWarning({
+    nextPlan: selectedUpgradePlan.value,
+    stores: storesStore.stores,
+    keepsFirstMediumTerms: keepsFirstMediumTerms.value,
+  })
+)
 
 /** Monthly price of each plan for the comparison, from the amounts Paystack charges. */
 const comparePlanPrices = computed(() => {
@@ -1694,7 +1718,8 @@ async function loadSettingsFromFirestore() {
         }
         if (settings?.operations) {
           operationsSettings.cashUp = settings.operations.cashUp ?? operationsSettings.cashUp
-          operationsSettings.stocktake = settings.operations.stocktake ?? operationsSettings.stocktake
+          operationsSettings.stocktake =
+            settings.operations.stocktake ?? operationsSettings.stocktake
           operationsSettings.debtors = settings.operations.debtors ?? operationsSettings.debtors
         }
         if (settings?.payment?.paymentMethods) {
