@@ -115,11 +115,14 @@
             <li
               v-for="rule in tab === 'removed' ? removedRules : activeRules"
               :key="rule.id"
-              class="s-list__item s-shop-rules__row"
+              class="s-list__item s-shop-rules__row s-shop-rules__row--inline"
             >
               <div class="s-shop-rules__main">
                 <p class="s-shop-rules__text">{{ rule.text }}</p>
-                <p class="s-list__secondary">{{ history(rule) }}</p>
+                <p class="s-list__secondary">
+                  <span class="s-hide-sm">{{ history(rule) }}</span>
+                  <span class="s-only-sm">{{ history(rule, formatRuleDate) }}</span>
+                </p>
               </div>
               <div class="s-shop-rules__end">
                 <SButton size="sm" title="See who has confirmed" @click="openReaders(rule)">
@@ -138,11 +141,33 @@
                 </SButton>
                 <template v-if="canManageStaff">
                   <template v-if="rule.active">
-                    <SIconButton label="Edit rule" size="sm" @click="openEditor(rule)">
+                    <SIconButton
+                      class="s-hide-sm"
+                      label="Edit rule"
+                      size="sm"
+                      @click="openEditor(rule)"
+                    >
                       <Pencil :size="16" :stroke-width="1.75" aria-hidden="true" />
                     </SIconButton>
-                    <SIconButton label="Remove rule" size="sm" @click="askRemove(rule)">
+                    <SIconButton
+                      class="s-hide-sm"
+                      label="Remove rule"
+                      size="sm"
+                      @click="askRemove(rule)"
+                    >
                       <Trash2 :size="16" :stroke-width="1.75" aria-hidden="true" />
+                    </SIconButton>
+                    <!-- Phones: both actions sit behind the three dots -->
+                    <SIconButton
+                      class="s-only-sm"
+                      label="Rule actions"
+                      size="sm"
+                      :data-rule-actions-anchor="rule.id"
+                      aria-haspopup="menu"
+                      :aria-expanded="openMenuId === rule.id"
+                      @click="toggleMenu(rule.id)"
+                    >
+                      <EllipsisVertical :size="16" :stroke-width="2" aria-hidden="true" />
                     </SIconButton>
                   </template>
                   <SButton v-else size="sm" :loading="changing" @click="setActive(rule, true)">
@@ -181,6 +206,17 @@
         />
       </template>
     </template>
+
+    <SMenu
+      :open="Boolean(ruleForMenu && menuFixedStyle)"
+      :style="menuFixedStyle"
+      menu-id="shop-rule"
+      label="Rule actions"
+      @close="closeMenu"
+    >
+      <SMenuItem label="Edit rule" :icon="Pencil" @select="runMenuAction(openEditor)" />
+      <SMenuItem label="Remove rule" :icon="Trash2" danger @select="runMenuAction(askRemove)" />
+    </SMenu>
 
     <ShopRuleDialog
       v-model:open="editorOpen"
@@ -225,11 +261,14 @@ import SDialog from '~/components/s/SDialog.vue'
 import SDialogActions from '~/components/s/SDialogActions.vue'
 import SEmptyState from '~/components/s/SEmptyState.vue'
 import SIconButton from '~/components/s/SIconButton.vue'
+import SMenu from '~/components/s/SMenu.vue'
+import SMenuItem from '~/components/s/SMenuItem.vue'
 import SPageHeader from '~/components/s/SPageHeader.vue'
 import SSelect from '~/components/s/SSelect.vue'
 import SSkeleton from '~/components/s/SSkeleton.vue'
 import STabs from '~/components/s/STabs.vue'
-import { Pencil, Plus, Trash2 } from '~/icons'
+import { EllipsisVertical, Pencil, Plus, Trash2 } from '~/icons'
+import { useAnchoredRowMenu } from '~/composables/useAnchoredRowMenu'
 import { useAppToast } from '~/composables/useAppToast'
 import { useDashboardPageRefreshRegister } from '~/composables/useDashboardPageRefresh'
 import { runDashboardShellBootstrap } from '~/composables/useDashboardShellBootstrap'
@@ -245,7 +284,7 @@ import {
   type ShopRule,
 } from '~/types/shop-rules'
 import { shopRuleErrorMessage } from '~/utils/shop-rule-error'
-import { formatRuleTime } from '~/utils/shop-rule-time'
+import { formatRuleDate, formatRuleTime } from '~/utils/shop-rule-time'
 
 definePageMeta({ layout: 'dashboard' })
 useHead({ title: 'Shop rules - Storvv' })
@@ -290,10 +329,10 @@ function wasConfirmedBefore(rule: ShopRule): boolean {
   return store.confirmations.some((c) => c.ruleId === rule.id && c.staffUid === myUid.value)
 }
 
-function history(rule: ShopRule): string {
-  if (!rule.active) return `Removed ${formatRuleTime(rule.updatedAt)}`
-  if (rule.version > 1) return `Changed ${formatRuleTime(rule.updatedAt)}`
-  return `Added ${formatRuleTime(rule.createdAt)}`
+function history(rule: ShopRule, format = formatRuleTime): string {
+  if (!rule.active) return `Removed ${format(rule.updatedAt)}`
+  if (rule.version > 1) return `Changed ${format(rule.updatedAt)}`
+  return `Added ${format(rule.createdAt)}`
 }
 
 let loadId = 0
@@ -386,6 +425,19 @@ async function setActive(rule: ShopRule, active: boolean) {
   } finally {
     changing.value = false
   }
+}
+
+const { openMenuId, menuFixedStyle, toggleMenu, closeMenu } = useAnchoredRowMenu({
+  anchorAttr: 'data-rule-actions-anchor',
+  estimatedMenuHeight: 104,
+})
+const ruleForMenu = computed(
+  () => activeRules.value.find((rule) => rule.id === openMenuId.value) ?? null
+)
+function runMenuAction(action: (rule: ShopRule) => void) {
+  const rule = ruleForMenu.value
+  closeMenu()
+  if (rule) action(rule)
 }
 
 const confirmingId = ref('')

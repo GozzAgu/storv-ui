@@ -9,3 +9,13 @@ export function formatRuleTime(value: string | null): string {
     minute: '2-digit',
   })
 }
+
+/** "25 Dec 2026": for narrow screens, where the time would be cut off. */
+export function formatRuleDate(value: string | null): string {
+  if (!value) return ''
+  return new Date(value).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}

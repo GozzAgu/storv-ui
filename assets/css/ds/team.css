@@ -215,6 +215,30 @@
   min-width: 0;
 }
 
+/* Rule text on the left, its confirmed button and actions beside it at every width */
+.s-shop-rules__row--inline {
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+
+.s-shop-rules__row--inline > .s-shop-rules__main {
+  flex-basis: 0;
+}
+
+/* Phones: a slimmer button, and the dots sit on the card's edge, so the rule gets the room */
+@media (max-width: 639px) {
+  .s-shop-rules__row--inline .s-shop-rules__end {
+    gap: 0;
+    margin-right: -10px;
+  }
+
+  .s-shop-rules__row--inline .s-shop-rules__end .s-btn {
+    gap: 6px;
+    padding-inline: 10px;
+    font-size: 0.75rem;
+  }
+}
+
 .s-shop-rules__main > .s-list__secondary {
   margin: 0;
 }
