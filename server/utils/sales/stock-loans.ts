@@ -1,3 +1,4 @@
+import { planWarranty, receiptSerialKeys } from '~/server/utils/sales/warranty'
 import { createError } from 'h3'
 import {
   FieldValue,
@@ -293,6 +294,12 @@ async function planStockLoanSale(
   const partyName = String(input.loan.partyName || '').trim() || 'Reseller'
   const partyPhone = String(input.loan.partyPhone || '').trim()
 
+  const withWarranty = await planWarranty(
+    tx,
+    actor.store,
+    input.units.map((snap) => String(snap.data()?.folderId || ''))
+  )
+
   const stamps = new Map<string, Record<string, unknown>>()
   const items = input.units.map((snap) => {
     const item = { id: snap.id, ...snap.data() } as InventoryItem
@@ -316,7 +323,7 @@ async function planStockLoanSale(
       getInventoryItemField(item, 'serialNumber') ||
       getInventoryItemField(item, 'serial')
     const unitCost = resolveItemUnitCost(item)
-    return {
+    const line = {
       itemId: snap.id,
       folderId: String(item.folderId || ''),
       quantity: 1,
@@ -334,6 +341,7 @@ async function planStockLoanSale(
         priceChangedByName: actor.displayName,
       }),
     }
+    return withWarranty(line, item)
   })
   const total = roundMoney(items.reduce((sum, l) => sum + l.price, 0))
   const folderIds = [...new Set(items.map((l) => l.folderId).filter(Boolean))]
@@ -345,6 +353,7 @@ async function planStockLoanSale(
     ...(partyPhone && { customerPhone: partyPhone }),
     date: input.date ?? Timestamp.now(),
     items,
+    ...receiptSerialKeys(items),
     itemsCount: items.length,
     total,
     paymentMethod: input.paymentMethod,

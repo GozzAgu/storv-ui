@@ -1,3 +1,4 @@
+import type { WarrantyMatch } from '~/utils/warranty'
 import type { StockLoanStatus } from '~/types/stock-loans'
 import type { InspectionDecision } from '~/types/inspection-holds'
 import type { CreateWriteOffBody } from '~/types/stock-write-offs'
@@ -206,6 +207,16 @@ export function useSalesApi() {
         '/api/sales/balance-payment',
         { receiptId, amount, method }
       ),
+    /** The latest sale of a serial number at this branch, and whether it's still covered. */
+    checkWarranty: async (serial: string) => {
+      try {
+        return await authFetch<{ match: WarrantyMatch | null }>('/api/sales/warranty', {
+          query: { ...(await scope()), serial },
+        })
+      } catch (err) {
+        throw toSaleApiError(err)
+      }
+    },
     cancelSale: (receiptId: string, reason: string) =>
       post<{ status: 'cancelled' }>('/api/sales/cancel', { receiptId, reason }),
     /** Corrects customer details or notes; the server records the edit on the receipt. */

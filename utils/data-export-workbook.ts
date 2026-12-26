@@ -1,4 +1,5 @@
 import type { WorkBook } from 'xlsx'
+import { isWarrantyTerm, warrantyTermLabel } from '~/utils/warranty'
 import type { DataExportDataset } from '~/utils/data-export-catalog'
 
 type Row = Record<string, unknown>
@@ -85,6 +86,7 @@ const SYSTEM_FIELDS = new Set([
   'paymentSummary',
   'paymentsV2',
   'permissions',
+  'serialKeys',
   'spendByMonth',
   'template',
   'trackProfit',
@@ -165,6 +167,7 @@ export function exportCell(value: unknown, path: string, names: Map<string, stri
     const name = path.replace(/^\^/, '')
     if (NAMED_IDS.has(name)) return names.get(value) ?? (RAW_ID.test(value) ? '' : value)
     if (PERSON.test(name) && !names.has(value) && RAW_ID.test(value)) return ''
+    if (/(^|\.)warranty$/.test(name) && isWarrantyTerm(value)) return warrantyTermLabel(value)
     if (CODE_FIELD.test(path) && CODE.test(value)) {
       const words = value.replace(/_/g, ' ')
       return words.charAt(0).toUpperCase() + words.slice(1)

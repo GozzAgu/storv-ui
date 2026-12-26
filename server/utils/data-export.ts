@@ -56,7 +56,7 @@ export function toExportValue(value: unknown, keepAll = false): unknown {
   if (Array.isArray(value)) return value.map((entry) => toExportValue(entry, keepAll))
   if (typeof value === 'object') {
     if (typeof (value as { path?: unknown }).path === 'string' && 'firestore' in value) {
-      return (value as { path: string }).path
+      return (value as unknown as { path: string }).path
     }
     const out: Row = {}
     for (const [key, entry] of Object.entries(value)) {

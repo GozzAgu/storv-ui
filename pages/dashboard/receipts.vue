@@ -1020,7 +1020,28 @@ function stripHighlightQuery() {
   const q = { ...route.query }
   delete q.receipt
   delete q.highlight
+  delete q.open
   void router.replace({ query: q })
+}
+
+/** From a warranty search: show the receipt itself, which may be older than the sales loaded. */
+let openingReceiptId = ''
+async function openReceiptFromRoute(receiptId: string) {
+  if (openingReceiptId === receiptId) return
+  openingReceiptId = receiptId
+  // On first load the watcher below runs before the rest of this page is set up.
+  await nextTick()
+  try {
+    const receipt =
+      receiptsStore.receipts.find((r) => r.id === receiptId) ??
+      (await receiptsStore.fetchReceipt(receiptId))
+    if (receipt) previewReceiptFromDrawer(receipt)
+  } catch {
+    toast.error("We couldn't open that receipt. Check your connection and try again.")
+  } finally {
+    stripHighlightQuery()
+    openingReceiptId = ''
+  }
 }
 
 function applyReceiptHighlight(receiptId: string) {
@@ -1943,6 +1964,7 @@ watch(
   async () => {
     const id = highlightFromRoute.value
     if (!id || isInitialLoading.value || activeTab.value !== 'receipts') return
+    if (route.query.open) return openReceiptFromRoute(id)
     await nextTick()
     let idx = sortedFilteredReceipts.value.findIndex((r) => r.id === id)
     if (idx === -1) {

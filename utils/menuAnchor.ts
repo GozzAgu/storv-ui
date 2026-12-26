@@ -17,7 +17,8 @@ export function getVisibleMenuAnchorElement(
     | 'data-transfer-actions-anchor'
     | 'data-receipt-row'
     | 'data-customer-row'
-    | 'data-item-row',
+    | 'data-item-row'
+    | 'data-rule-actions-anchor',
   id: string
 ): HTMLElement | null {
   if (!import.meta.client) return null

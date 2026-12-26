@@ -441,6 +441,18 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
         ],
       },
       {
+        title: 'Warranty',
+        body: [
+          'Set your warranty in Settings → Warranty: a usual length, and a different one for any category that needs it. Every new sale then shows the warranty end date under each item on the receipt.',
+          'When a customer comes back, type the serial number or IMEI in the search at the top. It shows “Covered until” or “Expired on” with the date, the item and who bought it. For items without a serial number, open the receipt.',
+        ],
+        bullets: [
+          'A sale keeps the warranty it was sold with. Changing the setting only affects new sales.',
+          'If a product has its own Warranty column, such as “6 months”, that is used instead.',
+          'A sale with a balance is covered from the day it is paid in full.',
+        ],
+      },
+      {
         title: 'Returns and refunds',
         body: [
           'Returns are processed per sale via the refund action, not on a separate page. Filter the Sales list with status Refunded to audit completed refunds.',

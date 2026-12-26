@@ -2,6 +2,7 @@ import { createError } from 'h3'
 import { FieldValue, type Firestore } from 'firebase-admin/firestore'
 import { normalizeEntityName } from '~/utils/capitalize-text'
 import { normalizePaymentTenderList } from '~/utils/payment-tenders'
+import { isWarrantyTerm, MAX_WARRANTY_CATEGORIES, resolveWarrantySettings } from '~/utils/warranty'
 import { storeRef } from '~/server/utils/staff-admin'
 import type { SharedSettingsSection } from '~/types/staff-permissions'
 
@@ -92,11 +93,15 @@ export function sharedSettingsUpdate(
     }
     case 'receipt':
       return {
-        'storeDetails.settings.receipt': {
-          prefix: text(values.prefix, 'prefix', 12),
-          nextNumber: wholeNumber(values.nextNumber, 'nextNumber', 1, 999_999_999),
-          autoPrint: flag(values.autoPrint, 'autoPrint'),
-        },
+        // By field: the terms, refund and warranty wording live in the same section.
+        'storeDetails.settings.receipt.prefix': text(values.prefix, 'prefix', 12),
+        'storeDetails.settings.receipt.nextNumber': wholeNumber(
+          values.nextNumber,
+          'nextNumber',
+          1,
+          999_999_999
+        ),
+        'storeDetails.settings.receipt.autoPrint': flag(values.autoPrint, 'autoPrint'),
       }
     case 'payment': {
       const list = values.paymentMethods
@@ -117,12 +122,37 @@ export function sharedSettingsUpdate(
           vatRate,
           vatMode,
           tin: text(values.tin, 'tin', 40),
-          businessRegName: normalizeEntityName(text(values.businessRegName, 'businessRegName', 120)),
+          businessRegName: normalizeEntityName(
+            text(values.businessRegName, 'businessRegName', 120)
+          ),
         },
       }
     }
+    case 'warranty': {
+      const list = values.categories
+      if (!Array.isArray(list) || list.length > MAX_WARRANTY_CATEGORIES) {
+        bad(`categories must be a list of up to ${MAX_WARRANTY_CATEGORIES}`)
+      }
+      const term = (value: unknown, field: string) =>
+        isWarrantyTerm(value) ? value : bad(`${field} is not a warranty length`)
+      return {
+        'storeDetails.settings.warranty': resolveWarrantySettings({
+          enabled: flag(values.enabled, 'enabled'),
+          defaultTerm: term(values.defaultTerm, 'defaultTerm'),
+          categories: list.map((c, i) => ({
+            name: text(c?.name, `categories[${i}].name`, 200, { required: true }),
+            term: term(c?.term, `categories[${i}].term`),
+          })),
+        }),
+        'storeDetails.settings.receipt.warrantyPolicy': text(
+          values.warrantyPolicy,
+          'warrantyPolicy',
+          2000
+        ),
+      }
+    }
     default:
-      bad('section must be business, inventory, receipt, payment or tax')
+      bad('section must be business, inventory, receipt, payment, tax or warranty')
   }
 }
 

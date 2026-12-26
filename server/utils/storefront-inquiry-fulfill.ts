@@ -1,3 +1,8 @@
+import {
+  planWarranty,
+  receiptSerialKeys,
+  type WarrantyStamper,
+} from '~/server/utils/sales/warranty'
 import { createError } from 'h3'
 import { FieldValue, type DocumentReference, type Transaction } from 'firebase-admin/firestore'
 import { resolveBulkStockFieldAndValueFromMap } from '~/utils/inventory-bulk-quantity'
@@ -16,6 +21,7 @@ export type InquiryFulfillReads = {
   folderId: string
   usesSerial: boolean
   folderTemplateFields?: Array<{ name?: string }>
+  withWarranty: WarrantyStamper
 }
 
 /**
@@ -112,6 +118,7 @@ export async function readInquiryFulfillInventory(
     folderId,
     usesSerial,
     folderTemplateFields: folder?.template?.fields,
+    withWarranty: await planWarranty(tx, storeRef, [folderId]),
   }
 }
 
@@ -194,21 +201,26 @@ export function writeInquiryFulfillSale(
     `Storefront ${inquiry.type} inquiry ${inquiryId}`,
   ].filter(Boolean)
 
+  const line = inventory.withWarranty(
+    {
+      itemId: inventory.itemRef.id,
+      quantity,
+      price: unitPrice,
+      itemName,
+      folderId: inventory.folderId,
+      ...(inventory.itemData.serialNo ? { serialNo: String(inventory.itemData.serialNo) } : {}),
+    },
+    inventory.itemData
+  )
+
   tx.set(receiptRef, {
     receiptNumber,
     customerName: inquiry.customerName || 'Storefront customer',
     customerEmail: '',
     customerPhone: inquiry.customerPhone || '',
     date: FieldValue.serverTimestamp(),
-    items: [
-      {
-        itemId: inventory.itemRef.id,
-        quantity,
-        price: unitPrice,
-        itemName,
-        folderId: inventory.folderId,
-      },
-    ],
+    items: [line],
+    ...receiptSerialKeys([line]),
     itemsCount: quantity,
     total: unitPrice * quantity,
     paymentMethod,

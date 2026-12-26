@@ -40,6 +40,9 @@ export interface DemoReceiptLine {
   itemName: string
   quantity: number
   price: number
+  serialNo?: string
+  /** See utils/warranty.ts. */
+  warranty?: string
 }
 
 export interface DemoReceipt {
@@ -132,7 +135,7 @@ export interface DemoTransfer {
 }
 
 export interface DemoState {
-  version: 2 | 3 | 4 | 5 | 6 | 7 | 8
+  version: 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
   /** Quick look (one shop) or the full tour; older saved states are the full demo. */
   variant?: 'quick' | 'full'
   currentStoreId: string

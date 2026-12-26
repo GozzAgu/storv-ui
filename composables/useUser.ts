@@ -4,6 +4,7 @@ import { PERMISSION_DENIED_MESSAGE, CLOUD_UNAVAILABLE_MESSAGE } from '~/utils/cl
 import type { SubscriptionAddOnEntry, SubscriptionPlan, TrialEndsAt } from '~/types/subscription'
 import type { PlanViewOnlyReason } from '~/utils/plan-access'
 import type { SubscriptionBillingCycle } from '~/types/subscription-billing'
+import type { WarrantySettings } from '~/utils/warranty'
 import type { UserPreferences } from '~/composables/usePreferences'
 import type { BusinessCapability, ExperienceMode } from '~/types/business-experience'
 import { sanitizeUserData } from '~/utils/sanitize-user-data'
@@ -28,6 +29,10 @@ export interface StoreSettings {
   payment?: {
     paymentMethods?: string[]
   }
+  /** Which operations pages the shop uses. */
+  operations?: { cashUp?: boolean; stocktake?: boolean; debtors?: boolean }
+  /** How long sold items are covered; read it with resolveWarrantySettings. */
+  warranty?: WarrantySettings
 }
 
 export interface StoreDetails {

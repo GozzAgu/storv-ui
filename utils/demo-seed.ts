@@ -305,7 +305,14 @@ function seedReceipts(state: DemoState) {
       customerPhone: '0803 111 2233',
       date: new Date(now - day).toISOString(),
       items: [
-        { itemId: 'item_lagos_iphone', itemName: 'iPhone 13 128GB', quantity: 1, price: 485000 },
+        {
+          itemId: 'item_lagos_iphone',
+          itemName: 'iPhone 13 128GB',
+          quantity: 1,
+          price: 485000,
+          serialNo: '356789104512301',
+          warranty: '12m',
+        },
       ],
       total: 485000,
       paymentMethod: 'Transfer',
@@ -404,7 +411,16 @@ function seedReceipts(state: DemoState) {
       customerName: 'Tunde Bello',
       customerPhone: '0805 444 5566',
       date: new Date(now - day * 2).toISOString(),
-      items: [{ itemId: 'item_abuja_hp', itemName: 'HP Laptop 15', quantity: 1, price: 420000 }],
+      items: [
+        {
+          itemId: 'item_abuja_hp',
+          itemName: 'HP Laptop 15',
+          quantity: 1,
+          price: 420000,
+          serialNo: 'HP15CND2047',
+          warranty: '1d',
+        },
+      ],
       total: 420000,
       paymentMethod: 'Transfer',
       status: 'completed',
@@ -450,7 +466,7 @@ function seedReceipts(state: DemoState) {
 
 export function createDemoSeedState(variant: 'quick' | 'full' = 'full'): DemoState {
   const state: DemoState = {
-    version: 8,
+    version: 9,
     variant,
     currentStoreId: DEMO_STORE_LAGOS,
     currencyCode: 'NGN',

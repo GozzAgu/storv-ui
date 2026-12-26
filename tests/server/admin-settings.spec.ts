@@ -12,6 +12,26 @@ function statusOf(fn: () => unknown): number | undefined {
 }
 
 describe('sharedSettingsUpdate', () => {
+  it('saves warranty lengths, and receipt numbering without wiping the wording', () => {
+    const values = {
+      enabled: true,
+      defaultTerm: '7d',
+      categories: [{ name: 'Phones', term: '12m' }],
+      warrantyPolicy: ' Factory faults only ',
+    }
+    const { warrantyPolicy: _wording, ...lengths } = values
+    expect(sharedSettingsUpdate('warranty', values)).toEqual({
+      'storeDetails.settings.warranty': lengths,
+      'storeDetails.settings.receipt.warrantyPolicy': 'Factory faults only',
+    })
+    expect(statusOf(() => sharedSettingsUpdate('warranty', { ...values, defaultTerm: 'x' }))).toBe(
+      400
+    )
+    expect(
+      sharedSettingsUpdate('receipt', { prefix: 'R', nextNumber: 5, autoPrint: true })
+    ).not.toHaveProperty(['storeDetails.settings.receipt'])
+  })
+
   it('writes each section by field path only', () => {
     expect(
       Object.keys(
@@ -76,7 +96,9 @@ describe('sharedSettingsUpdate', () => {
 
   it('rejects an enabled tax section with no rate, or an out-of-range rate', () => {
     expect(statusOf(() => sharedSettingsUpdate('tax', { vatEnabled: true, vatRate: 0 }))).toBe(400)
-    expect(statusOf(() => sharedSettingsUpdate('tax', { vatEnabled: true, vatRate: 150 }))).toBe(400)
+    expect(statusOf(() => sharedSettingsUpdate('tax', { vatEnabled: true, vatRate: 150 }))).toBe(
+      400
+    )
     expect(statusOf(() => sharedSettingsUpdate('tax', { vatEnabled: 'yes', vatRate: 7.5 }))).toBe(
       400
     )
