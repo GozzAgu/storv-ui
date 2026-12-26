@@ -88,6 +88,25 @@ export function resolveEffectiveSubscriptionPlan(
   return stored
 }
 
+/**
+ * Medium changed: it is now one store, and branch transfers moved to Enterprise. Everyone who was
+ * already on Medium keeps what they signed up for (two stores and transfers) for as long as they
+ * stay on Medium. The billing server stamps `planTerms` on the owner doc when someone starts on
+ * Medium (see planTermsPatch); a Medium account without the stamp was there before the change.
+ * Keep in step with `ownerStoreRank` in firestore.rules.
+ */
+export type PlanTerms = 'first' | 'current'
+export const CURRENT_PLAN_TERMS = 2
+
+export function resolvePlanTerms(
+  owner: { subscription?: unknown; planTerms?: unknown } | null | undefined
+): PlanTerms {
+  if (normalizeSubscriptionPlan(owner?.subscription) !== 'storvv_medium') return 'current'
+  return typeof owner?.planTerms === 'number' && owner.planTerms >= CURRENT_PLAN_TERMS
+    ? 'current'
+    : 'first'
+}
+
 export const SUBSCRIPTION_PLANS: Array<{ id: SubscriptionPlan; name: string }> = [
   { id: 'storvv_micro', name: 'Storvv Micro' },
   { id: 'storvv_medium', name: 'Storvv Medium' },
@@ -103,9 +122,10 @@ export type SubscriptionFeature =
   | 'customers'
   | 'analytics'
   | 'activity_logs'
-  /** Track units lent to external resellers until sold or returned. Enterprise only. */
+  /** Track units lent to external resellers until sold or returned (Medium+). */
   | 'seller_loans'
   | 'departments'
+  /** Transfers between branches and branch reports. Enterprise, and first-terms Medium. */
   | 'multi_store_sync'
   | 'settings'
   | 'profile'
@@ -172,7 +192,7 @@ export const FEATURES_BY_PLAN: Record<SubscriptionPlan, SubscriptionFeature[]> =
     'sales_leads',
     'supplier_returns',
     'stock_out_history',
-    'multi_store_sync',
+    'seller_loans',
     'operations_tools',
   ],
   storvv_enterprise: [
@@ -210,7 +230,7 @@ const LIMITS_BY_PLAN: Record<SubscriptionPlan, SubscriptionLimits> = {
     maxWhatsAppMessagesPerMonth: 10,
   },
   storvv_medium: {
-    maxStores: 2,
+    maxStores: 1,
     maxDepartmentsPerStore: 10,
     maxStaffPerStore: 5,
     maxWhatsAppMessagesPerMonth: 50,
@@ -218,9 +238,15 @@ const LIMITS_BY_PLAN: Record<SubscriptionPlan, SubscriptionLimits> = {
   storvv_enterprise: {
     maxStores: 3,
     maxDepartmentsPerStore: -1,
-    maxStaffPerStore: 5,
+    maxStaffPerStore: 10,
     maxWhatsAppMessagesPerMonth: -1,
   },
+}
+
+/** What Medium customers from before the change keep on top of today's Medium. */
+const FIRST_MEDIUM_TERMS: { maxStores: number; features: SubscriptionFeature[] } = {
+  maxStores: 2,
+  features: ['multi_store_sync'],
 }
 
 /** Paid extras sold monthly on top of Enterprise. */
@@ -295,7 +321,17 @@ export function summarizeSubscriptionAddOns(
 }
 
 /** Returns whether the plan includes the feature. */
-export function planHasFeature(plan: SubscriptionPlan, feature: SubscriptionFeature): boolean {
+export function planHasFeature(
+  plan: SubscriptionPlan,
+  feature: SubscriptionFeature,
+  terms: PlanTerms = 'current'
+): boolean {
+  if (
+    plan === 'storvv_medium' &&
+    terms === 'first' &&
+    FIRST_MEDIUM_TERMS.features.includes(feature)
+  )
+    return true
   return FEATURES_BY_PLAN[plan]?.includes(feature) ?? false
 }
 
@@ -312,9 +348,13 @@ export function getPlanDisplayName(plan: SubscriptionPlan): string {
 /** Returns limits for the plan, raised by purchased add-ons when the plan supports them. */
 export function getPlanLimits(
   plan: SubscriptionPlan,
-  addOns: SubscriptionAddOnTotals = EMPTY_ADD_ON_TOTALS
+  addOns: SubscriptionAddOnTotals = EMPTY_ADD_ON_TOTALS,
+  terms: PlanTerms = 'current'
 ): SubscriptionLimits {
   const base = LIMITS_BY_PLAN[plan] ?? LIMITS_BY_PLAN.storvv_micro
+  if (plan === 'storvv_medium' && terms === 'first') {
+    return { ...base, maxStores: FIRST_MEDIUM_TERMS.maxStores }
+  }
   if (plan !== ADD_ON_ELIGIBLE_PLAN || base.maxStores < 0 || addOns.extraStores <= 0) return base
   return { ...base, maxStores: base.maxStores + addOns.extraStores }
 }
@@ -337,10 +377,12 @@ export function storeLimitReachedMessage(
 ): string {
   if (onTrial) return `Your free trial includes up to ${maxStores} stores.`
   if (plan === 'storvv_micro') {
-    return 'Storvv Micro allows 1 store. Upgrade to Medium or Enterprise to add more.'
+    return 'Storvv Micro allows 1 store. Upgrade to Enterprise to add more.'
   }
   if (plan === 'storvv_medium') {
-    return `Storvv Medium allows up to ${maxStores} stores. Upgrade to Enterprise for up to ${
+    return `Storvv Medium allows ${
+      maxStores === 1 ? '1 store' : `up to ${maxStores} stores`
+    }. Upgrade to Enterprise for up to ${
       LIMITS_BY_PLAN.storvv_enterprise.maxStores
     }, and add more for ${formatNairaWhole(SUBSCRIPTION_ADD_ON_PRICES_NGN.store)}/month each.`
   }
@@ -359,7 +401,9 @@ export function staffLimitReachedMessage(
     return `Storvv Micro allows up to ${maxStaff} staff per store. Upgrade to Medium or Enterprise for more.`
   }
   if (plan === 'storvv_medium') {
-    return `Storvv Medium allows up to ${maxStaff} staff per store. On Enterprise you can add staff seats for ${formatNairaWhole(
+    return `Storvv Medium allows up to ${maxStaff} staff per store. Enterprise allows ${
+      LIMITS_BY_PLAN.storvv_enterprise.maxStaffPerStore
+    }, and you can add seats for ${formatNairaWhole(
       SUBSCRIPTION_ADD_ON_PRICES_NGN.staff
     )}/month each.`
   }
@@ -390,9 +434,10 @@ export function storeCreatedAtMillis(createdAt: unknown): number {
 export function getEligibleStoresForPlan<T extends { id: string; createdAt?: unknown }>(
   stores: T[],
   plan: SubscriptionPlan,
-  addOns: SubscriptionAddOnTotals = EMPTY_ADD_ON_TOTALS
+  addOns: SubscriptionAddOnTotals = EMPTY_ADD_ON_TOTALS,
+  terms: PlanTerms = 'current'
 ): T[] {
-  const max = getPlanLimits(plan, addOns).maxStores
+  const max = getPlanLimits(plan, addOns, terms).maxStores
   if (max < 0) return [...stores]
   const sorted = [...stores].sort((a, b) => {
     const da = storeCreatedAtMillis(a.createdAt)
@@ -433,7 +478,8 @@ const PLAN_FEATURE_LINES: Record<SubscriptionPlan, string[]> = {
     'Receipts, returns, customers, Quick Sale & Create New Sale',
     'Hold customer returns for inspection, write off losses, 30-day stock out log',
     'Dashboard, notifications & help center',
-    'Paystack payment links',
+    'Shareable price list (image or PDF)',
+    'Shop rules your staff confirm they have read',
     'Downloadable PDF receipts',
     'Web dashboard & iOS app',
     'Solo workspace at signup (Just me) or full Business layout',
@@ -441,22 +487,23 @@ const PLAN_FEATURE_LINES: Record<SubscriptionPlan, string[]> = {
   ],
   storvv_medium: [
     'Everything in Micro',
-    'Up to 2 stores · 10 departments · 5 staff per store',
-    'Analytics, activity logs & PDF/Excel exports',
+    '1 store · 10 departments · up to 5 staff',
+    'Insights, Earnings, activity log & PDF/Excel exports',
+    'Cash-up, stocktake and debtors',
+    'Stock lent out: track stock with other sellers until it is sold or returned',
     'Sales leads (enquiry pipeline → receipt)',
     'Customer balance / credit ledger',
     'Supplier returns: log faulty stock and track each claim to refund, credit or replacement',
     'Full stock out log with search, and restoring deleted products',
-    'Stock transfers between your branches & branch reports',
     'Duplicate categories within the same branch',
     'Paystack auto-renew · billing history · cancel anytime in Settings',
   ],
   storvv_enterprise: [
     'Everything in Medium',
-    'Up to 3 stores · 5 staff per store · unlimited departments',
+    'Up to 3 stores · 10 staff per store · unlimited departments',
     ADD_ON_LINE_TOKEN,
+    'Stock transfers between your branches & branch reports',
     'Copy from branch (category templates across stores)',
-    'Stock loans for serial-tracked inventory',
     'Priority support',
     'Paystack auto-renew · billing history · cancel anytime in Settings',
   ],
@@ -473,23 +520,23 @@ export const PLAN_HIGHLIGHTS: Record<SubscriptionPlan, { intro: string | null; l
       lines: [
         'Inventory by serial number or count',
         'Sales, returns and customers',
-        'PDF receipts',
-        'Dashboard and notifications',
+        'PDF receipts and price lists',
+        'Shop rules for staff',
       ],
     },
     storvv_medium: {
       intro: 'Everything in Micro, plus',
       lines: [
-        'Reports, activity log and exports',
-        'Customer balances and sales leads',
-        'Transfers between branches',
-        'Supplier returns',
+        'Insights, Earnings and activity log',
+        'Cash-up, stocktake and debtors',
+        'Enquiries and supplier claims',
+        'Stock lent to other sellers',
       ],
     },
     storvv_enterprise: {
       intro: 'Everything in Medium, plus',
       lines: [
-        'Stock lent to other dealers',
+        'Transfers and reports across branches',
         'Copy categories between branches',
         'Unlimited departments',
         'Priority support',
@@ -503,6 +550,6 @@ export const SUBSCRIPTION_FEATURE_SUMMARY: Record<SubscriptionPlan, string[]> =
 /** Short exclusion line for pricing cards (landing & upsell). */
 export const SUBSCRIPTION_PLAN_NOT_INCLUDED: Partial<Record<SubscriptionPlan, string>> = {
   storvv_micro:
-    'No analytics, sales leads, activity logs, customer balances, supplier returns, or stock transfers',
-  storvv_medium: 'No copy-from-branch, stock loans, or extra stores and seats (Enterprise)',
+    'No insights, enquiries, activity log, customer balances, supplier claims, or stock lent out',
+  storvv_medium: 'No extra branches, branch transfers, or copy from branch (Enterprise)',
 }

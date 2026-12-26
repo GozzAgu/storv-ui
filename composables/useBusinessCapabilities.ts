@@ -5,7 +5,7 @@ import {
   normalizeEnabledCapabilities,
   resolveExperienceMode,
 } from '~/types/business-experience'
-import { resolveEffectiveSubscriptionPlan } from '~/types/subscription'
+import { resolveEffectiveSubscriptionPlan, resolvePlanTerms } from '~/types/subscription'
 import { isProgressiveUnlockAvailableForPlan } from '~/utils/business-experience-settings'
 
 /**
@@ -30,7 +30,11 @@ export function useBusinessCapabilities() {
     if (!canUseBusinessCapability(capability, capabilityContext.value)) return false
     if (experienceMode.value === 'solo') {
       const plan = resolveEffectiveSubscriptionPlan(userStore.userData)
-      return isProgressiveUnlockAvailableForPlan(capability, plan)
+      return isProgressiveUnlockAvailableForPlan(
+        capability,
+        plan,
+        resolvePlanTerms(userStore.userData)
+      )
     }
     return true
   }

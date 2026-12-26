@@ -63,6 +63,8 @@ export interface UserData {
    * doc; an ISO string when it reaches staff through the owner context.
    */
   trialEndsAt?: TrialEndsAt
+  /** Which Medium terms apply, written by the billing server (see resolvePlanTerms). */
+  planTerms?: number
   /** Staff only, from the owner context: set when the plan leaves this account view only. */
   planViewOnly?: PlanViewOnlyReason | null
   /** A Paystack charge the billing server received but could not apply (cleared by the next good charge). */

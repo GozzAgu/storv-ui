@@ -128,8 +128,8 @@ service cloud.firestore {
     }
 
     function memberMatrixAllows(userId, storeId, moduleName, action) {
-      return (memberData(userId, storeId).get('admin', false) != true ||
-          moduleName != 'multiStoreSync' ||
+      return (moduleName != 'multiStoreSync' ||
+          memberData(userId, storeId).get('admin', false) != true ||
           memberData(userId, storeId).get('adminGrants', {}).get('stockTransfers', false) == true) &&
         (memberData(userId, storeId).keys().hasAny(['permissions'])
           ? (memberData(userId, storeId).permissions.keys().hasAny([moduleName])
@@ -164,9 +164,10 @@ service cloud.firestore {
     }
 
     function memberHasAnyProductsManage(userId, storeId) {
-      return memberHasPermission(userId, storeId, 'products', 'create')
-        || memberHasPermission(userId, storeId, 'products', 'edit')
-        || memberHasPermission(userId, storeId, 'products', 'delete');
+      return isActiveStoreMember(userId, storeId) && (
+        memberMatrixAllows(userId, storeId, 'products', 'create')
+        || memberMatrixAllows(userId, storeId, 'products', 'edit')
+        || memberMatrixAllows(userId, storeId, 'products', 'delete'));
     }
 
     // Trusted staff: those who manage products or sales (edit, delete, refund). Leads, buybacks,
@@ -174,9 +175,10 @@ service cloud.firestore {
     // leads grants by default, so counting them made every cashier "trusted".
     function memberHasAnyManage(userId, storeId) {
       return memberHasAnyProductsManage(userId, storeId)
-        || memberHasPermission(userId, storeId, 'receipts', 'edit')
-        || memberHasPermission(userId, storeId, 'receipts', 'delete')
-        || memberHasPermission(userId, storeId, 'receipts', 'refund');
+        || (isActiveStoreMember(userId, storeId) && (
+          memberMatrixAllows(userId, storeId, 'receipts', 'edit')
+          || memberMatrixAllows(userId, storeId, 'receipts', 'delete')
+          || memberMatrixAllows(userId, storeId, 'receipts', 'refund')));
     }
 
     // Business account owner (path users/{userId} matches auth).
@@ -201,10 +203,11 @@ service cloud.firestore {
 
     function normalizedOwnerPlan(userId) {
       let raw = ownerSubscriptionRaw(userId);
-      let stored = raw == 'storvv_medium' || raw == 'medium'
-        ? 'storvv_medium'
-        : (raw == 'storvv_enterprise' || raw == 'enterprise' ? 'storvv_enterprise' : 'storvv_micro');
-      return stored == 'storvv_micro' && ownerTrialActive(userId) ? 'storvv_enterprise' : stored;
+      return raw in ['storvv_enterprise', 'enterprise']
+        ? 'storvv_enterprise'
+        : (raw in ['storvv_medium', 'medium']
+          ? 'storvv_medium'
+          : (ownerTrialActive(userId) ? 'storvv_enterprise' : 'storvv_micro'));
     }
 
     function planAtLeastMedium(userId) {
@@ -216,10 +219,24 @@ service cloud.firestore {
       return normalizedOwnerPlan(userId) == 'storvv_enterprise';
     }
 
-    // Transfers between branches, their history and branch reports (Medium and up). Keep in
-    // step with `multi_store_sync` in FEATURES_BY_PLAN (types/subscription.ts).
+    // The highest store tier the plan covers. Medium is one store without transfers, but customers
+    // who were on it before that change keep two stores and transfers: the billing server stamps
+    // `planTerms` on everyone who starts on Medium since, so no stamp means they were there first.
+    // Owners cannot write `planTerms`. Mirrors resolvePlanTerms in types/subscription.ts and
+    // planStoreRank in utils/plan-access.ts.
+    function ownerStoreRank(userId) {
+      let plan = normalizedOwnerPlan(userId);
+      return plan == 'storvv_enterprise'
+        ? 2
+        : (plan == 'storvv_medium'
+          && get(/databases/$(database)/documents/users/$(userId)).data.get('planTerms', 1) < 2 ? 1 : 0);
+    }
+
+    // Transfers between branches, their history and branch reports (Enterprise, and Medium on its
+    // first terms: the plans that cover a second store). Keep in step with `multi_store_sync` in
+    // FEATURES_BY_PLAN (types/subscription.ts).
     function planAllowsTransfers(userId) {
-      return planAtLeastMedium(userId);
+      return ownerStoreRank(userId) > 0;
     }
 
     // Over the plan's limits the extra stores, and the extra staff in a store, are view only.
@@ -234,17 +251,21 @@ service cloud.firestore {
       return plan == 'storvv_enterprise' ? 2 : (plan == 'storvv_medium' ? 1 : 0);
     }
 
+    // Tier 0 is on every plan, so the plan is only looked up past it: a request may evaluate at
+    // most 1000 expressions, and the writes behind these checks come close.
     function storeWithinPlan(userId, storeId) {
-      return exists(/databases/$(database)/documents/users/$(userId)/stores/$(storeId)) &&
-        get(/databases/$(database)/documents/users/$(userId)/stores/$(storeId)).data.get('planTier', 0)
-          <= ownerPlanRank(userId);
+      let store = /databases/$(database)/documents/users/$(userId)/stores/$(storeId);
+      return exists(store) &&
+        (get(store).data.get('planTier', 0) == 0 ||
+          get(store).data.planTier <= ownerStoreRank(userId));
     }
 
     function callerWithinPlan(userId, storeId) {
+      let member = /databases/$(database)/documents/users/$(userId)/stores/$(storeId)/members/$(request.auth.uid);
       return request.auth.uid == userId ||
-        !exists(/databases/$(database)/documents/users/$(userId)/stores/$(storeId)/members/$(request.auth.uid)) ||
-        get(/databases/$(database)/documents/users/$(userId)/stores/$(storeId)/members/$(request.auth.uid)).data.get('planTier', 0)
-          <= ownerPlanRank(userId);
+        !exists(member) ||
+        get(member).data.get('planTier', 0) == 0 ||
+        get(member).data.planTier <= ownerPlanRank(userId);
     }
 
     function planAllowsStoreWrite(userId, storeId) {
@@ -451,6 +472,23 @@ service cloud.firestore {
         && data.get('updatedByName', '') is string && data.get('updatedByName', '').size() <= 120;
     }
 
+    // Shop rules: written by the owner or a branch admin, read by everyone on the branch.
+    // Mirrors types/shop-rules.ts.
+    function canManageShopRules(userId, storeId) {
+      return isStoreOwnerForPath(userId) || isStoreAdmin(userId, storeId);
+    }
+
+    function validShopRule(data, storeId) {
+      return data.keys().hasOnly(['storeId', 'text', 'version', 'active', 'createdBy',
+          'createdByName', 'createdAt', 'updatedBy', 'updatedByName', 'updatedAt'])
+        && data.storeId == storeId
+        && data.text is string && data.text.size() > 0 && data.text.size() <= 300
+        && data.version is int
+        && data.active is bool
+        && data.get('createdByName', '') is string && data.get('createdByName', '').size() <= 120
+        && data.get('updatedByName', '') is string && data.get('updatedByName', '').size() <= 120;
+    }
+
     // Legacy name kept for a few rules; prefer the helpers above.
     function canManageStoreData(userId, storeId) {
       return canManageNonInventoryOps(userId, storeId);
@@ -518,6 +556,7 @@ service cloud.firestore {
           'createdAt',
           'mustChangePassword',
           'trialEndsAt',
+          'planTerms',
         ]);
     }
     
@@ -868,7 +907,7 @@ service cloud.firestore {
         // Customers subcollection: users/{userId}/stores/{storeId}/customers/{customerId}
         // Loan inventory to external seller / retailer (tracked; not marked sold until receipt).
         match /sellerLoanOuts/{loanId} {
-          allow read: if planIsEnterprise(userId) &&
+          allow read: if planAtLeastMedium(userId) &&
                          canAccessSellerLoans(userId, storeId, 'view') &&
                          resourceMatchesStore(storeId);
 
@@ -972,6 +1011,61 @@ service cloud.firestore {
           allow delete: if planAllowsStoreWrite(userId, storeId) &&
                            canChangeExpenses(userId, storeId, 'delete') &&
                            resource.data.storeId == storeId;
+        }
+
+        // New wording always bumps `version`, so nobody's confirmation carries over to words they
+        // never saw. Rules are switched off, not deleted, to keep their confirmations readable.
+        match /shopRules/{ruleId} {
+          allow read: if canAccessStoreData(userId, storeId);
+
+          allow create: if planAllowsStoreWrite(userId, storeId) &&
+                           canManageShopRules(userId, storeId) &&
+                           validShopRule(request.resource.data, storeId) &&
+                           request.resource.data.version == 1 &&
+                           request.resource.data.active == true &&
+                           request.resource.data.createdBy == request.auth.uid &&
+                           request.resource.data.createdAt == request.time &&
+                           !request.resource.data.keys().hasAny(['updatedBy', 'updatedAt']);
+
+          allow update: if planAllowsStoreWrite(userId, storeId) &&
+                           canManageShopRules(userId, storeId) &&
+                           validShopRule(request.resource.data, storeId) &&
+                           !request.resource.data.diff(resource.data).affectedKeys()
+                             .hasAny(['storeId', 'createdBy', 'createdByName', 'createdAt']) &&
+                           request.resource.data.version == resource.data.version +
+                             (request.resource.data.text == resource.data.text ? 0 : 1) &&
+                           request.resource.data.updatedBy == request.auth.uid &&
+                           request.resource.data.updatedAt == request.time;
+
+          allow delete: if false;
+        }
+
+        // Proof that a staff member read a rule: only they can create it, for the exact current
+        // wording, stamped with the server's time. Nobody can change or delete it afterwards.
+        match /shopRuleConfirmations/{confirmationId} {
+          function confirmedRule() {
+            return get(/databases/$(database)/documents/users/$(userId)/stores/$(storeId)/shopRules/$(request.resource.data.ruleId)).data;
+          }
+
+          allow read: if canManageShopRules(userId, storeId) ||
+                         (isActiveStoreMember(userId, storeId) &&
+                          resource.data.staffUid == request.auth.uid);
+
+          allow create: if isActiveStoreMember(userId, storeId) &&
+                           request.resource.data.keys().hasOnly(['storeId', 'ruleId', 'version',
+                             'text', 'staffUid', 'staffName', 'confirmedAt']) &&
+                           request.resource.data.storeId == storeId &&
+                           request.resource.data.staffUid == request.auth.uid &&
+                           request.resource.data.staffName is string &&
+                           request.resource.data.staffName.size() <= 120 &&
+                           request.resource.data.confirmedAt == request.time &&
+                           confirmationId == request.resource.data.ruleId + '_' +
+                             string(request.resource.data.version) + '_' + request.auth.uid &&
+                           confirmedRule().active == true &&
+                           confirmedRule().version == request.resource.data.version &&
+                           confirmedRule().text == request.resource.data.text;
+
+          allow update, delete: if false;
         }
 
         // Customer buybacks: store buys items from customers into inventory.

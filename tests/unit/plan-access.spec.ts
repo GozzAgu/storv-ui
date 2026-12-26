@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import {
   isStoreViewOnlyOnPlan,
   pickFullAccessStaff,
+  planStoreRank,
   planTierForPosition,
   PLAN_VIEW_ONLY_ERROR,
 } from '~/utils/plan-access'
@@ -25,7 +26,9 @@ describe('isStoreViewOnlyOnPlan', () => {
     expect(isStoreViewOnlyOnPlan(stores, 'oldest', 'storvv_micro')).toBe(false)
     expect(isStoreViewOnlyOnPlan(stores, 'middle', 'storvv_micro')).toBe(true)
     expect(isStoreViewOnlyOnPlan(stores, 'newest', 'storvv_micro')).toBe(true)
-    expect(isStoreViewOnlyOnPlan(stores, 'middle', 'storvv_medium')).toBe(false)
+    expect(isStoreViewOnlyOnPlan(stores, 'middle', 'storvv_medium')).toBe(true)
+    expect(isStoreViewOnlyOnPlan(stores, 'middle', 'storvv_medium', undefined, 'first')).toBe(false)
+    expect(isStoreViewOnlyOnPlan(stores, 'newest', 'storvv_medium', undefined, 'first')).toBe(true)
     expect(isStoreViewOnlyOnPlan(stores, 'newest', 'storvv_medium')).toBe(true)
   })
 
@@ -169,6 +172,13 @@ describe('resolveStaffPlanViewOnly (server)', () => {
     expect(await resolveStaffPlanViewOnly(db, 'owner', micro, 'oldest', 's2')).toBe('staff')
   })
 
+  it('keeps the second store for Medium customers from before the change only', async () => {
+    const before = { subscription: 'storvv_medium' }
+    const since = { subscription: 'storvv_medium', planTerms: 2 }
+    expect(await resolveStaffPlanViewOnly(db, 'owner', before, 'newer', 'n1')).toBeNull()
+    expect(await resolveStaffPlanViewOnly(db, 'owner', since, 'newer', 'n1')).toBe('store')
+  })
+
   it('leaves everyone with full access on Enterprise', async () => {
     const enterprise = { subscription: 'storvv_enterprise' }
     expect(await resolveStaffPlanViewOnly(db, 'owner', enterprise, 'newer', 'n1')).toBeNull()
@@ -187,6 +197,16 @@ describe('planTierForPosition', () => {
     expect([0, 1, 2, 4, 5, 9, 10].map((i) => planTierForPosition(i, 'staff'))).toEqual([
       0, 0, 1, 1, 2, 2, 2,
     ])
+  })
+})
+
+describe('planStoreRank', () => {
+  it('reaches a second store on Medium only on the first terms', () => {
+    const secondStore = planTierForPosition(1, 'store')
+    expect(planStoreRank('storvv_medium', 'first')).toBeGreaterThanOrEqual(secondStore)
+    expect(planStoreRank('storvv_medium', 'current')).toBeLessThan(secondStore)
+    expect(planStoreRank('storvv_enterprise', 'current')).toBeGreaterThanOrEqual(secondStore)
+    expect(planStoreRank('storvv_micro', 'current')).toBeLessThan(secondStore)
   })
 })
 

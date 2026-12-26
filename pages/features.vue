@@ -258,10 +258,10 @@ const areas: Area[] = [
     shot: appShot('branches'),
     shotAlt: 'Storvv branch transfers screen with stock moving between branches and its status',
     items: [
-      { icon: Building2, title: 'A second store', plan: 'medium' },
-      { icon: ArrowLeftRight, title: 'Confirmed transfers', plan: 'medium' },
+      { icon: Building2, title: 'Up to 3 stores', plan: 'enterprise' },
+      { icon: ArrowLeftRight, title: 'Confirmed transfers', plan: 'enterprise' },
       { icon: Copy, title: 'Copy from branch', plan: 'enterprise' },
-      { icon: Handshake, title: 'Stock loans', plan: 'enterprise' },
+      { icon: Handshake, title: 'Stock loans', plan: 'medium' },
     ],
   },
   {
@@ -320,14 +320,14 @@ const ladder = [
   },
   {
     name: 'Medium',
-    scope: '2 branches · 5 staff each',
-    unlocks: ['Confirmed transfers', 'Reports and balances'],
+    scope: '1 store · 5 staff',
+    unlocks: ['Reports and balances', 'Stock loans'],
     featured: true,
   },
   {
     name: 'Enterprise',
-    scope: '3 branches · 5 staff each',
-    unlocks: ['Stock loans', 'Copy categories between branches'],
+    scope: '3 branches · 10 staff each',
+    unlocks: ['Confirmed transfers', 'Copy categories between branches'],
     featured: false,
   },
 ]

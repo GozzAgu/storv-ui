@@ -13,13 +13,18 @@ const FEATURE_UNLOCK_LABELS: Partial<Record<SubscriptionFeature, string>> = {
   multi_store_sync: 'Stock transfers between branches',
   supplier_returns: 'Supplier returns and claims',
   stock_out_history: 'Full stock out history and restoring deleted products',
-  seller_loans: 'Stock loans',
+  seller_loans: 'Stock lent out',
 }
 
 const PLAN_LIMIT_UNLOCKS: Record<SubscriptionPlan, string[]> = {
   storvv_micro: ['1 store', '1 department', 'Up to 2 staff'],
-  storvv_medium: ['Up to 2 stores', 'Up to 10 departments', 'Up to 5 staff per store'],
-  storvv_enterprise: ['Up to 3 stores', 'Unlimited departments', 'Add stores and staff seats'],
+  storvv_medium: ['Up to 10 departments', 'Up to 5 staff per store'],
+  storvv_enterprise: [
+    'Up to 3 stores',
+    'Up to 10 staff per store',
+    'Unlimited departments',
+    'Add stores and staff seats',
+  ],
 }
 
 /** Human-readable unlocks when moving from one paid tier to another. */

@@ -101,6 +101,34 @@ describe('firestore.rules: staff loopholes', () => {
     it('a manager who edits sales still can', async () => {
       await assertSucceeds(deleteDoc(doc(as('manager1'), `${STORE}/customers/c1`)))
     })
+
+    // Past tier 0 the plan is looked up too; this is the closest a write comes to the limit of
+    // 1000 evaluated expressions.
+    it.each([
+      ['storvv_medium', 1],
+      ['storvv_enterprise', 2],
+    ])('a manager in a later branch on %s still can', async (subscription, planTier) => {
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        const db = context.firestore()
+        await updateDoc(doc(db, 'users/owner1'), { subscription })
+        await updateDoc(doc(db, STORE), { planTier })
+        await updateDoc(doc(db, `${STORE}/members/manager1`), { planTier })
+      })
+      await assertSucceeds(deleteDoc(doc(as('manager1'), `${STORE}/customers/c1`)))
+    })
+
+    it('someone in a later branch whose only grant is refunds still can', async () => {
+      await testEnv.withSecurityRulesDisabled(async (context) => {
+        const db = context.firestore()
+        await updateDoc(doc(db, 'users/owner1'), { subscription: 'storvv_enterprise' })
+        await updateDoc(doc(db, STORE), { planTier: 2 })
+        await updateDoc(doc(db, `${STORE}/members/cashier1`), {
+          planTier: 2,
+          canManageReceipts: true,
+        })
+      })
+      await assertSucceeds(deleteDoc(doc(as('cashier1'), `${STORE}/customers/c1`)))
+    })
   })
 
   describe('notifications', () => {

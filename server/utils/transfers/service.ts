@@ -92,7 +92,12 @@ async function resolveTransferActor(
   uid: string,
   ownerId: string,
   transfer: StoredTransfer
-): Promise<{ actor: TransferActor; plan: StoreActor['plan']; displayName: string }> {
+): Promise<{
+  actor: TransferActor
+  plan: StoreActor['plan']
+  planTerms: StoreActor['planTerms']
+  displayName: string
+}> {
   const [source, destination] = await Promise.all([
     actorIn(db, uid, ownerId, transfer.sourceStoreId),
     actorIn(db, uid, ownerId, transfer.destinationStoreId),
@@ -101,6 +106,7 @@ async function resolveTransferActor(
   if (!any) throw createError({ statusCode: 404, message: 'Not found' })
   return {
     plan: any.plan,
+    planTerms: any.planTerms,
     displayName: any.displayName,
     actor: {
       uid,
@@ -394,9 +400,17 @@ export async function runTransferAction(
   const transferRef = owner.collection('storeTransfers').doc(transferId)
   const before = readTransfer(await transferRef.get())
   // Names are saved with each decision so the record says who approved it, even after renames.
-  const { actor, plan, displayName } = await resolveTransferActor(db, uid, ownerId, before)
-  if (!planHasFeature(plan, 'multi_store_sync')) {
-    throw createError({ statusCode: 403, message: 'Transfers need the Medium plan or higher.' })
+  const { actor, plan, planTerms, displayName } = await resolveTransferActor(
+    db,
+    uid,
+    ownerId,
+    before
+  )
+  if (!planHasFeature(plan, 'multi_store_sync', planTerms)) {
+    throw createError({
+      statusCode: 403,
+      message: 'Transfers between branches need the Enterprise plan.',
+    })
   }
 
   const result = await db.runTransaction(async (tx) => {

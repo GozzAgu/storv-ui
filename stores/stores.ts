@@ -24,6 +24,7 @@ import {
   isTrialActive,
   resolveEffectiveSubscriptionPlan,
   storeLimitReachedMessage,
+  resolvePlanTerms,
   summarizeSubscriptionAddOns,
 } from '~/types/subscription'
 import type { Store, StoreWithStats } from '~/composables/useStores'
@@ -164,7 +165,8 @@ export const useStoresStore = defineStore('stores', {
       const eligible = getEligibleStoresForPlan(
         this.stores,
         plan,
-        summarizeSubscriptionAddOns(userStore.userData?.subscriptionAddOns)
+        summarizeSubscriptionAddOns(userStore.userData?.subscriptionAddOns),
+        resolvePlanTerms(userStore.userData)
       )
 
       let storeWasSet = false
@@ -224,7 +226,8 @@ export const useStoresStore = defineStore('stores', {
       const eligible = getEligibleStoresForPlan(
         this.stores,
         plan,
-        summarizeSubscriptionAddOns(userStore.userData?.subscriptionAddOns)
+        summarizeSubscriptionAddOns(userStore.userData?.subscriptionAddOns),
+        resolvePlanTerms(userStore.userData)
       )
 
       // Full refresh resets Pinia while localStorage still has the user's branch; if we skip this,
@@ -743,7 +746,8 @@ export const useStoresStore = defineStore('stores', {
       const plan = resolveEffectiveSubscriptionPlan(userStore.userData)
       const limits = getPlanLimits(
         plan,
-        summarizeSubscriptionAddOns(userStore.userData?.subscriptionAddOns)
+        summarizeSubscriptionAddOns(userStore.userData?.subscriptionAddOns),
+        resolvePlanTerms(userStore.userData)
       )
       if (limits.maxStores >= 0 && this.stores.length >= limits.maxStores) {
         throw new Error(
@@ -921,7 +925,8 @@ export const useStoresStore = defineStore('stores', {
               ? getEligibleStoresForPlan(
                   remaining,
                   plan,
-                  summarizeSubscriptionAddOns(u.userData.subscriptionAddOns)
+                  summarizeSubscriptionAddOns(u.userData.subscriptionAddOns),
+                  resolvePlanTerms(u.userData)
                 )
               : remaining
           const nextStore = eligible.find((s) => s.isActive !== false) || eligible[0]

@@ -156,7 +156,7 @@ describe('filterDashboardNavItems', () => {
     expect(names).toContain('Customer buybacks')
     expect(names).toContain('Stock loans')
     expect(names).toContain('Sales leads')
-    expect(names).toContain('Activity Logs')
+    expect(names).not.toContain('Activity Logs')
   })
 
   it('keeps full admin nav for business experience and legacy accounts without experienceMode', () => {

@@ -5,7 +5,12 @@ import {
   normalizeEnabledCapabilities,
   type BusinessCapability,
 } from '~/types/business-experience'
-import { getPlanLimits, planHasFeature, type SubscriptionPlan } from '~/types/subscription'
+import {
+  getPlanLimits,
+  planHasFeature,
+  type PlanTerms,
+  type SubscriptionPlan,
+} from '~/types/subscription'
 
 export type SoloProgressiveUnlockOption = {
   capability: BusinessCapability
@@ -45,7 +50,8 @@ export const SOLO_PROGRESSIVE_UNLOCK_OPTIONS: SoloProgressiveUnlockOption[] = [
 /** Whether a solo progressive-unlock toggle is meaningful on the given plan. */
 export function isProgressiveUnlockAvailableForPlan(
   capability: BusinessCapability,
-  plan: SubscriptionPlan
+  plan: SubscriptionPlan,
+  terms?: PlanTerms
 ): boolean {
   switch (capability) {
     case 'staffManagement':
@@ -54,11 +60,11 @@ export function isProgressiveUnlockAvailableForPlan(
     case 'paymentLinks':
       return planHasFeature(plan, 'payment_links')
     case 'multiLocationAdmin': {
-      const { maxStores } = getPlanLimits(plan)
+      const { maxStores } = getPlanLimits(plan, undefined, terms)
       return maxStores === -1 || maxStores > 1
     }
     case 'approvalWorkflows':
-      return planHasFeature(plan, 'multi_store_sync')
+      return planHasFeature(plan, 'multi_store_sync', terms)
     default:
       return false
   }

@@ -3353,16 +3353,12 @@ const createSellerLoanModalItems = computed(
     sellerLoanModalItemsOverride.value ?? selectedItemsEligibleForSellerLoan.value
 )
 
-const sellerLoansEnterpriseUnlocked = computed(() => subscriptionFeaturesUi.canUse('seller_loans'))
+const sellerLoansUnlocked = computed(() => subscriptionFeaturesUi.canUse('seller_loans'))
 
 /** Staff with stock-loan access + plan unlocked + serial-number folder */
 const canLoanToSellerUi = computed(
   () =>
-    !!(
-      can('sellerLoans', 'create') &&
-      sellerLoansEnterpriseUnlocked.value &&
-      folder.value?.hasSerialNumbers
-    )
+    !!(can('sellerLoans', 'create') && sellerLoansUnlocked.value && folder.value?.hasSerialNumbers)
 )
 
 /** Checkboxes so staff can select rows for Stock loan where that feature is unlocked */
@@ -4849,7 +4845,7 @@ const openCreateSellerLoanModal = () => {
     toast.error(
       planGateMessage(
         isStaff.value,
-        'Stock loans are included on Storvv Enterprise. Upgrade in Settings.'
+        'Stock lent out is included on Storvv Medium and Enterprise. Upgrade in Settings.'
       )
     )
     return
@@ -4873,7 +4869,7 @@ const handleLoanToSellerFromMenu = (item: InventoryItem) => {
     toast.error(
       planGateMessage(
         isStaff.value,
-        'Stock loans are included on Storvv Enterprise. Upgrade in Settings.'
+        'Stock lent out is included on Storvv Medium and Enterprise. Upgrade in Settings.'
       )
     )
     return

@@ -252,7 +252,7 @@ html:has(.s-shell.ds-root) body {
   object-fit: contain;
 }
 
-/* Nav rows shrink on shorter screens so every route fits without scrolling. */
+/* Shorter screens: tighter spacing. Row height itself follows the space (see below). */
 .s-sidebar {
   --s-nav-item-h: 36px;
   --s-nav-section-gap: var(--s-space-1-5);
@@ -262,6 +262,52 @@ html:has(.s-shell.ds-root) body {
   .s-sidebar {
     --s-nav-item-h: 32px;
     --s-nav-section-gap: var(--s-space-1);
+  }
+}
+
+/* On computers, rows share the menu's height so every route fits without scrolling, up to the
+   normal row height. A very short window still scrolls rather than hiding links. */
+@media (min-width: 1024px) {
+  /* Help and Settings sit outside that menu, so they follow the window height instead. */
+  .s-sidebar {
+    --s-nav-item-h: clamp(24px, 3.3vh, 36px);
+  }
+
+  .s-sidebar .s-sidebar__meta {
+    margin-top: 0;
+  }
+
+  .s-sidebar .s-sidebar__collapse {
+    width: 28px;
+    height: 28px;
+  }
+
+  .s-sidebar__nav {
+    container-type: size;
+  }
+
+  .s-sidebar__nav .s-sidebar__section {
+    --s-nav-item-h: clamp(
+      22px,
+      calc(
+        (
+            100cqh - 1px - var(--s-nav-labels) * 16px - (var(--s-nav-sections) - 1) *
+              var(--s-nav-section-gap) - (var(--s-nav-items) - var(--s-nav-sections)) *
+              var(--s-space-quarter)
+          ) / var(--s-nav-items)
+      ),
+      36px
+    );
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 820px) {
+  .s-sidebar {
+    --s-nav-section-gap: var(--s-space-half);
+  }
+
+  .s-sidebar .s-sidebar__nav {
+    padding-bottom: var(--s-space-half);
   }
 }
 
@@ -291,8 +337,8 @@ html:has(.s-shell.ds-root) body {
 .s-sidebar__section-label {
   padding: 0 var(--s-space-1) var(--s-space-half);
   color: var(--s-text-muted);
-  font: var(--s-text-caption);
-  font-weight: 600;
+  /* 12px line + 4px padding: the 16px per label in the row height sum above */
+  font: 600 0.59375rem/12px var(--s-font-sans);
   letter-spacing: var(--s-tracking-caps);
   text-transform: uppercase;
 }
@@ -397,6 +443,38 @@ html:has(.s-shell.ds-root) body {
   box-shadow: none;
   color: var(--s-on-btn-primary);
   font-weight: 600;
+}
+
+.s-nav-item__badge {
+  min-width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: var(--s-radius-full);
+  background: var(--s-error);
+  color: var(--s-surface);
+  font: 600 0.75rem/20px var(--s-font-sans);
+  text-align: center;
+}
+
+.s-nav-item--active .s-nav-item__badge {
+  background: var(--s-on-btn-primary);
+  color: var(--s-btn-primary);
+}
+
+.s-sidebar--collapsed .s-nav-item {
+  position: relative;
+}
+
+.s-sidebar--collapsed .s-nav-item__badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  font-size: 0.625rem;
+  line-height: 16px;
 }
 
 .s-nav-item__icon {
@@ -663,6 +741,28 @@ html:has(.s-shell.ds-root) body {
 .s-branch__list .s-menu-row[aria-selected='true'] .s-menu-row__label {
   color: var(--s-text);
   font-weight: 600;
+}
+
+/* In the computer side menu it is one slim line: the shop icon and the branch name. */
+@media (min-width: 1024px) {
+  .s-sidebar .s-sidebar__branch .s-branch__trigger {
+    min-height: 36px;
+    padding-block: var(--s-space-half);
+  }
+
+  .s-sidebar .s-branch--compact .s-branch__trigger {
+    width: 36px;
+    padding: 0;
+  }
+
+  .s-sidebar__branch .s-branch__trigger .s-branch__mark {
+    width: 26px;
+    height: 26px;
+  }
+
+  .s-sidebar__branch .s-branch__eyebrow {
+    display: none;
+  }
 }
 
 /* ── Top bar ───────────────────────────────────────────────────────────── */
@@ -1274,7 +1374,9 @@ html.dark .s-bottomnav {
   flex: 1;
   flex-direction: column;
   /* Sized to its content, but never taller than the space from the dock up to the status bar */
-  max-height: calc(100dvh - var(--s-bottomnav-offset) - env(safe-area-inset-top, 0px) - var(--s-space-3));
+  max-height: calc(
+    100dvh - var(--s-bottomnav-offset) - env(safe-area-inset-top, 0px) - var(--s-space-3)
+  );
   padding: var(--s-space-2) var(--s-space-1-5) var(--s-space-1-5);
   overflow-y: auto;
   overscroll-behavior: contain;

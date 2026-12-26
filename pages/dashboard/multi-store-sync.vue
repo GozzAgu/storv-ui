@@ -924,8 +924,8 @@ const { can, canViewFinancials, isAdmin, hasAdminGrant } = usePermissions()
 const staffStore = useStaffStore()
 const { canUse: canUseSubscriptionFeature } = useSubscriptionFeatures()
 
-// Security: Enterprise plan + multi-store view. Branch admins can always see transfers touching
-// their branch; requesting or changing one also needs the stock-transfers extra (rules enforce it).
+// Security: plan with transfers (Enterprise, or Medium from before the change) + multi-store view.
+// Branch admins can always see transfers touching their branch; requesting or changing one also needs the stock-transfers extra (rules enforce it).
 const canAccess = computed(() => {
   if (!canUseSubscriptionFeature('multi_store_sync')) return false
   if (userStore.isSuperAdmin) return true

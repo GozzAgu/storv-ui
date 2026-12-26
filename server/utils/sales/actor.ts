@@ -1,6 +1,12 @@
 import { createError } from 'h3'
 import type { DocumentReference, Firestore } from 'firebase-admin/firestore'
-import { resolveEffectiveSubscriptionPlan, type SubscriptionPlan } from '~/types/subscription'
+import {
+  resolveEffectiveSubscriptionPlan,
+  resolvePlanTerms,
+  type PlanTerms,
+  type SubscriptionPlan,
+} from '~/types/subscription'
+import { planStaffRank, planStoreRank } from '~/utils/plan-access'
 import {
   STAFF_ADMIN_GRANT_KEYS,
   type StaffAdminGrants,
@@ -34,6 +40,7 @@ export interface StoreActor {
   departmentId: string | null
   displayName: string
   plan: SubscriptionPlan
+  planTerms: PlanTerms
 }
 
 const ALL_STAFF_ADMIN_GRANTS: StaffAdminGrants = Object.fromEntries(
@@ -47,12 +54,6 @@ export function assertId(value: unknown, field: string): string {
     throw createError({ statusCode: 400, message: `${field} is invalid` })
   }
   return value
-}
-
-const PLAN_RANK: Record<SubscriptionPlan, number> = {
-  storvv_micro: 0,
-  storvv_medium: 1,
-  storvv_enterprise: 2,
 }
 
 export function staffName(data: Record<string, unknown> | undefined): string | null {
@@ -92,10 +93,10 @@ export async function resolveStoreActor(
   }
   const owner = ownerSnap.data() ?? {}
   const plan = resolveEffectiveSubscriptionPlan(owner)
-  const rank = PLAN_RANK[plan]
+  const planTerms = resolvePlanTerms(owner)
   const write = opts.write !== false
 
-  if (write && Number(storeSnap.data()?.planTier ?? 0) > rank) {
+  if (write && Number(storeSnap.data()?.planTier ?? 0) > planStoreRank(plan, planTerms)) {
     throw createError({
       statusCode: 403,
       message: 'This branch is view only on your plan. Upgrade to make changes here.',
@@ -117,6 +118,7 @@ export async function resolveStoreActor(
       departmentId: null,
       displayName: String(owner.name || owner.email || 'Owner').slice(0, 80),
       plan,
+      planTerms,
     }
   }
 
@@ -132,7 +134,7 @@ export async function resolveStoreActor(
   if (!member || member.status !== 'active') {
     throw createError({ statusCode: 404, message: 'Not found' })
   }
-  if (write && Number(member.planTier ?? 0) > rank) {
+  if (write && Number(member.planTier ?? 0) > planStaffRank(plan)) {
     throw createError({
       statusCode: 403,
       message: 'Your access is view only on this plan. Ask the owner to upgrade.',
@@ -169,6 +171,7 @@ export async function resolveStoreActor(
     departmentId: member.departmentId ? String(member.departmentId) : null,
     displayName: name ?? 'Staff',
     plan,
+    planTerms,
   }
 }
 

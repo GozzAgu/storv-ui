@@ -51,8 +51,10 @@ function conflict(message: string): never {
   throw createError({ statusCode: 409, message })
 }
 
-function requireEnterprise(actor: StoreActor) {
-  if (actor.plan !== 'storvv_enterprise') forbid('Stock loans need the Enterprise plan.')
+function requireStockLoans(actor: StoreActor) {
+  if (!planHasFeature(actor.plan, 'seller_loans')) {
+    forbid('Stock lent out needs the Medium plan or above.')
+  }
 }
 
 const clearLoan = {
@@ -84,7 +86,7 @@ export async function createStockLoan(
   actor: StoreActor,
   input: Record<string, unknown>
 ) {
-  requireEnterprise(actor)
+  requireStockLoans(actor)
   if (!actor.isOwner && !actor.permissions.sellerLoans.create)
     forbid('You can’t create stock loans.')
   const partyName = String(input.partyName ?? '')
@@ -388,7 +390,7 @@ export async function runStockLoanAction(
   input: Record<string, unknown>,
   actionRaw: unknown
 ) {
-  requireEnterprise(actor)
+  requireStockLoans(actor)
   if (!isStockLoanAction(actionRaw)) bad('Unknown stock loan action')
   const action: StockLoanAction = actionRaw
   const loanId = assertId(input.loanId, 'loanId')
@@ -530,7 +532,7 @@ export async function undoStockLoanSold(
   actor: StoreActor,
   input: Record<string, unknown>
 ): Promise<{ status: 'active'; restored: number }> {
-  requireEnterprise(actor)
+  requireStockLoans(actor)
   if (!actor.isOwner && actor.permissions.receipts.withdraw !== true) {
     forbid('You don’t have permission to undo this.')
   }
@@ -655,7 +657,7 @@ export async function recordStockLoanSale(
   actor: StoreActor,
   input: Record<string, unknown>
 ): Promise<{ receiptId: string; receiptNumber: string }> {
-  requireEnterprise(actor)
+  requireStockLoans(actor)
   if (!toStockLoanActor(actor).canMarkSold) {
     forbid('Only the owner or a manager can record sales for loaned stock.')
   }
@@ -736,7 +738,7 @@ export async function recordMissingStockLoanSales(
   db: Firestore,
   actor: StoreActor
 ): Promise<{ recorded: number }> {
-  if (actor.plan !== 'storvv_enterprise' || !toStockLoanActor(actor).canMarkSold) {
+  if (!planHasFeature(actor.plan, 'seller_loans') || !toStockLoanActor(actor).canMarkSold) {
     return { recorded: 0 }
   }
   const sold = await actor.store

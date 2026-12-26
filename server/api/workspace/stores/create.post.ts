@@ -8,6 +8,7 @@ import {
   getPlanLimits,
   isTrialActive,
   resolveEffectiveSubscriptionPlan,
+  resolvePlanTerms,
   storeLimitReachedMessage,
   summarizeSubscriptionAddOns,
 } from '~/types/subscription'
@@ -44,7 +45,11 @@ export default defineEventHandler(async (event) => {
   if (!name) throw createError({ statusCode: 400, message: 'Branch name is required' })
 
   const plan = resolveEffectiveSubscriptionPlan(owner)
-  const limits = getPlanLimits(plan, summarizeSubscriptionAddOns(owner.subscriptionAddOns))
+  const limits = getPlanLimits(
+    plan,
+    summarizeSubscriptionAddOns(owner.subscriptionAddOns),
+    resolvePlanTerms(owner)
+  )
   const storesRef = ownerRef.collection('stores')
   const existing = await storesRef.where('ownerId', '==', auth.uid).count().get()
   if (limits.maxStores >= 0 && existing.data().count >= limits.maxStores) {

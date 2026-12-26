@@ -95,7 +95,7 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
           'If your region has no preset city list, you can enter a custom branch name instead. Sell screen notes and contact fields remain optional on the same form.',
         ],
         bullets: [
-          'Branch limits follow your plan: Storvv Micro allows one store; Medium and Enterprise allow more.',
+          'Branch limits follow your plan: Storvv Micro and Medium allow one store; Enterprise allows three, and you can add more. If you were on Medium when it included two stores, you keep both for as long as you stay on Medium.',
           'Managers and staff cannot create branches; only the account owner (super admin) can.',
         ],
       },
@@ -131,9 +131,9 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
         ],
       },
       {
-        title: 'Stock loans (Enterprise)',
+        title: 'Stock lent out (Medium and Enterprise)',
         body: [
-          'Super admins and store managers on Storvv Enterprise get Stock loans under Operations in the menu. Use it when serial-tracked inventory is lent to a borrower (for example stock on consignment) while it still belongs to your branch on paper.',
+          'Super admins and store managers on Storvv Medium and Enterprise get Stock lent out under Operations in the menu. Use it when serial-tracked inventory is lent to a borrower (for example stock on consignment) while it still belongs to your branch on paper.',
           'Create a loan from a serial folder by selecting rows and confirming the borrower. Active loans list borrower, units, filters for Active / Returned / Sold (borrower) / All, and per-row actions.',
         ],
         bullets: [
@@ -512,6 +512,15 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
           'Assign each person as store manager or standard staff so receipt edits, refunds, and locked-down areas match their role.',
         ],
       },
+      {
+        title: 'Shop rules (/dashboard/shop-rules)',
+        body: [
+          'The owner or a branch admin writes short rules for a branch, such as “No refund after 7 days”. Staff on that branch see the number still to read beside Shop rules in the menu, and a note on their Overview, until they confirm each one.',
+          'Under “Remind staff” the owner chooses how often a reminder pops up, from every 30 minutes to every week, or never. It shows only while the staff member is using Storvv.',
+          'Tap the count on a rule, such as “4 of 5 confirmed”, to see who has confirmed it and when. Changing the wording asks everyone to confirm again; the earlier wording and who confirmed it stay on record.',
+          'Confirmations cannot be edited or deleted by anyone, including the owner. Removing a rule hides it from staff and keeps its record under Removed.',
+        ],
+      },
     ],
   },
   {
@@ -550,9 +559,9 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
       {
         title: 'Plan tiers',
         body: [
-          'Storvv Micro (free): one store, one department, up to 2 staff. Full inventory and sales (Quick Sale, Create New Sale, receipts, returns, customers), Paystack payment links, dashboard, notifications, help center, and web + iOS/Android apps. Receipts download as PDFs. No Reports, sales leads, activity logs, customer balance ledger, duplicate category, or multi-store tools.',
-          'Storvv Medium (₦15,000/month) adds up to 2 stores, 10 departments and 5 staff per store, Reports with PDF/Excel export, activity logs, sales leads, customer balance ledger, duplicate categories within the same branch, supplier returns with the full stock out log, and stock transfers between branches.',
-          'Storvv Enterprise (₦35,000/month) covers up to 3 stores with 5 staff each and unlimited departments. Need more? Add a store for ₦5,000/month (5 staff seats included) or a staff seat on any store for ₦1,000/month in Settings → Plan & billing. It also adds Copy from branch (category templates across stores); stock loans for serial inventory; and priority support. Trade-ins are available to super admins on all plans (role-based, not plan-gated).',
+          'Storvv Micro (free): one store, one department, up to 2 staff. Full inventory and sales (Quick Sale, Create New Sale, receipts, returns, customers), a shareable price list, Shop rules, dashboard, notifications, help center, and web + iOS/Android apps. Receipts download as PDFs. No Reports, sales leads, activity logs, customer balance ledger, duplicate category, or multi-store tools.',
+          'Storvv Medium (₦15,000/month) is for one store with up to 10 departments and 5 staff. It adds Reports with PDF/Excel export, cash-up, stocktake, debtors, stock lent out, activity logs, sales leads, customer balance ledger, duplicate categories within the same branch, and supplier returns with the full stock out log. If you were on Medium when it included two stores and transfers, you keep both for as long as you stay on Medium.',
+          'Storvv Enterprise (₦35,000/month) covers up to 3 stores with 10 staff each and unlimited departments. Need more? Add a store for ₦5,000/month (10 staff seats included) or a staff seat on any store for ₦1,000/month in Settings → Plan & billing. It also adds stock transfers and reports across branches; Copy from branch (category templates across stores); and priority support. Trade-ins are available to super admins on all plans (role-based, not plan-gated).',
         ],
       },
     ],

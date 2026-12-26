@@ -28,7 +28,7 @@ const policy = [
   },
   {
     term: 'Branches over plan limits',
-    detail: 'Oldest branches stay active first; extras are hidden until you upgrade again.',
+    detail: 'Oldest branches stay active first; extras become view only until you upgrade again.',
   },
 ] as const
 </script>

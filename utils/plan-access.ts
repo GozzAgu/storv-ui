@@ -2,6 +2,7 @@ import {
   getEligibleStoresForPlan,
   getPlanLimits,
   storeCreatedAtMillis,
+  type PlanTerms,
   type SubscriptionAddOnTotals,
   type SubscriptionPlan,
 } from '~/types/subscription'
@@ -19,10 +20,13 @@ export function isStoreViewOnlyOnPlan<T extends { id: string; createdAt?: unknow
   stores: T[],
   storeId: string,
   plan: SubscriptionPlan,
-  addOns?: SubscriptionAddOnTotals
+  addOns?: SubscriptionAddOnTotals,
+  terms?: PlanTerms
 ): boolean {
   if (!stores.some((store) => store.id === storeId)) return false
-  return !getEligibleStoresForPlan(stores, plan, addOns).some((store) => store.id === storeId)
+  return !getEligibleStoresForPlan(stores, plan, addOns, terms).some(
+    (store) => store.id === storeId
+  )
 }
 
 export interface PlanAccessStaff {
@@ -72,14 +76,31 @@ const PLANS_BY_RANK: SubscriptionPlan[] = ['storvv_micro', 'storvv_medium', 'sto
  * `planTier` on the store doc and on each member doc; Firestore rules compare it with the owner's
  * plan, so upgrades, downgrades and trial ends apply at once. Add-ons are not counted here, so the
  * rules are a little looser than the app past Enterprise's base limits.
+ *
+ * Store tiers use the first Medium terms (two stores), so a second store's tier is still 1. Whether
+ * a Medium owner reaches tier 1 is decided by planStoreRank.
  */
 export function planTierForPosition(position: number, kind: 'store' | 'staff'): number {
   for (let rank = 0; rank < PLANS_BY_RANK.length; rank++) {
-    const limits = getPlanLimits(PLANS_BY_RANK[rank]!)
+    const limits = getPlanLimits(PLANS_BY_RANK[rank]!, undefined, 'first')
     const max = kind === 'store' ? limits.maxStores : limits.maxStaffPerStore
     if (max < 0 || position < max) return rank
   }
   return PLANS_BY_RANK.length - 1
+}
+
+/** The highest member `planTier` a plan covers. */
+export function planStaffRank(plan: SubscriptionPlan): number {
+  return PLANS_BY_RANK.indexOf(plan)
+}
+
+/**
+ * The highest store `planTier` a plan covers. Medium has one store today, so only Medium customers
+ * from before the change reach their second. Mirrors `ownerStoreRank` in firestore.rules.
+ */
+export function planStoreRank(plan: SubscriptionPlan, terms: PlanTerms): number {
+  if (plan === 'storvv_medium' && terms !== 'first') return 0
+  return PLANS_BY_RANK.indexOf(plan)
 }
 
 export const PLAN_VIEW_ONLY_TITLE = 'View only'

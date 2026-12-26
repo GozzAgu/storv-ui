@@ -133,6 +133,13 @@ export const DASHBOARD_NAV_DEFINITIONS: DashboardNavDefinition[] = [
     businessCapability: 'staffManagement',
   },
   {
+    // Everyone sees it: the owner writes the rules, staff read and confirm them.
+    name: 'Shop rules',
+    segment: '/shop-rules',
+    iconKey: 'shop-rules',
+    businessCapability: 'staffManagement',
+  },
+  {
     name: 'Analytics',
     segment: '/analytics',
     iconKey: 'analytics',
@@ -152,6 +159,8 @@ export const DASHBOARD_NAV_DEFINITIONS: DashboardNavDefinition[] = [
     iconKey: 'activity',
     subscriptionFeature: 'activity_logs',
     requiresManagerOrSuperAdmin: true,
+    // Who did what: nothing to tell apart when one person runs the shop.
+    businessCapability: 'staffManagement',
   },
   { name: 'Help center', segment: '/help', iconKey: 'help' },
   {
@@ -175,6 +184,7 @@ const NATIVE_MORE_PRIORITY = [
   'Supplier returns',
   'Stock loans',
   'Departments',
+  'Shop rules',
   'Multi-Store Sync',
   'Payment links',
   'Partners',

@@ -1,3 +1,4 @@
+import { CURRENT_PLAN_TERMS } from '~/types/subscription'
 import type { User } from 'firebase/auth'
 import type { Customer } from '~/stores/customers'
 import type { InventoryFolder, InventoryItem, Template } from '~/stores/inventory'
@@ -154,6 +155,7 @@ export function getDemoUserData(state: DemoState): UserData {
     subscriptionStatus: overrides.subscriptionStatus || 'active',
     subscriptionCurrentPeriodEnd: overrides.subscriptionCurrentPeriodEnd,
     subscriptionBillingCycle: overrides.subscriptionBillingCycle || 'monthly',
+    planTerms: CURRENT_PLAN_TERMS,
     // One bought branch on top of Enterprise's 3, so the demo has room to add a 4th
     subscriptionAddOns: [{ id: 'demo-extra-store', kind: 'store', status: 'active' }],
     photoURL: overrides.photoURL || '',

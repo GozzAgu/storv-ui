@@ -28,6 +28,7 @@
       ref="navEl"
       class="s-sidebar__nav"
       :class="{ 's-sidebar__nav--busy': busy }"
+      :style="navFit"
       aria-label="Sections"
     >
       <span
@@ -158,6 +159,13 @@ const footLens = ref<Lens | null>(null)
 const lensReady = ref(false)
 const lensAnimated = ref(false)
 const pendingName = ref<string | null>(null)
+
+/** What the CSS needs to size rows so every link fits the menu's height without scrolling. */
+const navFit = computed(() => ({
+  '--s-nav-items': String(props.sections.reduce((sum, section) => sum + section.items.length, 0)),
+  '--s-nav-sections': String(props.sections.length),
+  '--s-nav-labels': String(props.sections.filter((section) => section.label).length),
+}))
 
 const activeName = computed(() => {
   const items = [...props.sections.flatMap((section) => section.items), ...props.footerItems]

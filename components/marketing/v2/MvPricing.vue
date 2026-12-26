@@ -85,16 +85,8 @@ const yearlySaving = (CYCLE_SAVINGS.yearly ?? '').replace(/^Save\s+/i, '')
 /* Three short ticks per plan, in gadget-store terms; limits from MARKETING_PLANS */
 const HOME_LINES: Record<string, string[]> = {
   micro: ['1 store, 2 staff', 'IMEI tracking and receipts', 'No card needed'],
-  medium: [
-    '2 branches, 5 staff each',
-    'Move stock between branches',
-    'Reports and customer balances',
-  ],
-  enterprise: [
-    '3 branches, 5 staff each',
-    'Add branches and seats anytime',
-    'Everything in Medium',
-  ],
+  medium: ['1 store, 5 staff', 'Reports and customer balances', 'Cash-up, stocktake and debtors'],
+  enterprise: ['3 branches, 10 staff each', 'Move stock between branches', 'Everything in Medium'],
 }
 </script>
 

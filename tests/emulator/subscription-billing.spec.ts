@@ -397,6 +397,28 @@ describe.skipIf(!process.env.FIRESTORE_EMULATOR_HOST)(
         expect(monthsFromNow(u.subscriptionCurrentPeriodEnd)).toBeCloseTo(12, 0)
       })
 
+      it("starts a new Medium customer on today's terms and keeps earlier customers on theirs", async () => {
+        const newcomer = await newOwner()
+        await subscribe(newcomer, 'storvv_medium', 'monthly')
+        expect((await user(newcomer)).planTerms).toBe(2)
+        // Changing cycle later must not reset it either way.
+        await subscribe(newcomer, 'storvv_medium', 'yearly')
+        expect((await user(newcomer)).planTerms).toBe(2)
+
+        const early = await newOwner()
+        await db
+          .collection('users')
+          .doc(early)
+          .set({ subscription: 'storvv_medium', subscriptionStatus: 'active' }, { merge: true })
+        await subscribe(early, 'storvv_medium', 'yearly')
+        expect((await user(early)).planTerms).toBeUndefined()
+
+        // Leaving for Enterprise and coming back starts today's Medium.
+        await subscribe(early, 'storvv_enterprise', 'monthly')
+        await subscribe(early, 'storvv_medium', 'monthly')
+        expect((await user(early)).planTerms).toBe(2)
+      })
+
       it('keeps the current subscription when the owner abandons a new checkout', async () => {
         const uid = await newOwner()
         const { sub: monthly } = await subscribe(uid, 'storvv_enterprise', 'monthly')

@@ -11,6 +11,10 @@
         </p>
         <p v-if="billingSummary" class="s-plan__meta">{{ billingSummary }}</p>
         <p v-if="subscriptionRenewalLabel" class="s-plan__meta">{{ subscriptionRenewalLabel }}</p>
+        <p v-if="keepsFirstMediumTerms" class="s-plan__meta">
+          You keep {{ firstMediumStores }} stores and transfers between them for as long as you stay
+          on Medium.
+        </p>
         <template v-if="trialSummary">
           <p class="s-plan__meta">{{ trialSummary.daysLeftLabel }}</p>
           <p class="s-plan__meta">{{ trialSummary.endsLabel }}</p>
@@ -83,6 +87,7 @@
         </div>
         <p v-if="upgradePricePreview" class="s-plan__price">{{ upgradePricePreview }}</p>
         <p v-else-if="pricingLoading" class="s-plan__meta">Loading price…</p>
+        <p v-if="planChangeWarning" class="s-plan__meta" role="status">{{ planChangeWarning }}</p>
       </section>
 
       <section
@@ -327,6 +332,10 @@ const props = defineProps<{
   addOnBusy?: string | null
   /** iOS app: plan changes and add-on purchases happen on the website, not in the app. */
   manageOnWeb?: boolean
+  /** On Medium since before it became one store: they keep two stores and transfers. */
+  keepsFirstMediumTerms?: boolean
+  /** What the owner gives up by moving to the selected plan. */
+  planChangeWarning?: string | null
   /** Set while the free trial runs; plan choice stays folded behind one link. */
   trialSummary?: TrialSummary | null
 }>()
@@ -341,7 +350,8 @@ const addOnRows = computed(() => props.addOns ?? [])
  */
 const planCards = computed(() =>
   SUBSCRIPTION_PLANS.map((plan) => {
-    const limits = getPlanLimits(plan.id)
+    const keepsFirstTerms = plan.id === 'storvv_medium' && props.keepsFirstMediumTerms === true
+    const limits = getPlanLimits(plan.id, undefined, keepsFirstTerms ? 'first' : 'current')
     const stores = limits.maxStores
     return {
       id: plan.id,
@@ -354,7 +364,9 @@ const planCards = computed(() =>
       stores: `${stores} ${stores === 1 ? 'store' : 'stores'}`,
       staff: `${limits.maxStaffPerStore} staff${stores > 1 ? ' per store' : ''}`,
       intro: PLAN_HIGHLIGHTS[plan.id].intro,
-      lines: PLAN_HIGHLIGHTS[plan.id].lines,
+      lines: keepsFirstTerms
+        ? [...PLAN_HIGHLIGHTS[plan.id].lines, 'Transfers between your stores']
+        : PLAN_HIGHLIGHTS[plan.id].lines,
       extra:
         plan.id === 'storvv_enterprise'
           ? `Need more room? Extra stores ${addOnPriceLabels.value.store}/mo, extra staff seats ${addOnPriceLabels.value.staff}/mo.`
@@ -372,6 +384,7 @@ const addOnPriceLabels = computed(
 const seatStoreOptions = computed(() => props.addOnStoreOptions ?? [])
 const addOnPending = computed(() => props.addOnBusy ?? null)
 const enterpriseLimits = getPlanLimits('storvv_enterprise')
+const firstMediumStores = getPlanLimits('storvv_medium', undefined, 'first').maxStores
 
 const seatStoreId = ref('')
 watch(

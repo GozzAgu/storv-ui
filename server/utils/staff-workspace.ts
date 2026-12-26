@@ -50,6 +50,7 @@ export function pickOwnerWorkspaceFields(data: Record<string, unknown>) {
     subscriptionStatus: optionalString(data.subscriptionStatus),
     subscriptionCurrentPeriodEnd: optionalString(data.subscriptionCurrentPeriodEnd),
     trialEndsAt: trialEndsAtIso(data.trialEndsAt),
+    planTerms: typeof data.planTerms === 'number' ? data.planTerms : undefined,
     preferences: data.preferences ?? undefined,
     storeDetails: data.storeDetails ?? undefined,
     storeLogoUrl: optionalString(data.storeLogoUrl),

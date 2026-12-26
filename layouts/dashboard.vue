@@ -104,6 +104,7 @@
 
     <ClientOnly>
       <GrowthPromptsHost />
+      <ShopRulesReminder v-if="showsShopRuleReminders" />
       <BookWalkthroughDialog v-if="isDemoDashboard" />
     </ClientOnly>
 
@@ -155,6 +156,7 @@ import ShellNotifications from '~/components/shell/ShellNotifications.vue'
 import ShellUserMenu from '~/components/shell/ShellUserMenu.vue'
 import ShellPullToRefresh from '~/components/shell/ShellPullToRefresh.vue'
 import ShellPageSkeleton from '~/components/shell/ShellPageSkeleton.vue'
+import ShopRulesReminder from '~/components/shop-rules/ShopRulesReminder.vue'
 import ShellBottomNav from '~/components/shell/ShellBottomNav.vue'
 import {
   SHELL_BRANCHES_NAV_NAME,
@@ -176,6 +178,7 @@ import BookWalkthroughDialog from '~/components/demo/BookWalkthroughDialog.vue'
 import SubscriptionBillingBanner from '~/components/dashboard/SubscriptionBillingBanner.vue'
 import PlanViewOnlyBanner from '~/components/dashboard/PlanViewOnlyBanner.vue'
 import OfflineStatusBanner from '~/components/growth/OfflineStatusBanner.vue'
+import { useShopRulesStore } from '~/stores/shop-rules'
 import { useFirestore } from '~/composables/useFirestore'
 import { useNetworkStatus } from '~/composables/useNetworkStatus'
 import { useSalesApi } from '~/composables/useSalesApi'
@@ -318,7 +321,8 @@ if (import.meta.client) {
 const navigation = DASHBOARD_NAV_DEFINITIONS
 
 // Filter navigation based on user access and subscription plan (web sidebar + iOS/Android bottom nav)
-const { hasAnyManageAccess, can, isAdmin, hasAdminGrant } = usePermissions()
+const { isStaff, hasAnyManageAccess, can, isAdmin, hasAdminGrant } = usePermissions()
+const shopRulesStore = useShopRulesStore()
 const { access: paymentsAccess, loadAccess: loadPaymentsAccess } = usePaymentsV2()
 if (import.meta.client) {
   watch(
@@ -388,6 +392,8 @@ const shellNavSource = computed<ShellNavSourceItem[]>(() => {
       name: item.name,
       iconKey: item.iconKey,
       href: navHref(item),
+      badge:
+        item.name === 'Shop rules' && isStaff.value ? shopRulesStore.toConfirm.length : undefined,
     }))
 
   const sales = items.find((item) => item.name === 'Sales')
@@ -406,6 +412,11 @@ const shellNavSource = computed<ShellNavSourceItem[]>(() => {
   }
   return items
 })
+
+/** Staff whose menu has Shop rules (a one-person shop doesn't use them). */
+const showsShopRuleReminders = computed(
+  () => isStaff.value && shellNavSource.value.some((item) => item.name === 'Shop rules')
+)
 
 const shellNavSections = computed(() => buildShellNavSections(shellNavSource.value))
 const shellFooterNav = computed(() => buildShellFooterNav(shellNavSource.value))

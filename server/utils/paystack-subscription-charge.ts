@@ -15,6 +15,7 @@ import {
   buildSubscriptionUserPatch,
   extractSubscriptionFromChargePayload,
   findUserIdByPaystackSubscriptionCode,
+  planTermsPatch,
   type ApplySubscriptionParams,
   type PaystackSubscriptionRecord,
 } from '~/server/utils/paystack-subscription'
@@ -212,6 +213,7 @@ export async function applySubscriptionChargeOnce(
   const userRef = db.collection('users').doc(params.userId)
   const patch = {
     ...buildSubscriptionUserPatch(params),
+    ...planTermsPatch(params.planId, (await userRef.get()).data()),
     subscriptionPaymentIssue: FieldValue.delete(),
   }
   if (!params.reference) {
