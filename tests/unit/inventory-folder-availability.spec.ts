@@ -4,6 +4,8 @@ import {
   computeFolderAvailabilityStats,
   computeFolderTotalValue,
   folderAvailabilityPercent,
+  folderStockStatus,
+  rollupFolderAvailability,
   readInventoryUnitPrice,
 } from '~/utils/inventory-folder-availability'
 
@@ -85,5 +87,38 @@ describe('inventory-folder-availability', () => {
       bulkFolder
     )
     expect(value).toBe(400)
+  })
+})
+
+describe('stock labels', () => {
+  const stats = (available: number, total: number) => ({
+    available,
+    sold: total - available,
+    onLoan: 0,
+    awaitingPayment: 0,
+    total,
+  })
+
+  it('only says In stock when there is something to sell', () => {
+    const label = (input: Parameters<typeof folderStockStatus>[0]) => folderStockStatus(input).label
+    expect(label({ itemCount: 0 })).toBe('Empty')
+    expect(label({ itemCount: 0, stats: stats(0, 0) })).toBe('Empty')
+    expect(label({ itemCount: 3, stats: stats(0, 0) })).toBe('Out of stock')
+    expect(label({ itemCount: 3, stats: stats(0, 3) })).toBe('Sold out')
+    expect(label({ itemCount: 3, lowStockCount: 1, stats: stats(2, 3) })).toBe('1 low')
+    expect(label({ itemCount: 3, stats: stats(2, 3) })).toBe('In stock')
+    // Saved count is behind, but stock was counted
+    expect(label({ itemCount: 0, stats: stats(2, 2) })).toBe('In stock')
+  })
+
+  it("adds subcategories' stock to their main category", () => {
+    const parent = { id: 'p', parentId: null } as InventoryFolder
+    const child = { id: 'c', parentId: 'p' } as InventoryFolder
+    const other = { id: 'o', parentId: null } as InventoryFolder
+    const all = [parent, child, other]
+    expect(rollupFolderAvailability(parent, all, {})).toBeNull()
+    expect(
+      rollupFolderAvailability(parent, all, { p: stats(0, 0), c: stats(1, 4), o: stats(9, 9) })
+    ).toEqual(stats(1, 4))
   })
 })

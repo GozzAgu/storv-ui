@@ -60,6 +60,9 @@ export const regions = [
   { code: 'IN', name: 'India', flag: '🇮🇳' },
 ]
 
+/** Nuxt fills in the flag at build time; unit tests have a window but no flag. */
+const isBrowser = import.meta.client ?? typeof window !== 'undefined'
+
 // Local storage key
 const PREFERENCES_KEY = 'userPreferences'
 const BASE_CURRENCY_KEY = 'baseCurrency'
@@ -67,19 +70,18 @@ const BASE_CURRENCY_KEY = 'baseCurrency'
 /**
  * Always the full amount (₦7,000,000.00): money is never shortened or rounded. `wholeNoDecimals`
  * (summary figures) leaves off ".00" when the amount has no kobo/cents, so ₦7,000,000 reads at a
- * glance; any amount with a fraction still shows both decimals.
+ * glance; any amount with a fraction still shows both decimals. A null currency leaves the sign off.
  */
 function formatCurrencyIntl(
   amount: number,
   locale: string,
-  currency: string,
+  currency: string | null,
   wholeNoDecimals = false
 ): string {
   const isWhole = Math.round(amount * 100) % 100 === 0
   const digits = wholeNoDecimals && isWhole ? 0 : 2
   return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency,
+    ...(currency && { style: 'currency', currency }),
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(amount)
@@ -89,12 +91,54 @@ function formatCurrencyIntl(
 const preferences = ref<UserPreferences>({ ...defaultPreferences })
 const baseCurrency = ref<string>('USD') // Default base currency
 
+/** The account whose own settings are in `preferences`; null while they are only defaults or a saved copy. */
+const settledFor = ref<string | null>(null)
+/** This device has a saved copy of the settings, with a currency in it. */
+const hasSavedCurrency = ref(false)
+
 /**
  * Load preferences from localStorage or Firestore
  */
 export const usePreferences = () => {
   const authStore = useAuthStore()
   const userStore = useUserStore()
+
+  const accountKey = () => authStore.currentUser?.uid ?? 'guest'
+  const isSettled = () => settledFor.value === accountKey()
+  /** The settings that came with the signed-in profile, which arrives before the page is shown. */
+  const profilePreferences = computed(
+    () => userStore.userData?.preferences as Partial<UserPreferences> | undefined
+  )
+
+  /**
+   * False while a signed-in account's currency hasn't arrived. Money is then shown without a sign:
+   * the default would put dollars on a naira shop's figures.
+   */
+  const currencyKnown = computed(
+    () =>
+      isSettled() ||
+      !!profilePreferences.value?.currency ||
+      hasSavedCurrency.value ||
+      !authStore.currentUser
+  )
+
+  /** What the app shows: the loaded settings, or until then the profile's, or this device's copy. */
+  const activePreferences = computed<UserPreferences>(() => {
+    const active =
+      !isSettled() && profilePreferences.value?.currency
+        ? { ...defaultPreferences, ...profilePreferences.value }
+        : preferences.value
+    const symbol = currencies.find((c) => c.code === active.currency)?.symbol
+    return {
+      ...active,
+      currencySymbol: currencyKnown.value ? symbol ?? active.currencySymbol : '',
+    }
+  })
+  const activeBaseCurrency = computed(() => {
+    const profile = profilePreferences.value
+    if (!isSettled() && profile?.currency) return profile.baseCurrency || profile.currency
+    return baseCurrency.value
+  })
 
   // Resolve the owner user document for preferences (super admin for staff accounts).
   const getPreferencesOwnerUserId = async (): Promise<string | null> => {
@@ -110,7 +154,7 @@ export const usePreferences = () => {
 
   // Load base currency from localStorage
   const loadBaseCurrency = () => {
-    if (import.meta.client) {
+    if (isBrowser) {
       try {
         const saved = localStorage.getItem(BASE_CURRENCY_KEY)
         if (saved) {
@@ -127,12 +171,13 @@ export const usePreferences = () => {
 
   // Load preferences from localStorage on init
   const loadFromLocalStorage = () => {
-    if (import.meta.client) {
+    if (isBrowser) {
       try {
         const saved = localStorage.getItem(PREFERENCES_KEY)
         if (saved) {
           const parsed = JSON.parse(saved)
           preferences.value = { ...defaultPreferences, ...parsed }
+          hasSavedCurrency.value = !!parsed.currency
 
           // Set base currency if not set
           if (parsed.baseCurrency) {
@@ -165,10 +210,16 @@ export const usePreferences = () => {
       }
 
       // Staff read the owner's preferences through the server (users/{ownerId} is owner-only).
+      const account = accountKey()
       let firestorePrefs: Partial<UserPreferences> | null = null
       if (ownerUserId !== authStore.currentUser.uid) {
         const context = await fetchOwnerWorkspaceContext()
-        firestorePrefs = (context?.preferences || null) as Partial<UserPreferences> | null
+        // The request failed: keep what we have rather than settle on the defaults
+        if (!context) {
+          loadFromLocalStorage()
+          return
+        }
+        firestorePrefs = (context.preferences || null) as Partial<UserPreferences> | null
       } else {
         const db = useFirestore().getFirestoreInstance()
         if (!db) {
@@ -179,6 +230,9 @@ export const usePreferences = () => {
         const ownerData = ownerSnap.exists() ? (ownerSnap.data() as any) : null
         firestorePrefs = (ownerData?.preferences || null) as Partial<UserPreferences> | null
       }
+
+      // Signed out or switched account while this loaded
+      if (accountKey() !== account) return
 
       if (firestorePrefs) {
         preferences.value = { ...defaultPreferences, ...firestorePrefs }
@@ -191,7 +245,7 @@ export const usePreferences = () => {
         }
 
         // Sync to localStorage
-        if (import.meta.client) {
+        if (isBrowser) {
           localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences.value))
           localStorage.setItem(BASE_CURRENCY_KEY, baseCurrency.value)
         }
@@ -199,6 +253,7 @@ export const usePreferences = () => {
         // No preferences in Firestore, use localStorage or defaults
         loadFromLocalStorage()
       }
+      settledFor.value = account
     } catch (error) {
       console.warn('Error loading preferences from Firestore:', error)
       loadFromLocalStorage()
@@ -207,7 +262,7 @@ export const usePreferences = () => {
 
   // Save preferences to localStorage
   const saveToLocalStorage = (prefs: UserPreferences) => {
-    if (import.meta.client) {
+    if (isBrowser) {
       try {
         localStorage.setItem(PREFERENCES_KEY, JSON.stringify(prefs))
       } catch (error) {
@@ -216,8 +271,8 @@ export const usePreferences = () => {
     }
   }
 
-  // Save preferences to Firestore
-  const saveToFirestore = async (prefs: UserPreferences) => {
+  // Save only what changed: a full copy could overwrite the shop's currency with the default
+  const saveToFirestore = async (updates: Partial<UserPreferences>) => {
     if (!authStore.currentUser) return
     const { isDemoModeActive } = await import('~/utils/demo-mode')
     if (isDemoModeActive()) return
@@ -227,16 +282,18 @@ export const usePreferences = () => {
       const userId = await getPreferencesOwnerUserId()
       if (!userId) return
 
-      // Ensure baseCurrency is included in preferences
-      const prefsWithBase = {
-        ...prefs,
-        baseCurrency: baseCurrency.value,
+      const changes = {
+        ...updates,
+        ...(updates.currency && { baseCurrency: baseCurrency.value }),
       }
+      const fields = Object.fromEntries(
+        Object.entries(changes)
+          .filter(([, value]) => value !== undefined)
+          .map(([key, value]) => [`preferences.${key}`, value])
+      )
 
       const { updateUserDocument } = useUser()
-      await updateUserDocument(userId, {
-        preferences: prefsWithBase,
-      } as any)
+      await updateUserDocument(userId, fields)
 
       // Update userStore
       await userStore.fetchUserData(userId)
@@ -247,8 +304,11 @@ export const usePreferences = () => {
 
   // Update preferences
   const updatePreferences = async (updates: Partial<UserPreferences>) => {
-    const oldCurrency = preferences.value.currency
-    preferences.value = { ...preferences.value, ...updates }
+    const oldCurrency = activePreferences.value.currency
+    const known = currencyKnown.value || !!updates.currency
+    baseCurrency.value = activeBaseCurrency.value
+    preferences.value = { ...activePreferences.value, ...updates }
+    if (known) settledFor.value = accountKey()
 
     // If base currency is not set, set it to the current currency (first time)
     if (!baseCurrency.value || baseCurrency.value === 'USD') {
@@ -257,13 +317,14 @@ export const usePreferences = () => {
       }
     }
 
-    // Save base currency to localStorage
-    if (import.meta.client) {
-      localStorage.setItem(BASE_CURRENCY_KEY, baseCurrency.value)
+    // Not while the currency is still the default: this device would remember dollars
+    if (known) {
+      if (isBrowser) {
+        localStorage.setItem(BASE_CURRENCY_KEY, baseCurrency.value)
+      }
+      saveToLocalStorage(preferences.value)
     }
-
-    saveToLocalStorage(preferences.value)
-    await saveToFirestore(preferences.value)
+    await saveToFirestore(updates)
 
     // If currency changed, refresh exchange rates
     if (updates.currency && updates.currency !== oldCurrency) {
@@ -287,25 +348,33 @@ export const usePreferences = () => {
       wholeNoDecimals?: boolean
     }
   ) => {
-    if (!import.meta.client) {
+    if (!isBrowser) {
       // SSR fallback - just format without conversion
       const locale =
-        preferences.value.region === 'NG'
+        activePreferences.value.region === 'NG'
           ? 'en-NG'
-          : preferences.value.region === 'GB'
+          : activePreferences.value.region === 'GB'
           ? 'en-GB'
-          : preferences.value.region === 'EU'
+          : activePreferences.value.region === 'EU'
           ? 'de-DE'
           : 'en-US'
 
-      return formatCurrencyIntl(value, locale, preferences.value.currency, options?.wholeNoDecimals)
+      return formatCurrencyIntl(
+        value,
+        locale,
+        activePreferences.value.currency,
+        options?.wholeNoDecimals
+      )
     }
 
-    const { showSymbol = true, fromCurrency } = options || {}
+    const { fromCurrency } = options || {}
+    if (!currencyKnown.value) {
+      return formatCurrencyIntl(value, 'en-US', fromCurrency ?? null, options?.wholeNoDecimals)
+    }
 
     // Get the target currency (user's preference)
-    const targetCurrency = preferences.value.currency
-    const sourceCurrency = fromCurrency || baseCurrency.value
+    const targetCurrency = activePreferences.value.currency
+    const sourceCurrency = fromCurrency || activeBaseCurrency.value
 
     // Convert currency if needed
     let convertedValue = value
@@ -330,11 +399,11 @@ export const usePreferences = () => {
 
     // Format the converted value
     const locale =
-      preferences.value.region === 'NG'
+      activePreferences.value.region === 'NG'
         ? 'en-NG'
-        : preferences.value.region === 'GB'
+        : activePreferences.value.region === 'GB'
         ? 'en-GB'
-        : preferences.value.region === 'EU'
+        : activePreferences.value.region === 'EU'
         ? 'de-DE'
         : 'en-US'
 
@@ -363,13 +432,13 @@ export const usePreferences = () => {
       if (isNaN(dateObj.getTime())) return ''
 
       // Convert to user's timezone
-      const timeZone = preferences.value.timezone || 'UTC'
+      const timeZone = activePreferences.value.timezone || 'UTC'
       const locale =
-        preferences.value.language === 'en'
-          ? preferences.value.region === 'GB'
+        activePreferences.value.language === 'en'
+          ? activePreferences.value.region === 'GB'
             ? 'en-GB'
             : 'en-US'
-          : preferences.value.language
+          : activePreferences.value.language
 
       const dateOptions: Intl.DateTimeFormatOptions = {
         year: 'numeric',
@@ -381,7 +450,7 @@ export const usePreferences = () => {
       if (includeTime) {
         dateOptions.hour = '2-digit'
         dateOptions.minute = '2-digit'
-        if (preferences.value.timeFormat === '24h') {
+        if (activePreferences.value.timeFormat === '24h') {
           dateOptions.hour12 = false
         }
       }
@@ -406,11 +475,13 @@ export const usePreferences = () => {
     const demo = userStore.userData?.preferences as Partial<UserPreferences> | undefined
     if (!demo) return
     preferences.value = { ...defaultPreferences, ...demo }
+    settledFor.value = accountKey()
     baseCurrency.value = demo.baseCurrency || demo.currency || baseCurrency.value
   }
 
   /** Local storage only - safe for Capacitor cold start (no network). */
   const initializeLocalOnly = () => {
+    settledFor.value = null
     loadFromLocalStorage()
   }
 
@@ -425,11 +496,11 @@ export const usePreferences = () => {
     }
 
     // Initialize currency conversion with base currency
-    if (import.meta.client) {
+    if (isBrowser) {
       try {
         const { useCurrencyConversion } = await import('~/composables/useCurrencyConversion')
         const { initialize: initConversion } = useCurrencyConversion()
-        await initConversion(baseCurrency.value || preferences.value.currency || 'USD')
+        await initConversion(baseCurrency.value || activePreferences.value.currency || 'USD')
       } catch (error) {
         console.warn('Error initializing currency conversion:', error)
       }
@@ -437,8 +508,9 @@ export const usePreferences = () => {
   }
 
   return {
-    preferences: computed(() => preferences.value),
-    baseCurrency: computed(() => baseCurrency.value),
+    preferences: activePreferences,
+    baseCurrency: activeBaseCurrency,
+    currencySymbol: computed(() => activePreferences.value.currencySymbol ?? ''),
     currencies,
     regions,
     updatePreferences,

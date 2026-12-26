@@ -75,7 +75,7 @@ const emit = defineEmits<{
 
 const salesLeadsStore = useSalesLeadsStore()
 const { preferences } = usePreferences()
-const currencySymbol = computed(() => preferences.value.currencySymbol || '$')
+const currencySymbol = computed(() => preferences.value.currencySymbol ?? '')
 
 const customerPhone = ref('')
 const productName = ref('')

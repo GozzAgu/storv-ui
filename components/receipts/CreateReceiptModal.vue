@@ -34,6 +34,12 @@
           </ol>
         </nav>
 
+        <p v-if="props.prefill?.interest && currentStep < 3" class="s-notice" role="note">
+          {{ props.prefill.customerName || 'This customer' }} asked about
+          <strong>{{ props.prefill.interest }}</strong
+          >.
+        </p>
+
         <div v-if="prefillItemMatchFailed" :class="drawerCalloutClass" role="status">
           No matching in-stock product. Pick a category and items manually.
         </div>
@@ -215,6 +221,11 @@
             <CubeIcon :size="24" :stroke-width="1.5" aria-hidden="true" />
             <p class="s-new-sale__empty-title">No items available</p>
             <p>This category has no items to add</p>
+          </div>
+          <div v-else-if="filteredAvailableItems.length === 0" :class="emptyStateClass">
+            <CubeIcon :size="24" :stroke-width="1.5" aria-hidden="true" />
+            <p class="s-new-sale__empty-title">No products match your search</p>
+            <SButton variant="ghost" size="sm" @click="itemSearchQuery = ''">Clear search</SButton>
           </div>
           <div v-else :class="pickListClass">
             <div :class="pickListScrollClass">
@@ -1109,7 +1120,7 @@ const {
   drawerFillClass,
   drawerFillStepClass,
 } = useDashboardDrawerChrome()
-const currencySymbol = computed(() => preferences.value.currencySymbol || '$')
+const currencySymbol = computed(() => preferences.value.currencySymbol ?? '')
 
 // Swap-in is part of the sale flow, so anyone who can record a sale can take a trade-in.
 const canUseSwapInReceipt = computed(
@@ -1558,6 +1569,11 @@ async function onSubcategoryPick(folder: InventoryFolder) {
   await selectFolder(folder)
 }
 
+/** Not sold, not held for an unpaid sale, and not lent to a partner shop. */
+function isItemSellable(item: InventoryItem): boolean {
+  return !item.dateOut && !item.pendingSaleReceiptId && !isItemOnPartnerLoan(item)
+}
+
 async function applyReceiptCreationPrefill(prefill: ReceiptCreationPrefill) {
   prefillItemMatchFailed.value = false
 
@@ -1572,20 +1588,20 @@ async function applyReceiptCreationPrefill(prefill: ReceiptCreationPrefill) {
 
   const itemId = prefill.inventoryItemId?.trim()
   if (itemId) {
-    if (prefill.itemSearchQuery) itemSearchQuery.value = prefill.itemSearchQuery
-
     const item = await inventoryStore.fetchInventoryItemById(itemId)
-    if (item && !item.dateOut && !item.pendingSaleReceiptId) {
+    if (item && isItemSellable(item)) {
       let folder = inventoryStore.getFolderById(item.folderId)
       if (!folder) {
         folder = (await inventoryStore.fetchFolder(item.folderId)) ?? undefined
       }
       if (folder) {
         selectLeafCategory(folder)
+        // No parent means there is no subcategory step to go back to
+        skippedSubcategoryStep.value = !selectedParentFolder.value
         await loadItems()
 
         const match = availableItems.value.find((row) => row.id === itemId) ?? item
-        if (match && !match.dateOut && !match.pendingSaleReceiptId) {
+        if (isItemSellable(match)) {
           toggleItemSelection(match, true)
           if (!receiptForm.value.paymentMethod) {
             receiptForm.value.paymentMethod = defaultPaymentMethod.value
@@ -1601,8 +1617,6 @@ async function applyReceiptCreationPrefill(prefill: ReceiptCreationPrefill) {
   const searchQuery = prefill.itemSearchQuery?.trim()
   if (!searchQuery) return
 
-  itemSearchQuery.value = searchQuery
-
   const { resolveLeadProductInventoryMatch } = await import(
     '~/composables/leads/resolveLeadProductInventoryMatch'
   )
@@ -1613,6 +1627,7 @@ async function applyReceiptCreationPrefill(prefill: ReceiptCreationPrefill) {
   }
 
   selectLeafCategory(resolved.folder)
+  skippedSubcategoryStep.value = !selectedParentFolder.value
   await loadItems()
 
   const match = availableItems.value.find((row) => row.id === resolved.item.id) ?? resolved.item
@@ -1778,19 +1793,28 @@ const selectFolder = async (folder: InventoryFolder) => {
   await loadItems()
 }
 
+// A search typed in one category must not hide the products of the next one
+watch(
+  () => selectedFolder.value?.id,
+  () => {
+    itemSearchQuery.value = ''
+    availableItems.value = []
+  },
+  { flush: 'sync' }
+)
+
 const loadItems = async () => {
   if (!selectedFolder.value) return
 
+  const currentFolderId = selectedFolder.value.id
   loadingItems.value = true
   try {
-    const items = await inventoryStore.fetchItemsAllChunked(selectedFolder.value.id)
-    // Only show items that haven't been sold yet (no dateOut)
-    availableItems.value = items.filter(
-      (item) => !item.dateOut && !item.pendingSaleReceiptId && !isItemOnPartnerLoan(item)
-    )
+    const items = await inventoryStore.fetchItemsAllChunked(currentFolderId)
+    // Another category was picked while this one loaded
+    if (selectedFolder.value?.id !== currentFolderId) return
+    availableItems.value = items.filter(isItemSellable)
 
     // Only drop selections from the category being refreshed that are no longer available
-    const currentFolderId = selectedFolder.value.id
     selectedItems.value = selectedItems.value.filter((line) => {
       if (line.item.folderId !== currentFolderId) return true
       return availableItems.value.some((item) => item.id === line.id)
@@ -1798,7 +1822,9 @@ const loadItems = async () => {
   } catch (error) {
     console.error('Error loading items:', error)
   } finally {
-    loadingItems.value = false
+    if (!selectedFolder.value || selectedFolder.value.id === currentFolderId) {
+      loadingItems.value = false
+    }
   }
 }
 

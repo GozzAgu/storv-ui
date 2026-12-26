@@ -1426,10 +1426,6 @@
   white-space: nowrap;
 }
 
-.s-reorder__row--skeleton {
-  justify-content: space-between;
-}
-
 @media (max-width: 639px) {
   .s-reorder__copy span {
     display: none;

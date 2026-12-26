@@ -12,6 +12,6 @@ export function buildLeadReceiptPrefill(lead: SalesLead): ReceiptCreationPrefill
     customerEmail: lead.customerEmail,
     notes: notes || undefined,
     inventoryItemId: lead.inventoryItemId,
-    itemSearchQuery: lead.inventoryItemId ? undefined : lead.productName,
+    interest: lead.productName || undefined,
   }
 }

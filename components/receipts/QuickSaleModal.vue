@@ -680,7 +680,7 @@ const userStore = useUserStore()
 const staffStore = useStaffStore()
 const { formatCurrency, preferences } = usePreferences()
 
-const currencySymbol = computed(() => preferences.value?.currencySymbol || '$')
+const currencySymbol = computed(() => preferences.value?.currencySymbol ?? '')
 const {
   success: showSuccessToast,
   error: showErrorToast,

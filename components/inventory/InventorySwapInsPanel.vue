@@ -253,7 +253,7 @@ const { pageSize: rowsPerPage, pageSizeOptions } = useTablePageSize('swap-ins')
 const inventoryStore = useInventoryStore()
 const { canManageInventoryItems, canViewFinancials, canViewProfitAndCost } = usePermissions()
 const { formatCurrency, preferences } = usePreferences()
-const currencySymbol = computed(() => preferences.value?.currencySymbol || '$')
+const currencySymbol = computed(() => preferences.value?.currencySymbol ?? '')
 const toast = useAppToast()
 const { dashPath } = useDashboardPaths()
 

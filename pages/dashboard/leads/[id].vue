@@ -39,7 +39,7 @@
             <template #leading><Pencil :size="16" :stroke-width="2" aria-hidden="true" /></template>
             Edit
           </SButton>
-          <SButton v-if="isOpenLead && can('receipts', 'create')" @click="openConvertModal(lead)">
+          <SButton v-if="isOpenLead && can('receipts', 'create')" @click="startLeadSale(lead)">
             <template #leading
               ><Receipt :size="16" :stroke-width="2" aria-hidden="true"
             /></template>
@@ -318,8 +318,7 @@ const assigneeOptions = computed(() => [
     value: member.id,
   })),
 ])
-const { showReceiptModal, receiptPrefill, openConvertModal, onReceiptCreated } =
-  useConvertLeadToSale()
+const { showReceiptModal, receiptPrefill, startLeadSale, onReceiptCreated } = useConvertLeadToSale()
 const selectedStatus = ref<SalesLeadStatus>('new')
 const assignedToSelection = ref('')
 const noteDraft = ref('')

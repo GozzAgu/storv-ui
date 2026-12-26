@@ -40,6 +40,8 @@ export default defineNuxtPlugin(() => {
   void (async () => {
     const { usePreferences } = await import('~/composables/usePreferences')
     const { initialize, initializeLocalOnly } = usePreferences()
+    // This device's saved copy straight away, before the sign-in check finishes
+    initializeLocalOnly()
     const { useFirebaseAuth } = await import('~/composables/useFirebaseAuth')
     const { currentUser, loading: authLoading } = useFirebaseAuth()
 

@@ -793,7 +793,7 @@ const { formatCurrency, preferences, baseCurrency, initialize: initPreferences }
 
 /** Chart axes use short money ("₦200M") so long figures don't crowd the plot; tooltips stay full. */
 const chartCurrencyAxis = computed(() => {
-  const symbol = preferences.value.currencySymbol || '$'
+  const symbol = preferences.value.currencySymbol ?? ''
   return (val: number) => (Number.isFinite(val) ? formatAxisMoney(val, symbol) : '-')
 })
 const toast = useAppToast()
@@ -1681,7 +1681,7 @@ const bestSellerShare = computed(() => {
 })
 
 function formatCompactMoney(value: number) {
-  return formatAxisMoney(value, preferences.value.currencySymbol || '$')
+  return formatAxisMoney(value, preferences.value.currencySymbol ?? '')
 }
 
 const insightTiles = computed(() =>
@@ -1699,7 +1699,7 @@ const insightTiles = computed(() =>
 )
 
 function chartCurrency(value: number) {
-  return formatFullMoney(value, preferences.value.currencySymbol || '$')
+  return formatFullMoney(value, preferences.value.currencySymbol ?? '')
 }
 
 const overviewRevenueChartOptions = computed(() => ({

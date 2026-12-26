@@ -1,5 +1,5 @@
 <template>
-  <section v-if="loading || forecast.length > 0" class="s-c s-reorder" aria-label="Smart reorder forecast">
+  <section v-if="forecast.length > 0" class="s-c s-reorder" aria-label="Smart reorder forecast">
     <header class="s-reorder__head">
       <span class="s-reorder__icon" aria-hidden="true">
         <Sparkles :size="18" :stroke-width="2" />
@@ -8,25 +8,13 @@
         <h2 class="s-reorder__title">Smart reorder</h2>
         <p class="s-reorder__sub">Based on how fast each item is selling, not just what's low.</p>
       </div>
-      <button
-        v-if="forecast.length > 0"
-        type="button"
-        class="s-reorder__copy"
-        @click="copyList"
-      >
+      <button type="button" class="s-reorder__copy" @click="copyList">
         <component :is="copied ? Check : Copy" :size="15" :stroke-width="2" aria-hidden="true" />
         {{ copied ? 'Copied' : 'Copy restock list' }}
       </button>
     </header>
 
-    <div v-if="loading && forecast.length === 0" class="s-reorder__loading">
-      <div v-for="i in 3" :key="i" class="s-reorder__row s-reorder__row--skeleton">
-        <SSkeleton width="40%" height="14px" />
-        <SSkeleton width="64px" height="14px" />
-      </div>
-    </div>
-
-    <ul v-else class="s-reorder__list">
+    <ul class="s-reorder__list">
       <li v-for="row in forecast" :key="row.itemId" class="s-reorder__row">
         <div class="s-reorder__main">
           <span class="s-reorder__name">{{ row.productName }}</span>
@@ -52,7 +40,8 @@ import { Check, Clock, Copy, Sparkles } from '~/icons'
 import { useSmartReorder } from '~/composables/useSmartReorder'
 import { reorderListText } from '~/utils/smart-reorder'
 
-const { forecast, loading, load } = useSmartReorder()
+// No placeholder while this loads: with nothing to list it would only flash above the categories
+const { forecast, load } = useSmartReorder()
 
 const copied = ref(false)
 
