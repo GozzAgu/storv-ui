@@ -57,8 +57,23 @@
       <SmartReorderPanel v-if="!listPending && !inventoryStore.loading" />
       <ExpiringStockPanel v-if="!listPending && !inventoryStore.loading" />
 
+      <!-- Matches the saved layout, so the list doesn't change shape when it arrives -->
       <template v-if="listPending">
-        <div class="s-category-grid" role="status" aria-label="Loading categories">
+        <SCard
+          v-if="foldersViewMode === 'table'"
+          flush
+          role="status"
+          aria-label="Loading categories"
+        >
+          <ul class="s-list" aria-hidden="true">
+            <li v-for="i in 8" :key="i" class="s-list__item">
+              <SSkeleton width="28px" height="28px" />
+              <span class="s-list__main"><SSkeleton width="40%" height="14px" /></span>
+              <SSkeleton width="72px" height="14px" />
+            </li>
+          </ul>
+        </SCard>
+        <div v-else class="s-category-grid" role="status" aria-label="Loading categories">
           <div
             v-for="i in 8"
             :key="i"
@@ -208,7 +223,7 @@
             :allowed-department-ids="folder.allowedDepartments"
             :resolve-department-name="getDepartmentName"
             :show-departments="!isStaff"
-            :availability-stats="inventoryStore.folderAvailabilityStats[folder.id] ?? null"
+            :availability-stats="folderAvailability(folder)"
             :stats-loading="inventoryStore.availabilityStatsLoading"
             :track-profit="folder.trackProfit === true"
             :gross-profit-on-hand="folderGrossProfitOnHand(folder.id)"
@@ -1083,6 +1098,7 @@ import {
   SWAP_IN_STATUS_OPTIONS,
   type SwapInStatusFilter,
 } from '~/utils/swap-in-credit'
+import { rollupFolderAvailability } from '~/utils/inventory-folder-availability'
 import { useSwapInItems } from '~/composables/useSwapInItems'
 import CategoryKindPicker from '~/components/inventory/CategoryKindPicker.vue'
 import { categoryKindLabel, inferCategoryKind, resolveCategoryKind } from '~/utils/category-kinds'
@@ -1469,7 +1485,7 @@ watch(
 )
 
 const { formatCurrency, preferences } = usePreferences()
-const currencySymbol = computed(() => preferences.value?.currencySymbol || '$')
+const currencySymbol = computed(() => preferences.value?.currencySymbol ?? '')
 
 const canDuplicateByPlan = computed(() => {
   const sub = resolveEffectiveSubscriptionPlan(userStore.userData)
@@ -1906,6 +1922,9 @@ function folderDisplayStats(folder: InventoryFolder) {
     lowStockCount: folder.lowStockCount ?? 0,
   }
 }
+
+const folderAvailability = (folder: InventoryFolder) =>
+  rollupFolderAvailability(folder, folders.value, inventoryStore.folderAvailabilityStats)
 
 function folderCategoryDescription(folder: InventoryFolder): string {
   if (folderUsesSubcategoryHub(folder, folders.value)) {

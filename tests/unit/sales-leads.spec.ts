@@ -22,20 +22,19 @@ const sampleLead: SalesLead = {
 }
 
 describe('sales leads helpers', () => {
-  it('buildLeadReceiptPrefill maps contact and product search', () => {
+  it('buildLeadReceiptPrefill maps contact and product interest', () => {
     const prefill = buildLeadReceiptPrefill(sampleLead)
     expect(prefill.customerName).toBe('Jane Doe')
     expect(prefill.customerPhone).toBe('+234800')
-    expect(prefill.itemSearchQuery).toBe('iPhone 15')
+    expect(prefill.interest).toBe('iPhone 15')
     expect(prefill.notes).toContain('Wants 256GB')
     expect(prefill.notes).toContain('Interest: iPhone 15')
     expect(prefill.inventoryItemId).toBeUndefined()
   })
 
-  it('buildLeadReceiptPrefill prefers inventoryItemId when linked', () => {
+  it('buildLeadReceiptPrefill passes the linked inventory item', () => {
     const prefill = buildLeadReceiptPrefill({ ...sampleLead, inventoryItemId: 'item1' })
     expect(prefill.inventoryItemId).toBe('item1')
-    expect(prefill.itemSearchQuery).toBeUndefined()
   })
 
   it('labels cover all statuses and sources', () => {

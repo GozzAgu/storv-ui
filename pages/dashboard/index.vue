@@ -482,7 +482,7 @@ useDashboardPageRefreshRegister(async () => {
   await loadDashboardData({ force: true })
 })
 
-const currencySymbol = computed(() => preferences.value.currencySymbol || '$')
+const currencySymbol = computed(() => preferences.value.currencySymbol ?? '')
 const dashboardFolderItems = ref<Record<string, InventoryItem[]>>({})
 
 const toast = useAppToast()

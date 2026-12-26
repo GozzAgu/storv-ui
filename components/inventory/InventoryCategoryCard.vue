@@ -91,6 +91,7 @@ import { folderKindIcon } from '~/utils/category-kind-icons'
 import { formatCategoryDisplayName } from '~/utils/inventory-category-format'
 import {
   folderAvailabilityPercent,
+  folderStockStatus,
   type FolderAvailabilityStats,
 } from '~/utils/inventory-folder-availability'
 
@@ -108,6 +109,7 @@ const props = withDefaults(
     hasSerialNumbers?: boolean
     allowedDepartmentIds?: string[]
     resolveDepartmentName?: (id: string) => string | undefined
+    /** Subcategories' stock included. */
     availabilityStats?: FolderAvailabilityStats | null
     statsLoading?: boolean
     hasOverlays?: boolean
@@ -146,7 +148,7 @@ defineEmits<{
 const displayName = computed(() => formatCategoryDisplayName(props.name))
 const kindIcon = computed(() => folderKindIcon({ type: props.type, name: props.name }))
 
-const isEmpty = computed(() => (props.childCount ?? 0) === 0 && props.itemCount === 0)
+const isEmpty = computed(() => props.itemCount === 0 && !props.availabilityStats?.total)
 
 const showAvailability = computed(
   () => !props.locked && (props.availabilityStats?.total ?? 0) > 0 && (props.childCount ?? 0) === 0
@@ -155,6 +157,7 @@ const showAvailability = computed(
 const quietStockLabel = computed(() => {
   if (props.locked) return 'No access'
   if ((props.childCount ?? 0) > 0) return 'Stock is kept in its subcategories'
+  if (!isEmpty.value) return 'No units left'
   return 'Add products to see stock'
 })
 
@@ -165,12 +168,11 @@ const availablePercent = computed(() =>
 const status = computed<{ label: string; tone: 'neutral' | 'success' | 'warning' | 'error' }>(
   () => {
     if (props.locked) return { label: 'No access', tone: 'neutral' }
-    if (isEmpty.value) return { label: 'Empty', tone: 'neutral' }
-    const stats = props.availabilityStats
-    if (stats && stats.total > 0 && stats.available === 0)
-      return { label: 'Sold out', tone: 'error' }
-    if (props.lowStockCount > 0) return { label: `${props.lowStockCount} low`, tone: 'warning' }
-    return { label: 'In stock', tone: 'success' }
+    return folderStockStatus({
+      itemCount: props.itemCount,
+      lowStockCount: props.lowStockCount,
+      stats: props.availabilityStats,
+    })
   }
 )
 

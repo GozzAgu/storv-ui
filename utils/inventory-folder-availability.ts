@@ -1,4 +1,5 @@
 import type { InventoryFolder, InventoryItem } from '~/stores/inventory'
+import { getChildFolders } from '~/utils/inventory-folder-tree'
 import {
   isItemAwaitingPayment,
   isItemOnStockLoan,
@@ -82,6 +83,44 @@ export function computeFolderAvailabilityStats(
   }
 
   return stats
+}
+
+/** A category's stock with its subcategories' added in; null until stock has been counted. */
+export function rollupFolderAvailability(
+  folder: InventoryFolder,
+  folders: InventoryFolder[],
+  statsByFolder: Record<string, FolderAvailabilityStats | undefined>
+): FolderAvailabilityStats | null {
+  const counted = [folder, ...getChildFolders(folders, folder.id)]
+    .map((entry) => statsByFolder[entry.id])
+    .filter((stats): stats is FolderAvailabilityStats => !!stats)
+  if (counted.length === 0) return null
+  return counted.reduce(
+    (sum, stats) => ({
+      available: sum.available + stats.available,
+      sold: sum.sold + stats.sold,
+      onLoan: sum.onLoan + stats.onLoan,
+      awaitingPayment: sum.awaitingPayment + stats.awaitingPayment,
+      total: sum.total + stats.total,
+    }),
+    { available: 0, sold: 0, onLoan: 0, awaitingPayment: 0, total: 0 }
+  )
+}
+
+export type StockTone = 'neutral' | 'success' | 'warning' | 'error'
+
+/** The stock label on a category card. Only a category with something to sell is "In stock". */
+export function folderStockStatus(input: {
+  itemCount: number
+  lowStockCount?: number
+  stats?: FolderAvailabilityStats | null
+}): { label: string; tone: StockTone } {
+  const { itemCount, lowStockCount = 0, stats } = input
+  if (itemCount <= 0 && !stats?.total) return { label: 'Empty', tone: 'neutral' }
+  if (stats && stats.total <= 0) return { label: 'Out of stock', tone: 'error' }
+  if (stats && stats.available <= 0) return { label: 'Sold out', tone: 'error' }
+  if (lowStockCount > 0) return { label: `${lowStockCount} low`, tone: 'warning' }
+  return { label: 'In stock', tone: 'success' }
 }
 
 const PRICE_KEYS = [

@@ -1,9 +1,5 @@
 <template>
-  <section
-    v-if="loading || expiring.length > 0"
-    class="s-c s-reorder s-expiry"
-    aria-label="Expiring stock"
-  >
+  <section v-if="expiring.length > 0" class="s-c s-reorder s-expiry" aria-label="Expiring stock">
     <header class="s-reorder__head">
       <span class="s-reorder__icon s-expiry__icon" aria-hidden="true">
         <CalendarClock :size="18" :stroke-width="2" />
@@ -12,20 +8,13 @@
         <h2 class="s-reorder__title">Expiring stock</h2>
         <p class="s-reorder__sub">Sell or pull these first. Soonest to expire is listed first.</p>
       </div>
-      <button v-if="expiring.length > 0" type="button" class="s-reorder__copy" @click="copyList">
+      <button type="button" class="s-reorder__copy" @click="copyList">
         <component :is="copied ? Check : Copy" :size="15" :stroke-width="2" aria-hidden="true" />
         {{ copied ? 'Copied' : 'Copy list' }}
       </button>
     </header>
 
-    <div v-if="loading && expiring.length === 0" class="s-reorder__loading">
-      <div v-for="i in 2" :key="i" class="s-reorder__row s-reorder__row--skeleton">
-        <SSkeleton width="40%" height="14px" />
-        <SSkeleton width="90px" height="14px" />
-      </div>
-    </div>
-
-    <ul v-else class="s-reorder__list">
+    <ul class="s-reorder__list">
       <li v-for="row in expiring" :key="row.itemId" class="s-reorder__row">
         <div class="s-reorder__main">
           <span class="s-reorder__name">{{ row.productName }}</span>
@@ -33,7 +22,12 @@
         </div>
         <div class="s-reorder__right">
           <span class="s-reorder__days" :class="stateClass(row.state)">
-            <component :is="row.state === 'expired' ? TriangleAlert : Clock" :size="13" :stroke-width="2.25" aria-hidden="true" />
+            <component
+              :is="row.state === 'expired' ? TriangleAlert : Clock"
+              :size="13"
+              :stroke-width="2.25"
+              aria-hidden="true"
+            />
             {{ expiryLabel(row.daysLeft) }}
           </span>
           <span class="s-expiry__date">{{ formatDate(row.expiryDate) }}</span>
@@ -49,7 +43,8 @@ import { TriangleAlert, CalendarClock, Check, Clock, Copy } from '~/icons'
 import { useExpiringStock } from '~/composables/useExpiringStock'
 import { expiringListText, expiryLabel, type ExpiryState } from '~/utils/expiry'
 
-const { expiring, loading, load } = useExpiringStock()
+// No placeholder while this loads: with nothing to list it would only flash above the categories
+const { expiring, load } = useExpiringStock()
 
 const copied = ref(false)
 

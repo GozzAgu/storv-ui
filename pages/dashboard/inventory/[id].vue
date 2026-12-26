@@ -1777,7 +1777,7 @@ const canDuplicateByPlan = computed(() => {
 })
 const { formatCurrency, preferences } = usePreferences()
 const { drawerFillClass, drawerFillScrollClass, emptyStateClass } = useDashboardDrawerChrome()
-const currencySymbol = computed(() => preferences.value?.currencySymbol || '$')
+const currencySymbol = computed(() => preferences.value?.currencySymbol ?? '')
 
 function itemSelectFieldOptions(field: TemplateField) {
   return [

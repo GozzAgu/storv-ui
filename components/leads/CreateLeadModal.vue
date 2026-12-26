@@ -188,7 +188,7 @@ const emit = defineEmits<{
 const salesLeadsStore = useSalesLeadsStore()
 const { dashPath } = useDashboardPaths()
 const { preferences } = usePreferences()
-const currencySymbol = computed(() => preferences.value.currencySymbol || '$')
+const currencySymbol = computed(() => preferences.value.currencySymbol ?? '')
 
 const customerName = ref('')
 const customerPhone = ref('')
