@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  buildStoreExportZipFilename,
-  sanitizeFolderPath,
-  uniqueFolderPath,
-} from '~/utils/store-data-export'
+import { sanitizeFolderPath, uniqueFolderPath } from '~/utils/store-data-export'
 
 describe('sanitizeFolderPath', () => {
   it('removes invalid path characters', () => {
@@ -22,13 +18,5 @@ describe('uniqueFolderPath', () => {
     expect(uniqueFolderPath('Phones', used)).toBe('Phones')
     expect(uniqueFolderPath('Phones', used)).toBe('Phones_2')
     expect(uniqueFolderPath('Phones', used)).toBe('Phones_3')
-  })
-})
-
-describe('buildStoreExportZipFilename', () => {
-  it('uses zip extension for inventory exports', () => {
-    expect(buildStoreExportZipFilename('inventory', 'Port Harcourt')).toMatch(
-      /^port_harcourt_inventory_\d{4}-\d{2}-\d{2}\.zip$/
-    )
   })
 })

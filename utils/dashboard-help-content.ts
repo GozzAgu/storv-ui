@@ -323,7 +323,7 @@ export const dashboardHelpCategories: DashboardHelpCategory[] = [
           'Add subcategory from the parent hub, or from inside any subcategory under the same parent (Add subcategory adds a sibling). The main Categories page does not create subcategories - only top-level categories.',
           'If a parent category already has products in it, you cannot add subcategories to that parent. Organize with subcategories before adding stock at the parent level, or use a fresh parent category.',
           'When a super admin edits a parent category and changes columns, tracking, or access settings, Storvv asks whether to apply those changes to existing subcategories too (Parent only vs Apply to subcategories). Name and description of each subcategory are never overwritten by that sync.',
-          'Sales and Create New Sale only let you pick leaf categories (subcategories or categories without children). Data export (Settings → Data export) writes inventory ZIP folders as Parent/Subcategory/items.xlsx when subcategories exist.',
+          'Sales and Create New Sale only let you pick leaf categories (subcategories or categories without children). Data export (Settings → Data export) downloads one ZIP with everything recorded in Storvv: a folder for each branch with Excel files for stock, sales, customers, expenses, team and history, plus products laid out as Parent/Subcategory/items.xlsx.',
         ],
         bullets: [
           'Breadcrumbs follow the path: Inventory → Toyota → Corolla. The back arrow on a subcategory page returns to its parent (Toyota), not always to the main Inventory list.',
