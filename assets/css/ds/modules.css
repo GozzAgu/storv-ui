@@ -2147,6 +2147,10 @@ html.dark .s-report-best .s-report-hero__icon {
   list-style: none;
 }
 
+.s-field + .s-settings__exports {
+  margin-top: var(--s-space-2);
+}
+
 .s-settings__exports li {
   display: flex;
   align-items: flex-start;

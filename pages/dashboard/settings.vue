@@ -596,10 +596,17 @@
         <SCard
           v-else-if="activeSettingsTab === 'data-export' && canExportData"
           title="Data export"
-          description="Download Excel backups of this branch. Large stores may take a moment to gather."
+          description="Download everything your business has recorded in Storvv, as Excel files in one ZIP."
         >
+          <SSelect
+            v-if="dataExportBranchOptions.length > 1"
+            v-model="dataExportBranch"
+            label="Branches"
+            :options="dataExportBranchOptions"
+            :disabled="dataExporting"
+          />
           <ul class="s-settings__exports">
-            <li v-for="item in dataExportItems" :key="item.key">
+            <li v-for="item in DATA_EXPORT_SUMMARY" :key="item.key">
               <FileSpreadsheet :size="20" :stroke-width="1.75" aria-hidden="true" />
               <div>
                 <p class="s-settings__row-label">{{ item.label }}</p>
@@ -611,7 +618,14 @@
             <p v-if="dataExportStatus" class="s-settings__status" role="status">
               {{ dataExportStatus }}
             </p>
+            <p v-else-if="dataExportFile" class="s-settings__status" role="status">
+              Your export is ready.
+            </p>
+            <SButton v-if="dataExportFile" variant="primary" @click="shareDataExport">
+              Save or send file
+            </SButton>
             <SButton
+              v-else
               variant="primary"
               :loading="dataExporting"
               :disabled="dataExporting"
@@ -620,7 +634,7 @@
               <template #leading
                 ><Download :size="16" :stroke-width="2" aria-hidden="true"
               /></template>
-              {{ dataExporting ? 'Exporting…' : 'Export all to Excel' }}
+              {{ dataExporting ? 'Exporting…' : 'Export everything' }}
             </SButton>
           </template>
         </SCard>
@@ -659,7 +673,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, watch, nextTick } from 'vue'
+import { ref, reactive, shallowRef, computed, onMounted, watch, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
 import { useFirebaseAuth } from '~/composables/useFirebaseAuth'
 import { useUser } from '~/composables/useUser'
@@ -758,6 +772,8 @@ import { clearOwnerWorkspaceContextCache } from '~/utils/owner-workspace-context
 import { getQueryUserId } from '~/composables/useFirestorePaths'
 import type { SharedSettingsSection } from '~/types/staff-permissions'
 import { useStoreDataExport } from '~/composables/useStoreDataExport'
+import { DATA_EXPORT_SUMMARY } from '~/utils/data-export-catalog'
+import { blobToFile, canShareFiles, downloadBlob, shareFilesNative } from '~/utils/file-share'
 import { useProductAnalytics } from '~/composables/useProductAnalytics'
 import { useFunnelAnalytics } from '~/composables/useFunnelAnalytics'
 import { openChurnSurveyModal } from '~/composables/growth-prompts-state'
@@ -811,47 +827,64 @@ const toast = useAppToast()
 const {
   exporting: dataExporting,
   exportStatus: dataExportStatus,
-  exportAllStoreData,
+  exportAllData,
 } = useStoreDataExport()
 
-const dataExportItems = [
-  {
-    key: 'inventory',
-    label: 'Inventory',
-    description: 'ZIP archive - one folder per category with items.xlsx inside.',
-  },
-  {
-    key: 'receipts',
-    label: 'Sales',
-    description: 'Sales with line items, totals, and payment status.',
-  },
-  {
-    key: 'buybacks',
-    label: 'Trade-ins',
-    description: 'Items bought from customers, prices, and payment method.',
-  },
-  {
-    key: 'stock-loans',
-    label: 'Stock loans',
-    description: 'Loaned inventory with borrower details and item lines.',
-  },
-] as const
+/** `''` is every branch. Admins export their own branch only. */
+const dataExportBranch = ref('')
+const dataExportBranchOptions = computed(() => {
+  if (!userStore.isSuperAdmin || storesStore.stores.length < 2) return []
+  return [
+    { value: '', label: 'All branches' },
+    ...storesStore.stores.map((store) => ({ value: store.id, label: store.name })),
+  ]
+})
+/** On phones the share sheet only opens from a tap, so the finished file waits for one. */
+const dataExportFile = shallowRef<File | null>(null)
+watch(dataExportBranch, () => (dataExportFile.value = null))
 
 const { confirm: confirmSensitive } = useSensitiveAction()
 
 async function handleExportAllStoreData() {
   if (!(await confirmSensitive('export-data'))) return
   try {
-    const summary = await exportAllStoreData()
-    toast.success(
-      `Exported: inventory ZIP (${summary.inventory.folders} categories, ${summary.inventory.items} product(s)), ${summary.receipts.count} sale(s), ${summary.buybacks.count} buyback(s), ${summary.stockLoans.count} stock loan(s).`
-    )
-    if (userStore.isSuperAdmin) await markBackupExported()
+    const everyBranch = userStore.isSuperAdmin && !dataExportBranch.value
+    const branchIds = everyBranch
+      ? storesStore.stores.map((store) => store.id)
+      : [dataExportBranch.value || storesStore.currentStoreId || '']
+    const result = await exportAllData(branchIds)
+    const file = blobToFile(result.blob, result.filename)
+    if (isCapacitorNative() && canShareFiles([file])) {
+      dataExportFile.value = file
+    } else {
+      downloadBlob(result.blob, result.filename)
+      toast.success(
+        `Exported ${result.records.toLocaleString()} records from ${result.branches} ${
+          result.branches === 1 ? 'branch' : 'branches'
+        }.`
+      )
+      if (everyBranch) await markBackupExported()
+    }
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Export failed'
-    toast.error(message)
+    toast.error(error instanceof Error ? error.message : 'Export failed')
   }
 }
+
+async function shareDataExport() {
+  if (!dataExportFile.value) return
+  try {
+    await shareFilesNative({ files: [dataExportFile.value], title: 'Storvv data export' })
+  } catch (error: unknown) {
+    // Closing the share sheet is not a failure; the file stays ready for another try.
+    if ((error as { name?: string })?.name !== 'AbortError') {
+      toast.error('Could not open the share sheet. Try again.')
+    }
+    return
+  }
+  dataExportFile.value = null
+  if (userStore.isSuperAdmin && !dataExportBranch.value) await markBackupExported()
+}
+
 const { loadPricing, formatUpgradePrice, formatPlanPrice, getAddOnAmountKobo, pricingLoading } =
   useSubscriptionPlanPricing()
 const { syncSubscriptionStatus } = useSubscriptionBillingUi()
