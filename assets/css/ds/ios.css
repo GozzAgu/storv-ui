@@ -20,7 +20,6 @@
     --s-ios-hairline: transparent;
     --s-ios-float-shadow: 0 10px 28px -10px rgb(15 23 42 / 0.12), 0 1px 4px rgb(15 23 42 / 0.04);
     /* Pop-up menus (e.g. the profile dropdown): a clean, small drop shadow, no hairline ring. */
-    --s-pop-shadow: 0 8px 24px -8px rgb(15 23 42 / 0.18), 0 2px 8px -6px rgb(15 23 42 / 0.12);
   }
 
   html.dark {
@@ -29,7 +28,6 @@
 
     --s-ios-hairline: transparent;
     --s-ios-float-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.5), 0 1px 4px rgb(0 0 0 / 0.25);
-    --s-pop-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.55), 0 2px 8px -6px rgb(0 0 0 / 0.4);
   }
 
   /* ── Top bar ── */
@@ -156,6 +154,15 @@
     font-size: 1rem;
   }
 
+  /* Select boxes and search bars match the text around them. iOS doesn't zoom into these
+     because plugins/00.ios-viewport.client.ts caps the page scale. */
+  .s-control--select .s-control__input,
+  .s-pagination .s-pagination__select,
+  .s-search .s-control__input,
+  .s-palette__control .s-control__input {
+    font-size: 0.8125rem;
+  }
+
   .s-btn {
     border-radius: var(--s-radius-full);
     font-weight: 600;
@@ -254,6 +261,17 @@
   /* Profile dropdown: a clean, small drop shadow in place of the hairline ring (no border). */
   .s-popover.s-user-menu {
     box-shadow: var(--s-pop-shadow);
+  }
+
+  /* These two hug their content under their own button; notifications keep the full width. */
+  .s-topbar .s-popover.s-branch__menu {
+    right: auto;
+    width: 260px;
+  }
+
+  .s-topbar .s-popover.s-user-menu {
+    left: auto;
+    width: 280px;
   }
 }
 

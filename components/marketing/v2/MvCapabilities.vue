@@ -11,7 +11,7 @@
 
       <!-- The flow: steps on the left; on wide screens the app screen on the right stays put
            and changes to match the step in the middle of the window -->
-      <div class="mvx__flow" :style="{ '--tone': blocks[active]!.tone }">
+      <div class="mvx__flow">
         <ol class="mvx__steps">
           <li
             v-for="(block, i) in blocks"
@@ -72,7 +72,6 @@
         <!-- Wide screens: one window that follows the steps -->
         <div class="mvx__stage" aria-hidden="true">
           <div class="mvx__stage-inner">
-            <span class="mvx__wash" />
             <button
               type="button"
               class="mvx__zoom mvx__zoom--stage"
@@ -297,8 +296,8 @@ onBeforeUnmount(() => stepObserver?.disconnect())
 
 .mv .mvx__flow {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
-  gap: clamp(32px, 5vw, 80px);
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  gap: clamp(28px, 3.5vw, 56px);
 }
 
 .mv .mvx__steps {
@@ -455,34 +454,16 @@ onBeforeUnmount(() => stepObserver?.disconnect())
 
 .mv .mvx__stage {
   position: relative;
+  /* On wide screens the window reaches past the page's column, for a bigger picture */
+  margin-right: calc(-1 * clamp(0px, (100vw - 1280px) / 2, 88px));
 }
 
 .mv .mvx__stage-inner {
   position: sticky;
-  top: calc(50vh - min(26vw, 260px));
+  top: max(88px, calc(50vh - min(22vw, 290px)));
   display: grid;
   gap: 18px;
   justify-items: center;
-}
-
-/* A soft wash of the step's colour behind the window, shifting as the steps change */
-.mv .mvx__wash {
-  position: absolute;
-  z-index: -1;
-  inset: -8% -6% 4%;
-  border-radius: 40px;
-  background: radial-gradient(
-      60% 70% at 30% 20%,
-      color-mix(in srgb, var(--tone) 22%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      50% 60% at 80% 90%,
-      color-mix(in srgb, var(--tone) 14%, transparent),
-      transparent 70%
-    ),
-    var(--mv-band-grey);
-  transition: background 0.6s ease;
 }
 
 .mv .mvx__shots {
@@ -537,8 +518,7 @@ onBeforeUnmount(() => stepObserver?.disconnect())
   border: 0;
   border-radius: 14px;
   background: #f6f7fb;
-  box-shadow: 0 0 0 1px rgb(11 18 32 / 0.08), 0 0 0 6px rgb(255 255 255 / 0.7),
-    0 0 0 7px rgb(11 26 58 / 0.06), 0 32px 64px -32px rgb(11 26 58 / 0.4);
+  box-shadow: 0 0 0 1px rgb(11 18 32 / 0.08), 0 32px 64px -32px rgb(11 26 58 / 0.4);
   cursor: zoom-in;
   transition: transform 0.3s ease;
 }
@@ -721,7 +701,6 @@ html.mvx-preview-open {
   .mv .mvx__zoom-tag,
   .mv .mvx__dot,
   .mv .mvx__copy,
-  .mv .mvx__wash,
   .mv .mvx__shots .mvx__shot {
     animation: none;
     transition: none;

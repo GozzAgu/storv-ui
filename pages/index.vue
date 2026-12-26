@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="mv-scrolly">
     <MkHero compact>
       <template #showcase>
         <MvShowcase />
@@ -12,9 +12,13 @@
     <!-- What a day in the product looks like, then the one screen that holds it -->
     <MvCapabilities />
     <MvProductivity />
+    <MvScrollBand />
 
     <!-- How each counter records stock, once the product is clear -->
     <MkIntro />
+
+    <!-- The big scroll moment: fly through everything a shop tracks, into one place -->
+    <MvWarp />
 
     <!-- What this replaces, and the questions owners ask before they switch -->
     <MvConnect />
@@ -82,6 +86,7 @@
 </template>
 
 <script setup lang="ts">
+import '~/assets/css/marketing-scroll.css'
 import MvMark from '~/components/marketing/v2/MvMark.vue'
 import { ref } from 'vue'
 import SDialog from '~/components/s/SDialog.vue'
@@ -98,6 +103,8 @@ import MvConnect from '~/components/marketing/v2/MvConnect.vue'
 import MvSetup from '~/components/marketing/v2/MvSetup.vue'
 import MvPricing from '~/components/marketing/v2/MvPricing.vue'
 import MvProductivity from '~/components/marketing/v2/MvProductivity.vue'
+import MvScrollBand from '~/components/marketing/v2/MvScrollBand.vue'
+import MvWarp from '~/components/marketing/v2/MvWarp.vue'
 import MvGrowth from '~/components/marketing/v2/MvGrowth.vue'
 import { HOME_FAQ } from '~/utils/home-faq'
 import { MessageCircle } from '~/icons'
